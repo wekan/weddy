@@ -807,6 +807,13 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   Worker seeing the plain badge. WeKan's 11-labels-duedates test of it runs
   on Weddy, as it does on WeLite's HTML5 view. Thanks to xet7.
 
+- [Sort Cards, as WeKan's cardsSortPopup](https://github.com/wekan/caddy-wekan-plugin/commit/183d7b79e4489e9ae31a434c28f7f4928204d774) -
+  due date, title, newest or oldest first, votes and the board's label order,
+  kept in the board's URL beside the filter, with Sort is on and its reset; a
+  display order only, no card's sort changed. WeKan's Sort Cards test now runs
+  the popup instead of passing without it, on Weddy and WeLite's HTML5 view.
+  Thanks to xet7.
+
 **FerretDB** - the database Weddy runs, as WeKan's queries and specs need it.
 
 - [The positional `$` update operator](https://github.com/wekan/FerretDB/commit/feb557e54bb0b95b5647875ac940225f77cbfc87) -

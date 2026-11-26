@@ -21,6 +21,12 @@ test('a custom field is created from the card, put on it, and its text and dropd
   await page.locator('.js-pop-over .js-field-type').selectOption('text');
   await page.locator('.js-pop-over button[type="submit"]').click();
   await expect.poll(() => db.find('customFields', { boardIds: board.boardId, name: 'E2E Notes' }).length).toBe(1);
+  // The board drawn again with the new field: the picker is built from the
+  // page's template, so opening it before the redraw lands shows the old one.
+  await expect.poll(() => page.evaluate(() => {
+    const t = document.querySelector('template.js-pop-over-template[data-pop="card-custom-fields"]');
+    return !!t && t.innerHTML.includes('E2E Notes');
+  })).toBe(true);
   await details.locator('.js-open-custom-fields-settings').click();
   await page.locator('.js-pop-over li.item').filter({ hasText: 'E2E Notes' }).locator('.js-select-field').click();
   const notes = details.locator('.card-details-item-customfield').filter({ hasText: 'E2E Notes' });

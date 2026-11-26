@@ -16,10 +16,13 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. On 2026-11-26 the two lists shared 62 lines; Weddy
-  had 405 more, and WeLite had 3 Weddy does not yet pass - among them
-  `11-labels-duedates.e2e.js: clicking an existing start date reopens and
-  saves its editor` (a minicard's date opens the date picker, as WeKan's).
-  Work the lists toward the same set, then add each new feature to both.
+  had 405 more, and WeLite 3 Weddy did not pass. Later that day Weddy passed
+  WeLite's three (the minicard's date opens the date picker), WeLite 137 of
+  Weddy's, and both got Sort Cards and the header's icon collapse and
+  mobile/desktop toggle. Still to do in both: WeKan's mobile layout itself
+  (body.mobile-mode: lists as mini-lists, one opened at a time, as WeKan's
+  13-swimlanes and 02-cards-open-view mobile specs test it), and Weddy's
+  remaining lines in WeLite. Then add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and
   cards, a card's title, description and attachments, the profile and the

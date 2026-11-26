@@ -814,6 +814,12 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   the popup instead of passing without it, on Weddy and WeLite's HTML5 view.
   Thanks to xet7.
 
+- [The header's icon collapse and mobile/desktop toggle](https://github.com/wekan/caddy-wekan-plugin/commit/4142bd819ca144215410528c1717a75d9dd92c38) -
+  as WeKan's header: Home, the toggle that hides the header's icons for the
+  session, and the board's title, then the mobile/desktop toggle, kept in
+  the browser and the user's profile.mobileMode. WeKan's header collapse test
+  runs on Weddy and WeLite's HTML5 view. Thanks to xet7.
+
 **FerretDB** - the database Weddy runs, as WeKan's queries and specs need it.
 
 - [The positional `$` update operator](https://github.com/wekan/FerretDB/commit/feb557e54bb0b95b5647875ac940225f77cbfc87) -

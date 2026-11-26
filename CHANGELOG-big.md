@@ -801,6 +801,12 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   found nothing; every reader of stored documents now takes either, and a
   test fails on a new one that does not. Thanks to xet7.
 
+- [A minicard's date opens the date picker](https://github.com/wekan/caddy-wekan-plugin/commit/3f837c79b39948c66163b1e426b9c3ef63b5c474) -
+  as WeKan's minicard dates do: the picker is the board's, and a minicard's
+  start, due or end date opens it for whoever may set the board's dates, a
+  Worker seeing the plain badge. WeKan's 11-labels-duedates test of it runs
+  on Weddy, as it does on WeLite's HTML5 view. Thanks to xet7.
+
 **FerretDB** - the database Weddy runs, as WeKan's queries and specs need it.
 
 - [The positional `$` update operator](https://github.com/wekan/FerretDB/commit/feb557e54bb0b95b5647875ac940225f77cbfc87) -

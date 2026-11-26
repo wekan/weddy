@@ -8,6 +8,18 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 
 ## WeKan in Go (caddy-wekan-plugin)
 
+- **Every WeKan feature in both Weddy and WeLite's HTML5 view, together**
+  (asked 2026-11-26). A feature is added to Weddy (caddy-wekan-plugin) and to
+  [WeLite](https://github.com/wekan/welite)'s HTML5 view (`src/wlh5.pas`, the
+  same Weddy markup and weddy.js over WeLite's backend) in the same piece of
+  work, so WeKan's own Web UI and REST API specs pass against both: this
+  repository's `tests/wekan/wekan-specs.txt` and WeLite's
+  `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
+  its lines are in both. On 2026-11-26 the two lists shared 62 lines; Weddy
+  had 405 more, and WeLite had 3 Weddy does not yet pass - among them
+  `11-labels-duedates.e2e.js: clicking an existing start date reopens and
+  saves its editor` (a minicard's date opens the date picker, as WeKan's).
+  Work the lists toward the same set, then add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and
   cards, a card's title, description and attachments, the profile and the

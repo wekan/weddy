@@ -820,6 +820,10 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   the browser and the user's profile.mobileMode. WeKan's header collapse test
   runs on Weddy and WeLite's HTML5 view. Thanks to xet7.
 
+- [Glyphs for the header's, Filter's and Sort Cards' icons](https://github.com/wekan/caddy-wekan-plugin/commit/1f70f7ba2dc8270cf2d63ba8b801e439ac1df2ff) -
+  they had none in wekan.css and were drawn with no size, which WeKan's
+  viewport-matrix board header test found. Thanks to xet7.
+
 **FerretDB** - the database Weddy runs, as WeKan's queries and specs need it.
 
 - [The positional `$` update operator](https://github.com/wekan/FerretDB/commit/feb557e54bb0b95b5647875ac940225f77cbfc87) -

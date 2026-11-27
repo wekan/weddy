@@ -558,6 +558,15 @@ refused. `domains.json` and `cloudflare.json` no longer need writing by hand.
 the language.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9a3edc52811bce63aa574ff81b9249aca698bf27">WeKan in Weddy: translate card color and completion in History</a>. Thanks to xet7.</summary>
+
+The History table shows the card color and due completion labels and values
+in the viewer's language. Color changes remain under the Title filter and
+completion changes under Dates. Custom color values display as stored.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

@@ -266,6 +266,10 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Close guest views when a board stops being public](https://github.com/wekan/caddy-wekan-plugin/commit/9bcc4a70a445207683c6673bfee42a92e0ac7b2c).
+  An open guest view switches to Board not found and stops receiving live
+  updates when the board becomes private. Thanks to xet7.
+
 - [Open public boards and cards without signing in](https://github.com/wekan/caddy-wekan-plugin/commit/12189c8c7050e3629d7f009aa096ad63c9670d81).
   Visitors get a read-only view with live updates and the board or site date
   format. Private and instance boards still require access. The shared date

@@ -8,6 +8,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 
 ## WeKan in Go (caddy-wekan-plugin)
 
+- **Add card from multiple lines (#6827):** offer one card per title line
+  and verify the shared spec, including both composer preferences.
+
 - **Every WeKan feature in both Weddy and WeLite's HTML5 view, together**
   (asked 2026-11-26). A feature is added to Weddy (caddy-wekan-plugin) and to
   [WeLite](https://github.com/wekan/welite)'s HTML5 view (`src/wlh5.pas`, the

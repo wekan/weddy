@@ -266,6 +266,10 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Keep the Add card form open when the member chooses it](https://github.com/wekan/caddy-wekan-plugin/commit/6c3bac4e80d7db4018a75119720af521bbf5ebd9).
+  The form closes by default. With the preference on, a successful save
+  opens an empty, focused form in the same list and position. Thanks to xet7.
+
 - [Apply Show focus outline from Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/e4969e27dbbd4f1c14e86a954fef898cbea9ae5d).
   The keyboard focus ring is on by default. A member can hide it, and the
   saved choice applies immediately and after reload in Weddy and WeLite.

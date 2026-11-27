@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Keep inactive date formats visible and report session loading](https://github.com/wekan/caddy-wekan-plugin/commit/aac4c6cc818c27b80f0492478e81bd16204d2fc6).
+  Date settings show saved choices even with their overrides disabled.
+  The browser compatibility API reports when it is still loading the
+  signed-in session. Thanks to xet7.
+
 - [Show or hide the WeKan header logo in Admin Panel Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/28983100cdcc316e1dc9e47a9ce14476c1f36bb2).
   The logo switch and the date switch keep independent values. The header
   shows the saved choice without a manual reload. Thanks to xet7.

@@ -651,6 +651,10 @@ List WIP history shows the limit, whether it is enabled and whether it is soft.
 allow board admins to set the value and enabled and soft flags, recording
 the update in History.
 
+[WIP History restoration](https://github.com/wekan/caddy-wekan-plugin/commit/5219e9aa81bb2216e2dab8b577884fea9317b754)
+restores the value and both flags together with the board administrator’s
+permissions.
+
 </details>
 
 <details>

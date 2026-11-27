@@ -56,9 +56,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   organizations and teams are done; the rest of Admin Panel (its settings
   panes) is not.
 - **Turn off all webhooks, the rest**: the switch itself is in (nothing is
-  queued or sent, no webhook added or changed while it is on). Add WeKan's
-  Outgoing Webhooks management menu on boards and Global Webhooks in Admin
-  Settings, and show their entries only while webhooks are enabled.
+  queued or sent, no webhook added or changed while it is on). Board
+  Outgoing Webhooks has basic management and follows the switch. Its
+  activity and type controls, and Global Webhooks in Admin Settings with
+  the same switch behavior, remain.
 - **WeKan's 14 newest board views**: Created vs Resolved, Net Flow, Time in
   List, Average Age, Throughput Run, Due Date Performance, Release Burndown,
   Epic Progress, Workload, Distribution, Dependency Map, Activity Heatmap,

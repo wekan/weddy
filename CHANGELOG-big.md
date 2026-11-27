@@ -267,6 +267,16 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cf3af2f3722debae78cbc794cb7b517dbcbfaf34">WeKan in Weddy: manage outgoing webhooks from the board menu</a>. Thanks to xet7.</summary>
+
+Board admins can create and delete webhooks and edit their URL, title,
+enabled state and token through the existing REST routes. The menu entry and
+page are hidden when all webhooks are turned off. Stored tokens stay out of
+the form.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ff66a32849eb5987c4f5f00902d20b122037c021">WeKan in Weddy: report all webhooks in the Admin Panel</a>. Thanks to xet7.</summary>
 
 Site administrators can search and filter board and global webhooks under

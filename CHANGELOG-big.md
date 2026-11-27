@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Choose desktop drag handles from Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/65f7d411b81c8fe9055f0f1cf5d4506a9a8073a1).
+  Change Settings displays the member's choice and saves it for the checklist
+  and settings drag controls. The switch labels come from WeKan's language
+  catalogs. Thanks to xet7.
+
 - [Respect the text display policy in the open card's List dropdown](https://github.com/wekan/caddy-wekan-plugin/commit/a4b5c963e944daff993f496bb0fe2a11ddb81a78).
   The title follows the same Markdown, plain-link and plain-source modes
   as WeLite and WeKan. All three shared browser scenarios pass. Thanks to xet7.

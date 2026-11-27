@@ -25,13 +25,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   date cascade and TrayBleed's refusal. WeLite passed 101 more of Weddy's
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
   structural-selection, editor-enter-preference, export-access and the
-  History page among them). Status at the end of 2026-11-27: the last full
-  run of `tests/wekan/wekan-specs.txt` passed 879 (4 skipped); its one
-  failure, 03-cards-operations' checkbox custom field, passed 4 of 4 after
-  the editor fix (e8a6393), and a full run since has not been made. WeLite
-  then got the header's Create Board, Submit editors with Enter on the
-  page's body and the board view switcher, committed before its tests were
-  run again (WeLite's TODO.md); Weddy has all three already. Still to do in
+  History page among them). Still to do in
   both: Search back on mobile (02-cards-open-view) and Weddy's remaining
   spec lines in WeLite. Then add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are

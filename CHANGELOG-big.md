@@ -266,6 +266,12 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Keep unsaved card titles after an interrupted batch](https://github.com/wekan/caddy-wekan-plugin/commit/16b93482c36104d085a33a82e04dde40a9882f98).
+  The composer keeps only the remaining titles so a retry does not duplicate
+  cards from the same batch. A Chromium test verified the interrupted save
+  and retry. The earlier full Chromium run, started before the mobile and
+  member settings additions, passed 880 tests with 4 skipped. Thanks to xet7.
+
 - [Add one card per nonempty title line](https://github.com/wekan/caddy-wekan-plugin/commit/0f26e36bcd7245ba6a75ef544cd2fd4458abf3de).
   The separate-cards choice preserves title order at the top or bottom of
   the list. The shared #6827 browser scenario passes in Weddy and WeLite.

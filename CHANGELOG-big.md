@@ -1044,6 +1044,14 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 
 and fixes the following bugs:
 
+<details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/74fcd9c1e734dcfad49f882a71f2b4ccaa070217">WeKan in Weddy: hide Bots when all webhooks are turned off</a>. Thanks to xet7.</summary>
+
+The Rules menu hides Bots while the site-wide switch is on. A direct link to
+Bots opens the Rules list. The Go HTTP test checks both switch states.
+
+</details>
+
 - [A custom field's editor opened before the last save is drawn keeps what was done in it](https://github.com/wekan/caddy-wekan-plugin/commit/0329bb4640f72c8e6b3506c3618736860ad69038) -
   03-cards-operations' checkbox custom field test failed every time; it passes
   four runs in four, and every listed test now passes. Thanks to xet7.

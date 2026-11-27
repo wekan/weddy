@@ -58,8 +58,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Turn off all webhooks, the rest**: the switch itself is in (nothing is
   queued or sent, no webhook added or changed while it is on); left are
   WeKan's Admin Panel webhooks report (server/webhooksSwitch.js
-  webhooksReportPage) and hiding the board menu's Outgoing Webhooks, Global
-  Webhooks and Bots while it is on.
+  webhooksReportPage) and hiding Outgoing Webhooks and Global Webhooks in
+  the board menu while it is on.
 - **WeKan's 14 newest board views**: Created vs Resolved, Net Flow, Time in
   List, Average Age, Throughput Run, Due Date Performance, Release Burndown,
   Epic Progress, Workload, Distribution, Dependency Map, Activity Heatmap,

@@ -267,6 +267,15 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1b95763278efcd0a879b6e33ffe4a9700d15afa4">Open list and swimlane History in Weddy</a>. Thanks to xet7.</summary>
+
+List and swimlane menus open History for that item. Search, contributor
+filters, pagination and restoration keep the selected scope. The same
+scopes are available in [WeLite](https://github.com/wekan/welite/commit/30e63c7).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/73641eeb4e6364f9e15618f97537f704b44785ca">Share Card Settings, calendar and checklist coverage with WeLite</a>. Thanks to xet7.</summary>
 
 Both manifests run the entire Card Settings spec, including creating and

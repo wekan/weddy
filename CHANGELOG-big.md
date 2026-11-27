@@ -640,6 +640,14 @@ History filters.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a6cdfa67ca50f0de9ffa6b76a01704d9e9985a52">WeKan in Weddy: keep the member History view after restore</a>. Thanks to xet7.</summary>
+
+After restoring a row from Member Settings, History keeps the active
+search and page number.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6b86479c7533617a23b4f701eaef451b6926f341">WeKan in Weddy: summarize historical documents with saved text</a>. Thanks to xet7.</summary>
 
 History uses the first nonempty title, description, text or name from

@@ -33,3 +33,29 @@ test('every other-tool export in the Export pop-over answers its file and refuse
     });
   }
 });
+
+test('PDF reader extracts Japanese and supplementary characters from a card export', async ({ request, user, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('cards', { _id: card._id }, { $set: { title: '日本語😀' } });
+  const response = await request.get(
+    `/api/boards/${board.boardId}/lists/${card.listId}/cards/${card._id}/exportPDF`,
+    { headers: { Authorization: `Bearer ${user.token}` } },
+  );
+  expect(response.status()).toBe(200);
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const { dirname, join, sep } = require('node:path');
+  const fontDirectory = join(dirname(require.resolve('pdfjs-dist/package.json')), 'standard_fonts') + sep;
+  const loading = getDocument({
+    data: new Uint8Array(await response.body()),
+    standardFontDataUrl: fontDirectory,
+    useSystemFonts: false,
+  });
+  try {
+    const document = await loading.promise;
+    const page = await document.getPage(1);
+    const { items } = await page.getTextContent();
+    expect(items.map(item => item.str).join('')).toContain('日本語😀');
+  } finally {
+    await loading.destroy();
+  }
+});

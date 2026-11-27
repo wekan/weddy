@@ -724,6 +724,8 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 - [Supplementary Unicode in PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/056ea2630e8f877b2425626172a93a4235096b33) -
   embed GNU Unifont Upper 15.0.05 for the characters it covers. PDF text
   can use both bundled fonts on the same line, with a Unicode map for each.
+  A Chromium regression reads an exported card PDF with PDF.js and
+  verifies that Japanese text and an emoji can be extracted together.
   Thanks to xet7.
 
 - [Unicode text in chart PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/2d2ac547ba83660efbfb2e12190049fdd6d0a13c) -

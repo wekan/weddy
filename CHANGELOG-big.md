@@ -584,6 +584,9 @@ Due or End label. The Dates filter includes all four fields.
 covers separate entries for simultaneous date changes, clearing a due date
 and restoring it from board History.
 
+[Cleared dates](https://github.com/wekan/caddy-wekan-plugin/commit/ee45db8a9c7fe48ba76d5dc360ca54466b5be60c)
+retain their field label and show a dash in the value column.
+
 </details>
 
 <details>

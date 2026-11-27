@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9a3aa25756a05c15cb0ece07bae6a0444e443b17">WeKan in Weddy: filter History by change group</a>. Thanks to xet7.</summary>
+
+Board, scoped and member History pages offer a group selector, including
+archive and removal events, and retain the filter when paging.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/90b4c6ab">WeKan in Weddy: open the Time report from the board menu</a>. Thanks to xet7.</summary>
 
 The Time view shows hours by assignee and card, remaining time until due,

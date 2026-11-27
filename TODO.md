@@ -19,7 +19,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   page's format audit, chart export access and remaining History row types
   beyond card, list and swimlane colors, card dates, completion and time tracking,
   checklist visibility and item completion, list WIP limit summaries,
-  saved card move reasons, archive states, document text summaries, lifecycle group filtering,
+  saved card move reasons, archive states, document text summaries,
   and preserving the board and member history views after restore. REST date changes and clearing are covered through
   recording, display and restoration.
   Structural selection still needs the move method and UI in WeLite. Work still includes TrayBleed's refusal. Then add each new feature to

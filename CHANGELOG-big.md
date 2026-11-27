@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Resolve the displayed date format for board cards](https://github.com/wekan/caddy-wekan-plugin/commit/477bfdad0edb12769daab9089fa567d4170f8dc9).
+  The card and minicard use the member's enabled format, then the board's,
+  then the instance's, with the WeKan default as fallback. The stored
+  timestamp stays intact. Thanks to xet7.
+
 - [Keep unsaved card titles after an interrupted batch](https://github.com/wekan/caddy-wekan-plugin/commit/16b93482c36104d085a33a82e04dde40a9882f98).
   The composer keeps only the remaining titles so a retry does not duplicate
   cards from the same batch. A Chromium test verified the interrupted save

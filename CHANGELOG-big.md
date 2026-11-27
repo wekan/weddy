@@ -686,6 +686,9 @@ also show the destination list title when it belongs to the history row’s boar
 saves the optional move reason on the card and in the position history.
 The shared Chromium move-history test runs in both regular test lists.
 
+[REST moves](https://github.com/wekan/caddy-wekan-plugin/commit/0917b1cfc4db40e62405ea22656092d136470d94)
+also save the optional move reason for moves within or between boards.
+
 </details>
 
 <details>

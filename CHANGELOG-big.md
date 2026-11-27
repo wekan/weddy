@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Choose the site date format in Admin Panel Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/b3de7170269199e1c585fe1145a1575fd3d9635a).
+  Site admins can enable the instance format or return to the default.
+  Open boards pick up the saved change without a manual reload.
+  Thanks to xet7.
+
 - [Choose a board date format from Board Settings](https://github.com/wekan/caddy-wekan-plugin/commit/22af72de85d6a172d595c7e259f298f2514bbf8e).
   Board admins can keep the inherited setting or enable a board override.
   The saved format appears on the board without a manual reload.

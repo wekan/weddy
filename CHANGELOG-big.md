@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Add one card per nonempty title line](https://github.com/wekan/caddy-wekan-plugin/commit/0f26e36bcd7245ba6a75ef544cd2fd4458abf3de).
+  The separate-cards choice preserves title order at the top or bottom of
+  the list. The shared #6827 browser scenario passes in Weddy and WeLite.
+  Thanks to xet7.
+
 - [Keep the Add card form open when the member chooses it](https://github.com/wekan/caddy-wekan-plugin/commit/6c3bac4e80d7db4018a75119720af521bbf5ebd9).
   The form closes by default. With the preference on, a successful save
   opens an empty, focused form in the same list and position. Thanks to xet7.

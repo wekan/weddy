@@ -626,3 +626,4 @@ assigned-only-reads.e2e.js: an assigned-only member gets neither the file nor th
 board-view-titles.e2e.js: opened card List dropdown title honors formatted
 board-view-titles.e2e.js: opened card List dropdown title honors plain-links
 board-view-titles.e2e.js: opened card List dropdown title honors plain-source
+keep-add-card-form-open-6827.e2e.js

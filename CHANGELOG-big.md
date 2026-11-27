@@ -22,7 +22,7 @@ history** and binaries for **every platform**. It serves **many WeKan domains**,
 each with its own data, kept by the SuperAdmin in Weddy's own **Cloud Panel**,
 and is built and tested **locally** with **EVERYTHING** tests: WeKan's and
 Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
-**ListLockAttachBleed**, **GroupLinkBleed**, **UploadBleed**, **StampBleed**, **AdminFieldBleed**, **FrameBleed** and **RaceBleed** hold in Weddy too, and refused attacks show in **Problems**.
+**ListLockAttachBleed**, **GroupLinkBleed**, **UploadBleed**, **StampBleed**, **AdminFieldBleed**, **FrameBleed**, **RaceBleed** and **AssignedBleed** hold in Weddy too, and refused attacks show in **Problems**.
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 This release fixes the following CRITICAL SECURITY ISSUES:
@@ -233,6 +233,22 @@ positional `$` update operator, [now in FerretDB](https://github.com/wekan/Ferre
 
 </details>
 
+<details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bba67315ea684a7a1221906c0489ed3936963ef3">WeKan in Weddy: an assigned-only member reads only their own cards' attachments</a>. Thanks to xet7.</summary>
+
+[AssignedBleed](https://wekan.fi/hall-of-fame/assignedbleed/) read siblings,
+[GHSA-3cgr-47wm-9cc9](https://github.com/wekan/wekan/security/advisories/GHSA-3cgr-47wm-9cc9).
+The REST attachment info and download answered an assigned-only member with
+any attachment of the board - its name, size and card, and its bytes - where
+WeKan's mayReadBoardAttachment refuses another card's file. Both now refuse
+it with 403 and record it in Admin Panel -> Problems as AssignedBleed. The
+attachment list, which refused such a member outright, now lists only the
+files of the cards assigned to them, as WeKan's does. The test fails on the
+code before the fix, and a tree-wide test pins that every single-attachment
+read asks the check.
+
+</details>
+
 and adds the following new features:
 
 **Build** - from upstream Caddy and the plugins, like gitea-patches.
@@ -268,6 +284,16 @@ Gitea itself), a local build, and WeKan's Playwright suite - copied into
 - [120 more of WeKan's own tests that WeLite's HTML5 view passes](https://github.com/wekan/weddy/commit/a41c0f4a5574c947652699332d200d75ae4ada5d) -
   now run against Weddy too, in `tests/wekan/wekan-specs.txt`, so the two
   lists differ by 16 lines of WeLite's and 197 of Weddy's. Thanks to xet7.
+
+- [WeKan's tests synced from WeKan v13.35, and assigned-only-reads' list test](https://github.com/wekan/weddy/commit/5b58562c5c9d11b2b1ea1b2e404996b908756c98) -
+  875 of the 880 listed tests pass against Weddy. Thanks to xet7.
+
+- [sync-wekan-tests copies the fixtures directory a spec reads by name](https://github.com/wekan/weddy/commit/d4f0186a8f6de9ec3fb8527d25b2a6c5a2ce2bcd) -
+  import-export-format-audit's fixtures were missing after a sync. Thanks to
+  xet7.
+
+- [TestOutgoingWebhooks waits for the global webhook as it does for the board's](https://github.com/wekan/caddy-wekan-plugin/commit/2de88666bdf06b10eefcfbf9f42f6d76ceacbb50) -
+  it failed one run in four under load. Thanks to xet7.
 
 **The Cloud Panel** - in Weddy, written in Go.
 
@@ -827,6 +853,20 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 - [Glyphs for the header's, Filter's and Sort Cards' icons](https://github.com/wekan/caddy-wekan-plugin/commit/1f70f7ba2dc8270cf2d63ba8b801e439ac1df2ff) -
   they had none in wekan.css and were drawn with no size, which WeKan's
   viewport-matrix board header test found. Thanks to xet7.
+
+- [Turn off all webhooks, as WeKan's Admin Panel switch](https://github.com/wekan/caddy-wekan-plugin/commit/7e9f13b462ecde5511bf13a4dca1aeddf9aee7d9) -
+  while it is on nothing is queued or sent, a waiting job is kept for later,
+  and no webhook is added or changed through REST or Meteor, each such
+  attempt recorded in Problems; a delete still works. Thanks to xet7.
+
+- [Edit Profile saves a user's own new username when Username change is allowed](https://github.com/wekan/caddy-wekan-plugin/commit/5959420b6021ced6099eb79cde4169b94a652eca) -
+  as WeKan's setUsername: a site admin renames anybody, a user their own
+  only while Admin Panel allows it; a taken or empty name is refused. Thanks
+  to xet7.
+
+- [WeKan's 14 new board views and Card Settings rows, and their translations](https://github.com/wekan/caddy-wekan-plugin/commit/5a5f8522c1125bf31e75bba95231850b66d2ac47) -
+  in Board Settings, from WeKan's own tables; the view menu still offers only
+  the views Weddy draws. Thanks to xet7.
 
 **FerretDB** - the database Weddy runs, as WeKan's queries and specs need it.
 

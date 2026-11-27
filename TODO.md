@@ -58,6 +58,16 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   teams' feature flags and group sync, and Admin Panel / People's users,
   organizations and teams are done; the rest of Admin Panel (its settings
   panes) is not.
+- **Turn off all webhooks, the rest**: the switch itself is in (nothing is
+  queued or sent, no webhook added or changed while it is on); left are
+  WeKan's Admin Panel webhooks report (server/webhooksSwitch.js
+  webhooksReportPage) and hiding the board menu's Outgoing Webhooks, Global
+  Webhooks and Bots while it is on.
+- **WeKan's 14 newest board views**: Created vs Resolved, Net Flow, Time in
+  List, Average Age, Throughput Run, Due Date Performance, Release Burndown,
+  Epic Progress, Workload, Distribution, Dependency Map, Activity Heatmap,
+  Website and Shop have their Board Settings rows; Weddy draws none of them
+  yet, so the view menu does not offer them.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*
   settings; these three need a directory server or an identity provider to test
   against, which the development sandbox does not have - build them with WeKan's
@@ -130,6 +140,11 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
     of Scrum is in its own item above), then
     `getSamlConfigSources` 3, and 13 more once each.
   - the rest wait for a page, control or text Weddy draws differently.
+- **03-cards-operations' checkbox custom field editor**: listed, and failing
+  since before 2026-11-27 (the binary of 2026-11-26 fails it too): in the
+  field's inline editor a click checks the box for a moment, then it is
+  unchecked again - a redraw of the card from the saved value, it looks
+  like, replaces the open editor. The rest of the test passes.
 - **Firefox and WebKit**: the browser tests have run in Chromium only.
   Both browsers are installed under `.tools/ms-playwright`, but in the
   development sandbox Firefox crashes at start (SIGSEGV: its own sandbox

@@ -647,6 +647,10 @@ remain in the Checklists filter.
 
 List WIP history shows the limit, whether it is enabled and whether it is soft.
 
+[REST list WIP edits](https://github.com/wekan/caddy-wekan-plugin/commit/8d0b86209099e2ab13d9447983ad097538ac366f)
+allow board admins to set the value and enabled and soft flags, recording
+the update in History.
+
 </details>
 
 <details>

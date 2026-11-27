@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2d491b21439df5756baa3cf8ff705e9d717d28f7">WeKan in Weddy: keep the card open while its text is selected</a>. Thanks to xet7.</summary>
+
+Clicking the board canvas closes the card opened by the current route
+when no text inside it is selected. Weddy and WeLite share a browser test.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5f36e0f1dbad8b68f6364f583a3dbdcd88be29e4">WeKan in Weddy: drag an item between checklists on the same card</a>. Thanks to xet7.</summary>
 
 An item can be dropped between existing rows or into an empty checklist.

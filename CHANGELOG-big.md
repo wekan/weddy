@@ -708,6 +708,10 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   Multilingual Plane. A Unicode map preserves searchable and copyable text.
   WinAnsi-only PDFs retain their existing encoding and layout. Thanks to xet7.
 
+- [Keep supplementary Unicode characters whole at PDF wrap boundaries](https://github.com/wekan/caddy-wekan-plugin/commit/ddcea9c0fb26564fec6f0c8e26a9ef8c5508d969) -
+  wrap plain and formatted text and column values without splitting a
+  UTF-16 pair. Thanks to xet7.
+
 - [Supplementary Unicode in PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/056ea2630e8f877b2425626172a93a4235096b33) -
   embed GNU Unifont Upper 15.0.05 for the characters it covers. PDF text
   can use both bundled fonts on the same line, with a Unicode map for each.

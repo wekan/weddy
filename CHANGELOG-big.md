@@ -665,6 +665,9 @@ preserves other fields stored alongside the limit and its two flags.
 compare the three WIP settings in the update filter, preserving newer
 changes to those settings and leaving unrelated metadata alone.
 
+[First-time WIP changes](https://github.com/wekan/caddy-wekan-plugin/commit/5d4d25733dcaa04e57d0f21220c5786f32d2cbad)
+can be undone and redone even when the previous WIP snapshot is absent.
+
 </details>
 
 <details>

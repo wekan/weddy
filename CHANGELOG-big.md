@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Complete @mentions in card comments](https://github.com/wekan/caddy-wekan-plugin/commit/e81c15e082747859ba83f8f88704c4a4d1860d18).
+  Match active board members by username or full name regardless of case.
+  Clicking a suggestion or pressing Enter or Tab inserts it in the comment.
+  Both WeKan mention scenarios pass in Weddy and WeLite. Thanks to xet7.
+
 - [Mobile swimlanes open one list at a time](https://github.com/wekan/caddy-wekan-plugin/commit/5a59a1b385cbffee8b3d26f69e78beef5b5384a0).
   The other swimlanes keep their compact list rows visible, and Back returns
   the open list to its compact row. WeKan's mobile swimlane spec passes in

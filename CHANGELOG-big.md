@@ -577,8 +577,8 @@ also include older rows that identify the container as the changed entity.
 The restore form uses the same scope.
 
 [REST list and swimlane renames](https://github.com/wekan/caddy-wekan-plugin/commit/4b902e7666affcbfbac26af9f1a8958146db8f98)
-record title changes. An integration test checks that an earlier title
-can be restored from the list’s own History.
+record title changes. [The integration test](https://github.com/wekan/caddy-wekan-plugin/commit/df53eca21d2c7ed31bcf681f2548087e50341a33)
+checks restoration from both the list’s and the swimlane’s own History.
 
 </details>
 

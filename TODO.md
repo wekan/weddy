@@ -17,7 +17,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. Remaining shared coverage includes Scrum, the import
   page's format audit, chart export access and remaining History row types
-  beyond card, list and swimlane colors and card dates and completion.
+  beyond card, list and swimlane colors, card dates, completion and time tracking.
   Structural selection still needs the move method and UI in WeLite. Work still includes TrayBleed's refusal. Then add each new feature to
   both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are

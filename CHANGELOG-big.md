@@ -708,6 +708,10 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   Multilingual Plane. A Unicode map preserves searchable and copyable text.
   WinAnsi-only PDFs retain their existing encoding and layout. Thanks to xet7.
 
+- [Unicode text in chart PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/2d2ac547ba83660efbfb2e12190049fdd6d0a13c) -
+  use the bundled GNU Unifont and a Unicode map when chart titles or rows
+  contain text outside WinAnsi. Thanks to xet7.
+
 - [Board and card exports as Excel and PDF](https://github.com/wekan/caddy-wekan-plugin/commit/846d7a185d208cbe7f4c20852640dca5a7d9f926), and [the board report charts as Excel and PDF](https://github.com/wekan/caddy-wekan-plugin/commit/a2ca99e5de303b8f67b1704d9d26d047a0a2d801) - Burndown, Burnup, Control Chart, Lead and Cycle Time, Throughput, Gantt, Pulse and the Dashboard, by WeKan's rule for an assigned-only member; every test of WeKan's export-access spec and its board PDF export run against Weddy (<a href="https://github.com/wekan/weddy/commit/e413852f3ab11ab40e12a228ef56798044b5df71">wekan-specs.txt</a>), 272 tests in all. Thanks to xet7.
 - [The import page for CSV/TSV and Excel, with WeKan's column mapping step](https://github.com/wekan/caddy-wekan-plugin/commit/7b904518defa567f04cfb333118420a16965f40f) - columns guessed from the names in every language, checked again by the server, never a stranger's name looked up; [every import follows Admin Panel's import switch](https://github.com/wekan/caddy-wekan-plugin/commit/4171b1e652fe65593df2526d4e00acf75c6760a2), the calendar import too; WeKan's #395 test runs against Weddy (<a href="https://github.com/wekan/weddy/commit/afd89b82675a968623a6af54609f253ac954e887">wekan-specs.txt</a>), 273 tests in all. Thanks to xet7.
 - [The notifications drawer groups one card's or one board's entries](https://github.com/wekan/caddy-wekan-plugin/commit/a5f697023962c5d95887b86564e4ef1ef3103903), by the member's, the board's or Admin Panel's tray grouping, as WeKan's \#5171. Thanks to xet7.

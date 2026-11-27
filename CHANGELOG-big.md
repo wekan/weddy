@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/58ee95595a0072c975c36b829b6b8c04b4eda4b0">WeKan in Weddy: retain History filters after Restore</a>. Thanks to xet7.</summary>
+
+Restoring a change returns to the same board or member History view with
+its applicable search, group and page. Board History keeps its scope and
+contributor filter too.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9a3aa25756a05c15cb0ece07bae6a0444e443b17">WeKan in Weddy: filter History by change group</a>. Thanks to xet7.</summary>
 
 Board, scoped and member History pages offer a group selector, including

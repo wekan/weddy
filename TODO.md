@@ -25,8 +25,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
   structural-selection, editor-enter-preference, export-access and the
   History page among them). Weddy's remaining spec lines still need to pass
-  in WeLite. Board Search in Weddy still needs server-side matches and
-  navigation through results. Then add each new feature to both.
+  in WeLite. Board Search in Weddy still needs server-side matches. Then
+  add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and
   cards, a card's title, description and attachments, the profile and the

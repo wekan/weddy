@@ -267,6 +267,16 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6d931a68e802accfcf7b44cb60a7aaef9b4db2ee">WeKan in Weddy: step through board search results</a>. Thanks to xet7.</summary>
+
+Press Enter or Shift+Enter, or use the Next and Previous buttons, to step
+through matching cards on the board. The board scrolls to and highlights
+the selected card. The sidebar shows its position and clears the selection
+when closed. Weddy and WeLite both list WeKan's board search tests.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cf3af2f3722debae78cbc794cb7b517dbcbfaf34">WeKan in Weddy: manage outgoing webhooks from the board menu</a>. Thanks to xet7.</summary>
 
 Board admins can create and delete webhooks and edit their URL, title,

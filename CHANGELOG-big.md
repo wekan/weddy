@@ -298,6 +298,17 @@ mobile/desktop toggle and the shared list header row.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/379769a1781a9fc6c50f0ce6b8f3f41be5082eca">Share board and card export coverage with WeLite</a>. Thanks to xet7.</summary>
+
+Weddy and WeLite both run the complete board Excel, card Excel field
+selection, and CSV/TSV column selection specs. Both also pass the selected
+access checks for private JSON, ZIP, CSV, calendar and Excel downloads,
+including the unassigned card Excel check. The 17 shared Chromium cases
+passed on both applications.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78da169c5e42dc8490ac6f639a1d2f68639cfdf">Play a sound on checklist completion from Change Settings</a>. Thanks to xet7.</summary>
 
 Members can opt in to the checklist chime. The English and Persian

@@ -103,8 +103,7 @@ keyboard-nonlatin-once.e2e.js: a shortcut runs once for the d key on a Latin, a 
 minicard-rule-button-6836.e2e.js: negative: with Show on Minicard off (the default) the minicard has no rule button
 oidc-redirect-guard.e2e.js: OIDC automatic attempt stays latched across browser callback reloads
 position-history-bleed.e2e.js: a forged history entry cannot pull another board's card in
-public-csv-export-fields.e2e.js: public exports retain all columns when fields are absent, empty or unrecognized
-public-csv-export-fields.e2e.js: selecting columns still denies private-board exports to unrelated users
+public-csv-export-fields.e2e.js
 rest-checklist-not-found.e2e.js: missing and existing checklist IDs preserve board access and authentication errors
 rest-integration-update.e2e.js: integration PUT preserves authentication and board-admin requirements
 rest-list-archive.e2e.js: a list is archived and restored by REST, and not by someone without access
@@ -339,12 +338,9 @@ import-export-format-audit.e2e.js: every external export menu link returns text 
 import-export-format-audit.e2e.js: Excel: a WeKan export workbook in Finnish with a sheet per board imports as several boards
 import-export-format-audit.e2e.js: CSV: a mapping whose columns are not in the file is refused without creating a board
 import-export-format-audit.e2e.js: Kanri: an all-data export imports every board, one board per project; other documents are refused
-public-csv-export-fields.e2e.js: the public-board export menu applies its column checkboxes to CSV and TSV
 import-export-format-audit.e2e.js: Vikunja: the export menu link returns a Vikunja export zip and refuses an unrelated user
-board-excel-export.e2e.js: a missing board Excel export returns 404 with or without a token
-board-excel-export.e2e.js: the board menu exports Excel and a deleted board link returns 404
-board-excel-export.e2e.js: public board Excel exports still produce both workbook layouts
-board-excel-export.e2e.js: private board Excel exports still refuse an unrelated member
+board-excel-export.e2e.js
+card-excel-field-selection.e2e.js
 security-cross-board-export.e2e.js: "Disable all export" refuses every export route, the streaming CSV/TSV first among them
 security-cross-board-export.e2e.js: "Anonymize export users" leaves no real name in the streaming CSV/TSV or the external formats
 external-export-extras.e2e.js: Kanboard and Asana exports carry comments and checklists, and the selection removes them

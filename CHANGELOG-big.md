@@ -708,6 +708,11 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   Multilingual Plane. A Unicode map preserves searchable and copyable text.
   WinAnsi-only PDFs retain their existing encoding and layout. Thanks to xet7.
 
+- [Supplementary Unicode in PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/056ea2630e8f877b2425626172a93a4235096b33) -
+  embed GNU Unifont Upper 15.0.05 for the characters it covers. PDF text
+  can use both bundled fonts on the same line, with a Unicode map for each.
+  Thanks to xet7.
+
 - [Unicode text in chart PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/2d2ac547ba83660efbfb2e12190049fdd6d0a13c) -
   use the bundled GNU Unifont and a Unicode map when chart titles or rows
   contain text outside WinAnsi. Thanks to xet7.

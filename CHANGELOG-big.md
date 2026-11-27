@@ -1073,6 +1073,15 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 and fixes the following bugs:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ab66a1024ccf97b3b7aa5984e1828399609bc249">WeKan in Weddy: Back from mobile Search returns directly to the board</a>. Thanks to xet7.</summary>
+
+Open Search from the board header to find and open cards by their rendered
+titles. Back closes Search and returns focus to the board header. WeKan's
+mobile Search regression test is now listed for both Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/74fcd9c1e734dcfad49f882a71f2b4ccaa070217">WeKan in Weddy: hide Bots when all webhooks are turned off</a>. Thanks to xet7.</summary>
 
 The Rules menu hides Bots while the site-wide switch is on. A direct link to

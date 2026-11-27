@@ -588,6 +588,9 @@ be restored from list History.
 follow WeKan: an empty or null color leaves the stored color alone, and a
 request without an edit returns 404.
 
+[REST list updates](https://github.com/wekan/caddy-wekan-plugin/commit/9dd0808ae3b9431bf026501fea2e903251e7f73d)
+also accept the starred flag, including false to remove a star.
+
 </details>
 
 <details>

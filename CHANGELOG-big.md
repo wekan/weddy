@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6fc83ea25f26729168ce421b9fc1872726a00198">WeKan in Weddy: show the move destination and reason in History</a>. Thanks to xet7.</summary>
+
+Move summaries show the destination list name on the same board, or the
+recorded list ID when the name is unavailable, alongside the move reason.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e6392135844babad5494997177788bab683a9ad4">WeKan in Weddy: retain document text in History summaries</a>. Thanks to xet7.</summary>
 
 History shows the saved comment text, document title or attachment filename

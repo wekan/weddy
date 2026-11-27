@@ -842,7 +842,9 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   the list and swimlane WeKan's landing rules choose, never on a board the
   maker may not write. Thanks to xet7.
 - [A subtask ticked done from its parent, and the done/total count](https://github.com/wekan/caddy-wekan-plugin/commit/e80829d054dbfb14e1085e1502a82ea81bcc1262) -
-  wekan/wekan#4693, by whoever may edit that subtask. Thanks to xet7.
+  wekan/wekan#4693, by whoever may edit that subtask. All 20 localized
+  completion and permission checks now run against both Weddy and WeLite.
+  Thanks to xet7.
 
 - [An upload goes to GridFS when Admin Panel's default storage is GridFS](https://github.com/wekan/caddy-wekan-plugin/commit/49dc8474c8a3e629f8adf192d4a8afbc6688020b) -
   as WeKan's, with WeKan's metadata, read back from there. Thanks to xet7.

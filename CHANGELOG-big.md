@@ -580,6 +580,10 @@ color names. Both kinds of changes remain in the Title filter.
 History identifies card date changes with the translated Received, Start,
 Due or End label. The Dates filter includes all four fields.
 
+[The REST integration test](https://github.com/wekan/caddy-wekan-plugin/commit/de87b17f6b868e6db6ce8086ae06038627bd6c28)
+covers separate entries for simultaneous date changes, clearing a due date
+and restoring it from board History.
+
 </details>
 
 <details>

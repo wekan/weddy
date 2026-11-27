@@ -19,7 +19,14 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   had 405 more, and WeLite 3 Weddy did not pass. Later that day Weddy passed
   WeLite's three (the minicard's date opens the date picker), WeLite 137 of
   Weddy's, and both got Sort Cards and the header's icon collapse and
-  mobile/desktop toggle. Still to do in both: WeKan's mobile layout itself
+  mobile/desktop toggle. On 2026-11-27 Weddy passed 120 more of WeLite's
+  lines (16 left: Change Settings' layout, the language popup's flags, the
+  global-to-member date cascade, the opened card's List dropdown title,
+  two comment-mention textareas, a checkbox custom field's removal,
+  TrayBleed's refusal and mobile swimlanes), and WeLite 101 more of Weddy's
+  and restore-wip-limit (197 left: Scrum, the import page's format audit,
+  structural-selection, editor-enter-preference, export-access and the
+  History page among them). Still to do in both: WeKan's mobile layout itself
   (body.mobile-mode: lists as mini-lists, one opened at a time, as WeKan's
   13-swimlanes and 02-cards-open-view mobile specs test it), and Weddy's
   remaining lines in WeLite. Then add each new feature to both.

@@ -494,3 +494,123 @@ password-length-report.e2e.js
 password-change-other-sessions.e2e.js
 password-submit-event.e2e.js
 rtl-list-resize.e2e.js
+02-cards-open-view.e2e.js: Cards – open & view modes › #6639: a markdown link in a minicard title opens instead of editing
+03-cards-operations.e2e.js: Cards – operations › #1942: a private-source linked card opens and closes from its snapshot
+03-cards-operations.e2e.js: Cards – operations › #6612 attachment viewer uses most of a desktop viewport
+03-cards-operations.e2e.js: Cards – operations › archiving a card removes it from board view
+03-cards-operations.e2e.js: Cards – operations › multi-selection archives every selected card
+03-cards-operations.e2e.js: Cards – operations › archived card can be unarchived from the archives sidebar
+03-cards-operations.e2e.js: Cards – operations › moving a card to another list shows it only in the target list
+03-cards-operations.e2e.js: Cards – operations › move does not create duplicate cards
+03-cards-operations.e2e.js: Cards – operations › copying a card adds it to the target list without removing the original
+03-cards-operations.e2e.js: Cards – operations › changing list via card detail list-selector moves the card
+03-cards-operations.e2e.js: Cards – operations › cards can be sorted by newest/earliest without error
+03-cards-operations.e2e.js: Cards – operations › copying a card to an empty board shows an error or empty list selector without crashing
+03-cards-operations.e2e.js: Cards – operations › custom fields panel opens from card details
+03-cards-operations.e2e.js: Cards – operations › currency custom fields save and offer an X beside Save
+03-cards-operations.e2e.js: Cards – operations › a date custom field tooltip names the field, not "Starts on"
+03-cards-operations.e2e.js: Cards – operations › custom field layout toggle switches and persists its layout
+03-cards-operations.e2e.js: Cards – operations › add-to-top places the card first in the list
+03-cards-operations.e2e.js: Cards – operations › add-to-bottom places the card last in the list
+07-attachments-links.e2e.js: Attachments & links › card description can contain a link that renders as a clickable anchor
+08-notifications-activity.e2e.js: Notifications & activity log › #6658: assigning a muted board member creates no notification
+08-notifications-activity.e2e.js: Notifications & activity log › activity log shows board-level activities
+08-notifications-activity.e2e.js: Notifications & activity log › working (time) log fields are accessible on a card
+08-notifications-activity.e2e.js: Notifications & activity log › @mention in a comment is stored in the activity DB
+08-notifications-activity.e2e.js: Notifications & activity log › #1658 opening a card Activities section shows its persisted history
+08-notifications-activity.e2e.js: Notifications & activity log › #6658 explicit list watching receives comments on a muted board
+08-notifications-activity.e2e.js: Notifications & activity log › adding a comment appears in the card activity log
+08-notifications-activity.e2e.js: Notifications & activity log › activity log entries include a non-empty timestamp
+08-notifications-activity.e2e.js: Notifications & activity log › notification indicator appears after a watching member is mentioned
+08-notifications-activity.e2e.js: textarea editing preserves Markdown and emoji without executing pasted HTML
+10-stability.e2e.js: Stability & connectivity › comment is not lost when the page is refreshed immediately after saving
+10-stability.e2e.js: Stability & connectivity › #6654: a private-board session survives a full page refresh
+10-stability.e2e.js: Stability & connectivity › login link is visible on 5 consecutive fresh page loads
+10-stability.e2e.js: Stability & connectivity › automated 90-day archive rule: cards modified > 90 days ago are archived by cron
+10-stability.e2e.js: Stability & connectivity › multiple simultaneous board views by different users stay independent
+10-stability.e2e.js: Stability & connectivity › page does not emit JS errors on initial board load
+14-voting-watchers.e2e.js
+15-board-actions.e2e.js: Board-level actions › filter sidebar opens when filter button is clicked
+15-board-actions.e2e.js: Board-level actions › sort cards popup opens without JS errors
+15-board-actions.e2e.js: Board-level actions › header collapse sits beside Home and keeps Home and title visible
+17-rest-api.e2e.js: REST API: data + permissions › #1437 logout revokes the presented REST token
+17-rest-api.e2e.js: REST API: data + permissions › user deletion confirms removal and reports a repeat as 404
+17-rest-api.e2e.js: REST API: data + permissions › #4743/#5813 bulk create assigns unique card numbers, bulk delete removes them
+17-rest-api.e2e.js: REST API: data + permissions › #4743 bulk create rejects an oversized array (>500)
+17-rest-api.e2e.js: REST API: data + permissions › #5819 bulk labels merge (add keeps existing, remove drops, dedupe)
+17-rest-api.e2e.js: REST API: data + permissions › #5819 bulk labels rejects a label not on the board
+17-rest-api.e2e.js: REST API: data + permissions › #5819 label creation is BoardAdmin-gated (non-admin member denied)
+17-rest-api.e2e.js: REST API: data + permissions › #5998 add board member with named role=admin sets isAdmin
+17-rest-api.e2e.js: REST API: data + permissions › #5998 add board member rejects an invalid role
+17-rest-api.e2e.js: REST API: data + permissions › #5998 adding a board member requires board admin (non-admin member denied)
+17-rest-api.e2e.js: REST API: data + permissions › #5998 add card member: board member allowed, non-member rejected
+17-rest-api.e2e.js: REST API: data + permissions › #5846 set then clear a card due date
+17-rest-api.e2e.js: REST API: data + permissions › #3697 clearing members via REST stores an array, never null
+17-rest-api.e2e.js: REST API: data + permissions › #2875 create a card with no / empty members stores [] not null
+17-rest-api.e2e.js: REST API: data + permissions › #5650 board created via REST without owner is owned by the caller
+17-rest-api.e2e.js: REST API: data + permissions › copying a card cross-board re-homes its subtasks onto the destination board
+17-rest-api.e2e.js: REST API: data + permissions › #5166 copied comments get the destination boardId and keep their author
+17-rest-api.e2e.js: REST API: data + permissions › #5688 copying a card copies its checklist and all items
+17-rest-api.e2e.js: REST API: data + permissions › #3252 deleting a card removes its children and adds one delete activity
+17-rest-api.e2e.js: REST API: data + permissions › #5592/#5627 copying a board copies its webhooks and rules
+17-rest-api.e2e.js: REST API: data + permissions › #1894 a disabled user cannot be added to a board
+17-rest-api.e2e.js: REST API: data + permissions › #5897 create a linked card referencing an existing card
+17-rest-api.e2e.js: REST API: data + permissions › copy a card to position 0 of another list
+17-rest-api.e2e.js: REST API: data + permissions › #3062 get and update board card settings
+17-rest-api.e2e.js: REST API: data + permissions › #4815 GET /api/user/cards returns the user's cards, with a due filter
+17-rest-api.e2e.js: REST API: data + permissions › unauthenticated request cannot read user cards
+18-rtl-layout.e2e.js: LTR (English) layout › board view: direction, visible cards, first list on leading side
+18-rtl-layout.e2e.js: LTR (English) layout › card details panel: direction and visible title
+18-rtl-layout.e2e.js: RTL (Arabic) layout › board view: direction, visible cards, first list on leading side
+18-rtl-layout.e2e.js: RTL (Arabic) layout › card details panel: direction and visible title
+18-rtl-layout.e2e.js: RTL (Urdu) layout › board view: direction, visible cards, first list on leading side
+18-rtl-layout.e2e.js: RTL (Urdu) layout › card details panel: direction and visible title
+19-accessibility.e2e.js: Accessibility › the html element declares its language and text direction
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › rules: create, list, get, edit and delete
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › whole-board import recreates the board together with its rules
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › rules: unauthenticated request is rejected
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › export with attachments=false returns the board without attachment file data
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › card PUT sets stickers, locations and the complete checkbox
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › swimlanes: create, get, edit, delete
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › lists: create, get, edit, delete
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › checklists and items: create, get, delete
+23-rest-api-more.e2e.js: REST API: rules + card sub-resources + core CRUD › comments: create and list
+24-feature-issues.e2e.js: Feature issues › #4266 deleting a board removes its rules, triggers and actions
+36-fixed-bug-regressions.e2e.js: Fixed-bug regressions › #5892 a collapsed list with a custom width still shrinks to the rail
+36-fixed-bug-regressions.e2e.js: Fixed-bug regressions › #6420 voting buttons render without a currentUser ReferenceError
+38-fixed-list-width.e2e.js: Fixed (same) width for all lists (#5729) › anonymous/public-board: fixed width lives in localStorage and does not leak across boards
+38-fixed-list-width.e2e.js: Fixed (same) width for all lists (#5729) › logged-in: enabling fixed width makes all lists share one width; resize updates all
+38-fixed-list-width.e2e.js: Fixed (same) width for all lists (#5729) › logged-in NEGATIVE: width < 200 rejected; OFF means per-list widths are independent
+41-admin-newest-features.e2e.js: Admin – newest features › NEGATIVE: board Table view column headers are not clickable-sortable
+42-board-comments-attachments.e2e.js: Board publication – comments/attachments (#6480) › a card comment (carrying boardId) is published and shown when the card is opened
+42-board-comments-attachments.e2e.js: Board publication – comments/attachments (#6480) › NEGATIVE: a comment on a different board is not published into this board
+76-list-collapse-refresh.e2e.js
+assist-due-from-title.e2e.js: Due date from the title › Board Settings / Card turns it off for the add-card form (negative)
+due-date-keyboard-shortcut.e2e.js: #6750 due date keyboard shortcut › negative: Space on a focused button activates the button, not the Space shortcut (#6755)
+due-date-keyboard-shortcut.e2e.js: #6750 due date keyboard shortcut › negative: d over a minicard does nothing when shortcuts are disabled (#6755)
+issue-6793-comments-follow-card-move.e2e.js: Comments follow a card moved to another board (#6793) › NEGATIVE: a refused REST move moves neither the card nor its comment
+minicard-comment-beside-assignees.e2e.js
+minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › negative: nothing picked and nothing typed draws no line
+minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › Show on Minicard off hides a picked member
+viewport-matrix.e2e.js: phone-portrait › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: phone-landscape › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: iphone-duo-inner-portrait › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: iphone-duo-inner-landscape › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: iphone-duo-cover-portrait › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: iphone-duo-cover-landscape › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: tablet-portrait › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: tablet-landscape › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: laptop-landscape › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: laptop-portrait › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: touchscreen55-landscape › board header: icons and texts on screen, no sideways page scroll
+viewport-matrix.e2e.js: touchscreen55-portrait › board header: icons and texts on screen, no sideways page scroll
+50-language-popup.e2e.js: audited pull keeps target-language board controls (ve-PP)
+50-language-popup.e2e.js: audited pull keeps target-language board controls (zgh)
+10-stability.e2e.js: Stability & connectivity › offline warning element exists in the DOM (for surfacing disconnection)
+20-rules.e2e.js
+44-rules.e2e.js
+haitian-rule-semantics.e2e.js
+corsican-rule-controls.e2e.js: co workflow builder distinguishes triggers from actions
+corsican-rule-controls.e2e.js: la workflow builder distinguishes triggers from actions
+corsican-rule-controls.e2e.js: co date triggers include both initial setting and later changes
+corsican-rule-controls.e2e.js: gd date triggers include both initial setting and later changes

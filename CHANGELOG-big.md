@@ -708,6 +708,11 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   Multilingual Plane. A Unicode map preserves searchable and copyable text.
   WinAnsi-only PDFs retain their existing encoding and layout. Thanks to xet7.
 
+- [Subset both Unifont fonts in PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/0ebf36690a86187e52bba7cdbb90429a1d21fa53) -
+  keep the outline data for the used characters and their composite
+  components. Japanese text and an emoji together produce a PDF under
+  500 KB in the regression test. Thanks to xet7.
+
 - [Keep supplementary Unicode characters whole at PDF wrap boundaries](https://github.com/wekan/caddy-wekan-plugin/commit/ddcea9c0fb26564fec6f0c8e26a9ef8c5508d969) -
   wrap plain and formatted text and column values without splitting a
   UTF-16 pair. Thanks to xet7.

@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Open public boards and cards without signing in](https://github.com/wekan/caddy-wekan-plugin/commit/12189c8c7050e3629d7f009aa096ad63c9670d81).
+  Visitors get a read-only view with live updates and the board or site date
+  format. Private and instance boards still require access. The shared date
+  cascade browser scenario passes. Thanks to xet7.
+
 - [Keep inactive date formats visible and report session loading](https://github.com/wekan/caddy-wekan-plugin/commit/aac4c6cc818c27b80f0492478e81bd16204d2fc6).
   Date settings show saved choices even with their overrides disabled.
   The browser compatibility API reports when it is still loading the

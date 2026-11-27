@@ -661,6 +661,10 @@ covers the saved limit value and both hard and soft configurations.
 [WIP History replay](https://github.com/wekan/caddy-wekan-plugin/commit/3c5cd6deffa7705ba51ac2faf8113a5dbb0d60a0)
 preserves other fields stored alongside the limit and its two flags.
 
+[WIP undo and redo](https://github.com/wekan/caddy-wekan-plugin/commit/4204665d6a7cd00aabb4a7f054e341b5d8310bfb)
+compare the three WIP settings in the update filter, preserving newer
+changes to those settings and leaving unrelated metadata alone.
+
 </details>
 
 <details>

@@ -682,6 +682,9 @@ shows the destination list ID.
 [Move summaries](https://github.com/wekan/caddy-wekan-plugin/commit/ba063b5ac70e7e26c4ec819382488e76d9a23a1e)
 also show the destination list title when it belongs to the history row’s board.
 
+[The Move Card dialog](https://github.com/wekan/caddy-wekan-plugin/commit/5bb8762c2baa455a40a4b356a6a24957c8fff7d3)
+saves the optional move reason on the card and in the position history.
+
 </details>
 
 <details>

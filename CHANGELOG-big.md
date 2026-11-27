@@ -607,6 +607,14 @@ List WIP history shows the limit, whether it is enabled and whether it is soft.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b0424264ddae46d96f4a9075dfe5d0a5a1dd53c4">WeKan in Weddy: show saved card move reasons in History</a>. Thanks to xet7.</summary>
+
+Card position rows show the saved reason. A move without a saved reason
+shows the destination list ID.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

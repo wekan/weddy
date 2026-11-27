@@ -32,6 +32,7 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 
 An item can be dropped between existing rows or into an empty checklist.
 The server verifies both checklists belong to the card and saves the order.
+The same Chromium drag test runs for Weddy and WeLite.
 
 </details>
 

@@ -591,6 +591,15 @@ No in the viewer's language. Both fields remain under the Dates filter.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6e6747099b7bfe19ae58f15012e8414c94d57836">WeKan in Weddy: label checklist settings in History</a>. Thanks to xet7.</summary>
+
+History labels both checklist visibility options and checklist item
+completion, with Yes or No values in the viewer's language. These rows
+remain in the Checklists filter.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

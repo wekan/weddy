@@ -662,6 +662,9 @@ History filters.
 After restoring a row from Member Settings, History keeps the active
 search and page number.
 
+[Member History restoration](https://github.com/wekan/caddy-wekan-plugin/commit/a12913390b23a36f12b8f08d748e0cc27c50fc11)
+uses the same author scope as the member’s History view.
+
 </details>
 
 <details>

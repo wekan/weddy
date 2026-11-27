@@ -27,7 +27,14 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   TrayBleed's refusal and mobile swimlanes), and WeLite 101 more of Weddy's
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
   structural-selection, editor-enter-preference, export-access and the
-  History page among them). Still to do in both: WeKan's mobile layout itself
+  History page among them). Status at the end of 2026-11-27: the last full
+  run of `tests/wekan/wekan-specs.txt` passed 879 (4 skipped); its one
+  failure, 03-cards-operations' checkbox custom field, passed 4 of 4 after
+  the editor fix (e8a6393), and a full run since has not been made. WeLite
+  then got the header's Create Board, Submit editors with Enter on the
+  page's body and the board view switcher, committed before its tests were
+  run again (WeLite's TODO.md); Weddy has all three already. Still to do in
+  both: WeKan's mobile layout itself
   (body.mobile-mode: lists as mini-lists, one opened at a time, as WeKan's
   13-swimlanes and 02-cards-open-view mobile specs test it), and Weddy's
   remaining lines in WeLite. Then add each new feature to both.

@@ -575,6 +575,14 @@ color names. Both kinds of changes remain in the Title filter.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b47e2b4d64acc2f52d63438d8dfd5ee9b0b9843c">WeKan in Weddy: distinguish card date fields in History</a>. Thanks to xet7.</summary>
+
+History identifies card date changes with the translated Received, Start,
+Due or End label. The Dates filter includes all four fields.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

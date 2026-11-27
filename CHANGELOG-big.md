@@ -591,6 +591,9 @@ and restoring it from board History.
 [Cleared dates](https://github.com/wekan/caddy-wekan-plugin/commit/ee45db8a9c7fe48ba76d5dc360ca54466b5be60c)
 retain their field label and show a dash in the value column.
 
+[Integer-backed snapshots](https://github.com/wekan/caddy-wekan-plugin/commit/eb574fb8eefaa4e0a0b088eec28ff0b3ae5492db)
+display dates and time values the same way as snapshots stored as doubles.
+
 </details>
 
 <details>

@@ -684,6 +684,7 @@ also show the destination list title when it belongs to the history row’s boar
 
 [The Move Card dialog](https://github.com/wekan/caddy-wekan-plugin/commit/5bb8762c2baa455a40a4b356a6a24957c8fff7d3)
 saves the optional move reason on the card and in the position history.
+The shared Chromium move-history test runs in both regular test lists.
 
 </details>
 

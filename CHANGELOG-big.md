@@ -658,6 +658,9 @@ permissions.
 [The board controls integration test](https://github.com/wekan/caddy-wekan-plugin/commit/bd4e71dc9e9015448b68b0465b4fa833e0fecc42)
 covers the saved limit value and both hard and soft configurations.
 
+[WIP History replay](https://github.com/wekan/caddy-wekan-plugin/commit/3c5cd6deffa7705ba51ac2faf8113a5dbb0d60a0)
+preserves other fields stored alongside the limit and its two flags.
+
 </details>
 
 <details>

@@ -665,6 +665,9 @@ search and page number.
 [Member History restoration](https://github.com/wekan/caddy-wekan-plugin/commit/a12913390b23a36f12b8f08d748e0cc27c50fc11)
 uses the same author scope as the member’s History view.
 
+[Member History links and forms](https://github.com/wekan/caddy-wekan-plugin/commit/b5b2e79b78f42547e9de3d7d3c1e8dfa34166447)
+carry search and pagination parameters without board filters.
+
 </details>
 
 <details>

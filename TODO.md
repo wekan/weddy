@@ -86,10 +86,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   importing, and Wrike, Teamwork.com, monday.com, Businessmap and Microsoft
   Planner workbooks, Notion and Plane exports too; their sprints and
   releases, Jira (its own creator, with Scrum, and its attachment test of
-  WeKan's) and the API sources, WeKan's Unicode PDF (GNU
-  Unifont's two OpenType fonts subset into the file, as buildUnicodePdf.js
-  does with PDFKit; the PDF is WeKan's base-font one, in the card layout and
-  with its scope, byte for byte) is not (the swimlane, list, card and
+  WeKan's) and the API sources. Unicode PDF still needs font subsetting,
+  supplementary-plane glyphs, styled Unicode runs and chart exports (the swimlane, list, card and
   checklist menus' Export and Import are in, and the list menu's only for
   those who may change the board, as Weddy's list menu is); what an import left out is reported, on its page and in Admin
   Panel -> Recovery); and inbound e-mail.

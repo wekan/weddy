@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c41b3339e78801eceac34021650dfab3fbf311c5">WeKan in Weddy: scope REST archive transitions to the current item</a>. Thanks to xet7.</summary>
+
+REST card and list archive writes verify the item’s board and current
+state at the write. Restoring a list clears its archive timestamp. Tests
+verify one lifecycle entry for each list state transition.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6fc83ea25f26729168ce421b9fc1872726a00198">WeKan in Weddy: show the move destination and reason in History</a>. Thanks to xet7.</summary>
 
 Move summaries show the destination list name on the same board, or the

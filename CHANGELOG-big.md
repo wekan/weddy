@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2c4d59ed76dcf1de416ccc4c4a2c30d355488aa1">WeKan in Weddy: retain deleted card titles in Time exports</a>. Thanks to xet7.</summary>
+
+Time exports use the board's retained lifecycle snapshots for deleted cards'
+titles. Entries keep the author's correction, including negative adjustments.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/103c2d32b7d44e55b0bcee0d1e4217e9b14e07a0">WeKan in Weddy: keep REST card removals in History</a>. Thanks to xet7.</summary>
 
 REST card deletion records the card title, list and swimlane in a lifecycle

@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Apply optional bracket labels from new card titles](https://github.com/wekan/caddy-wekan-plugin/commit/17514062c056ca5d385ac17483a953571134a987).
+  Member Settings can interpret a leading bracketed name as a board
+  label. Existing names match case-insensitively and a board admin can
+  create a missing label. The feature is off by default. Thanks to xet7.
+
 - [Close guest views when a board stops being public](https://github.com/wekan/caddy-wekan-plugin/commit/9bcc4a70a445207683c6673bfee42a92e0ac7b2c).
   An open guest view switches to Board not found and stops receiving live
   updates when the board becomes private. Thanks to xet7.

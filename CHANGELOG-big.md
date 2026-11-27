@@ -594,6 +594,10 @@ retain their field label and show a dash in the value column.
 [Integer-backed snapshots](https://github.com/wekan/caddy-wekan-plugin/commit/eb574fb8eefaa4e0a0b088eec28ff0b3ae5492db)
 display dates and time values the same way as snapshots stored as doubles.
 
+[Date snapshot validation](https://github.com/wekan/caddy-wekan-plugin/commit/30c90c25c9c9b042a50d3f7e0c2243899afc30bf)
+uses the same timestamp decoder for display and restoration, preserving
+whole milliseconds and rejecting malformed values.
+
 </details>
 
 <details>

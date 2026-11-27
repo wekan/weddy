@@ -615,6 +615,14 @@ shows the destination list ID.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5f7a880152406f3f5b50fd805fc683e962affe2f">WeKan in Weddy: translate archive state in History</a>. Thanks to xet7.</summary>
+
+Archive changes show the Archived label with a Yes or No value in the
+viewer's language.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

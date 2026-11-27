@@ -272,6 +272,10 @@ and adds the following new features:
 List and swimlane menus open History for that item. Search, contributor
 filters, pagination and restoration keep the selected scope. The same
 scopes are available in [WeLite](https://github.com/wekan/welite/commit/30e63c7).
+The [History pop-over](https://github.com/wekan/caddy-wekan-plugin/commit/6e3f3a9d83ccac8748f3abae24cfe422042c6e8a)
+supports search and restore from the board, card, list and swimlane menus
+without leaving the board. Chromium verified opening the two scoped menus,
+searching a list, restoring a title and refreshing the card on close.
 
 </details>
 

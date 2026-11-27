@@ -23,7 +23,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   2026-11-27. On 2026-11-27 Weddy passed 120 more of WeLite's
   lines. Work still includes Change Settings' layout and TrayBleed's refusal. WeLite passed 101 more of Weddy's
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
-  structural-selection, editor-enter-preference, export-access and the
+  structural-selection, export-access and the
   History page among them). Weddy's remaining spec lines still need to pass
   in WeLite. Then add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are

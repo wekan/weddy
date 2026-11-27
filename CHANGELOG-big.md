@@ -934,7 +934,8 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 - [Board views: WeKan's Calendar view, on FullCalendar](https://github.com/wekan/caddy-wekan-plugin/commit/9379797acd4fd4727792a5a7d571b3843540e0ef) -
   the cards the board shows on the calendar WeKan ships, a card made by
   selecting a day; with it the last editor of Submit on Enter, the calendar's,
-  and all of WeKan's editor-enter-preference spec on Weddy. Thanks to xet7.
+  and all 26 editor-enter-preference checks now pass in Chromium against
+  both Weddy and WeLite. Thanks to xet7.
 
 - [Passwords as WeKan's: setPassword, the required change's dialog, a page signed out when its session ends elsewhere](https://github.com/wekan/caddy-wekan-plugin/commit/79f8a7dcf49fb1aeeab0640b4431b54deacac644) -
   WeKan's four password specs run on Weddy: sign-up with and without an

@@ -632,6 +632,14 @@ an HTTP test with both lifecycle and description history.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/085ea5e87c0214335d0e34f3d9694c05a23bc5c4">WeKan in Weddy: keep the current board History page after restore</a>. Thanks to xet7.</summary>
+
+The restore form retains the current page number along with the active
+History filters.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6b86479c7533617a23b4f701eaef451b6926f341">WeKan in Weddy: summarize historical documents with saved text</a>. Thanks to xet7.</summary>
 
 History uses the first nonempty title, description, text or name from

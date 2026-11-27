@@ -1061,6 +1061,8 @@ and fixes the following bugs:
 
 The Rules menu hides Bots while the site-wide switch is on. A direct link to
 Bots opens the Rules list. The Go HTTP test checks both switch states.
+[Board and Admin notification settings also hide webhook delivery controls](https://github.com/wekan/caddy-wekan-plugin/commit/d5c23a0508922ee723df980f4df30a4e6bf15226),
+including individual board webhook forms. Email and tray settings stay available.
 
 </details>
 

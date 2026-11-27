@@ -266,6 +266,10 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Respect the text display policy in the open card's List dropdown](https://github.com/wekan/caddy-wekan-plugin/commit/a4b5c963e944daff993f496bb0fe2a11ddb81a78).
+  The title follows the same Markdown, plain-link and plain-source modes
+  as WeLite and WeKan. All three shared browser scenarios pass. Thanks to xet7.
+
 - [Show the language and region flags in Change Language](https://github.com/wekan/caddy-wekan-plugin/commit/33a9ead32e3ea866feed476fd209d0cedbcf4567).
   The popup uses WeKan's 245 languages, including Telugu, in both reading
   directions. A saved profile language takes precedence over the browser

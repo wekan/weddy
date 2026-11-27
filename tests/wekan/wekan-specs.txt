@@ -623,3 +623,6 @@ assigned-only-reads.e2e.js: an assigned-only member gets neither the file nor th
 50-language-popup.e2e.js: language popup places flags by language and region (ltr)
 50-language-popup.e2e.js: language popup places flags by language and region (rtl)
 50-language-popup.e2e.js: missing profile language follows browser preferences; saved choice wins
+board-view-titles.e2e.js: opened card List dropdown title honors formatted
+board-view-titles.e2e.js: opened card List dropdown title honors plain-links
+board-view-titles.e2e.js: opened card List dropdown title honors plain-source

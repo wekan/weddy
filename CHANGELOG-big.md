@@ -623,6 +623,15 @@ viewer's language.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d4709819f91661a713a8cde4cc92cd2acdaa1d92">WeKan in Weddy: honor the lifecycle History filter</a>. Thanks to xet7.</summary>
+
+History links with a group query filter the rows by that group even when
+the group has no separate table label. The lifecycle filter is covered by
+an HTTP test with both lifecycle and description history.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6b86479c7533617a23b4f701eaef451b6926f341">WeKan in Weddy: summarize historical documents with saved text</a>. Thanks to xet7.</summary>
 
 History uses the first nonempty title, description, text or name from

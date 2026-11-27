@@ -580,6 +580,10 @@ The restore form uses the same scope.
 record title changes. [The integration test](https://github.com/wekan/caddy-wekan-plugin/commit/df53eca21d2c7ed31bcf681f2548087e50341a33)
 checks restoration from both the list’s and the swimlane’s own History.
 
+[REST list color changes](https://github.com/wekan/caddy-wekan-plugin/commit/f9cd07162dff688f1fd437602bcbb4c409032560)
+accept named palette colors and six-digit hex codes. The earlier color can
+be restored from list History.
+
 </details>
 
 <details>

@@ -276,6 +276,8 @@ The [History pop-over](https://github.com/wekan/caddy-wekan-plugin/commit/6e3f3a
 supports search and restore from the board, card, list and swimlane menus
 without leaving the board. Chromium verified opening the two scoped menus,
 searching a list, restoring a title and refreshing the card on close.
+The [post-restore refresh fix](https://github.com/wekan/caddy-wekan-plugin/commit/f1373d098ef64658e766c0e5cbad4684f5cefcfd)
+keeps the next History pop-over open even when it opens before the board redraw.
 
 </details>
 

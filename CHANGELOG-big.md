@@ -934,6 +934,9 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 
 - [Folding swimlanes, minicards and their checklists, each the user's own](https://github.com/wekan/caddy-wekan-plugin/commit/be30f2e69f4a8cc3262d8b925553230965188269) -
   as WeKan's, so a mixed selection drags into and out of folded parts too.
+  All 18 [structural-selection tests](https://github.com/wekan/weddy/commit/b7c45cb9c360d1776091017b4214744dfc94978c)
+  pass in Chromium, including mixed moves across boards and dragging with
+  collapsed source or destination elements. The test manifest runs the full spec.
   Thanks to xet7.
 
 - [Board Settings / Card: WeKan's Card Settings, both sides, its Scrum rows included](https://github.com/wekan/caddy-wekan-plugin/commit/351893b7393c07b41b28f5f58107ca5b49e4d58e) -

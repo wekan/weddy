@@ -425,13 +425,7 @@ rules-history.e2e.js: REST editing isolates shared rule components and supports 
 rules-history.e2e.js: method button trigger changes synchronize menu metadata and History
 rules-history.e2e.js: REST button trigger changes synchronize menu metadata and History
 # moveBoardObjects; the multi-selection UI's tests wait for that UI.
-structural-selection.e2e.js: mixed checklist and loose item create one card; selected descendants move once
-structural-selection.e2e.js: reject invalid destination before writes
-structural-selection.e2e.js: reject invalid selection before writes
-structural-selection.e2e.js: reject invalid moving-target before writes
-structural-selection.e2e.js: mixed list, card and checklist move across boards at the selected position
-structural-selection.e2e.js: moving a swimlane preserves nested lists and cards and leaves a source lane
-structural-selection.e2e.js: read-only members cannot use mixed moves or see selection checkboxes
+structural-selection.e2e.js
 scrum-read-access.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility
@@ -470,17 +464,6 @@ admin-only-custom-fields.e2e.js: ordinary member copying retains public values a
 checklist-same-board-canary-6813.e2e.js
 admin-only-custom-fields.e2e.js: blocked field attacks appear as a Problems summary without secret values
 subtask-landing-list.e2e.js
-structural-selection.e2e.js: mixed checklist drag across swimlanes (handles false)
-structural-selection.e2e.js: mixed checklist drag across swimlanes (handles true)
-structural-selection.e2e.js: mixed selection popup selects another board and exact card position
-structural-selection.e2e.js: drag a collapsed selected list together with an independent checklist item
-structural-selection.e2e.js: mixed drag resolves the correct collapsed list destination
-structural-selection.e2e.js: mixed drag resolves the correct collapsed shared-list destination
-structural-selection.e2e.js: mixed drag resolves the correct collapsed card destination
-structural-selection.e2e.js: mixed drag resolves the correct collapsed checklist destination
-structural-selection.e2e.js: mixed drag resolves the correct collapsed swimlane destination
-structural-selection.e2e.js: drag a collapsed selected swimlane together with an independent checklist item
-structural-selection.e2e.js: drag a collapsed selected card together with an independent checklist item
 
 editor-enter-preference.e2e.js
 44-calendar-date-display.e2e.js

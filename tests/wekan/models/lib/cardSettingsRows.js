@@ -38,6 +38,12 @@ const CARD_SETTINGS_ROWS = [
   { key: 'collapse', icons: ['fa-caret-down'], label: ['collapse'],
     card: { toggle: 'js-board-card-flag', field: 'allowsCardCollapse', flag: true, default: true, after: 'dueComplete' },
     minicard: { toggle: 'js-field-minicard-collapse', field: 'allowsMinicardCollapse', after: 'dueComplete' } },
+  // #6943: the minicard's card actions menu (the ☰ at its top corner), named
+  // as the menu is (cardDetailsActionsPopup-title). Off, the minicard's
+  // content takes its place; the same actions stay in the opened card's menu.
+  // The opened card has its own menu, always there, so there is no card side.
+  { key: 'minicardMenu', icons: ['fa-bars'], label: ['cardDetailsActionsPopup-title'],
+    minicard: { toggle: 'js-board-card-flag', field: 'allowsMinicardMenu', flag: true, default: true, after: 'collapse' } },
   { key: 'labelsAboveTitle', icons: ['fa-arrow-up'], label: ['labels', 'title'], labelSeparator: ' ↑ ',
     card: { toggle: 'js-board-card-flag', field: 'labelsAboveTitleOnCard', flag: true, default: false, after: 'labels' },
     minicard: { toggle: 'js-field-labels-above-title', field: 'labelsAboveTitleOnMinicard', after: 'labels' } },
@@ -216,7 +222,7 @@ const CARD_SETTINGS_ROWS = [
     card: { toggle: 'js-board-card-flag', field: 'allowsUnreadCommentsOnCard', flag: true, default: false, after: 'comments' },
     minicard: { toggle: 'js-board-card-flag', field: 'allowsUnreadCommentsOnMinicard', flag: true, default: true, after: 'commentCount' } },
 
-  // The helpers that need no AI (docs/Features/General/Assistants/Assistants.md).
+  // The helpers that need no AI (docs/Features/Assistants/README.md).
   // For these a side is where the helper works rather than something drawn:
   // the add-card form is the minicard's, the opened card is the card's.
   { key: 'dueFromTitle', icons: ['fa-calendar-plus-o'], label: ['due-from-title'],
@@ -251,6 +257,20 @@ const CARD_SETTINGS_ROWS = [
     card: { toggle: 'js-board-card-flag', field: 'allowsWhiteboardOnCard', flag: true, default: true, after: 'attachments' } },
   { key: 'actionItems', icons: ['fa-tasks'], label: ['action-items'],
     card: { toggle: 'js-board-card-flag', field: 'allowsActionItemsOnCard', flag: true, default: true, after: 'comments' } },
+  // The Kanban and Scrum flow fields (models/lib/cardFlow.js), in Card after
+  // the dependencies: off on both sides until a board turns them on.
+  { key: 'blocked', icons: ['fa-ban'], label: ['card-blocked'],
+    card: { toggle: 'js-board-card-flag', field: 'allowsBlockedOnCard', flag: true, default: false, after: 'dependencies' },
+    minicard: { toggle: 'js-board-card-flag', field: 'allowsBlockedOnMinicard', flag: true, default: false, after: 'dependencies' } },
+  { key: 'classOfService', icons: ['fa-road'], label: ['class-of-service'],
+    card: { toggle: 'js-board-card-flag', field: 'allowsClassOfServiceOnCard', flag: true, default: false, after: 'blocked' },
+    minicard: { toggle: 'js-board-card-flag', field: 'allowsClassOfServiceOnMinicard', flag: true, default: false, after: 'blocked' } },
+  { key: 'moscow', icons: ['fa-sort-amount-desc'], label: ['moscow-priority'],
+    card: { toggle: 'js-board-card-flag', field: 'allowsMoscowOnCard', flag: true, default: false, after: 'classOfService' },
+    minicard: { toggle: 'js-board-card-flag', field: 'allowsMoscowOnMinicard', flag: true, default: false, after: 'classOfService' } },
+  { key: 'wsjf', icons: ['fa-balance-scale'], label: ['wsjf-score'],
+    card: { toggle: 'js-board-card-flag', field: 'allowsWsjfOnCard', flag: true, default: false, after: 'moscow' },
+    minicard: { toggle: 'js-board-card-flag', field: 'allowsWsjfOnMinicard', flag: true, default: false, after: 'moscow' } },
 
   // The Scrum fields, one row each, "Scrum settings: Sprint" and so on: shown
   // where the board's order puts them, like any other row. `scrum` names the

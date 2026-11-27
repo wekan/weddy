@@ -10,6 +10,9 @@
 // What a disabled feature means:
 //   * it is HIDDEN from the interface - its menu entries are not drawn, not
 //     greyed out - and a user who had it open is moved to what remains;
+//   * its server paths REFUSE it too (models/lib/featureServerGates.js): the
+//     methods and publications of the feature answer 'feature-disabled' or
+//     nothing, so hiding is never the only thing that stops it;
 //   * its data is untouched: enabling it again shows everything as it was;
 //   * it never changes permissions: availability is not access, so enabling
 //     a feature grants nobody a board, a card or an edit right.
@@ -46,20 +49,40 @@ const FEATURES = [
       'board-view-cycle-time', 'board-view-flow-efficiency', 'board-view-lead-time',
       'board-view-throughput-histogram', 'board-view-wip-run', 'board-view-pulse', 'board-view-aging-wip',
       'board-view-blocker-analysis', 'board-view-monte-carlo', 'board-view-process-behavior',
-      'board-view-size-cycle-time'] },
+      'board-view-size-cycle-time',
+      // The reports of 2026-11-20 (models/lib/boardReports.js).
+      'board-view-created-resolved',
+      'board-view-net-flow',
+      'board-view-time-in-list',
+      'board-view-average-age',
+      'board-view-throughput-run',
+      'board-view-due-date-performance',
+      'board-view-release-burndown',
+      'board-view-epic-progress',
+      'board-view-workload',
+      'board-view-distribution',
+      'board-view-dependency-map',
+      'board-view-activity-heatmap',
+    ] },
   { key: 'views-map', labelKey: 'feature-views-map', descKey: 'feature-views-map-desc',
     views: ['board-view-map'] },
   { key: 'views-email', labelKey: 'feature-views-email', descKey: 'feature-views-email-desc',
     views: ['board-view-email'] },
   { key: 'views-chat', labelKey: 'feature-views-chat', descKey: 'feature-views-chat-desc',
     views: ['board-view-chat'] },
+  // The board as a website (models/lib/websiteView.js).
+  { key: 'views-website', labelKey: 'feature-views-website', descKey: 'feature-views-website-desc',
+    views: ['board-view-website'] },
+  // The products on the cards as a web shop, and its orders (models/lib/shop.js).
+  { key: 'views-shop', labelKey: 'feature-views-shop', descKey: 'feature-views-shop-desc',
+    views: ['board-view-shop'] },
   { key: 'views-version-control', labelKey: 'feature-views-version-control', descKey: 'feature-views-version-control-desc',
     views: ['board-view-version-control'] },
   // #211
   { key: 'views-column-sets', labelKey: 'feature-views-column-sets', descKey: 'feature-views-column-sets-desc',
     views: ['board-view-column-sets'] },
   // The board and search helpers that need no AI
-  // (docs/Features/General/Assistants/Assistants.md): no board view of their
+  // (docs/Features/Assistants/README.md): no board view of their
   // own, so `views` is empty and allowFeature() / featureOnFor() decide.
   { key: 'rule-suggestions', labelKey: 'feature-rule-suggestions', descKey: 'feature-rule-suggestions-desc',
     views: [] },
@@ -68,6 +91,30 @@ const FEATURES = [
   { key: 'since-last-visit', labelKey: 'feature-since-last-visit', descKey: 'feature-since-last-visit-desc',
     views: [] },
   { key: 'search-phrases', labelKey: 'feature-search-phrases', descKey: 'feature-search-phrases-desc',
+    views: [] },
+  // The Kanban flow policies of the lists (models/lib/boardFlowPolicies.js):
+  // each also turned on per board in Board Settings / List.
+  { key: 'list-policies', labelKey: 'feature-list-policies', descKey: 'feature-list-policies-desc',
+    views: [] },
+  { key: 'commitment-point', labelKey: 'feature-commitment-point', descKey: 'feature-commitment-point-desc',
+    views: [] },
+  { key: 'person-wip-limit', labelKey: 'feature-person-wip-limit', descKey: 'feature-person-wip-limit-desc',
+    views: [] },
+  { key: 'split-lists', labelKey: 'feature-split-lists', descKey: 'feature-split-lists-desc',
+    views: [] },
+  // The Scrum meeting helpers (models/lib/scrumMeetings.js): each also turned
+  // off per board in its Scrum settings.
+  { key: 'standup-timer', labelKey: 'feature-standup-timer', descKey: 'feature-standup-timer-desc',
+    views: [] },
+  { key: 'retrospective-board', labelKey: 'feature-retrospective-board', descKey: 'feature-retrospective-board-desc',
+    views: [] },
+  // Workload and capacity (docs/Features/Workload/README.md): the user menu's
+  // page, and every workload* method behind it (server/workload.js).
+  { key: 'workload', labelKey: 'workload-title', descKey: 'feature-workload-desc',
+    views: [] },
+  // Budget and billing (docs/Features/Billing/README.md): the user menu's
+  // page, and every billing* method behind it (server/billing.js).
+  { key: 'billing', labelKey: 'billing-title', descKey: 'feature-billing-desc',
     views: [] },
 ];
 
@@ -112,7 +159,11 @@ function canPreviewFeatures(setting, user) {
   return user.isAdmin === true && !!(setting && setting.featurePreviewAdmins === true);
 }
 
+// #6837: and not hidden by the user's feature profile (models/lib/
+// featureProfiles.js). A profile is assigned on purpose, so it applies to a
+// pilot user too; a user with no profile is never affected.
 function isFeatureAvailable(setting, user, key) {
+  if (require('./featureProfiles').hiddenByProfile(setting, user, key)) return false;
   return isFeatureEnabled(setting, key) || canPreviewFeatures(setting, user);
 }
 

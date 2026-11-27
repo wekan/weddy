@@ -736,7 +736,11 @@ test('Taiga: a project dump imports with its stories, tasks, epics, issues, comm
     expect(issue.labelIds.map(id => board.labels.find(l => l._id === id).name).sort())
       .toEqual(['priority:High', 'severity:Critical', 'type:Bug']);
     const fields = db.find('customFields', { boardIds: boardId }).map(field => field.name);
-    for (const name of ['Audience', 'Words', 'Story points', 'Task status', 'Blocked']) expect(fields).toContain(name);
+    for (const name of ['Audience', 'Words', 'Story points', 'Task status']) expect(fields).toContain(name);
+    // Blocked is the card's Blocked flow field since ab884547f4, with Taiga's
+    // note as its reason - not a custom field of its own any more.
+    expect(story.flow).toEqual({ blocked: true, blockedReason: 'Waiting for the brand guide' });
+    expect(fields).not.toContain('Blocked');
     const sprints = db.find('scrumSprints', { boardId });
     expect(sprints.map(sprint => [sprint.name, sprint.state])).toEqual([['Sprint 1', 'planned']]);
     expect(story.scrum.sprintId).toBe(sprints[0]._id);
@@ -1798,7 +1802,7 @@ test('Excel: a WeKan export workbook in Finnish with a sheet per board imports a
 test('Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests', async ({ page, adminUser, request }) => {
   const { loginWithToken } = require('../helpers/auth');
   await loginWithToken(page, adminUser.id, adminUser.token);
-  await navigateInApp(page, '/admin/problems/security');
+  await navigateInApp(page, '/admin/settings/security');
   const selector = page.locator('.js-toggle-disable-all-import');
   const settings = db.findOne('settings', {});
   const original = !!settings.disableAllImport;

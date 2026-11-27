@@ -614,3 +614,4 @@ corsican-rule-controls.e2e.js: co workflow builder distinguishes triggers from a
 corsican-rule-controls.e2e.js: la workflow builder distinguishes triggers from actions
 corsican-rule-controls.e2e.js: co date triggers include both initial setting and later changes
 corsican-rule-controls.e2e.js: gd date triggers include both initial setting and later changes
+assigned-only-reads.e2e.js: an assigned-only member reads only their own cards' attachments over REST

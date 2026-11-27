@@ -273,6 +273,9 @@ Board admins can create and delete webhooks and edit their URL, title,
 enabled state and token through the existing REST routes. The menu entry and
 page are hidden when all webhooks are turned off. Stored tokens stay out of
 the form.
+The [webhook type and activity picker](https://github.com/wekan/caddy-wekan-plugin/commit/cbde091d68b230ca0add84961cb11f5932d31bee)
+supports outgoing and bidirectional webhooks and uses WeKan's notification
+activity groups.
 
 </details>
 

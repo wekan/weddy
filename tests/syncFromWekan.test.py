@@ -38,6 +38,24 @@ check("require('path').join(__dirname, a) and path.resolve too",
       and joined("path.resolve(__dirname, 'a', 'b')") == ["a/b"])
 check("negative: a join not from __dirname is not taken", joined("path.join(process.cwd(), 'a')") == [])
 
+# A directory a spec names - its fixtures, read by a name made at run time - is
+# copied whole: import-export-format-audit's kanboard.json and the rest were
+# missing, and its tests failed with ENOENT. Negative: a file is not a directory.
+import tempfile
+with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+    os.makedirs(os.path.join(tmp, "tests", "fixtures", "formats", "node_modules"))
+    os.makedirs(os.path.join(tmp, "tests", "playwright", "specs"))
+    for name in ("a.json", "b.json", os.path.join("node_modules", "x.js")):
+        open(os.path.join(tmp, "tests", "fixtures", "formats", name), "w").close()
+    spec_dir = os.path.join(tmp, "tests", "playwright", "specs")
+    found = [os.path.relpath(p, tmp) for p in sync.directory_files(spec_dir, "../../fixtures/formats", tmp)]
+    check("a named directory is every file in it, without node_modules",
+          found == [os.path.join("tests", "fixtures", "formats", "a.json"), os.path.join("tests", "fixtures", "formats", "b.json")])
+    check("negative: a file or nothing is no directory",
+          sync.directory_files(spec_dir, "../../fixtures/formats/a.json", tmp) == [] and sync.directory_files(spec_dir, "nowhere", tmp) == [])
+    check("negative: a directory outside tests/fixtures - WeKan's whole tree - is not copied",
+          sync.directory_files(spec_dir, "../../..", tmp) == [] and sync.directory_files(spec_dir, "..", tmp) == [])
+
 # Code scanning #1: a repeated group of quoted parts backtracked exponentially on an
 # unclosed call. The pattern is linear now: this returns at once.
 start = time.time()

@@ -35,6 +35,22 @@ def resolve(base, spec):
     return None
 
 
+def directory_files(base, spec, wekan):
+    """A spec that names a directory of WeKan's tests/fixtures - a test's
+    fixtures, read by name with fs.readFileSync(path.join(fixtures,
+    `${name}.json`)) - is every file in it, which no require names one by one.
+    Only there: a join of __dirname and '..' names WeKan's whole tree."""
+    p = os.path.normpath(os.path.join(base, spec))
+    fixtures = os.path.join(os.path.abspath(wekan), 'tests', 'fixtures')
+    if not os.path.isdir(p) or os.path.commonpath([p, fixtures]) != fixtures:
+        return []
+    out = []
+    for root, dirs, files in os.walk(p):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        out.extend(os.path.join(root, f) for f in files)
+    return sorted(out)
+
+
 def main():
     wekan = os.path.abspath(sys.argv[1])
     here = os.path.dirname(os.path.abspath(__file__))
@@ -75,6 +91,7 @@ def main():
             target = resolve(os.path.dirname(path), spec)
             if target and target not in seen:
                 todo.append(target)
+            todo.extend(t for t in directory_files(os.path.dirname(path), spec, wekan) if t not in seen)
     with open(os.path.join(dest, 'SOURCE.md'), 'w') as fh:
         commit = os.popen(f'git -C "{wekan}" rev-parse HEAD 2>/dev/null').read().strip() or 'unknown'
         fh.write('# tests/wekan - WeKan\'s tests, copied\n\n'

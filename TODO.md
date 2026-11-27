@@ -66,7 +66,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   LDAP_*, CAS_* and SAML_* settings and a test server of each.
 - **The rest of WeKan's REST API**: WeKan's own REST tests of specs 17, 23,
   28 and 40 now run against Weddy. REST spent-time and overtime edits
-  record restorable History rows. The API covers the board, card and chart exports as
+  record restorable History rows, as do list and swimlane renames. The API covers the board, card and chart exports as
   Excel and PDF, every chart included; these routes of WeKan's are still
   missing: the other tools' formats (Trello, Todoist and the rest - Markdown, OPML,
   todo.txt, Taskwarrior, Zenkit, Nullboard, Obsidian Kanban, Org mode,

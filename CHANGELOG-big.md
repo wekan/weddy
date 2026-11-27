@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Choose a board date format from Board Settings](https://github.com/wekan/caddy-wekan-plugin/commit/22af72de85d6a172d595c7e259f298f2514bbf8e).
+  Board admins can keep the inherited setting or enable a board override.
+  The saved format appears on the board without a manual reload.
+  Thanks to xet7.
+
 - [Redraw open boards when the site date format changes](https://github.com/wekan/caddy-wekan-plugin/commit/0868d0c1c8e08341df2f1509cf14f2595a503b0c).
   Open board sessions receive an update when the site setting is enabled,
   changed or disabled. Thanks to xet7.

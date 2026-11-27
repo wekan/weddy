@@ -21,8 +21,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Weddy's, and both got Sort Cards and the header's icon collapse and
   mobile/desktop toggle. Both got One shared list header row (#6902) on
   2026-11-27. On 2026-11-27 Weddy passed 120 more of WeLite's
-  lines. Work still includes Change Settings' layout, the Admin Panel and
-  board date controls and TrayBleed's refusal. WeLite passed 101 more of Weddy's
+  lines. Work still includes Change Settings' layout, the Admin Panel's
+  date controls, the board Date menu's week-of-year toggle, inherited date
+  status in Member Settings and TrayBleed's refusal. WeLite passed 101 more of Weddy's
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
   structural-selection, editor-enter-preference, export-access and the
   History page among them). Still to do in

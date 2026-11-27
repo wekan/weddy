@@ -267,6 +267,15 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a12590f1697633c63160b3cbc5d3b52c4596ae1e">WeKan in Weddy: find cards by readable custom fields</a>. Thanks to xet7.</summary>
+
+Board Search matches readable text and string-template fields, and exact
+number or currency values with a decimal point or comma. Admin-only fields
+contribute results only for board admins.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fc6023f1ecd9f5f16e5b36c6411732aeb9aa2d43">WeKan in Weddy: search stored cards on the board</a>. Thanks to xet7.</summary>
 
 Board Search matches card titles, descriptions, comments and checklist text.

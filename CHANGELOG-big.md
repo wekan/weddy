@@ -265,6 +265,10 @@ Gitea itself), a local build, and WeKan's Playwright suite - copied into
 
 </details>
 
+- [120 more of WeKan's own tests that WeLite's HTML5 view passes](https://github.com/wekan/weddy/commit/a41c0f4a5574c947652699332d200d75ae4ada5d) -
+  now run against Weddy too, in `tests/wekan/wekan-specs.txt`, so the two
+  lists differ by 16 lines of WeLite's and 197 of Weddy's. Thanks to xet7.
+
 **The Cloud Panel** - in Weddy, written in Go.
 
 <details>

@@ -266,6 +266,15 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+<details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ff66a32849eb5987c4f5f00902d20b122037c021">WeKan in Weddy: report all webhooks in the Admin Panel</a>. Thanks to xet7.</summary>
+
+Site administrators can search and filter board and global webhooks under
+Problems. The report pages the results, indicates when the site switch is
+off, and masks URL credentials while showing whether a token is set.
+
+</details>
+
 - [Apply optional bracket labels from new card titles](https://github.com/wekan/caddy-wekan-plugin/commit/17514062c056ca5d385ac17483a953571134a987).
   Member Settings can interpret a leading bracketed name as a board
   label. Existing names match case-insensitively and a board admin can

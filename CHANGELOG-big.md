@@ -266,6 +266,10 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Show ISO week numbers on card dates](https://github.com/wekan/caddy-wekan-plugin/commit/0645337b1ec00f0ebdd4b5b83cfc357e924aeb4f).
+  The switch below the board's date format saves a personal preference.
+  It updates the week badges on cards and minicards. Thanks to xet7.
+
 - [See inherited date formats in Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/751c3c6f6c1a23c916fd70e409e58081d93f729d).
   The Date popup shows the site and current board settings and labels the
   member override as enabled or disabled. Opening the popup after a live

@@ -591,6 +591,14 @@ No in the viewer's language. Both fields remain under the Dates filter.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/efb4fa503911a09ae0de2da777190bb7cf219ee7">WeKan in Weddy: record REST time corrections in History</a>. Thanks to xet7.</summary>
+
+The card update API validates spent time and the overtime flag and records
+their changes in the Dates group with the caller as the author.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6e6747099b7bfe19ae58f15012e8414c94d57836">WeKan in Weddy: label checklist settings in History</a>. Thanks to xet7.</summary>
 
 History labels both checklist visibility options and checklist item

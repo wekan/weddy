@@ -15,17 +15,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   work, so WeKan's own Web UI and REST API specs pass against both: this
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
-  its lines are in both. On 2026-11-26 the two lists shared 62 lines; Weddy
-  had 405 more, and WeLite 3 Weddy did not pass. Later that day Weddy passed
-  WeLite's three (the minicard's date opens the date picker), WeLite 137 of
-  Weddy's, and both got Sort Cards and the header's icon collapse and
-  mobile/desktop toggle. Both got One shared list header row (#6902) on
-  2026-11-27. On 2026-11-27 Weddy passed 120 more of WeLite's
-  lines. Work still includes TrayBleed's refusal. WeLite passed 101 more of Weddy's
-  and restore-wip-limit (197 left: Scrum, the import page's format audit,
-  structural-selection, export-access and the
-  History page among them). Weddy's remaining spec lines still need to pass
-  in WeLite. Then add each new feature to both.
+  its lines are in both. Remaining shared coverage includes Scrum, the import
+  page's format audit, structural selection, export access and the History
+  page. Work still includes TrayBleed's refusal. Then add each new feature to
+  both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and
   cards, a card's title, description and attachments, the profile and the
@@ -113,8 +106,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 ## Tests
 
 - **More of WeKan's own specs against Weddy**: `tests/wekan/wekan-specs.txt`
-  names 596 tests so far; add each of WeKan's specs, or one test of it, when Weddy
-  has its part. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
+  lists complete specs or selected tests. Add each WeKan spec or test when
+  Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
   The run of every candidate spec on 2026-11-11 passed 134 and failed 659, in
   these areas (a test can be in two): card details 90, translations and help
   texts of the Latin, Sesotho, Corsican, Haitian and Malagasy pages 84, the

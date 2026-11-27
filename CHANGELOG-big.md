@@ -267,6 +267,22 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/73641eeb4e6364f9e15618f97537f704b44785ca">Share Card Settings, calendar and checklist coverage with WeLite</a>. Thanks to xet7.</summary>
+
+Both manifests run the entire Card Settings spec, including creating and
+ordering custom fields and adding fields to existing cards. They also share
+the complete calendar display, Today marker, date format and Change Settings
+specs after [WeLite applied saved calendar preferences on page load](https://github.com/wekan/welite/commit/7f243d9ee08d63cff4704e5cb4e727664e4b3232).
+Both list the checklist deadline test, the two
+[checklist ordering tests](https://github.com/wekan/welite/commit/981d5a1bd00cd6db5d687f8118273628d06085f7)
+and three [activity display tests](https://github.com/wekan/welite/commit/54b2bcfced73c804ba7d72a2e9be0bad7c587253).
+
+The shared test lists also cover Sort Cards, the collapsible header, the
+mobile/desktop toggle and the shared list header row.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78da169c5e42dc8490ac6f639a1d2f68639cfdf">Play a sound on checklist completion from Change Settings</a>. Thanks to xet7.</summary>
 
 Members can opt in to the checklist chime. The English and Persian

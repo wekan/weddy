@@ -272,6 +272,9 @@ and adds the following new features:
 Site administrators can search and filter board and global webhooks under
 Problems. The report pages the results, indicates when the site switch is
 off, and masks URL credentials while showing whether a token is set.
+The [webhooksReportPage method](https://github.com/wekan/caddy-wekan-plugin/commit/909d99806e4a615ade4687374fe19dad797d1d9a)
+uses the same report data for site administrators and supports search, filters
+and pagination.
 
 </details>
 

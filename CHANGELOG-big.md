@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cc1a9dceb29f881532833a84c6d0f6a9376f5f52">WeKan in Weddy: replay archive states with their timestamps</a>. Thanks to xet7.</summary>
+
+Undo, Redo and Restore of card, list and swimlane archive entries update
+the archive timestamp with the state. Undo and Redo check the expected
+state before replaying the change.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/58ee95595a0072c975c36b829b6b8c04b4eda4b0">WeKan in Weddy: retain History filters after Restore</a>. Thanks to xet7.</summary>
 
 Restoring a change returns to the same board or member History view with

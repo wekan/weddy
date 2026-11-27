@@ -32,7 +32,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   card details (members, labels, subtasks - listed, added and ticked done - checklists - added, renamed,
   deleted and exported, items added, edited, checked and deleted; moved and
   copied; items given an assignee, a due date and a new
-  order; not yet dragged between checklists -
+  order and dragging between checklists on the same card -
   comments, attachments, custom fields - done), the board header and its menus, the board views, Admin Panel,
   Member Settings, search, templates, rules, import and export. The card
   description is edited in place, and a list ends with WeKan's "+ Add card".

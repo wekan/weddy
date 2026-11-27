@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5f36e0f1dbad8b68f6364f583a3dbdcd88be29e4">WeKan in Weddy: drag an item between checklists on the same card</a>. Thanks to xet7.</summary>
+
+An item can be dropped between existing rows or into an empty checklist.
+The server verifies both checklists belong to the card and saves the order.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/05d4906350727503c2f8c8b5d15fcf5e88117ef6">WeKan in Weddy: replay template-list archive batches together</a>. Thanks to xet7.</summary>
 
 Undo and Redo replay new template-list archive batches with the original

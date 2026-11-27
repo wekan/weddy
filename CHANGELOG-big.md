@@ -276,6 +276,9 @@ the form.
 The [webhook type and activity picker](https://github.com/wekan/caddy-wekan-plugin/commit/cbde091d68b230ca0add84961cb11f5932d31bee)
 supports outgoing and bidirectional webhooks and uses WeKan's notification
 activity groups.
+Site admins can also [manage global activity webhooks](https://github.com/wekan/caddy-wekan-plugin/commit/0481e49db3344c29ab2d2b1282a7ae4e79f84189)
+from Admin Panel Notifications. Turning off webhooks hides that page and
+blocks creation and editing. Deletion stays available through the API.
 
 </details>
 

@@ -55,10 +55,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   teams' feature flags and group sync, and Admin Panel / People's users,
   organizations and teams are done; the rest of Admin Panel (its settings
   panes) is not.
-- **Turn off all webhooks, the rest**: the switch itself is in (nothing is
-  queued or sent, no webhook added or changed while it is on). Board
-  Outgoing Webhooks has management and follows the switch. Global Webhooks
-  in Admin Settings with the same switch behavior remains.
+- **Global Webhooks settings parity**: add WeKan's internal destinations
+  and login and registration webhook settings to the Global Webhooks page.
+  Global activity webhooks already have management and follow the switch.
 - **WeKan's 14 newest board views**: Created vs Resolved, Net Flow, Time in
   List, Average Age, Throughput Run, Due Date Performance, Release Burndown,
   Epic Progress, Workload, Distribution, Dependency Map, Activity Heatmap,

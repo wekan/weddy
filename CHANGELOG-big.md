@@ -318,6 +318,17 @@ cases. All three Chromium cases passed in Weddy and WeLite.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/242f5014e6592526dfe4acdc63c2d7caa6fb2bea">Export without archived items</a>. Thanks to xet7.</summary>
+
+The JSON menu offers an export without archived items. The JSON and ZIP
+routes omit archived cards and cards in archived lists or swimlanes when
+requested, including their attachment files. Both Chromium archive cases
+pass in Weddy, and the JSON API archive case and both attachment modes
+also pass in WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78da169c5e42dc8490ac6f639a1d2f68639cfdf">Play a sound on checklist completion from Change Settings</a>. Thanks to xet7.</summary>
 
 Members can opt in to the checklist chime. The English and Persian

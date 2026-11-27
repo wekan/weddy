@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3bca377da48565ab8fc353c6112245ae3f82ec0b">WeKan in Weddy: return the board Time report</a>. Thanks to xet7.</summary>
+
+The boardChartData method returns time corrections by author, card and
+assignee totals, and the signed remaining time until open cards are due.
+Assigned-only members cannot fetch the board-wide report.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2c4d59ed76dcf1de416ccc4c4a2c30d355488aa1">WeKan in Weddy: retain deleted card titles in Time exports</a>. Thanks to xet7.</summary>
 
 Time exports use the board's retained lifecycle snapshots for deleted cards'

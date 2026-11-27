@@ -24,7 +24,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   lines (16 left: Change Settings' layout, the language popup's flags, the
   global-to-member date cascade, the opened card's List dropdown title,
   two comment-mention textareas, a checkbox custom field's removal,
-  TrayBleed's refusal and mobile swimlanes), and WeLite 101 more of Weddy's
+  and TrayBleed's refusal), and WeLite 101 more of Weddy's
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
   structural-selection, editor-enter-preference, export-access and the
   History page among them). Status at the end of 2026-11-27: the last full
@@ -34,10 +34,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   then got the header's Create Board, Submit editors with Enter on the
   page's body and the board view switcher, committed before its tests were
   run again (WeLite's TODO.md); Weddy has all three already. Still to do in
-  both: WeKan's mobile layout itself
-  (body.mobile-mode: lists as mini-lists, one opened at a time, as WeKan's
-  13-swimlanes and 02-cards-open-view mobile specs test it), and Weddy's
-  remaining lines in WeLite. Then add each new feature to both.
+  both: Search back on mobile (02-cards-open-view) and Weddy's remaining
+  spec lines in WeLite. Then add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and
   cards, a card's title, description and attachments, the profile and the

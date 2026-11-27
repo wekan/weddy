@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Mobile swimlanes open one list at a time](https://github.com/wekan/caddy-wekan-plugin/commit/5a59a1b385cbffee8b3d26f69e78beef5b5384a0).
+  The other swimlanes keep their compact list rows visible, and Back returns
+  the open list to its compact row. WeKan's mobile swimlane spec passes in
+  Weddy and WeLite. Thanks to xet7.
+
 **Build** - from upstream Caddy and the plugins, like gitea-patches.
 
 <details>

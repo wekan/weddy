@@ -595,6 +595,8 @@ No in the viewer's language. Both fields remain under the Dates filter.
 
 The card update API validates spent time and the overtime flag and records
 their changes in the Dates group with the caller as the author.
+[The integration test](https://github.com/wekan/caddy-wekan-plugin/commit/746f22a177b9904dbbb137a884229ef41f7a9ac3)
+verifies that both values can be restored together from board History.
 
 </details>
 

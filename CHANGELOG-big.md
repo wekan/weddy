@@ -267,6 +267,16 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fc6023f1ecd9f5f16e5b36c6411732aeb9aa2d43">WeKan in Weddy: search stored cards on the board</a>. Thanks to xet7.</summary>
+
+Board Search matches card titles, descriptions, comments and checklist text.
+Open results directly from the sidebar, including cards omitted by the
+board's current display filter. Search follows board and assigned-card
+permissions and omits archived and deleted cards.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6d931a68e802accfcf7b44cb60a7aaef9b4db2ee">WeKan in Weddy: step through board search results</a>. Thanks to xet7.</summary>
 
 Press Enter or Shift+Enter, or use the Next and Previous buttons, to step

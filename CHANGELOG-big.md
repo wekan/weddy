@@ -854,6 +854,11 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
   they had none in wekan.css and were drawn with no size, which WeKan's
   viewport-matrix board header test found. Thanks to xet7.
 
+- [One shared list header row (#6902)](https://github.com/wekan/caddy-wekan-plugin/commit/9f34c548f146fdbff6e0371b58994d9d18a0a362) -
+  every swimlane shows every list of the board, each with its own swimlane's
+  cards, under the first swimlane's headers, and the swimlanes scroll
+  sideways together. Thanks to mimZD and xet7.
+
 - [Turn off all webhooks, as WeKan's Admin Panel switch](https://github.com/wekan/caddy-wekan-plugin/commit/7e9f13b462ecde5511bf13a4dca1aeddf9aee7d9) -
   while it is on nothing is queued or sent, a waiting job is kept for later,
   and no webhook is added or changed through REST or Meteor, each such

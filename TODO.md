@@ -19,7 +19,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   had 405 more, and WeLite 3 Weddy did not pass. Later that day Weddy passed
   WeLite's three (the minicard's date opens the date picker), WeLite 137 of
   Weddy's, and both got Sort Cards and the header's icon collapse and
-  mobile/desktop toggle. On 2026-11-27 Weddy passed 120 more of WeLite's
+  mobile/desktop toggle. Both got One shared list header row (#6902) on
+  2026-11-27. On 2026-11-27 Weddy passed 120 more of WeLite's
   lines (16 left: Change Settings' layout, the language popup's flags, the
   global-to-member date cascade, the opened card's List dropdown title,
   two comment-mention textareas, a checkbox custom field's removal,

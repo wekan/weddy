@@ -33,6 +33,7 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 Undo and Redo replay new template-list archive batches with the original
 card selection. Card entries stay visible in History while the list
 entry represents the operation on the undo stack.
+The shared Chromium regression test runs against Weddy and WeLite.
 
 </details>
 

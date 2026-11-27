@@ -572,6 +572,10 @@ completion changes under Dates. Custom color values display as stored.
 List and swimlane color history rows show the translated entity labels and
 color names. Both kinds of changes remain in the Title filter.
 
+[List and swimlane History](https://github.com/wekan/caddy-wekan-plugin/commit/d781d3c4930431e0586a6ba763fa568c06dd1289)
+also include older rows that identify the container as the changed entity.
+The restore form uses the same scope.
+
 </details>
 
 <details>

@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Show the language and region flags in Change Language](https://github.com/wekan/caddy-wekan-plugin/commit/33a9ead32e3ea866feed476fd209d0cedbcf4567).
+  The popup uses WeKan's 245 languages, including Telugu, in both reading
+  directions. A saved profile language takes precedence over the browser
+  preference. The three scenarios pass in both Weddy and WeLite. Thanks to xet7.
+
 - [Complete @mentions in card comments](https://github.com/wekan/caddy-wekan-plugin/commit/e81c15e082747859ba83f8f88704c4a4d1860d18).
   Match active board members by username or full name regardless of case.
   Clicking a suggestion or pressing Enter or Tab inserts it in the comment.

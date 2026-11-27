@@ -567,6 +567,14 @@ completion changes under Dates. Custom color values display as stored.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fe18d6eb3748f1e70c27928262276e6b20120ce2">WeKan in Weddy: identify list and swimlane color changes in History</a>. Thanks to xet7.</summary>
+
+List and swimlane color history rows show the translated entity labels and
+color names. Both kinds of changes remain in the Title filter.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

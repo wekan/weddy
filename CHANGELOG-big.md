@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Apply Show focus outline from Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/e4969e27dbbd4f1c14e86a954fef898cbea9ae5d).
+  The keyboard focus ring is on by default. A member can hide it, and the
+  saved choice applies immediately and after reload in Weddy and WeLite.
+  Thanks to xet7.
+
 - [Choose desktop drag handles from Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/65f7d411b81c8fe9055f0f1cf5d4506a9a8073a1).
   Change Settings displays the member's choice and saves it for the checklist
   and settings drag controls. The switch labels come from WeKan's language

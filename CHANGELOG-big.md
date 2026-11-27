@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/103c2d32b7d44e55b0bcee0d1e4217e9b14e07a0">WeKan in Weddy: keep REST card removals in History</a>. Thanks to xet7.</summary>
+
+REST card deletion records the card title, list and swimlane in a lifecycle
+row after the scoped deletion succeeds. The REST regression test checks
+the snapshot along with the existing activity and child cleanup.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/87d869cf220636c94718686d1f6fdf1fd5a15970">WeKan in Weddy: a card's checklists and comments go only with the card</a>. Thanks to xingmuse and xet7.</summary>
 
 [RaceBleed](https://wekan.fi/hall-of-fame/racebleed/),

@@ -22,7 +22,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   mobile/desktop toggle. Both got One shared list header row (#6902) on
   2026-11-27. On 2026-11-27 Weddy passed 120 more of WeLite's
   lines. Work still includes Change Settings' layout, the Admin Panel and
-  board date controls, live date updates and TrayBleed's refusal. WeLite passed 101 more of Weddy's
+  board date controls and TrayBleed's refusal. WeLite passed 101 more of Weddy's
   and restore-wip-limit (197 left: Scrum, the import page's format audit,
   structural-selection, editor-enter-preference, export-access and the
   History page among them). Still to do in

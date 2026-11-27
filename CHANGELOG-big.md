@@ -266,6 +266,10 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Redraw open boards when the site date format changes](https://github.com/wekan/caddy-wekan-plugin/commit/0868d0c1c8e08341df2f1509cf14f2595a503b0c).
+  Open board sessions receive an update when the site setting is enabled,
+  changed or disabled. Thanks to xet7.
+
 - [Resolve the displayed date format for board cards](https://github.com/wekan/caddy-wekan-plugin/commit/477bfdad0edb12769daab9089fa567d4170f8dc9).
   The card and minicard use the member's enabled format, then the board's,
   then the instance's, with the WeKan default as fallback. The stored

@@ -623,6 +623,14 @@ viewer's language.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6b86479c7533617a23b4f701eaef451b6926f341">WeKan in Weddy: summarize historical documents with saved text</a>. Thanks to xet7.</summary>
+
+History uses the first nonempty title, description, text or name from
+both direct and nested document snapshots.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

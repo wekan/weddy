@@ -640,6 +640,9 @@ List WIP history shows the limit, whether it is enabled and whether it is soft.
 Card position rows show the saved reason. A move without a saved reason
 shows the destination list ID.
 
+[Move summaries](https://github.com/wekan/caddy-wekan-plugin/commit/ba063b5ac70e7e26c4ec819382488e76d9a23a1e)
+also show the destination list title when it belongs to the history row’s board.
+
 </details>
 
 <details>

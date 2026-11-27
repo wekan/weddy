@@ -309,6 +309,15 @@ passed on both applications.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/f8570c7980de9a6f981e957ec071c41f624959ea">Share board and card PDF coverage with WeLite</a>. Thanks to xet7.</summary>
+
+Both test manifests now cover downloading a board PDF and refusing PDF
+exports to assigned-only members in the tested board and unassigned card
+cases. All three Chromium cases passed in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78da169c5e42dc8490ac6f639a1d2f68639cfdf">Play a sound on checklist completion from Change Settings</a>. Thanks to xet7.</summary>
 
 Members can opt in to the checklist chime. The English and Persian

@@ -600,6 +600,13 @@ remain in the Checklists filter.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e3bfba6e30d94bd1c55bec86a792fc96b1644a80">WeKan in Weddy: summarize list WIP limits in History</a>. Thanks to xet7.</summary>
+
+List WIP history shows the limit, whether it is enabled and whether it is soft.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8787392d623870dfbf5ef358bbefb0e6b0eed240">Swimlanes and lists one by one, custom fields, checklists, comments and logout in the REST API</a>. Thanks to xet7.</summary>
 
 In WeKan's collections and shapes; a comment's author is always the caller,

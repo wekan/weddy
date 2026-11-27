@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5dcaf151c22a7067c5ecdb5a43e2543e38e418dc">WeKan in Weddy: retain template-list archive card IDs in History</a>. Thanks to xet7.</summary>
+
+List history keeps the original card selection after archiving or restoring
+a template list, even after the pending operation has been cleared.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/999c2ddec831d5ac09f5254c3bc83e20cc24b998">WeKan in Weddy: resume the original template-list archive batch</a>. Thanks to xet7.</summary>
 
 A template-list archive retry reuses the card IDs saved at the start.

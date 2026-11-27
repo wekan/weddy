@@ -655,6 +655,9 @@ the update in History.
 restores the value and both flags together with the board administrator’s
 permissions.
 
+[The board controls integration test](https://github.com/wekan/caddy-wekan-plugin/commit/bd4e71dc9e9015448b68b0465b4fa833e0fecc42)
+covers the saved limit value and both hard and soft configurations.
+
 </details>
 
 <details>

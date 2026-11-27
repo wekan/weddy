@@ -249,6 +249,21 @@ read asks the check.
 
 </details>
 
+<details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bd4a8ffe2d257decd6cb7514d0e7d4ad12d15800">WeKan in Weddy: an assigned-only member gets only their own cards' files, and searches only their text</a>. Thanks to xet7.</summary>
+
+[AssignedBleed](https://wekan.fi/hall-of-fame/assignedbleed/) read siblings,
+[GHSA-3cgr-47wm-9cc9](https://github.com/wekan/wekan/security/advisories/GHSA-3cgr-47wm-9cc9).
+The file route - and the thumbnail and zip entries, which share its check -
+served an assigned-only member any file of the board. It is now a 403 for
+another card's file, recorded in Admin Panel -> Problems as AssignedBleed;
+the board's other members read as before. WeKan's older address,
+`/cfs/files/attachments/:id`, serves the same file, and WeKan's
+searchAttachmentDocumentText is added, of an assigned-only member's own
+cards only. The test fails on the code before the fix.
+
+</details>
+
 and adds the following new features:
 
 **Build** - from upstream Caddy and the plugins, like gitea-patches.

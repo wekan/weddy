@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cf69ee4913f64dcb048538cf8ce46bbcd1bf74aa">WeKan in Weddy: archive template-list cards with their list</a>. Thanks to xet7.</summary>
+
+REST archive and unarchive change the template list’s cards and record
+each card transition in History. Repeating an interrupted request resumes
+the pending operation.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c41b3339e78801eceac34021650dfab3fbf311c5">WeKan in Weddy: scope REST archive transitions to the current item</a>. Thanks to xet7.</summary>
 
 REST card and list archive writes verify the item’s board and current

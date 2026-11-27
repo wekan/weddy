@@ -949,6 +949,10 @@ fields never leaving. Four more of WeKan's own tests run against Weddy
 
 and fixes the following bugs:
 
+- [A custom field's editor opened before the last save is drawn keeps what was done in it](https://github.com/wekan/caddy-wekan-plugin/commit/0329bb4640f72c8e6b3506c3618736860ad69038) -
+  03-cards-operations' checkbox custom field test failed every time; it passes
+  four runs in four, and every listed test now passes. Thanks to xet7.
+
 - [Card details: a form opened while a redraw is on its way is opened again, with what was typed](https://github.com/wekan/caddy-wekan-plugin/commit/95c6fe052f8769cfb3be02a2e1139a2ebfcf59fc) -
   a new checklist's form was gone before it was sent. Thanks to xet7.
 - [Card Settings: a redraw never makes a field's form again under the user's typing](https://github.com/wekan/caddy-wekan-plugin/commit/21ba9446a2029e47fab1082116cf9bef85b22fbb) -

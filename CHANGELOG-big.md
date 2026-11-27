@@ -267,6 +267,14 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78da169c5e42dc8490ac6f639a1d2f68639cfdf">Play a sound on checklist completion from Change Settings</a>. Thanks to xet7.</summary>
+
+Members can opt in to the checklist chime. The English and Persian
+Change Settings layout checks now run in Weddy's regular Chromium list.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8a20be632bb86dabca57e83ca18ffe325fb9372c">WeKan in Weddy: reveal filtered board search results on the canvas</a>. Thanks to xet7.</summary>
 
 Search navigation temporarily shows the selected card through the current

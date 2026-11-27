@@ -634,3 +634,5 @@ global-date-format.e2e.js
 title-bracket-label-6810.e2e.js
 
 subtask-done-4693.e2e.js
+
+change-settings-popup-6835.e2e.js

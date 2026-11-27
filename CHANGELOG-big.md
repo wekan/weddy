@@ -668,6 +668,9 @@ changes to those settings and leaving unrelated metadata alone.
 [First-time WIP changes](https://github.com/wekan/caddy-wekan-plugin/commit/5d4d25733dcaa04e57d0f21220c5786f32d2cbad)
 can be undone and redone even when the previous WIP snapshot is absent.
 
+[WIP History rows](https://github.com/wekan/caddy-wekan-plugin/commit/b2fe08a2163f2ddeafa26e5a9d50964f21ee865f)
+remain visible to board members, with restoration controls for board admins.
+
 </details>
 
 <details>

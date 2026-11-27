@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e6392135844babad5494997177788bab683a9ad4">WeKan in Weddy: retain document text in History summaries</a>. Thanks to xet7.</summary>
+
+History shows the saved comment text, document title or attachment filename
+when present in the snapshot. Entries without saved text keep the status label.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cc1a9dceb29f881532833a84c6d0f6a9376f5f52">WeKan in Weddy: replay archive states with their timestamps</a>. Thanks to xet7.</summary>
 
 Undo, Redo and Restore of card, list and swimlane archive entries update

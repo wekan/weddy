@@ -266,6 +266,11 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [See inherited date formats in Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/751c3c6f6c1a23c916fd70e409e58081d93f729d).
+  The Date popup shows the site and current board settings and labels the
+  member override as enabled or disabled. Opening the popup after a live
+  board update shows the latest inherited choice. Thanks to xet7.
+
 - [Choose the site date format in Admin Panel Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/b3de7170269199e1c585fe1145a1575fd3d9635a).
   Site admins can enable the instance format or return to the default.
   Open boards pick up the saved change without a manual reload.

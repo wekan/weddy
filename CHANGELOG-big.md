@@ -266,6 +266,10 @@ cards only. The test fails on the code before the fix.
 
 and adds the following new features:
 
+- [Show or hide the WeKan header logo in Admin Panel Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/28983100cdcc316e1dc9e47a9ce14476c1f36bb2).
+  The logo switch and the date switch keep independent values. The header
+  shows the saved choice without a manual reload. Thanks to xet7.
+
 - [Show ISO week numbers on card dates](https://github.com/wekan/caddy-wekan-plugin/commit/0645337b1ec00f0ebdd4b5b83cfc357e924aeb4f).
   The switch below the board's date format saves a personal preference.
   It updates the week badges on cards and minicards. Thanks to xet7.

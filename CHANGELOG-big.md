@@ -584,6 +584,10 @@ checks restoration from both the list’s and the swimlane’s own History.
 accept named palette colors and six-digit hex codes. The earlier color can
 be restored from list History.
 
+[Optional REST list colors](https://github.com/wekan/caddy-wekan-plugin/commit/30f82ad2d30ac8c07d888cd381dfa3624fb8bc83)
+follow WeKan: an empty or null color leaves the stored color alone, and a
+request without an edit returns 404.
+
 </details>
 
 <details>

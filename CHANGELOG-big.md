@@ -267,6 +267,15 @@ cards only. The test fails on the code before the fix.
 and adds the following new features:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8a20be632bb86dabca57e83ca18ffe325fb9372c">WeKan in Weddy: reveal filtered board search results on the canvas</a>. Thanks to xet7.</summary>
+
+Search navigation temporarily shows the selected card through the current
+filter and unfolds its swimlane and list when needed. Closing Search
+restores the original canvas. The filter URL and saved folds are preserved.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a12590f1697633c63160b3cbc5d3b52c4596ae1e">WeKan in Weddy: find cards by readable custom fields</a>. Thanks to xet7.</summary>
 
 Board Search matches readable text and string-template fields, and exact

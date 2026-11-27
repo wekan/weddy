@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/90b4c6ab">WeKan in Weddy: open the Time report from the board menu</a>. Thanks to xet7.</summary>
+
+The Time view shows hours by assignee and card, remaining time until due,
+and the correction ledger. The export menu offers PDF and Excel. Members
+who see only assigned cards get their own visible cards' total. The English
+correction workflow now runs in both Weddy's and WeLite's regular browser lists.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3bca377da48565ab8fc353c6112245ae3f82ec0b">WeKan in Weddy: return the board Time report</a>. Thanks to xet7.</summary>
 
 The boardChartData method returns time corrections by author, card and

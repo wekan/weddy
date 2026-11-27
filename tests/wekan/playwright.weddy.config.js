@@ -18,14 +18,18 @@ const lines = fs.readFileSync(listFile, 'utf8').split('\n')
   .map(l => { const i = l.indexOf(': '); return i < 0 ? { file: l } : { file: l.slice(0, i), title: l.slice(i + 2) }; })
   // Playwright greps the title path joined with spaces, so a line written as
   // "Describe › test", the way the reporters print it, matches as well.
-  .map(l => (l.title ? { ...l, title: l.title.split(' › ').join(' ') } : l));
+  .map(l => {
+    if (!l.title) return l;
+    const exact = l.title.startsWith('= ');
+    return { ...l, title: (exact ? l.title.slice(2) : l.title).split(' › ').join(' '), exact };
+  });
 const all = choice === 'all';
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const listed = all ? ['tests/playwright/specs/**/*.e2e.js'] : [...new Set(lines.map(l => `tests/playwright/specs/${l.file}`))];
 // Playwright matches grep against the file path and the titles of a test.
 const grep = all ? undefined : new RegExp([
   'weddy-specs[\\\\/]',
-  ...lines.map(l => escape(l.file) + (l.title ? '.*' + escape(l.title) : '')),
+  ...lines.map(l => escape(l.file) + (l.title ? (l.exact ? ' ' + escape(l.title) + '$' : '.*' + escape(l.title)) : '')),
 ].join('|'));
 
 module.exports = {

@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7a08134">Enable twelve shared browser tests for board imports</a></summary>
+
+The tests cover a Jira fixture, ten cases of malformed JSON or invalid
+document shapes, and multiline Unicode in Markdown. All twelve pass in Chromium.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/6768a9b">Test card History fallbacks for unnamed labels and missing members</a></summary>
 
 The shared Chromium test verifies the label color and the original user ID

@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/d018d6b4552fca8e54892083f90ac509e47e5200">Verify omitted rollover targets in Scrum imports</a></summary>
+
+Shared Chromium coverage checks that the import reports a rollover target
+whose sprint could not be imported.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/9ad09c8a00822f0a49abdfa48ba666e64eba489e">Verify Scrum imports skip unavailable estimate fields</a></summary>
 
 Shared Chromium coverage checks that a missing estimate field skips the

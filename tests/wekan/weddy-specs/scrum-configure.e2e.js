@@ -636,3 +636,47 @@ test('A sprint close replays every part of its History batch', async ({ boardPag
     db.deleteMany('cards', { boardId, _id: { $in: ids } });
   }
 });
+
+test('Sprint scope history replays membership and detects an unrecorded estimate edit', async ({ boardPage: page, board, user2 }) => {
+  const { boardId } = board;
+  const [first, second] = db.find('cards', { boardId });
+  const call = async (method, ...args) => {
+    const response = await page.request.post('/_methods/scrum.' + method, { data: [boardId, ...args] });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    return body.result;
+  };
+  try {
+    db.updateOne('cards', { _id: first._id }, { $set: { 'poker.estimation': 3 } });
+    db.updateOne('cards', { _id: second._id }, { $set: { 'poker.estimation': 5 } });
+    const sprint = await call('saveSprint', null, {
+      name: 'Scope history', plannedStart: '2026-09-01', plannedEnd: '2026-12-30',
+    }, null);
+    expect(await call('getScopeHistory', sprint._id)).toMatchObject({ points: [], partial: false });
+    await call('updateCard', first._id, { sprintId: sprint._id }, 0);
+    await call('startSprint', sprint._id, sprint.revision);
+    await call('updateCard', second._id, { sprintId: sprint._id }, 0);
+    const report = await call('getScopeHistory', sprint._id);
+    expect(report).toMatchObject({ consistent: true, truncated: false, partial: false, unit: 'points' });
+    expect(report.points).toMatchObject([
+      { cause: 'start', scope: 3, cards: 1, remaining: 3, completed: 0 },
+      { cause: 'scrum', scope: 8, cards: 2, remaining: 8, completed: 0 },
+    ]);
+    db.updateOne('cards', { _id: first._id }, { $set: { 'poker.estimation': 30 } });
+    expect(await call('getScopeHistory', sprint._id)).toMatchObject({ consistent: false, inconsistentAt: ['start'] });
+    db.updateOne('boards', { _id: boardId }, { $push: { members: {
+      userId: user2.id, isActive: true, isAdmin: false, isReadAssignedOnly: true,
+    } } });
+    db.updateOne('cards', { _id: second._id }, { $set: { assignees: [user2.id] } });
+    await loginWithToken(page, user2.id, user2.token);
+    const partial = await call('getScopeHistory', sprint._id);
+    expect(partial.partial).toBe(true);
+    expect(partial.points).toMatchObject([
+      { cause: 'start', scope: 0, cards: 0 },
+      { cause: 'scrum', scope: 5, cards: 1 },
+    ]);
+  } finally {
+    db.deleteMany('scrumSnapshotRows', { boardId });
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});

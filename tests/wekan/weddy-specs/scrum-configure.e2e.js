@@ -1275,6 +1275,12 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
     const body = await response.json();
     expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.result).toMatchObject({ changed: true, dailyObservations: 1, sprints: { created: ['Closed sprint from file'] } });
+    const boardData = await page.request.post('/_methods/scrum.getBoardData', { data: [boardId] });
+    const { result } = await boardData.json();
+    expect(boardData.status()).toBe(200);
+    expect(result.importLosses).toEqual(expect.arrayContaining([expect.objectContaining({
+      path: 'sprints.source-sprint.startSnapshot', sourceId: otherCard._id, reason: 'card-not-matched',
+    })]));
     const exported = await page.request.get('/api/boards/' + boardId + '/export', {
       headers: { Authorization: 'Bearer ' + user.token },
     });

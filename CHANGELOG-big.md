@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c1e5a6150859414f447ea0a7e7343ac07c561313">Add Dependency Map board report</a>. Thanks to xet7.</summary>
+
+The board menu shows open cards and their dependencies, sorted by the
+length of the blocked chain. The table can be exported to Excel and PDF.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fd6bd00920e89bf697b876d102079c472ee00bbc">Add Workload board report</a>. Thanks to xet7.</summary>
 
 The board menu shows open cards per person and list. Excel and PDF exports

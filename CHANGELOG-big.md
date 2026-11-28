@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/34ab843c0006c8577b359694789edce07ae79906">Export native Taiga story points</a>. Thanks to xet7.</summary>
+
+Taiga exports map Story points to the Team role and point scale when custom
+fields are selected. Chromium verifies that an explicit zero survives export
+and re-import and that omitting custom fields leaves the estimate unknown.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/12b45c027d7bb9ce5cb87116252da3f851207398">Include selected custom attributes in Taiga exports</a>. Thanks to xet7.</summary>
 
 Taiga project dumps include readable custom field values and attribute

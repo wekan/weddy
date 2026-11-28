@@ -197,16 +197,21 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
   }
 });
 
-test('Taiga download includes typed custom attributes only when selected', async ({ request, board, user }) => {
+test('Taiga download includes typed custom attributes only when selected', async ({ request, board, user, loggedInPage: page }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const estimate = 'taiga-estimate-' + boardId;
+  const points = 'taiga-points-' + boardId;
   const ready = 'taiga-ready-' + boardId;
+  const { navigateInApp } = require('../tests/playwright/helpers/auth');
+  const { waitForImportedBoard } = require('../tests/playwright/helpers/import');
+  let importedId;
   try {
     db.insertOne('customFields', { _id: estimate, boardIds: [boardId], name: 'Estimate', type: 'number', sort: 1 });
+    db.insertOne('customFields', { _id: points, boardIds: [boardId], name: 'Story points', type: 'number', sort: 3 });
     db.insertOne('customFields', { _id: ready, boardIds: [boardId], name: 'Ready', type: 'checkbox', sort: 2 });
     db.updateOne('cards', { _id: card._id }, {
-      $set: { customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }] },
+      $set: { customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }, { _id: points, value: 0 }] },
     });
     const exported = async fields => {
       const response = await request.get(`/api/boards/${boardId}/export/taiga?fields=${fields}`, {
@@ -222,10 +227,26 @@ test('Taiga download includes typed custom attributes only when selected', async
       { name: 'Estimate', type: 'number', order: 1 },
       { name: 'Ready', type: 'checkbox', order: 2 },
     ]);
+    expect(story(included).role_points).toEqual([{ role: 'Team', points: '0' }]);
+    expect(included.points).toMatchObject([{ name: '?', value: null }, { name: '0', value: 0 }]);
     const excluded = await exported('description');
+    expect(story(excluded).role_points).toEqual([{ role: 'Team', points: '?' }]);
+    expect(excluded.points).toMatchObject([{ name: '?', value: null }]);
     expect(story(excluded).custom_attributes_values).toEqual({});
     expect(excluded.userstorycustomattributes).toEqual([]);
+    await navigateInApp(page, '/import/taiga');
+    await page.locator('#import-textarea').fill(JSON.stringify(included));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    importedId = page.url().match(/\/b\/([^/]+)/)[1];
+    const importedField = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });
+    const importedStory = db.findOne('cards', { boardId: importedId, title: card.title });
+    expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: importedField._id, value: 0 }));
   } finally {
-    db.deleteMany('customFields', { _id: { $in: [estimate, ready] } });
+    if (importedId) {
+      db.deleteMany('scrumImportSteps', { boardId: importedId });
+      db.cleanup({ boardIds: [importedId] });
+    }
+    db.deleteMany('customFields', { _id: { $in: [estimate, ready, points] } });
   }
 });

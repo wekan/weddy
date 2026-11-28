@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/62bd892e899af4032aa13ccc8ec52132dc80536a">Verify scoped Scrum velocity from stored snapshots</a></summary>
+
+The shared Chromium test checks that the exported Excel totals use only
+assigned cards when the sprint snapshot rows are stored separately.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/72c43b713a87eb5989611bff76a9a881beecac65">Verify custom-field History in both HTML5 views</a></summary>
 
 The shared Chromium test undoes and redoes a REST custom-field edit,

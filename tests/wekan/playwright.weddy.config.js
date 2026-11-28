@@ -25,7 +25,7 @@ const lines = fs.readFileSync(listFile, 'utf8').split('\n')
   });
 const all = choice === 'all';
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const listed = all ? ['tests/playwright/specs/**/*.e2e.js'] : [...new Set(lines.map(l => `tests/playwright/specs/${l.file}`))];
+const listed = all ? ['tests/playwright/specs/**/*.e2e.js'] : [...new Set(lines.map(l => l.file.startsWith('weddy-specs/') ? l.file : `tests/playwright/specs/${l.file}`))];
 // Playwright matches grep against the file path and the titles of a test.
 const grep = all ? undefined : new RegExp([
   'weddy-specs[\\\\/]',

@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0424ad26771aa4843c45d28bf0fe67a762a2ae54">Add Time in List board report</a>. Thanks to xet7.</summary>
+
+The board menu uses card movement history to show the number of stays, median
+duration and 85th percentile for each list. The report can be exported to
+Excel and PDF.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/914cf52c7cf3706a68d88d37ecda999c753c87ab">Add Activity Heatmap board report</a>. Thanks to xet7.</summary>
 
 The board menu shows activity over the last 365 days, grouped by UTC

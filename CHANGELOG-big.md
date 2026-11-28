@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/60693ec5a8677c78c18851f9f4e30300c7767ae7">Add Website board view</a>. Thanks to xet7.</summary>
+
+The board menu opens a website with navigation from the Pages swimlane,
+recent posts, rendered card descriptions and attachments. If the board has
+a Published list, the website shows only cards from its Published lists.
+A public board can use Website as its default view.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c1e5a6150859414f447ea0a7e7343ac07c561313">Add Dependency Map board report</a>. Thanks to xet7.</summary>
 
 The board menu shows open cards and their dependencies, sorted by the

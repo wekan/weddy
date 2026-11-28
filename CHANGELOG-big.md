@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/f6bdb3c926aadb49a2573a66c72bd16264aa480c">Verify MeisterTask CSV export and selected fields</a>. Thanks to xet7.</summary>
+
+Chromium verifies sections, notes, dates, completed status and field
+selection in MeisterTask CSV.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/e6d4229f14153b6b61ab6ab79fa698a901c62c39">Verify Todoist CSV export dates and selected fields</a>. Thanks to xet7.</summary>
 
 Chromium verifies Todoist sections, dates, priority, tags, checklist

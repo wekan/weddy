@@ -1103,6 +1103,11 @@ test('Scrum transfer previews new and matched planning without changing the boar
   db.insertOne('scrumSprints', existing);
   const card = db.findOne('cards', { boardId });
   db.updateOne('cards', { _id: card._id }, { $set: { cardNumber: 42 } });
+  const startedAt = '2026-11-10T08:00:00.000Z';
+  const capturedAt = '2026-11-11T12:00:00.000Z';
+  const observation = sprintId => ({ sprintId, startedAt, capturedAt, day: '2026-11-11',
+    consistency: 'observed', snapshot: { at: capturedAt, unit: 'points', estimateSource: 'poker',
+      completionPolicy: 'dueComplete', cards: [], missingEstimates: 0, totalEstimate: 0 } });
   try {
     const response = await page.request.post('/_methods/scrum.importIntoBoard', { data: [
       boardId,
@@ -1114,18 +1119,19 @@ test('Scrum transfer previews new and matched planning without changing the boar
       events: [], cards: [
         { _id: 'preview-card', scrum: { sprintId: 'preview-new', releaseId: 'preview-release' } },
         { _id: 'preview-unmatched', scrum: { sprintId: 'preview-new' } },
-      ], lists: [], swimlanes: [], dailyObservations: [] } },
+      ], lists: [], swimlanes: [], dailyObservations: [observation(existing._id), observation('preview-new')] } },
       { dryRun: true },
     ] });
     const body = await response.json();
     expect(response.status(), JSON.stringify(body)).toBe(200);
-    expect(body.result).toMatchObject({ dryRun: true, changed: false,
+    expect(body.result).toMatchObject({ dryRun: true, changed: false, dailyObservations: 1,
       sprints: { created: ['New sprint'], matched: ['Existing sprint'], skipped: [] },
       releases: { created: ['New release'], matched: [], skipped: [] },
       cards: { updated: 1, unchanged: 0, unmatched: 1 },
     });
     expect(db.find('scrumSprints', { boardId })).toEqual([expect.objectContaining(existing)]);
     expect(db.find('scrumReleases', { boardId })).toEqual([]);
+    expect(db.find('scrumDailySnapshots', { boardId })).toEqual([]);
     expect(db.findOne('cards', { _id: card._id }).scrum).toEqual(card.scrum);
   } finally {
     db.deleteMany('scrumSprints', { boardId });

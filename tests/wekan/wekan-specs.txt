@@ -453,6 +453,7 @@ weddy-specs/history-comment-text.e2e.js
 weddy-specs/history-attachment.e2e.js
 weddy-specs/history-custom-field.e2e.js
 weddy-specs/scrum-velocity-stored.e2e.js
+weddy-specs/scrum-transfer-stored.e2e.js
 weddy-specs/jira-import-fidelity.e2e.js
 rules-history.e2e.js: ordinary board members cannot restore rule configuration through History
 rules-history.e2e.js: undo refuses to overwrite another administrator’s newer rule edit

@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f04ab43799287fc7603a0c6ce5bfbbcb4ecf3e8d">Restore Jira issue hierarchy on import</a>. Thanks to xet7.</summary>
+
+Restore direct Jira parent links by issue ID or key and recognize the legacy
+Epic Link field. Missing parents and circular links are reported.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ddcb07b2c8628ef5fde1cd7cf800733ab860e8d6">Import Jira comments with authors and timestamps</a>. Thanks to xet7.</summary>
 
 Jira comments retain their text, authors and creation times. The import

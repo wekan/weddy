@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/df26a3eceee9a485fa8667d403d278a740e91347">Add Shop cart with current catalog prices</a>. Thanks to xet7.</summary>
+
+Shoppers can add products, change quantities and remove items. The cart
+reads prices and availability from the current catalog.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d1734eda3971af0af8407b4e8d90a7b68b51a56e">Configure private Shop order destinations</a>. Thanks to xet7.</summary>
 
 Shop settings can select an Orders list on a private board the administrator

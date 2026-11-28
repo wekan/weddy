@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ae6c8239a7a8fec4311c6e1f7e1cf4e1da94d626">Include selected custom fields in Jira exports</a>. Thanks to xet7.</summary>
+
+Jira issue JSON maps exported field names to customfield IDs and preserves
+typed values. Tests check selection and administrator-only access.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6e36943c906d7c984833dd56ac9f9d193ce170bf">Verify all-board download anonymization</a>. Thanks to xet7.</summary>
 
 The export audit checks that Markdown ZIP and Excel downloads replace

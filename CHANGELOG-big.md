@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/b1e6f63d814abec2d4628d99f815b5976c7caf3d">Verify Scrum scope replay and assigned-card totals</a></summary>
+
+Shared Chromium coverage checks sprint membership replay, flags a missing
+estimate change and verifies scoped totals for an assigned-only member.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c57d680a2bfc8cb9b609a95f58b7855bb469eaea">Verify selected-row restore of multipart Scrum history</a></summary>
 
 Shared Chromium coverage verifies that the card row and the sprint row

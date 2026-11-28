@@ -43,3 +43,29 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
     }
   });
 }
+
+test('History restores a recorded swimlane color', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const { _id: entityId } = db.findOne('swimlanes', { boardId });
+  const rowId = db.uid('swimlane-history');
+  try {
+    db.updateOne('swimlanes', { _id: entityId }, { $set: { color: '#00aaff' } });
+    db.insertOne('changeHistory', {
+      _id: rowId, boardId, swimlaneId: entityId, entityId, entityType: 'swimlane',
+      userId: user.id, group: 'title', changeType: 'edited', createdAt: new Date(),
+      previousContent: { field: 'color', value: 'blue' },
+      newContent: { field: 'color', value: 'red' },
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?swimlane=${entityId}`);
+    const row = page.locator(`.js-history-row[data-id="${rowId}"]`);
+    await expect(row.locator('.history-content')).toHaveText('red');
+    await row.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('swimlanes', { _id: entityId }).color).toBe('red');
+    await expect.poll(() => db.findOne('changeHistory', { boardId, restoredFromId: rowId }))
+      .toMatchObject({ entityId, changeType: 'restored', newContent: { field: 'color', value: 'red' } });
+  } finally {
+    db.deleteMany('changeHistory', { boardId, $or: [{ _id: rowId }, { restoredFromId: rowId }] });
+  }
+});

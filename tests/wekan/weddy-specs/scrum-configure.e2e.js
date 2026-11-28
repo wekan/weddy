@@ -1096,3 +1096,30 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     if (typeof copy === 'string' && copy !== boardId) db.cleanup({ boardIds: [copy] });
   }
 });
+
+test('Scrum transfer previews new and matched planning without changing the board', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const existing = { _id: 'preview-existing-' + boardId, boardId, state: 'planned', name: 'Existing sprint', revision: 2 };
+  db.insertOne('scrumSprints', existing);
+  try {
+    const response = await page.request.post('/_methods/scrum.importIntoBoard', { data: [
+      boardId,
+      { format: 'wekan-scrum-2', settings: {}, sprints: [
+        { _id: existing._id, name: existing.name, state: 'planned' },
+        { _id: 'preview-new', name: 'New sprint', state: 'planned' },
+      ], releases: [{ _id: 'preview-release', name: 'New release', state: 'planned' }],
+      events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [] },
+      { dryRun: true },
+    ] });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toMatchObject({ dryRun: true, changed: false,
+      sprints: { created: ['New sprint'], matched: ['Existing sprint'], skipped: [] },
+      releases: { created: ['New release'], matched: [], skipped: [] },
+    });
+    expect(db.find('scrumSprints', { boardId })).toEqual([expect.objectContaining(existing)]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});

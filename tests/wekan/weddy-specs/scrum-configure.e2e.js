@@ -1007,8 +1007,11 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
   db.insertOne('scrumSprints', sprint);
   db.insertOne('scrumReleases', release);
   const list = db.findOne('lists', { boardId });
+  const lane = db.findOne('swimlanes', { boardId });
+  const laneScrum = { sprintId: sprint._id, releaseId: release._id, purpose: 'Demo planning' };
+  db.updateOne('swimlanes', { _id: lane._id, boardId }, { $set: { scrum: laneScrum, scrumRevision: 4 } });
   const card = { _id: 'copy-card-' + boardId, boardId, listId: list._id,
-    swimlaneId: db.findOne('swimlanes', { boardId })._id, title: 'Planned copy card',
+    swimlaneId: lane._id, title: 'Planned copy card',
     scrum: { sprintId: sprint._id, releaseId: release._id, releaseIds: [release._id],
       backlogRank: 12 }, scrumRevision: 6 };
   db.insertOne('cards', card);
@@ -1031,6 +1034,11 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
       copiedIds[collection] = record._id;
       expect(db.findOne(collection, { _id: source._id })).toMatchObject(source);
     }
+    expect(db.findOne('swimlanes', { boardId: copy, title: lane.title })).toMatchObject({
+      scrum: { sprintId: copiedIds.scrumSprints, releaseId: copiedIds.scrumReleases, purpose: laneScrum.purpose },
+      scrumRevision: 1,
+    });
+    expect(db.findOne('swimlanes', { _id: lane._id, boardId })).toMatchObject({ scrum: laneScrum, scrumRevision: 4 });
     const copiedCard = db.findOne('cards', { boardId: copy, title: card.title });
     expect(copiedCard).toMatchObject({ scrum: { sprintId: copiedIds.scrumSprints,
       releaseId: copiedIds.scrumReleases, backlogRank: 12 },

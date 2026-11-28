@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/91e2387">Verify checklist History restoration after REST edits</a></summary>
+
+The shared Chromium tests pass for changes made from the card and via REST
+in both Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/14c3759">Test checklist History with edits made from the card</a></summary>
 
 The shared Chromium test completes a checklist item, clears it and restores

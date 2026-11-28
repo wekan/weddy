@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/31310ace164062ada84ec6f2e883776ece337610">Verify Planner workbook field selection in Chromium</a>. Thanks to xet7.</summary>
+
+The shared audit checks that excluded fields stay empty in the task rows.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/e08344ce7324684305caabeadaee3f12224eca78">Verify single-board external workbooks in Chromium</a>. Thanks to xet7.</summary>
 
 The shared audit downloads and opens Wrike, Teamwork.com, Businessmap and

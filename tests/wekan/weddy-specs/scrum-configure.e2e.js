@@ -888,6 +888,26 @@ test('Scrum container metadata checks revisions and appears in board data', asyn
       const row = db.findOne('changeHistory', { boardId, group: 'scrum', entityId: id, isCheckpoint: false });
       expect(row.newContent.records[0]).toMatchObject({ type, id });
     }
+    const change = async (method, data, expected) => {
+      const response = await page.request.post('/_methods/changeHistory.' + method, { data });
+      const body = await response.json();
+      expect(response.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject(expected);
+    };
+    await change('undoLast', [boardId], { undone: true });
+    expect(db.findOne('swimlanes', { _id: swimlaneId, boardId }).scrum).toEqual({});
+    await change('redoLast', [boardId], { redone: true });
+    expect(db.findOne('swimlanes', { _id: swimlaneId, boardId })).toMatchObject({
+      scrum: { sprintId, purpose: 'Review work' }, scrumRevision: 3,
+    });
+    const listHistory = db.findOne('changeHistory', { boardId, group: 'scrum', entityId: listId, isCheckpoint: false });
+    expect(await call('updateList', listId, { category: 'doing' }, 1)).toMatchObject({
+      result: { scrum: { category: 'doing' }, scrumRevision: 2 },
+    });
+    await change('restore', [[listHistory._id]], { restored: 1 });
+    expect(db.findOne('lists', { _id: listId, boardId })).toMatchObject({
+      scrum: { category: 'done' }, scrumRevision: 3,
+    });
     db.updateOne('boards', { _id: boardId }, { $push: { members: {
       userId: user2.id, isActive: true, isAdmin: false, isReadOnly: true,
     } } });

@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/dd76fb1ff5e115ac49478a3bcffaeb7339daad0e">Verify Scrum file previews through the Sprints view</a></summary>
+
+Shared Chromium coverage opens Sprints from the board menu, selects a JSON
+transfer file and checks the preview while leaving the board unchanged.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/628c2f5824d6e460ff2d94aab3c71daddb7f55c2">Verify daily observations in Scrum transfer previews</a></summary>
 
 Shared Chromium coverage checks that a preview counts observations for

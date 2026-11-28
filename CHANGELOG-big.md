@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/063f137acfe98485eede476114c16e4079ab5c0d">Add Shop payment references</a>. Thanks to xet7.</summary>
+
+Shop settings offer RF, Finnish, Belgian, Norwegian and Swedish payment
+references. The order stores its reference and includes it in the receipt,
+confirmation email and configured payment link.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b2e45067bea105de7acda46a0b8c28e15721a710">Add HTTPS payment links to Shop orders</a>. Thanks to xet7.</summary>
 
 A shop administrator can configure a payment link. The order confirmation

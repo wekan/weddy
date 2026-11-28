@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7d8979f9d56efbfcda8c851a0ad49610b4589ad4">Restore native Taiga fields in exports</a>. Thanks to xet7.</summary>
+
+Selected custom fields map back to Taiga client and team requirements, due
+date reasons, task statuses and Iocaine flags. Chromium verifies client
+requirements and due date reasons through export and re-import.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f37560e71427254bb66d352aeb0af4b32d1793c">Preserve blocked cards in Taiga exports</a>. Thanks to xet7.</summary>
 
 Taiga project dumps preserve a card's blocked state and reason. Older boards

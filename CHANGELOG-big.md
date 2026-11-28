@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a1131a6e063331a7e9661189c7e4ead0bd926c26">Verify recorded swimlane color restoration</a></summary>
+
+The shared Chromium test displays a recorded swimlane color and restores
+it from scoped History in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/00411fa044c137171e0a81dadfe979af69faf304">Verify restoring list colors from REST History</a></summary>
 
 The shared Chromium test checks named and hexadecimal colors and restores

@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/8df8953cb7f21c55ccc0867c70cdcae1ab44c390">Verify partial Scrum snapshots on unmatched lists</a></summary>
+
+Shared Chromium coverage checks that imported snapshots become partial
+when a list cannot be matched and excludes its card estimate from totals.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/3dffdccfef7b37ecc1aa3c95a4acf6ffe97f87cb">Verify a single History entry for Scrum transfers</a></summary>
 
 Shared Chromium coverage checks the board History entry for an applied

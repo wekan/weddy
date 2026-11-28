@@ -15,10 +15,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   work, so WeKan's own Web UI and REST API specs pass against both: this
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
-  its lines are in both. Remaining shared coverage includes Scrum and History row types
-  beyond REST list and swimlane titles, card, list and swimlane colors, card dates, completion and time tracking, card label and active member summaries,
-  card archive restoration, checklist visibility and item completion, and list WIP limit summaries and restoration from REST and board methods. REST date changes and clearing are covered through
-  recording, display and restoration. The inactivity archive setting is now covered
+  its lines are in both. Remaining shared coverage includes Scrum and
+  additional History row types. The inactivity archive setting is now covered
   by the same 31 browser cases in both projects. Both also cover Kanboard task
   links and their import loss report, CSV and TSV column mapping, and Excel workbook round trips.
   Work still includes TrayBleed's refusal. Then add each new feature to both.

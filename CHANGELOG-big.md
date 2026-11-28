@@ -28,6 +28,17 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/33a041f">Verify the shared Chromium History suite</a></summary>
+
+The shared Chromium History suite passed all 23 cases in both applications.
+It covers card labels, members, assignees and archive state, checklist
+visibility, completion and titles, list WIP limits, and card, list and swimlane
+colors and container titles. Other existing History coverage includes REST
+date changes and clearing, card completion and time tracking.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/33a041f5b991232db9feee83f060fcefff0295f2">Verify clearing a card color through REST and History</a></summary>
 
 The shared Chromium test clears a card color, restores an earlier color,

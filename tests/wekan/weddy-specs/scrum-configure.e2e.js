@@ -64,3 +64,41 @@ test('Scrum settings merge Card Settings visibility and reject stale changes', a
   expect(stored().scrumRevision).toBe(initial + 2);
   expect(stored().scrum.visibility.cardSprint).toBe(true);
 });
+
+test('Scrum values use board planning names and independent card visibility', async ({ boardPage: page, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const sprint = `sprint-${boardId}`;
+  const past = `past-${boardId}`;
+  const release = `release-${boardId}`;
+  const otherRelease = `other-release-${boardId}`;
+  db.insertOne('scrumSprints', { _id: sprint, boardId, name: 'Current sprint', state: 'planned' });
+  db.insertOne('scrumSprints', { _id: past, boardId, name: 'Past sprint', state: 'closed' });
+  db.insertOne('scrumReleases', { _id: release, boardId, name: 'First release', state: 'planned' });
+  db.insertOne('scrumReleases', { _id: otherRelease, boardId, name: 'Second release', state: 'planned' });
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { scrum: {
+      sprintId: sprint, pastSprintIds: [past], releaseId: release,
+      releaseIds: [release, otherRelease], issueType: 'Story', backlogRank: 0,
+      acceptanceCriteria: '<b>レビュー</b>',
+    } } });
+    db.updateOne('boards', { _id: boardId }, { $set: { 'scrum.visibility': {
+      cardSprint: true, cardPastSprints: true, cardRelease: true, cardAcceptanceCriteria: true,
+      minicardBacklogRank: true,
+    } } });
+
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const mini = page.locator('.minicard .scrum-metadata').filter({ hasText: /Backlog rank:\s*0/ });
+    await expect(mini).toHaveCount(1);
+    await expect(mini).not.toContainText('Current sprint');
+    const details = page.locator('.card-details .scrum-metadata');
+    await expect(details).toContainText('Current sprint');
+    await expect(details).toContainText('Past sprint');
+    await expect(details).toContainText('First release, Second release');
+    await expect(details).toContainText('<b>レビュー</b>');
+    await expect(details).not.toContainText('Backlog rank');
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

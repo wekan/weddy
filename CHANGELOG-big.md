@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6f2f49334c994b73ac7196d811c7df7c19af908a">Add Average Age and Throughput Run board reports</a>. Thanks to xet7.</summary>
+
+Average Age charts the mean age of open cards at weekly checkpoints.
+Throughput Run charts weekly completions and shows the median in its table.
+Both reports are available in the board menu, Excel and PDF.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6060a52901cf4619b0991a0b1a3dc1800d454b59">Add Created vs Resolved and Net Flow board views</a>. Thanks to xet7.</summary>
 
 The board view menu opens weekly charts and tables for card arrivals,

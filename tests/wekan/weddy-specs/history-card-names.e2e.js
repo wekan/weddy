@@ -46,31 +46,41 @@ test('Card History records and restores card labels', async ({ page, user, board
   const boardId = board.boardId;
   const cardId = db.findOne('cards', { boardId })._id;
   const labelId = db.uid('label');
+  const secondLabelId = db.uid('label');
+  const labelIds = [labelId, secondLabelId].sort();
   const rows = { boardId, cardId, group: 'labels', 'newContent.field': 'labelIds' };
   db.updateOne('boards', { _id: boardId }, {
-    $set: { labels: [{ _id: labelId, name: 'Ready for review', color: 'green' }] },
+    $set: { labels: [
+      { _id: labelId, name: 'Ready for review', color: 'green' },
+      { _id: secondLabelId, name: 'Needs approval', color: 'purple' },
+    ] },
   });
   try {
     await loginWithToken(page, user.id, user.token);
-    const toggleUrl = `/b/${boardId}/cards/${cardId}/labels/${labelId}`;
-    const added = await page.request.post(toggleUrl);
-    expect(added.ok()).toBe(true);
-    const row = db.findOne('changeHistory', { ...rows, 'newContent.value': [labelId] });
-    expect(row?.newContent.value).toEqual([labelId]);
-
-    const removed = await page.request.post(toggleUrl);
-    expect(removed.ok()).toBe(true);
-    expect(db.findOne('changeHistory', { ...rows, 'newContent.value': [] })?.previousContent.value)
-      .toEqual([labelId]);
+    async function toggle(id) {
+      const response = await page.request.post(`/b/${boardId}/cards/${cardId}/labels/${id}`);
+      expect(response.ok()).toBe(true);
+    }
+    await toggle(labelId);
+    await toggle(secondLabelId);
+    const populated = db.findOne('changeHistory', { ...rows, 'newContent.value': { $all: labelIds } });
+    expect(populated?.newContent.value.slice().sort()).toEqual(labelIds);
+    await toggle(secondLabelId);
+    await toggle(labelId);
+    const cleared = db.findOne('changeHistory', { ...rows, 'newContent.value': [] });
+    expect(cleared?.previousContent.value).toEqual([labelId]);
 
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
-    const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
+    const entry = page.locator(`.js-history-row[data-id="${populated._id}"]`);
     await expect(entry.locator('.history-content')).toContainText('Ready for review');
-    await entry.locator('.js-history-select').check();
-    await page.locator('.js-history-restore').click();
-    await expect.poll(() => db.findOne('cards', { _id: cardId }).labelIds).toEqual([labelId]);
-    await expect.poll(() => db.findOne('changeHistory', { ...rows, restoredFromId: row._id }))
-      .toMatchObject({ changeType: 'restored', newContent: { field: 'labelIds', value: [labelId] } });
+    await expect(entry.locator('.history-content')).toContainText('Needs approval');
+    for (const [row, expected] of [[populated, labelIds], [cleared, []]]) {
+      await page.locator(`.js-history-select[value="${row._id}"]`).check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(() => db.findOne('cards', { _id: cardId }).labelIds?.slice().sort()).toEqual(expected);
+      await expect.poll(() => db.findOne('changeHistory', { ...rows, restoredFromId: row._id }))
+        .toMatchObject({ changeType: 'restored', newContent: { value: row.newContent.value } });
+    }
   } finally {
     db.deleteMany('changeHistory', rows);
   }

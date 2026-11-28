@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f31e869ea7fb5824233299628048e3c349db2859">Add board-backed Shop catalog and product pages</a>. Thanks to xet7.</summary>
+
+The Shop view reads configured sale lists and product fields, and displays
+category links, product images, prices and sold-out status. The shop can be
+a public board's default view. Admin-only custom fields stay out of the
+storefront.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/60693ec5a8677c78c18851f9f4e30300c7767ae7">Add Website board view</a>. Thanks to xet7.</summary>
 
 The board menu opens a website with navigation from the Pages swimlane,

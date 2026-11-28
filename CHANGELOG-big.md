@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/32d3ca1c67e7884b5a62e4eebb7e16de1f92630e">Apply field selection to all-board WeKan JSON exports</a>. Thanks to xet7.</summary>
+
+The ZIP uses the same field selection and date serialization as a
+single-board JSON download. Unselected collections are empty arrays.
+A board that fails to export is listed in skipped.txt.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/dfe06d370cf620ff3c7887fcbe9b4156026e376e">Run the shared import report localization audit</a>. Thanks to xet7.</summary>
 
 Chromium checks the warning report and its board link in 66 locales.

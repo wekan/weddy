@@ -520,6 +520,21 @@ test('Closing a sprint snapshots results and rolls unfinished cards forward once
       expect(stored.scrum).toMatchObject({ sprintId: next, pastSprintIds: [sprint._id] });
     }
 
+    const closeRows = db.find('changeHistory', { boardId, group: 'scrum', isCheckpoint: false }).filter(row =>
+      row.newContent?.records?.some(record => record.type === 'scrum-sprint' &&
+        record.id === sprint._id && record.document?.state === 'closed'));
+    expect(closeRows).toHaveLength(1);
+    const { previousContent, newContent } = closeRows[0];
+    expect(previousContent.records).toHaveLength(4);
+    expect(newContent.records).toHaveLength(4);
+    const document = (content, id) => content.records.find(record => record.id === id)?.document;
+    expect(document(previousContent, sprint._id)).toMatchObject({ state: 'active' });
+    expect(document(newContent, sprint._id)).toMatchObject({ state: 'closed', rolloverSprintId: target._id });
+    for (const [card, next] of [[done, null], [unfinished, target._id], [archived, null]]) {
+      expect(document(previousContent, card._id).scrum.sprintId).toBe(sprint._id);
+      expect(document(newContent, card._id).scrum).toMatchObject({ sprintId: next, pastSprintIds: [sprint._id] });
+    }
+
     const response = await page.request.get(`/api/boards/${boardId}/export`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });

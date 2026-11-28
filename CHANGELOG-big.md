@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/28ef6b4dc972171bb50b8960a18b3b55e6a14f52">Record REST card color changes in History</a></summary>
+
+The card update accepts a palette color or a hex color. The shared
+Chromium test verifies the recorded changes and restores the earlier color.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e852c3f05ed27e54fb9dc137f2ce60803b78963e">Edit swimlane colors from the board</a></summary>
 
 The swimlane menu sets or clears the color, the header shows it, and

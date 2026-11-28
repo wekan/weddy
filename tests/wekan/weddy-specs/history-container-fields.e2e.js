@@ -8,14 +8,16 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
   ['list', 'lists', 'title', 'Review <first>', 'Review final'],
   ['swimlane', 'swimlanes', 'title', 'Review <first>', 'Review final'],
   ['list', 'lists', 'color', 'red', '#00aaff'],
+  ['card', 'cards', 'color', 'red', 'blue'],
 ]) {
   test(`History shows and restores ${entityType} ${field} values changed through REST`, async ({ page, board, user }) => {
     const boardId = board.boardId;
-    const { _id: entityId, [field]: originalValue } = db.findOne(collection, { boardId });
+    const { _id: entityId, listId, [field]: originalValue } = db.findOne(collection, { boardId });
     const scope = { boardId, entityId, entityType, 'newContent.field': field };
+    const path = entityType === 'card' ? `lists/${listId}/cards` : collection;
     try {
       for (const value of [firstValue, secondValue]) {
-        const response = await page.request.put(`/api/boards/${boardId}/${collection}/${entityId}`, {
+        const response = await page.request.put(`/api/boards/${boardId}/${path}/${entityId}`, {
           headers: { Authorization: `Bearer ${user.token}` },
           data: { [field]: value },
         });

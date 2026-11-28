@@ -62,6 +62,14 @@ token stays out of the settings page.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8d420273d3008c32ddaa1ad99440d135dd6c41bf">Verify History restore links retain supported filters</a>. Thanks to xet7.</summary>
+
+The redirect regression test now checks the supported query parameters,
+including search and pagination, and verifies that unknown parameters are discarded.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0eafde1ada0b8edeafe326a380fa2a90162f5992">Restore automatic translation synchronization</a>. Thanks to xet7.</summary>
 
 Refresh all 245 catalogs from WeKan. The sync and catalog test share key

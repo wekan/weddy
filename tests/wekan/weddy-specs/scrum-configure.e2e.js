@@ -829,3 +829,32 @@ test('Sprints view cancels a planned sprint with its reason', async ({ boardPage
     db.deleteMany('scrumSprints', scope);
   }
 });
+
+test('Scrum settings panel saves working days and accountabilities', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.pop-over .js-open-sprints-view').click();
+  const panel = page.locator('.scrum-settings');
+  await panel.locator('summary').click();
+  const form = panel.locator('.js-scrum-settings');
+  await form.locator('[name="enabled"]').check();
+  await form.locator('[name="productGoal"]').fill('Ship the planned work');
+  await form.locator('[name="definitionOfDone"]').fill('Reviewed and verified');
+  await form.locator('[name="workingDays"]').selectOption(['1', '7']);
+  await form.locator('[name="productOwnerId"]').selectOption(user.id);
+  await form.locator('[name="scrumMasterId"]').selectOption(user.id);
+  await form.locator('[name="developerIds"]').selectOption([user.id]);
+  await form.locator('[name="estimateUnit"]').fill('hours');
+  await form.locator('[name="completionPolicy"]').selectOption('doneLists');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => db.findOne('boards', { _id: boardId }).scrum).toMatchObject({
+    enabled: true, productGoal: 'Ship the planned work', definitionOfDone: 'Reviewed and verified',
+    workingDays: [1, 7], productOwnerId: user.id, scrumMasterId: user.id, developerIds: [user.id],
+    estimateUnit: 'hours', completionPolicy: 'doneLists',
+  });
+  await page.reload();
+  await panel.locator('summary').click();
+  await expect(form.locator('[name="workingDays"]')).toHaveValues(['1', '7']);
+  await expect(form.locator('[name="productOwnerId"]')).toHaveValue(user.id);
+  await expect(form.locator('[name="estimateUnit"]')).toHaveValue('hours');
+});

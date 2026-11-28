@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/12b45c027d7bb9ce5cb87116252da3f851207398">Include selected custom attributes in Taiga exports</a>. Thanks to xet7.</summary>
+
+Taiga project dumps include readable custom field values and attribute
+definitions for epics, user stories, tasks and issues when custom fields
+are selected. Numeric zero and unchecked checkboxes retain their types.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1c3e22f98865e42db05b7944129ee5f8c757be82">Preserve mapped Scrum estimates in Jira exports</a>. Thanks to xet7.</summary>
 
 Selecting Scrum and custom fields preserves the original Jira estimate

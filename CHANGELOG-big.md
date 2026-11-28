@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/471eb85dc96ece91b1b002e3668c0d98d92418b5">Preserve Jira issue types and status categories on import</a>. Thanks to xet7.</summary>
+
+Jira issue types and status categories become Scrum metadata on cards and
+lists. Conflicting categories for the same status name are rejected.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7b28eee98964a6cfcb92009b962fcae059e4809b">Support Jira issue JSON through the import planner</a>. Thanks to xet7.</summary>
 
 The Jira import page accepts issue JSON and creates cards grouped by status.

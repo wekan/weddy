@@ -160,6 +160,20 @@ test('Scrum card editor saves a sprint move and releases at the current revision
       expect((await replay.json()).result).toMatchObject({ [key]: true });
       expect(stored().scrum.sprintId).toBe(expected);
     }
+    const edited = await page.request.post('/_methods/scrum.updateCard', {
+      data: [boardId, cardId, { backlogRank: 7 }, stored().scrumRevision],
+    });
+    expect(edited.status()).toBe(200);
+    expect(stored().scrum.backlogRank).toBe(7);
+    const restore = await page.request.post('/_methods/changeHistory.restore', {
+      data: [[change._id]],
+    });
+    expect(restore.status(), await restore.text()).toBe(200);
+    expect((await restore.json()).result).toMatchObject({ restored: 1 });
+    expect(stored().scrum).toMatchObject({ sprintId: sprint, backlogRank: 2.5 });
+    const restored = db.findOne('changeHistory', { boardId, restoredFromId: change._id, changeType: 'restored' });
+    expect(restored.newContent.records[0].document.scrum.backlogRank).toBe(2.5);
+
 
   } finally {
     db.deleteMany('scrumSprints', { boardId });

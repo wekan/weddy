@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ffee01242dac762784121cc829fc55b74d9c44c">Add Shop cash and cheque instructions</a>. Thanks to xet7.</summary>
+
+Shop administrators can enter cash and cheque instructions alongside bank
+transfer and payment links. Order confirmations show the available instructions.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e1be9e53ec653400bb7720a0334f6e4a0c26c6b1">Add Shop bank transfer instructions</a>. Thanks to xet7.</summary>
 
 Shop administrators can enter a bank transfer recipient and instructions.

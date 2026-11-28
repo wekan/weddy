@@ -858,3 +858,42 @@ test('Scrum settings panel saves working days and accountabilities', async ({ bo
   await expect(form.locator('[name="productOwnerId"]')).toHaveValue(user.id);
   await expect(form.locator('[name="estimateUnit"]')).toHaveValue('hours');
 });
+
+test('Scrum container metadata checks revisions and appears in board data', async ({ boardPage: page, board, user2 }) => {
+  const { boardId } = board;
+  const { listId, swimlaneId } = db.findOne('cards', { boardId });
+  const sprintId = 'lane-sprint-' + boardId;
+  db.insertOne('scrumSprints', { _id: sprintId, boardId, state: 'planned', name: 'Lane sprint' });
+  const call = async (method, ...args) => {
+    const reply = await page.request.post('/_methods/scrum.' + method, { data: [boardId, ...args] });
+    return reply.json();
+  };
+  try {
+    expect(await call('updateList', listId, { category: 'done' }, 0)).toMatchObject({
+      result: { _id: listId, scrum: { category: 'done' }, scrumRevision: 1 },
+    });
+    expect((await call('updateList', listId, { category: 'doing' }, 0)).error).toBe('scrum-conflict');
+    expect(await call('updateSwimlane', swimlaneId, { sprintId, purpose: 'Review work' }, 0)).toMatchObject({
+      result: { _id: swimlaneId, scrum: { sprintId, purpose: 'Review work' }, scrumRevision: 1 },
+    });
+    expect((await call('updateSwimlane', swimlaneId, { sprintId: 'missing' }, 1)).error).toMatch(/invalid-scrum/);
+    const { result } = await call('getBoardData');
+    expect(result.lists.find(list => list._id === listId)).toMatchObject({
+      scrum: { category: 'done' }, scrumRevision: 1,
+    });
+    expect(result.swimlanes.find(lane => lane._id === swimlaneId)).toMatchObject({
+      scrum: { sprintId, purpose: 'Review work' }, scrumRevision: 1,
+    });
+    for (const [type, id] of [['list', listId], ['swimlane', swimlaneId]]) {
+      const row = db.findOne('changeHistory', { boardId, group: 'scrum', entityId: id, isCheckpoint: false });
+      expect(row.newContent.records[0]).toMatchObject({ type, id });
+    }
+    db.updateOne('boards', { _id: boardId }, { $push: { members: {
+      userId: user2.id, isActive: true, isAdmin: false, isReadOnly: true,
+    } } });
+    await loginWithToken(page, user2.id, user2.token);
+    expect((await call('updateList', listId, { category: 'doing' }, 1)).error).toBe('not-authorized');
+  } finally {
+    db.deleteMany('scrumSprints', { _id: sprintId, boardId });
+  }
+});

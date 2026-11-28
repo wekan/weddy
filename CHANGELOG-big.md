@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/6a8561ebddf789d118396f1b8e47a2b428dfe158">Verify Scrum board data hides unassigned cards and estimates</a></summary>
+
+Shared Chromium coverage verifies assignment-scoped board data, report
+totals, and snapshot headers in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/27317ae9c9d4a5714b00f142da133ad9b38fbbd4">Verify Velocity snapshot comparisons in both backends</a></summary>
 
 Shared Chromium coverage verifies grouped estimate scales and ensures

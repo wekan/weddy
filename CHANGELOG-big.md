@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/b6f651ad4db03c5b87da01d4d473c47f55aec0be">Verify card assignments in Scrum board copies</a></summary>
+
+Shared Chromium coverage checks that a copied card refers to the copied
+planned sprint and release, retains its backlog rank and starts at revision 1.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/e4c294340dfe47541f852dfc0cf593c6d73498e9">Verify planned Scrum records in REST board copies</a></summary>
 
 Shared Chromium coverage verifies that planned sprints and releases receive

@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ab55656ba924a1bc107578c2bbfcfc3716370dd4">Preserve Jira issue links in board transfers</a>. Thanks to xet7.</summary>
+
+The Dependencies selection exports links between included issues. Jira import
+restores blocking, duplicate, fixing and related links, and reports links whose
+targets are missing from the import.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fb8d466ea841a12fef0536a4e1733a5eea54f599">Include Scrum sprint assignments in Jira exports</a>. Thanks to xet7.</summary>
 
 Selecting Scrum adds each assigned card's Jira Sprint field with its sprint

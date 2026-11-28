@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/33d3b49c6cc51dfad37dad7e34fe769dea51be3a">Verify Obsidian Kanban Markdown exports</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit checks the menu download, lane limits, tags,
+due dates, descriptions, completion marks and field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/70147e0e30c793c4a5bc59a8f3b447b4e5c2c7d8">Include selected custom fields in Notion CSV exports</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit checks status, dates, checkbox values and field selection.

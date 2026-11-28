@@ -1244,22 +1244,25 @@ test('Scrum transfer saves new planned records once', async ({ boardPage: page, 
 
 test('Scrum transfer restores sprint snapshots with destination card and list IDs', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
-  const card = db.findOne('cards', { boardId });
+  const [card, otherCard] = db.find('cards', { boardId });
   const list = db.findOne('lists', { _id: card.listId, boardId });
   db.updateOne('cards', { _id: card._id }, { $set: { cardNumber: 41 } });
   const startedAt = '2026-11-10T08:00:00.000Z';
   const completedAt = '2026-11-14T16:00:00.000Z';
   const snapshot = { unit: 'points', estimateSource: 'poker', completionPolicy: 'dueComplete',
-    totalEstimate: 5, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
-    cards: [{ cardId: 'source-card', listId: 'source-list', estimate: 5, done: false, archived: false }] };
+    totalEstimate: 12, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
+    cards: [
+      { cardId: 'source-card', listId: 'source-list', estimate: 5, done: false, archived: false },
+      { cardId: otherCard._id, listId: 'unmatched-list', estimate: 7, done: false, archived: false },
+    ] };
   const capturedAt = '2026-11-11T12:00:00.000Z';
   const transfer = { _id: 'source-board',
     cards: [{ _id: 'source-card', title: card.title, cardNumber: 41 }],
-    lists: [{ _id: 'source-list', title: list.title }],
+    lists: [{ _id: 'source-list', title: list.title }, { _id: 'unmatched-list', title: 'No destination list' }],
     scrumTransfer: { format: 'wekan-scrum-2', settings: {}, sprints: [
       { _id: 'source-sprint', name: 'Closed sprint from file', state: 'closed', startedAt, completedAt,
         startSnapshot: { ...snapshot, at: startedAt },
-        closeSnapshot: { ...snapshot, at: completedAt, cards: [{ ...snapshot.cards[0], done: true }] } },
+        closeSnapshot: { ...snapshot, at: completedAt, cards: snapshot.cards.map(row => ({ ...row, done: true })) } },
     ], releases: [], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [
       { sprintId: 'source-sprint', startedAt, capturedAt, day: '2026-11-11',
         consistency: 'observed', snapshot: { ...snapshot, at: capturedAt } },
@@ -1279,15 +1282,15 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
     const { scrumTransfer } = await exported.json();
     expect(scrumTransfer.dailyObservations).toEqual([expect.objectContaining({
       sprintId: scrumTransfer.sprints[0]._id, day: '2026-11-11',
-      snapshot: expect.objectContaining({ totalEstimate: 5, cards: [expect.objectContaining({
+      snapshot: expect.objectContaining({ partial: true, totalEstimate: 5, cards: [expect.objectContaining({
         cardId: card._id, listId: list._id,
       })] }),
     })]);
     expect(scrumTransfer.sprints).toEqual([expect.objectContaining({ state: 'closed',
-      startSnapshot: expect.objectContaining({ totalEstimate: 5, cards: [expect.objectContaining({
+      startSnapshot: expect.objectContaining({ partial: true, totalEstimate: 5, cards: [expect.objectContaining({
         cardId: card._id, listId: list._id, done: false,
       })] }),
-      closeSnapshot: expect.objectContaining({ totalEstimate: 5, cards: [expect.objectContaining({
+      closeSnapshot: expect.objectContaining({ partial: true, totalEstimate: 5, cards: [expect.objectContaining({
         cardId: card._id, listId: list._id, done: true,
       })] }),
     })]);

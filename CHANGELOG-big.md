@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6e36943c906d7c984833dd56ac9f9d193ce170bf">Verify all-board download anonymization</a>. Thanks to xet7.</summary>
+
+The export audit checks that Markdown ZIP and Excel downloads replace
+user mentions with aliases. The all-board suite also checks export
+availability, restricted fields, membership, selection limits, and
+ZIP and worksheet names.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/787c9bcd716fa2ce03a443a4476433cee6a330f2">Keep all-board Excel worksheet names valid after truncation</a>. Thanks to xet7.</summary>
 
 Normalize control characters and trailing apostrophes and reserve Excel’s

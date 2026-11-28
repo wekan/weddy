@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e752b90a8d1d0b3e408e82a2607cf41161e631a1">Preserve selected Linear issue custom fields</a>. Thanks to xet7.</summary>
+
+Linear CSV carries selected estimates, priorities, projects, cycles and
+cancellation dates. Chromium checks priority, parent IDs, field selection
+and formula escaping.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/f6bdb3c926aadb49a2573a66c72bd16264aa480c">Verify MeisterTask CSV export and selected fields</a>. Thanks to xet7.</summary>
 
 Chromium verifies sections, notes, dates, completed status and field

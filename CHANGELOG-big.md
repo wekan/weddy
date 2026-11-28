@@ -79,6 +79,14 @@ webhook reports, board exports and other recent pages gain missing labels.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/83e63decb1ad2ec4d29c6d8d0611320fc0573e76">Carry Shop tax breakdowns into order records and receipts</a>. Thanks to xet7.</summary>
+
+The private order card, order receipt and confirmation email show the same
+net amount, VAT and total as checkout. Retried orders retain the saved figures.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7cececb6b7b70753fe81b0f7876ae747a235b44c">Show a custom label for Shop payment links</a>. Thanks to xet7.</summary>
 
 Shop administrators can name a payment link. The name appears in the order

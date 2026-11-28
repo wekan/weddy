@@ -714,3 +714,42 @@ test('Sprint scope history replays membership and detects an unrecorded estimate
     db.deleteMany('scrumSprints', { boardId });
   }
 });
+
+test('Velocity compares matching Scrum snapshots and limits assigned-only totals', async ({ boardPage: page, board, user2 }) => {
+  const { boardId } = board;
+  const [first, hidden] = db.find('cards', { boardId });
+  db.updateOne('boards', { _id: boardId }, { $push: { members: {
+    userId: user2.id, isActive: true, isAdmin: false, isReadAssignedOnly: true,
+  } } });
+  db.updateOne('cards', { boardId, _id: first._id }, { $set: { assignees: [user2.id] } });
+  for (const [name, unit, estimate] of [['Earlier points', 'points', 3], ['Later points', 'points', 6], ['Hours sprint', 'hours', 3]]) {
+    const snapshot = {
+      at: new Date(), unit, estimateSource: 'poker', completionPolicy: 'dueComplete',
+      cards: [{ cardId: first._id, estimate, done: true }, { cardId: hidden._id, estimate: 999, done: true }],
+      totalEstimate: estimate + 999, missingEstimates: 0,
+    };
+    db.insertOne('scrumSprints', { _id: name + '-' + boardId, boardId, name,
+      state: 'closed', revision: 1, startSnapshot: snapshot, closeSnapshot: snapshot });
+  }
+  try {
+    const boardUrl = page.url();
+    await loginWithToken(page, user2.id, user2.token);
+    await page.goto(boardUrl);
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.pop-over .js-open-velocity-view').click();
+    const velocity = page.locator('.scrum-view');
+    await expect(velocity.locator('.scrum-chart')).toHaveCount(2);
+    await expect(velocity.locator('.scrum-chart-row')).toHaveCount(3);
+    await expect(velocity.locator('.scrum-partial-report')).toBeVisible();
+    const row = name => velocity.locator('.scrum-chart-row').filter({ hasText: name });
+    const committed = name => row(name).locator('.scrum-chart-series').first();
+    await expect(committed('Earlier points').locator('.scrum-chart-label')).toHaveText('Committed: 1');
+    await velocity.locator('.js-scrum-chart-metric').selectOption('estimate');
+    await expect(committed('Earlier points').locator('.scrum-chart-label')).toHaveText('Committed: 3');
+    await expect(committed('Earlier points')).toHaveAttribute('data-width-estimate', '50');
+    await expect(committed('Hours sprint')).toHaveAttribute('data-width-estimate', '100');
+    await expect(velocity).not.toContainText('999');
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});

@@ -236,3 +236,41 @@ test('Starting a sprint freezes the initial cards and estimates', async ({ board
     db.deleteMany('scrumSprints', { boardId });
   }
 });
+
+test('Cancelling a sprint preserves its commitment and requires a reason', async ({ boardPage: page, board, user }) => {
+  const boardId = board.boardId;
+  const call = async (method, ...args) => {
+    const response = await page.request.post(`/_methods/scrum.${method}`, { data: [boardId, ...args] });
+    return response.json();
+  };
+  try {
+    const { result: planned } = await call('saveSprint', null, {
+      name: 'Cancelled sprint', plannedStart: '2026-10-01', plannedEnd: '2026-10-15',
+    }, null);
+    const { result: active } = await call('startSprint', planned._id, planned.revision);
+    expect(active.state).toBe('active');
+    expect((await call('cancelSprint', active._id, active.revision, '  ')).error).toBe('invalid-scrum');
+    expect((await call('cancelSprint', active._id, planned.revision, 'Stale')).error).toBe('scrum-conflict');
+
+    const reason = 'Priorities changed — 日本語';
+    const { result: cancelled } = await call('cancelSprint', active._id, active.revision, reason);
+    expect(cancelled).toMatchObject({
+      state: 'cancelled', cancellationReason: reason, revision: active.revision + 1,
+      startedAt: active.startedAt, startSnapshot: active.startSnapshot,
+    });
+    expect(new Date(cancelled.cancelledAt).getTime()).toBeGreaterThanOrEqual(new Date(active.startedAt).getTime());
+    expect((await call('cancelSprint', active._id, cancelled.revision, 'Again')).error).toBe('invalid-scrum');
+
+    const response = await page.request.get(`/api/boards/${boardId}/export`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const { scrumTransfer } = await response.json();
+    expect(scrumTransfer.sprints.find(row => row._id === active._id)).toMatchObject({
+      state: 'cancelled', cancellationReason: reason, startSnapshot: { cards: [] },
+    });
+  } finally {
+    db.deleteMany('scrumSnapshotRows', { boardId });
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});

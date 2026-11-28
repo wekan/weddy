@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0317abc390fa79333672488aa293666e126ec09f">Configure account events in Global Webhooks</a>. Thanks to xet7.</summary>
+
+Site administrators can save the account webhook destination, token,
+login and registration switches, and optional payload fields. The stored
+token stays out of the settings page.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/65a1d74809189e82788ff1b77c50ae4ff830ac05">Restore Shop receipts when checkout is retried</a>. Thanks to xet7.</summary>
 
 A retry of the original submission shows the saved receipt after the cart

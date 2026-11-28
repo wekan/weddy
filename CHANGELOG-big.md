@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f652b31f16cc4af5316b35ef51024f9d97ac2d73">Preview and manually map Trello import members</a>. Thanks to xet7.</summary>
+
+The shared JSON and ZIP browser tests verify username overrides, rejection
+of missing accounts and inactive imported membership in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/46bef484c9dd00e64f377aea721534d14fb9e501).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d33d70644acdc4c5f6700890c3a67147b44ac569">Trello import preserves participant and comment identities</a>. Thanks to xet7.</summary>
 
 Matching usernames reuse existing accounts. Other people are retained as

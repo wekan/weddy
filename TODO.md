@@ -82,7 +82,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   importing, and Wrike, Teamwork.com, monday.com, Businessmap and Microsoft
   Planner workbooks, Notion and Plane exports too; remaining sprint and
   release mappings beyond the planned Taiga sprints recorded in CHANGELOG,
-  Trello manual member mapping, Jira (its own creator, with Scrum, and its attachment test of
+  Jira (its own creator, with Scrum, and its attachment test of
   WeKan's) and the API sources (the swimlane, list, card and
   checklist menus' Export and Import are in, and the list menu's only for
   those who may change the board, as Weddy's list menu is); what an import left out is reported, on its page and in Admin

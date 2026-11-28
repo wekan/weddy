@@ -10,6 +10,7 @@ test('Card History shows checklist history and restores visibility values', asyn
   const cardId = db.findOne('cards', { boardId })._id;
   const checklistId = db.uid('checklist');
   const itemId = db.uid('checklist-item');
+  const openItemId = db.uid('checklist-item');
   const cases = [
     { entityType: 'checklistItem', entityId: itemId, field: 'isFinished', value: true, label: 'completed' },
     { entityType: 'checklist', entityId: checklistId, field: 'hideCheckedChecklistItems', value: false, label: 'hideCheckedChecklistItems' },
@@ -20,6 +21,12 @@ test('Card History shows checklist history and restores visibility values', asyn
       _id: checklistId, boardId, cardId, title: 'Tasks',
       hideCheckedChecklistItems: true, hideAllChecklistItems: false,
     });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId, checklistId, title: 'Reviewed', sort: 0, isFinished: true,
+    });
+    db.insertOne('checklistItems', {
+      _id: openItemId, boardId, cardId, checklistId, title: 'Pending', sort: 1, isFinished: false,
+    });
     for (const { id, entityType, entityId, field, value } of cases) {
       db.insertOne('changeHistory', {
         _id: id, boardId, cardId, entityId, entityType, userId: user.id,
@@ -29,6 +36,12 @@ test('Card History shows checklist history and restores visibility values', asyn
       });
     }
     await loginWithToken(page, user.id, user.token);
+    const cardUrl = `/b/${boardId}/${board.slug}/${cardId}`;
+    const checklist = page.locator(`.js-checklist[data-checklist="${checklistId}"]`);
+    await page.goto(cardUrl);
+    await expect(checklist.locator(`.js-checklist-item[data-item="${itemId}"]`)).toBeHidden();
+    await expect(checklist.locator(`.js-checklist-item[data-item="${openItemId}"]`)).toBeVisible();
+    await expect(checklist.locator('.checklist-progress-text')).toHaveText('50%');
     await page.goto('/b/' + boardId + '/history?card=' + cardId);
     for (const { id, value, label } of cases) {
       const row = page.locator('.js-history-row[data-id="' + id + '"]');
@@ -45,9 +58,13 @@ test('Card History shows checklist history and restores visibility values', asyn
       await expect.poll(() => db.findOne('changeHistory', { boardId, restoredFromId: id }))
         .toMatchObject({ cardId, entityId: checklistId, changeType: 'restored', newContent: { field, value } });
     }
+    await page.goto(cardUrl);
+    await expect(checklist.locator('.js-checklist-item')).toHaveCount(0);
+    await expect(checklist.locator('.checklist-progress-text')).toHaveText('50%');
   } finally {
     const ids = cases.map(entry => entry.id);
     db.deleteMany('changeHistory', { boardId, $or: [{ _id: { $in: ids } }, { restoredFromId: { $in: ids } }] });
+    db.deleteMany('checklistItems', { _id: { $in: [itemId, openItemId] } });
     db.deleteMany('checklists', { _id: checklistId });
   }
 });

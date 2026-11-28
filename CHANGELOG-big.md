@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/69e28de659b2fd7eb7583acbaeb1fb0c1dda48c3">Send Shop order confirmation emails</a>. Thanks to xet7.</summary>
+
+When enabled and SMTP is configured, a newly saved order sends a localized
+confirmation with its items and total. Replayed orders do not trigger another
+email. A mail error leaves the saved order intact.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/06bc5f11fe9e861f6671cb8836be94551f680c0b">Capture delivery details in Shop orders</a>. Thanks to xet7.</summary>
 
 Checkout accepts an optional phone number, delivery address and message.

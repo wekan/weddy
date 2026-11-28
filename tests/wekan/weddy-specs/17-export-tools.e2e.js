@@ -253,7 +253,8 @@ test('Taiga download includes typed custom attributes only when selected', async
     expect(story(await exported('description'))).toMatchObject({ is_blocked: false, blocked_note: '' });
     story(included).backlog_order = 0;
     const first = { ...story(included), ref: 999, subject: 'Earlier story', backlog_order: -1 };
-    included.user_stories.push(first);
+    included.user_stories.push(first, { ref: 1000, subject: 'Unassigned story', status: first.status,
+      milestone: 'Missing sprint' });
     included.milestones = [
       { name: 'Closed first', closed: true },
       { name: 'Closed first', closed: false },
@@ -265,8 +266,11 @@ test('Taiga download includes typed custom attributes only when selected', async
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(included));
     await page.locator('.js-import-without-mapping').click();
-    await waitForImportedBoard(page);
+    const report = await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(report.join(' ')).toContain('unknown sprint "Missing sprint"');
+    const unassigned = db.findOne('cards', { boardId: importedId, title: 'Unassigned story' });
+    expect(unassigned.scrum?.sprintId).toBeUndefined();
     const importedField = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });
     const importedStory = db.findOne('cards', { boardId: importedId, title: card.title });
     for (const [name, value] of [['Client requirement', true], ['Due date reason', 'Launch day']]) {

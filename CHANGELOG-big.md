@@ -31,7 +31,7 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/67c2cecb275a780156b2406d294676c98bb89925">Report unknown Taiga sprint assignments</a>. Thanks to xet7.</summary>
 
 The import report identifies cards that refer to an unknown Taiga milestone.
-Those cards stay in the Scrum backlog.
+Those cards stay in the Scrum backlog. Chromium verifies the report and card assignment.
 
 </details>
 

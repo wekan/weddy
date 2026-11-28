@@ -79,6 +79,15 @@ webhook reports, board exports and other recent pages gain missing labels.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0ef66818b925c026f1a04f8f720cf5105c524778">Store structured Shop order amounts and product lines</a>. Thanks to xet7.</summary>
+
+New private order cards preserve the ordered products, SKUs available at
+checkout, quantities and exact amounts in minor units. The payment reference
+is also visible in the card description.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/83e63decb1ad2ec4d29c6d8d0611320fc0573e76">Carry Shop tax breakdowns into order records and receipts</a>. Thanks to xet7.</summary>
 
 The private order card, order receipt and confirmation email show the same

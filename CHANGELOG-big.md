@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/9ad09c8a00822f0a49abdfa48ba666e64eba489e">Verify Scrum imports skip unavailable estimate fields</a></summary>
+
+Shared Chromium coverage checks that a missing estimate field skips the
+affected sprint, reports the loss and preserves the rest of the import.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/de258537b974e3c94fa8db3c8ae1dfd36de5a5fb">Verify remapped Scrum snapshot estimate fields</a></summary>
 
 Shared Chromium coverage checks that imported snapshots and daily

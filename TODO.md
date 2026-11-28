@@ -54,11 +54,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Global Webhooks settings parity**: add WeKan's internal destinations
   and login and registration webhook settings to the Global Webhooks page.
   Global activity webhooks already have management and follow the switch.
-- **WeKan's 14 newest board views**: Created vs Resolved, Net Flow, Time in
-  List, Average Age, Throughput Run, Due Date Performance, Release Burndown,
-  Epic Progress, Workload, Distribution, Dependency Map, Activity Heatmap,
-  Website and Shop have their Board Settings rows; Weddy draws none of them
-  yet, so the view menu does not offer them.
+- **Remaining board views**: Time in List, Average Age, Throughput Run,
+  Due Date Performance, Release Burndown, Epic Progress, Workload,
+  Distribution, Dependency Map, Activity Heatmap, Website and Shop have
+  Board Settings rows and still need board views.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*
   settings; these three need a directory server or an identity provider to test
   against, which the development sandbox does not have - build them with WeKan's

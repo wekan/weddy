@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6060a52901cf4619b0991a0b1a3dc1800d454b59">Add Created vs Resolved and Net Flow board views</a>. Thanks to xet7.</summary>
+
+The board view menu opens weekly charts and tables for card arrivals,
+departures and open work. The same data is available in Excel and PDF.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b1105e73d4780be1bfaa1982246ae822aef29e5a">Report additional Jira dependencies during import</a>. Thanks to xet7.</summary>
 
 When a Jira issue pair has several distinct links, import keeps its first

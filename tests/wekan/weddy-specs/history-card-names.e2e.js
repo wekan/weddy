@@ -42,7 +42,7 @@ test('Card History shows board label and active member names', async ({ page, us
   }
 });
 
-test('Card History records label additions and removals', async ({ page, user, board }) => {
+test('Card History records and restores card labels', async ({ page, user, board }) => {
   const boardId = board.boardId;
   const cardId = db.findOne('cards', { boardId })._id;
   const labelId = db.uid('label');
@@ -64,8 +64,13 @@ test('Card History records label additions and removals', async ({ page, user, b
       .toEqual([labelId]);
 
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
-    await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`))
-      .toContainText('Ready for review');
+    const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
+    await expect(entry.locator('.history-content')).toContainText('Ready for review');
+    await entry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).labelIds).toEqual([labelId]);
+    await expect.poll(() => db.findOne('changeHistory', { ...rows, restoredFromId: row._id }))
+      .toMatchObject({ changeType: 'restored', newContent: { field: 'labelIds', value: [labelId] } });
   } finally {
     db.deleteMany('changeHistory', rows);
   }

@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8aa6afae0f3085fe0fd9d035c49cd75afed243c3">Import Jira LexoRank as Scrum backlog positions</a>. Thanks to xet7.</summary>
+
+Use Jira's rank schema or Rank field name to recover backlog order. Equal
+ranks retain file order and unranked cards stay unranked.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4c533b108f504fbdcd1898d29eadd3400b754e3b">Import Jira fix versions as Scrum releases</a>. Thanks to xet7.</summary>
 
 Keep Jira version IDs, dates, notes and release state. Cards retain their

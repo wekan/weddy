@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7b28eee98964a6cfcb92009b962fcae059e4809b">Support Jira issue JSON through the import planner</a>. Thanks to xet7.</summary>
+
+The Jira import page accepts issue JSON and creates cards grouped by status.
+It preserves plain text from rich descriptions, labels, due dates, people
+mapping and numeric time spent, including zero.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0c9a0a703eb36d0f371c339c5bf8d91aeed1a532">Export Jira original and remaining time estimates</a>. Thanks to xet7.</summary>
 
 Selected custom fields with Jira time mappings supply the original and

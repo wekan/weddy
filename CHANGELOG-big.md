@@ -31,7 +31,8 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1c3e22f98865e42db05b7944129ee5f8c757be82">Preserve mapped Scrum estimates in Jira exports</a>. Thanks to xet7.</summary>
 
 Selecting Scrum and custom fields preserves the original Jira estimate
-field ID, unit, numeric schema and values, including zero.
+field ID, unit, numeric schema and values, including zero. Chromium verifies
+field ID collision handling and selection of the two export groups.
 
 </details>
 

@@ -153,28 +153,46 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const release = 'jira-release-' + boardId;
+  const estimate = 'jira-estimate-' + boardId;
+  const other = 'jira-other-' + boardId;
   try {
+    db.insertOne('customFields', { _id: estimate, boardIds: [boardId], name: 'Estimate', type: 'number',
+      settings: { jiraEstimateFieldId: 'customfield_90001', jiraEstimateUnit: 'hours' } });
+    db.insertOne('customFields', { _id: other, boardIds: [boardId], name: 'Other', type: 'text' });
     db.insertOne('scrumReleases', { _id: release, boardId, name: 'Version 1', state: 'released',
       releasedAt: new Date('2026-10-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10050' } });
-    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { issueType: 'Bug', releaseIds: [release] } } });
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { issueType: 'Bug', releaseIds: [release] },
+      customFields: [{ _id: other, value: 'retained' }, { _id: estimate, value: 0 }] } });
     db.updateOne('lists', { _id: card.listId }, { $set: { scrum: { category: 'doing' } } });
-    const issue = async fields => {
+    const exported = async fields => {
       const response = await request.get(`/api/boards/${boardId}/export/jira?fields=${fields}`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       expect(response.status()).toBe(200);
-      return (await response.json()).issues.find(row => row.fields.summary === card.title).fields;
+      return response.json();
     };
-    expect(await issue('scrum')).toMatchObject({
+    const issue = document => document.issues.find(row => row.fields.summary === card.title).fields;
+    const scrum = await exported('scrum');
+    expect(scrum.wekanScrumMapping).toBeUndefined();
+    expect(issue(scrum)).toMatchObject({
       issuetype: { name: 'Bug' },
       status: { statusCategory: { key: 'indeterminate' } },
       fixVersions: [{ id: '10050', name: 'Version 1', released: true, releaseDate: '2026-10-10' }],
     });
-    const excluded = await issue('description');
+    const mapped = await exported('scrum,custom-fields');
+    expect(mapped.wekanScrumMapping).toEqual({ estimateFieldId: 'customfield_90001', estimateUnit: 'hours' });
+    expect(mapped.schema.customfield_90001.type).toBe('number');
+    const otherKey = Object.keys(mapped.names).find(key => mapped.names[key] === 'Other');
+    expect(otherKey).toBeDefined();
+    expect(otherKey).not.toBe('customfield_90001');
+    expect(issue(mapped)).toMatchObject({ customfield_90001: 0, [otherKey]: 'retained' });
+    expect((await exported('custom-fields')).wekanScrumMapping).toBeUndefined();
+    const excluded = issue(await exported('description'));
     expect(excluded.issuetype).toBeUndefined();
     expect(excluded.fixVersions).toBeUndefined();
     expect(excluded.status.statusCategory).toBeUndefined();
   } finally {
+    db.deleteMany('customFields', { _id: { $in: [estimate, other] } });
     db.deleteMany('scrumReleases', { boardId });
   }
 });

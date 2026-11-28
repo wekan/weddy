@@ -1346,3 +1346,24 @@ test('Scrum transfer rejects cyclic sprint rollover before writing', async ({ bo
     expect(db.find('changeHistory', { boardId, entityType: 'scrum' })).toEqual([]);
   }
 });
+
+test('Standalone swimlane move preserves Scrum purpose and renames the swimlane', async ({ boardPage: page, board, user }) => {
+  const { boardId, swimlaneId } = board;
+  const destination = db.seedBoard({ ownerId: user.id, title: 'Standalone swimlane destination' });
+  db.updateOne('swimlanes', { _id: swimlaneId, boardId }, {
+    $set: { scrum: { purpose: 'Plan the demo' }, scrumRevision: 3 },
+  });
+  try {
+    const response = await page.request.post('/_methods/moveSwimlane', {
+      data: [swimlaneId, destination.boardId, null, null, 'Moved swimlane'],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toBe(true);
+    expect(db.findOne('swimlanes', { _id: swimlaneId })).toMatchObject({
+      boardId: destination.boardId, title: 'Moved swimlane', scrum: { purpose: 'Plan the demo' }, scrumRevision: 3,
+    });
+  } finally {
+    db.cleanup({ boardIds: [destination.boardId] });
+  }
+});

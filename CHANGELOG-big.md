@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/27317ae9c9d4a5714b00f142da133ad9b38fbbd4">Verify Velocity snapshot comparisons in both backends</a></summary>
+
+Shared Chromium coverage verifies grouped estimate scales and ensures
+assigned-only readers see totals for their assigned cards.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/17871393a58af5f0baa4c4323c48b3796027240f">Verify Sprint Report snapshot totals and assigned-card scope</a></summary>
 
 Shared Chromium coverage verifies card and estimate totals, planned

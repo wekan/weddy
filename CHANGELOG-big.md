@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/466cd992638d82b28f68e8aa6016f75ca80cc558">Verify ambiguous Scrum release previews</a></summary>
+
+Shared Chromium coverage checks that an ambiguous source release is
+reported and that the existing card assignment stays intact.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/dd76fb1ff5e115ac49478a3bcffaeb7339daad0e">Verify Scrum file previews through the Sprints view</a></summary>
 
 Shared Chromium coverage opens Sprints from the board menu, selects a JSON

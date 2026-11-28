@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/83cb0f2720d363c663fb0666661defd7607d951e">Report Jira comment pages that start after the first comment</a>. Thanks to xet7.</summary>
+
+A Jira comment page with a nonzero offset is reported as incomplete even
+when the export omits the total comment count.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/20a77f43ee4bdab92bf3c6d55aaee3ad633b49b4">Import Jira priorities and components as labels</a>. Thanks to xet7.</summary>
 
 Jira priorities and component names become card labels alongside the issue's

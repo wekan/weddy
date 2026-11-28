@@ -254,6 +254,14 @@ test('Taiga download includes typed custom attributes only when selected', async
     story(included).backlog_order = 0;
     const first = { ...story(included), ref: 999, subject: 'Earlier story', backlog_order: -1 };
     included.user_stories.push(first);
+    included.milestones = [
+      { name: 'Closed first', closed: true },
+      { name: 'Closed first', closed: false },
+      { name: 'Open first', closed: false, estimated_start: '2026-10-01' },
+      { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
+    ];
+    story(included).milestone = 'Closed first';
+    first.milestone = 'Open first';
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(included));
     await page.locator('.js-import-without-mapping').click();
@@ -266,11 +274,18 @@ test('Taiga download includes typed custom attributes only when selected', async
       expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value }));
     }
     expect(importedStory.scrum.backlogRank).toBe(2);
-    expect(db.findOne('cards', { boardId: importedId, title: first.subject }).scrum.backlogRank).toBe(1);
+    const earlier = db.findOne('cards', { boardId: importedId, title: first.subject });
+    expect(earlier.scrum.backlogRank).toBe(1);
+    const sprints = db.find('scrumSprints', { boardId: importedId });
+    expect(sprints.map(sprint => sprint.name)).toEqual(['Open first']);
+    expect(new Date(sprints[0].plannedStart).toISOString().slice(0, 10)).toBe('2026-10-01');
+    expect(earlier.scrum.sprintId).toBe(sprints[0]._id);
+    expect(importedStory.scrum.sprintId).toBeUndefined();
     expect(importedStory.flow).toEqual({ blocked: true, blockedReason: 'Waiting for review' });
     expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: importedField._id, value: 0 }));
   } finally {
     if (importedId) {
+      db.deleteMany('scrumSprints', { boardId: importedId });
       db.deleteMany('scrumImportSteps', { boardId: importedId });
       db.cleanup({ boardIds: [importedId] });
     }

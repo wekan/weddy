@@ -95,3 +95,32 @@ for (const source of ['the card', 'REST']) {
     }
   });
 }
+
+for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['assignees', 'REST']]) {
+  test(`Card History records ${field} changes from ${source}`, async ({ page, user, board }) => {
+    const boardId = board.boardId;
+    const { _id: cardId, listId } = db.findOne('cards', { boardId });
+    const rows = { boardId, cardId, group: field, 'newContent.field': field };
+    db.updateOne('cards', { _id: cardId }, { $set: { [field]: [] } });
+    try {
+      await loginWithToken(page, user.id, user.token);
+      const headers = { Authorization: `Bearer ${user.token}` };
+      const url = source === 'REST'
+        ? `/api/boards/${boardId}/lists/${listId}/cards/${cardId}/${field}/${user.id}`
+        : `/b/${boardId}/cards/${cardId}/members/${user.id}`;
+      expect((await page.request.post(url, { headers })).ok()).toBe(true);
+      const added = db.findOne('changeHistory', { ...rows, 'newContent.value': [user.id] });
+      expect(added?.newContent.value).toEqual([user.id]);
+      const removed = source === 'REST'
+        ? await page.request.delete(url, { headers })
+        : await page.request.post(url);
+      expect(removed.ok()).toBe(true);
+      expect(db.findOne('changeHistory', { ...rows, 'newContent.value': [] })?.previousContent.value)
+        .toEqual([user.id]);
+      await page.goto(`/b/${boardId}/history?card=${cardId}`);
+      await expect(page.locator(`.js-history-row[data-id="${added._id}"] .history-content`)).toContainText(user.username);
+    } finally {
+      db.deleteMany('changeHistory', rows);
+    }
+  });
+}

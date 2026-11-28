@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9d95cec5d37d7acec547841845820ccd8c94dc49">Preserve Jira card dates and completion on import</a>. Thanks to xet7.</summary>
+
+Jira creation, resolution and due dates survive import. A dated card in
+Jira's Done status category has its due date marked complete.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b74137d8ae46105b13321fbc4e7a34a4bf608403">Import scalar Jira custom fields</a>. Thanks to xet7.</summary>
 
 Import text, numeric and boolean custom fields and option labels. Jira fields

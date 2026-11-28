@@ -662,7 +662,19 @@ test('Sprint scope history replays membership and detects an unrecorded estimate
       { cause: 'start', scope: 3, cards: 1, remaining: 3, completed: 0 },
       { cause: 'scrum', scope: 8, cards: 2, remaining: 8, completed: 0 },
     ]);
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.pop-over .js-open-sprint-report-view').click();
+    await page.locator('.js-scrum-sprint').selectOption(sprint._id);
+    const chart = page.locator('.scrum-scope-history');
+    const chartRows = chart.locator('.scrum-scope-row');
+    await expect(chartRows).toHaveCount(2);
+    await expect(chartRows.first()).toContainText('Sprint started');
+    await expect(chartRows.last()).toContainText('Sprint membership changed');
+    await expect(chartRows.last().locator('.scrum-chart-label').first()).toHaveText(/: 8$/);
+    await expect(chart.locator('.js-scrum-scope-inconsistent')).toHaveCount(0);
     db.updateOne('cards', { _id: first._id }, { $set: { 'poker.estimation': 30 } });
+    await page.reload();
+    await expect(chart.locator('.js-scrum-scope-inconsistent')).toBeVisible();
     expect(await call('getScopeHistory', sprint._id)).toMatchObject({ consistent: false, inconsistentAt: ['start'] });
     db.updateOne('boards', { _id: boardId }, { $push: { members: {
       userId: user2.id, isActive: true, isAdmin: false, isReadAssignedOnly: true,

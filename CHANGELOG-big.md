@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4c533b108f504fbdcd1898d29eadd3400b754e3b">Import Jira fix versions as Scrum releases</a>. Thanks to xet7.</summary>
+
+Keep Jira version IDs, dates, notes and release state. Cards retain their
+release links in source order, with duplicate links removed.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f04ab43799287fc7603a0c6ce5bfbbcb4ecf3e8d">Restore Jira issue hierarchy on import</a>. Thanks to xet7.</summary>
 
 Restore direct Jira parent links by issue ID or key and recognize the legacy

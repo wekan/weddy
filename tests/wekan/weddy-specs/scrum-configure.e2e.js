@@ -749,6 +749,16 @@ test('Velocity compares matching Scrum snapshots and limits assigned-only totals
     await expect(committed('Earlier points')).toHaveAttribute('data-width-estimate', '50');
     await expect(committed('Hours sprint')).toHaveAttribute('data-width-estimate', '100');
     await expect(velocity).not.toContainText('999');
+    const reply = await page.request.post('/_methods/scrum.getBoardData', { data: [boardId] });
+    expect(reply.status()).toBe(200);
+    const { result } = await reply.json();
+    expect(result).toMatchObject({ boardId, partial: true, canAdmin: false });
+    expect(result.cards.map(card => card._id)).toEqual([first._id]);
+    const earlier = result.sprints.find(sprint => sprint.name === 'Earlier points');
+    expect(earlier.report.committed).toEqual({ count: 1, estimate: 3, unknown: 0 });
+    expect(earlier.closeSnapshot.totalEstimate).toBe(3);
+    expect(earlier.closeSnapshot.cards).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain(hidden._id);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
   }

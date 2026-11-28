@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/075c1723325fd5dad4f8047c67d3d758dc4df779">Verify restoring card members and assignees</a></summary>
+
+The shared Chromium tests restore member and assignee sets and check the
+restoration rows in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/50fc4ad272b440bd843fbd4d0d721836560ff214">Verify card member and assignee History</a></summary>
 
 Chromium checks card and REST membership changes and REST assignee

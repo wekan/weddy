@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bc6c0df13157ecfb347337aa12502888c759d668">Include comments and issue metadata in Git service exports</a>. Thanks to xet7.</summary>
+
+GitHub, Gitea and Forgejo issue export carries selected comments, people,
+dates and the estimate. The shared Chromium audit checks comments and
+field selection in each format.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/67c8fedeb5478c7eff33b405ed6d33e47dd81cc0">Read stored dependencies when exporting external formats</a>. Thanks to xet7.</summary>
 
 The Kanboard Chromium audit verifies reciprocal parent and dependency

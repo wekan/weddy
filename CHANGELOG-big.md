@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/67c2cecb275a780156b2406d294676c98bb89925">Report unknown Taiga sprint assignments</a>. Thanks to xet7.</summary>
+
+The import report identifies cards that refer to an unknown Taiga milestone.
+Those cards stay in the Scrum backlog.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6c080c78104b20fd32aed6b793b04c6e867034f2">Keep the first occurrence of Taiga milestones</a>. Thanks to xet7.</summary>
 
 Resolve Taiga story assignments against the first milestone of each name.

@@ -40,6 +40,24 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await expect.poll(() => db.findOne(collection, { _id: entityId })[field]).toBe(firstValue);
       await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: first._id }))
         .toMatchObject({ changeType: 'restored', newContent: { field, value: firstValue } });
+      if (entityType === 'card' && field === 'color') {
+        const response = await page.request.put(`/api/boards/${boardId}/${path}/${entityId}`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          data: { color: '' },
+        });
+        expect(response.status()).toBe(200);
+        const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': '' });
+        expect(cleared?.previousContent.value).toBe(firstValue);
+        await page.reload();
+        await row(first._id).locator('.js-history-select').check();
+        await page.locator('.js-history-restore').click();
+        await expect.poll(() => db.findOne(collection, { _id: entityId }).color).toBe(firstValue);
+        await row(cleared._id).locator('.js-history-select').check();
+        await page.locator('.js-history-restore').click();
+        await expect.poll(() => db.findOne(collection, { _id: entityId }).color).toBe('');
+        await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: cleared._id }))
+          .toMatchObject({ changeType: 'restored', newContent: { field, value: '' } });
+      }
     } finally {
       db.deleteMany('changeHistory', scope);
     }

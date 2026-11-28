@@ -809,3 +809,23 @@ test('Product Backlog sorts, paginates and edits Scrum cards', async ({ boardPag
     db.deleteMany('cards', { boardId, _id: { $in: extraIds } });
   }
 });
+
+test('Sprints view cancels a planned sprint with its reason', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const scope = { _id: 'cancel-view-' + boardId, boardId };
+  db.insertOne('scrumSprints', { ...scope, name: 'Sprint to cancel', state: 'planned', revision: 1 });
+  try {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.pop-over .js-open-sprints-view').click();
+    await page.locator('.js-scrum-sprint').selectOption(scope._id);
+    await page.locator('.js-scrum-cancel-reason').fill('Release priorities changed');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('.js-scrum-cancel').click();
+    await expect.poll(() => db.findOne('scrumSprints', scope)).toMatchObject({
+      state: 'cancelled', cancellationReason: 'Release priorities changed', revision: 2,
+    });
+    await expect(page.locator('.js-scrum-cancel')).toHaveCount(0);
+  } finally {
+    db.deleteMany('scrumSprints', scope);
+  }
+});

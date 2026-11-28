@@ -32,7 +32,7 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 
 Leo export timestamps the card node IDs, and import reads those timestamps
 back. Chromium checks the export menu, nested marks, card bodies and
-field selection.
+field selection. The import page test verifies the restored card date.
 
 </details>
 

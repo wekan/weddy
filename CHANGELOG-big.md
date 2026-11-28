@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3a86811bde881a7b9281913e791e9047e36ef709">Trello JSON exports preserve selected custom fields</a>. Thanks to xet7.</summary>
+
+The shared browser audit checks numeric zero, unchecked boxes, dates, text
+and administrator-only access in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/6dd061ac69b0c9365ac827dd164719cb3c7eef57).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a1cf5722710e1a79cd15bfa4286d6a3ef2080bf2">Trello JSON exports preserve archive state and card details</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit checks archived lists and cards, card activity dates,

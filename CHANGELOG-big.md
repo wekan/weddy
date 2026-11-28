@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/33c44108be0c9e976eb9eac562ec152b089a3178">Verify restored Scrum snapshots after transfer</a></summary>
+
+Shared Chromium coverage verifies that an imported closed sprint exports
+both snapshots with the destination card and list IDs.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/27ac3c0eee18ee41bff23ced33ce7e9700a4abe6">Verify Scrum transfers applied from the Sprints view</a></summary>
 
 Shared Chromium coverage checks that the Sprints view leaves the board

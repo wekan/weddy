@@ -1006,7 +1006,14 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
   const release = { _id: 'release-' + boardId, boardId, state: 'planned', name: 'Next release', notes: 'Release notes', revision: 5 };
   db.insertOne('scrumSprints', sprint);
   db.insertOne('scrumReleases', release);
+  const list = db.findOne('lists', { boardId });
+  const card = { _id: 'copy-card-' + boardId, boardId, listId: list._id,
+    swimlaneId: db.findOne('swimlanes', { boardId })._id, title: 'Planned copy card',
+    scrum: { sprintId: sprint._id, releaseId: release._id, releaseIds: [release._id],
+      backlogRank: 12 }, scrumRevision: 6 };
+  db.insertOne('cards', card);
   let copy;
+  const copiedIds = {};
   try {
     const response = await request.post('/api/boards/' + boardId + '/copy', {
       headers: { Authorization: 'Bearer ' + user.token }, data: { title: 'Scrum planning copy' },
@@ -1021,8 +1028,15 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
       const record = db.findOne(collection, { boardId: copy, name: source.name });
       expect(record).toMatchObject({ state: 'planned', revision: 1, ...details });
       expect(record._id).not.toBe(source._id);
+      copiedIds[collection] = record._id;
       expect(db.findOne(collection, { _id: source._id })).toMatchObject(source);
     }
+    const copiedCard = db.findOne('cards', { boardId: copy, title: card.title });
+    expect(copiedCard).toMatchObject({ scrum: { sprintId: copiedIds.scrumSprints,
+      releaseId: copiedIds.scrumReleases, backlogRank: 12 },
+      scrumRevision: 1 });
+    expect(copiedCard.scrum.pastSprintIds ?? []).toEqual([]);
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject(card);
   } finally {
     for (const collection of ['scrumSprints', 'scrumReleases']) {
       db.deleteMany(collection, { boardId });

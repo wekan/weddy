@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/92ed79dd19d035e881bac47be4abd4fd6398c2c9">Verify external format links in the all-board export menu</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit also checks Jira, Obsidian, Taiga and Wrike workflow links.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/3a9c7ea45681e14432b9f903b3a696246991bb2b">Check worksheet contents in the all-board export audit</a>. Thanks to xet7.</summary>
 
 The shared Chromium test checks sheet names, card data and board selection.

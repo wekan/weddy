@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/380ddd5c74b674fd5cab86015d287943fd82dce6">Kanri exports group unlisted cards and order global tags by column</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit checks distinct same-named columns, completed
+due dates, tag and card colors, checklist tasks and field selection in
+Weddy and [WeLite](https://github.com/wekan/welite/commit/ea8571f50d3c240ce053e1d31533b744a2e33ecf).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/26344931252643b95516b57ac798fe5ba5b701ea">Shared Nullboard NBX export coverage</a>. Thanks to xet7.</summary>
 
 The browser audit verifies the stable board ID, same-named and empty lists,

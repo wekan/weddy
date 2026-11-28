@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ddcb07b2c8628ef5fde1cd7cf800733ab860e8d6">Import Jira comments with authors and timestamps</a>. Thanks to xet7.</summary>
+
+Jira comments retain their text, authors and creation times. The import
+report notes when the export contains only part of an issue's comments.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/471eb85dc96ece91b1b002e3668c0d98d92418b5">Preserve Jira issue types and status categories on import</a>. Thanks to xet7.</summary>
 
 Jira issue types and status categories become Scrum metadata on cards and

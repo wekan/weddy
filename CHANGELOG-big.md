@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/b5f45db5136e2269f1ab49df2d927dcfcfec57e5">Verify Taiga project exports in the shared browser audit</a>. Thanks to xet7.</summary>
+
+Chromium checks story, task and epic links, issue facets, comments and
+sprint selection in the board menu download.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/29b3c0268b5668215fc24bb1482382c2d38431b7">Export dated Scrum sprints as Taiga milestones</a>. Thanks to xet7.</summary>
 
 Selecting Scrum includes dated, non-cancelled sprints and their links to

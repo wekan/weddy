@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/03582debca45fa25da62c436ffcfae174e2eae10">Bound all-board selections and normalize skip reports</a>. Thanks to xet7.</summary>
+
+The API takes the first 1,000 distinct valid requested board IDs.
+Board titles containing line breaks stay on one line in skipped.txt.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/31310ace164062ada84ec6f2e883776ece337610">Verify Planner workbook field selection in Chromium</a>. Thanks to xet7.</summary>
 
 The shared audit checks that excluded fields stay empty in the task rows.

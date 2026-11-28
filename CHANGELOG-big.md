@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/33a041f5b991232db9feee83f060fcefff0295f2">Verify clearing a card color through REST and History</a></summary>
+
+The shared Chromium test clears a card color, restores an earlier color,
+and restores the cleared state in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/28ef6b4dc972171bb50b8960a18b3b55e6a14f52">Record REST card color changes in History</a></summary>
 
 The card update accepts a palette color or a hex color. The shared

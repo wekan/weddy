@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3dea6c4d625ad63a82ecce982ea77985f921bc41">Preserve Jira comment display names in People exports</a>. Thanks to xet7.</summary>
+
+Jira comments include their author's username and display name when People
+is selected. Without that selection, the comments omit both author fields.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/83cb0f2720d363c663fb0666661defd7607d951e">Report Jira comment pages that start after the first comment</a>. Thanks to xet7.</summary>
 
 A Jira comment page with a nonzero offset is reported as incomplete even

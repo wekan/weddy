@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d33d70644acdc4c5f6700890c3a67147b44ac569">Trello import preserves participant and comment identities</a>. Thanks to xet7.</summary>
+
+Matching usernames reuse existing accounts. Other people are retained as
+inactive, sign-in-disabled placeholders. The shared test confirms that
+neither imported membership grants board rights in Weddy or
+[WeLite](https://github.com/wekan/welite/commit/e39ce7dfe4c98e08abad9023d3d800cc3e6e99dd).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e70be8affc269d20211ec323071fee01aaa88588">Trello ZIP import supports several boards</a>. Thanks to xet7.</summary>
 
 The shared browser test checks that two boards in the same ZIP retain

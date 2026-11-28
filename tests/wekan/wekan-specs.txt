@@ -636,3 +636,4 @@ import-export-format-audit.e2e.js: csv: multiline Unicode text survives real fil
 import-export-format-audit.e2e.js: CSV: the mapping step asks for a list when the file has none, and every card goes into it in
 import-export-format-audit.e2e.js: excel: multiline Unicode text survives real file or text import
 import-export-format-audit.e2e.js: Trello ZIP imports multiple boards without mixing same-named attachments
+import-export-format-audit.e2e.js: Trello import resolves existing usernames and keeps unmatched people inactive

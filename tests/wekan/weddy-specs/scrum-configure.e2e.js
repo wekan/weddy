@@ -585,3 +585,46 @@ test('Closing a sprint snapshots results and rolls unfinished cards forward once
     }
   }
 });
+
+test('A sprint close replays every part of its History batch', async ({ boardPage: page, board }) => {
+  test.setTimeout(240000);
+  const { boardId } = board;
+  const { listId, swimlaneId, userId } = db.findOne('cards', { boardId });
+  const call = async (method, data, expected) => {
+    const reply = await page.request.post('/_methods/' + method, { data, timeout: 60000 });
+    const body = await reply.json();
+    expect(reply.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toMatchObject(expected);
+    return body.result;
+  };
+  const sprint = await call('scrum.saveSprint', [boardId, null, {
+    name: 'Large sprint', plannedStart: '2026-10-01', plannedEnd: '2026-10-15',
+  }, null], { state: 'planned' });
+  const ids = Array.from({ length: 1000 }, (_, index) => sprint._id + '-' + index);
+  db.insertMany('cards', ids.map((_id, sort) => ({
+    _id, boardId, listId, swimlaneId, userId, sort, title: 'Batch card ' + sort,
+    archived: false, scrum: { sprintId: sprint._id }, scrumRevision: 1,
+  })));
+  try {
+    const active = await call('scrum.startSprint', [boardId, sprint._id, sprint.revision], { state: 'active' });
+    await call('scrum.closeSprint', [boardId, sprint._id, active.revision, null], { state: 'closed' });
+    const scope = { boardId, group: 'scrum', isCheckpoint: false };
+    const close = db.find('changeHistory', scope).find(row => row.newContent?.records?.some(record =>
+      record.id === sprint._id && record.document?.state === 'closed'));
+    expect(close?.batchId).toBeTruthy();
+    const parts = () => db.find('changeHistory', { ...scope, batchId: close.batchId });
+    expect(parts()).toHaveLength(2);
+    const cards = () => db.find('cards', { boardId, _id: { $in: ids } });
+    await call('changeHistory.undoLast', [boardId], { undone: true });
+    expect(parts().every(part => part.undone)).toBe(true);
+    expect(cards().filter(card => card.scrum.sprintId === sprint._id)).toHaveLength(ids.length);
+    await call('changeHistory.redoLast', [boardId], { redone: true });
+    expect(parts().every(part => !part.undone)).toBe(true);
+    expect(cards().filter(card => card.scrum.sprintId === null)).toHaveLength(ids.length);
+  } finally {
+    for (const collection of ['scrumSnapshotRows', 'scrumRolloverRows', 'scrumSprints']) {
+      db.deleteMany(collection, { boardId });
+    }
+    db.deleteMany('cards', { boardId, _id: { $in: ids } });
+  }
+});

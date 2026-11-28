@@ -15,8 +15,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   work, so WeKan's own Web UI and REST API specs pass against both: this
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
-  its lines are in both. Remaining shared coverage includes Scrum, the import
-  page's format audit and remaining History row types
+  its lines are in both. Remaining shared coverage includes Scrum and History row types
   beyond card, list and swimlane colors, card dates, completion and time tracking, card label and active member summaries,
   checklist visibility and item completion, and list WIP limit summaries. REST date changes and clearing are covered through
   recording, display and restoration. The inactivity archive setting is now covered

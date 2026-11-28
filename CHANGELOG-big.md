@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/14f0171952f943b449ed0b8c83000bc7766c1e74">Import Jira subtasks as checklist items</a>. Thanks to xet7.</summary>
+
+Jira subtask summaries and issue keys become ordered items in the card's
+Subtasks checklist. The Jira Done category marks a checklist item complete.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ade68581012fccad3a29de646028c4030123117">Pass Jira attachment metadata to the import downloader</a>. Thanks to xet7.</summary>
 
 Jira attachment names and content URLs reach the existing attachment importer.

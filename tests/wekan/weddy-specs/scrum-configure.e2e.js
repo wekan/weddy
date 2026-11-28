@@ -1226,6 +1226,15 @@ test('Scrum transfer saves new planned records once', async ({ boardPage: page, 
     expect(db.find('scrumReleases', { boardId })).toHaveLength(1);
     expect(db.find('scrumEvents', { boardId })).toHaveLength(1);
     expect(db.findOne('cards', { _id: card._id }).scrumRevision).toBe(1);
+    const history = db.find('changeHistory', { boardId, entityType: 'scrum', entityId: boardId });
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({ group: 'scrum', changeType: 'edited', integrityHash: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(history[0].newContent.records).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'scrum-sprint', id: sprint._id }),
+      expect.objectContaining({ type: 'scrum-release', id: release._id }),
+      expect.objectContaining({ type: 'card', id: card._id }),
+      expect.objectContaining({ type: 'scrum-event' }),
+    ]));
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

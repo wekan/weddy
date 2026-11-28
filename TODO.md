@@ -51,7 +51,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   teams' feature flags and group sync, and Admin Panel / People's users,
   organizations and teams are done; the rest of Admin Panel (its settings
   panes) is not.
-- **Global Webhooks settings parity**: add WeKan's internal destinations.
+- **Global Webhooks settings parity**: apply configured internal destinations to outgoing delivery.
   Global activity webhooks already have management and follow the switch.
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and additional payment methods still need editing controls.

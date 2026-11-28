@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fba75254aa2d43dcfb8651dc41107eea19c8d896">Edit internal destinations in Global Webhooks</a>. Thanks to xet7.</summary>
+
+Site administrators can save a list of internal hosts and optional ports.
+The editor normalizes duplicate entries and rejects malformed destinations.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ab7b3573a93713ce530e2df0cafe664f8a01281">Deliver account login and registration webhooks</a>. Thanks to xet7.</summary>
 
 The account webhook sends successful login and registration events through

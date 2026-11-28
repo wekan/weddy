@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/15ce816f57d927dfd6d995a55b5f42c6ff0bc90d">Export Jira resolution dates</a>. Thanks to xet7.</summary>
+
+Selecting Dates includes a card's end date as the Jira issue resolution date.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9d95cec5d37d7acec547841845820ccd8c94dc49">Preserve Jira card dates and completion on import</a>. Thanks to xet7.</summary>
 
 Jira creation, resolution and due dates survive import. A dated card in

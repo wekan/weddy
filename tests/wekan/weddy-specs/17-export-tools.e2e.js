@@ -59,3 +59,33 @@ test('PDF reader extracts Japanese and supplementary characters from a card expo
     await loading.destroy();
   }
 });
+
+test('Taiga export includes dated sprints only when Scrum is selected', async ({ request, user, board }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const sprintId = 'taiga-' + boardId;
+  const plannedStart = new Date('2026-10-01T00:00:00Z');
+  const plannedEnd = new Date('2026-10-15T00:00:00Z');
+  try {
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'October sprint', state: 'planned', plannedStart, plannedEnd });
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
+    const exportDump = async fields => {
+      const response = await request.get(`/api/boards/${boardId}/export/taiga?fields=${fields}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      return response.json();
+    };
+    const withScrum = await exportDump('scrum');
+    expect(withScrum.is_backlog_activated).toBe(true);
+    expect(withScrum.milestones).toMatchObject([
+      { name: 'October sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-15', closed: false },
+    ]);
+    expect(withScrum.user_stories.find(story => story.subject === card.title).milestone).toBe('October sprint');
+    const withoutScrum = await exportDump('description');
+    expect(withoutScrum.milestones).toEqual([]);
+    expect(withoutScrum.user_stories.every(story => story.milestone === null)).toBe(true);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});

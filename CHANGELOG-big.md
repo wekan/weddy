@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/3a44994">Verify restoring both card archive states from History</a></summary>
+
+Weddy and WeLite pass the shared Chromium checks for restoring archived and
+unarchived states, their archive timestamps and the new History rows.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/2e8015e">Verify restoring an unarchived card state from History</a></summary>
 
 The shared Chromium test checks that restoration unarchives the card,

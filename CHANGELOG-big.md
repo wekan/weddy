@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a8e3288047872c99d7b92ad6acaa57c46533cdda">Verify Scrum sprint start and cancellation replay</a></summary>
+
+Shared Chromium coverage checks undo and redo of sprint start and
+cancellation, preservation of the commitment snapshot, and restoration of
+the cancellation from History.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7e8b944537eec14078660dd0d4ec70c2b6162c4e">Verify Scrum sprint lifecycle history in both backends</a></summary>
 
 Shared Chromium coverage checks the history of sprint start and cancellation,

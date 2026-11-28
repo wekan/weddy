@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a6870ff010e1a10fc6c9ead0a5b5e2cc0dc5eed3">Org mode exports keep recurring deadlines</a>. Thanks to xet7.</summary>
+
+The shared browser test checks the repeater, planning dates, Unicode labels,
+checklist headings and private board access in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/78bea3e58e0c346d91fc44dd8ab08668167a6cd1).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/736ca96b032fada949b54e45d24f0b781174397b">Weddy and WeLite share todo.txt export coverage</a>. Thanks to xet7.</summary>
 
 The browser audit verifies task dates, list names, priority syntax and export

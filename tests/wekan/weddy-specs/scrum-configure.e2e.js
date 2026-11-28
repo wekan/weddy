@@ -999,3 +999,35 @@ test('REST board copy retains a list Scrum category with a fresh revision', asyn
     if (typeof copy === 'string' && copy !== boardId) db.cleanup({ boardIds: [copy] });
   }
 });
+
+test('REST board copy creates independent planned Scrum records', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const sprint = { _id: 'planned-' + boardId, boardId, state: 'planned', name: 'Next sprint', goal: 'Prepare demo', revision: 7 };
+  const release = { _id: 'release-' + boardId, boardId, state: 'planned', name: 'Next release', notes: 'Release notes', revision: 5 };
+  db.insertOne('scrumSprints', sprint);
+  db.insertOne('scrumReleases', release);
+  let copy;
+  try {
+    const response = await request.post('/api/boards/' + boardId + '/copy', {
+      headers: { Authorization: 'Bearer ' + user.token }, data: { title: 'Scrum planning copy' },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    copy = await response.json();
+    expect(copy).not.toBe(boardId);
+    for (const [collection, source, details] of [
+      ['scrumSprints', sprint, { goal: sprint.goal }],
+      ['scrumReleases', release, { notes: release.notes }],
+    ]) {
+      const record = db.findOne(collection, { boardId: copy, name: source.name });
+      expect(record).toMatchObject({ state: 'planned', revision: 1, ...details });
+      expect(record._id).not.toBe(source._id);
+      expect(db.findOne(collection, { _id: source._id })).toMatchObject(source);
+    }
+  } finally {
+    for (const collection of ['scrumSprints', 'scrumReleases']) {
+      db.deleteMany(collection, { boardId });
+      if (typeof copy === 'string' && copy !== boardId) db.deleteMany(collection, { boardId: copy });
+    }
+    if (typeof copy === 'string' && copy !== boardId) db.cleanup({ boardIds: [copy] });
+  }
+});

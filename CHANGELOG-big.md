@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/ae2261647c6a2b6e759b47ab97838ad41b7d6ffb">Verify the all-board selection limit in Chromium</a>. Thanks to xet7.</summary>
+
+The shared browser audit checks that duplicate and invalid IDs do not
+count toward the 1,000-board limit.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/03582debca45fa25da62c436ffcfae174e2eae10">Bound all-board selections and normalize skip reports</a>. Thanks to xet7.</summary>
 
 The API takes the first 1,000 distinct valid requested board IDs.

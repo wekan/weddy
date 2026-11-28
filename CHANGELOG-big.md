@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/da62b56929af023f6ab0e7dcd8e25ead69431728">Preserve selected custom fields in Zenkit exports</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit verifies stages, hierarchy, checklist items,
+and typed custom fields in Zenkit JSON, including their field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/525451ee5696f4c7fbc8b8fde0548f975704d85c">Include Taskwarrior blockers and recurrence in exports</a>. Thanks to xet7.</summary>
 
 Chromium checks that dependency UUIDs refer to the exported blockers and

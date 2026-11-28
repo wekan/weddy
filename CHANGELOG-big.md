@@ -62,6 +62,14 @@ token stays out of the settings page.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7b7a03b3c886494b34d027ee085c648af9c68c6c">Share browser coverage for card History names</a>. Thanks to xet7.</summary>
+
+The same Chromium test checks board label names and active-member usernames
+in card History on Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f5a998df50827d868a8c0a7260433cd4facc005b">Show names for card labels and people in History</a>. Thanks to xet7.</summary>
 
 History resolves labels and active board members within the board of each

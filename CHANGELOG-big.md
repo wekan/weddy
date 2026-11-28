@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f6315bc5d263fecb0f901ae2f1c21f2b8e06ade0">Restore Markdown card labels, due dates and checklists on import</a>. Thanks to xet7.</summary>
+
+Markdown import reads card labels, due dates with times, and indented
+checklist items. Escaped checklist-like lines stay in the description.
+The parser comparison also verifies Org mode against the current WeKan
+export fixture.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8c1e2864f54a774341952f995512920f78fa7165">Preserve Deck stacks and card completion on round trip</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit verifies selected export fields, private board

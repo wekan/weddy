@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/d49874cdb7b53656158e1745524d023e23391099">Verify Planner workbooks in all-board downloads</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit opens the Planner workbook and checks the tasks.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/f517dc4f39691558c90ba9b32b72db3404ede1a2">Verify Vikunja backups in all-board downloads</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit opens the nested backup and checks the project name.

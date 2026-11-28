@@ -302,6 +302,7 @@ import-export-format-audit.e2e.js: Wrike: an import template imports with its fo
 import-export-format-audit.e2e.js: Wrike: custom statuses of a workflow import as lists, the workflow as the board title
 import-export-format-audit.e2e.js: Teamwork.com: an import template imports with its task list, fields and subtask
 import-export-format-audit.e2e.js: Businessmap: a workbook imports with its column, lane, deadline, priority, comment and parent
+import-export-format-audit.e2e.js: External workbook links download one board as Wrike, Teamwork.com, Businessmap and monday.com
 import-export-format-audit.e2e.js: Microsoft Planner: an exported plan imports through the page
 import-export-format-audit.e2e.js: imports with losses record one Recovery row; a complete import records none
 import-export-format-audit.e2e.js: Microsoft Planner: the export menu link returns a Planner workbook and refuses an unrelated user

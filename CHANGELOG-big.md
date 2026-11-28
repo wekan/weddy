@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/e08344ce7324684305caabeadaee3f12224eca78">Verify single-board external workbooks in Chromium</a>. Thanks to xet7.</summary>
+
+The shared audit downloads and opens Wrike, Teamwork.com, Businessmap and
+monday.com workbooks from the board export menu.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/22b4ea09dc54ea33078293fb10d8db5c86e06fa2">Verify monday.com workbooks in all-board downloads</a>. Thanks to xet7.</summary>
 
 Chromium checks the task header and card data in the workbook from the ZIP.

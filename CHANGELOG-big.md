@@ -62,6 +62,15 @@ token stays out of the settings page.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0eafde1ada0b8edeafe326a380fa2a90162f5992">Restore automatic translation synchronization</a>. Thanks to xet7.</summary>
+
+Refresh all 245 catalogs from WeKan. The sync and catalog test share key
+discovery, which reads Go calls and Pug translation lookups. Import controls,
+webhook reports, board exports and other recent pages gain missing labels.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5a1a33efd982bed5b5bd6294e5cfc6f67ede3071">Add custom manual payment instructions to Shop</a>. Thanks to xet7.</summary>
 
 Shop administrators can define a display name and instructions for the

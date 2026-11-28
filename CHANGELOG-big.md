@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/b19869721763d9a223c3286efb324e40818b4c08">Verify restoring card labels from History</a></summary>
+
+The shared Chromium test restores the earlier label set and checks the
+restoration row in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/42fe5d12b10600c67d9c600f05a60515208b9e52">Verify card label edits in History</a></summary>
 
 The shared Chromium test adds and removes a label through the card route,

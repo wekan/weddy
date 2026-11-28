@@ -102,3 +102,41 @@ test('Scrum values use board planning names and independent card visibility', as
     db.deleteMany('scrumReleases', { boardId });
   }
 });
+
+test('Scrum card editor saves a sprint move and releases at the current revision', async ({ boardPage: page, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const oldSprint = `old-sprint-${boardId}`;
+  const sprint = `new-sprint-${boardId}`;
+  const release = `editor-release-${boardId}`;
+  for (const [_id, name] of [[oldSprint, 'Old sprint'], [sprint, 'New sprint']]) {
+    db.insertOne('scrumSprints', { _id, boardId, name, state: 'planned' });
+  }
+  db.insertOne('scrumReleases', { _id: release, boardId, name: 'Editor release' });
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { scrum: { sprintId: oldSprint }, scrumRevision: 0 } });
+    db.updateOne('boards', { _id: boardId }, { $set: { 'scrum.visibility': {
+      cardSprint: true, cardPastSprints: true, cardRelease: true, cardBacklogRank: true,
+    } } });
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    await page.locator('.card-details .scrum-metadata summary').click();
+    const editor = page.locator('form.js-scrum-metadata');
+    await editor.locator('[name="sprintId"]').selectOption(sprint);
+    await editor.locator('[name="releaseIds"]').selectOption(release);
+    await editor.locator('[name="backlogRank"]').fill('2.5');
+    await editor.locator('button[type="submit"]').click();
+    const stored = () => db.findOne('cards', { _id: cardId });
+    await expect.poll(() => stored().scrumRevision).toBe(1);
+    expect(stored().scrum).toMatchObject({
+      sprintId: sprint, pastSprintIds: [oldSprint], releaseIds: [release], backlogRank: 2.5,
+    });
+    const stale = await page.request.post('/_methods/scrum.updateCard', {
+      data: [boardId, cardId, { backlogRank: 0 }, 0],
+    });
+    expect((await stale.json()).error).toBe('scrum-conflict');
+    expect(stored().scrum.backlogRank).toBe(2.5);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

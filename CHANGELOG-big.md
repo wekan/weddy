@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/cf4d65784df74d90a647b91260e50abd38d06892">Verify cancellation from Sprints in both backends</a></summary>
+
+Shared Chromium coverage cancels a planned sprint from the board and
+verifies its stored reason and revision.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/674a4fc6f0646f76c4be87f6c080fd87caf51314">Verify Product Backlog paging and editing in both backends</a></summary>
 
 Shared Chromium coverage checks rank ordering, pagination, and saving a

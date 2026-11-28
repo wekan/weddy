@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/736ca96b032fada949b54e45d24f0b781174397b">Weddy and WeLite share todo.txt export coverage</a>. Thanks to xet7.</summary>
+
+The browser audit verifies task dates, list names, priority syntax and export
+selection, as well as refusal of private downloads by unrelated users. See
+the [WeLite implementation](https://github.com/wekan/welite/commit/9b5dac7c95195602b5b9c247f19e909aa506ce07).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/67f8fccd3e64ed742f2926d1c53331662a99be85">OPML export preserves card metadata</a>. Thanks to xet7.</summary>
 
 OPML includes the selected card creation dates and categories. Active cards

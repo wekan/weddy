@@ -337,6 +337,7 @@ leo-outline-import.e2e.js: a Leo outline imports lists, cards, bodies and checkl
 leo-outline-import.e2e.js: text that is not a Leo outline is refused without creating a board
 import-export-format-audit.e2e.js: Markdown export preserves task details and honors the export selection
 import-export-format-audit.e2e.js: OPML export preserves nested outlines, note whitespace and metadata
+import-export-format-audit.e2e.js: todo.txt export preserves task dates, list names and priority syntax
 import-export-format-audit.e2e.js: every external export menu link returns text and refuses an unrelated user
 import-export-format-audit.e2e.js: Excel: a WeKan export workbook in Finnish with a sheet per board imports as several boards
 import-export-format-audit.e2e.js: CSV: a mapping whose columns are not in the file is refused without creating a board

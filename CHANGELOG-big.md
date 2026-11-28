@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/bb1a3e1147afb97c1c07cdf1b0d1e6fe4e50954d">Verify the native formats in all-board ZIP exports</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit opens WeKan JSON, both CSV variants and TSV
+from the downloaded archive.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/92ed79dd19d035e881bac47be4abd4fd6398c2c9">Verify external format links in the all-board export menu</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit also checks Jira, Obsidian, Taiga and Wrike workflow links.

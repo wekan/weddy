@@ -79,6 +79,14 @@ webhook reports, board exports and other recent pages gain missing labels.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7cececb6b7b70753fe81b0f7876ae747a235b44c">Show a custom label for Shop payment links</a>. Thanks to xet7.</summary>
+
+Shop administrators can name a payment link. The name appears in the order
+receipt, including on retry, and in the confirmation email.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5a1a33efd982bed5b5bd6294e5cfc6f67ede3071">Add custom manual payment instructions to Shop</a>. Thanks to xet7.</summary>
 
 Shop administrators can define a display name and instructions for the

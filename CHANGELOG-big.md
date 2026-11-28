@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/bf2bc734c13e5e692941d802f986a1cc3a47d872">Verify Scrum card editing in both HTML5 views</a></summary>
+
+Shared Chromium coverage saves a sprint move, release and backlog rank,
+then checks past sprint membership and stale revision refusal.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/75015f389e4bd558348bcedc9225769ae8268e2b">Verify Scrum values on cards and minicards</a></summary>
 
 The shared Chromium test covers independent visibility, sprint and release

@@ -763,3 +763,49 @@ test('Velocity compares matching Scrum snapshots and limits assigned-only totals
     db.deleteMany('scrumSprints', { boardId });
   }
 });
+
+test('Product Backlog sorts, paginates and edits Scrum cards', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const [lead, assigned, archived] = db.find('cards', { boardId });
+  const sprint = 'backlog-sprint-' + boardId;
+  const release = 'backlog-release-' + boardId;
+  const extraIds = Array.from({ length: 101 }, (_, index) => 'backlog-' + boardId + '-' + index);
+  db.insertOne('scrumSprints', { _id: sprint, boardId, name: 'Next sprint', state: 'planned' });
+  db.insertOne('scrumReleases', { _id: release, boardId, name: 'Next release', state: 'planned' });
+  db.updateOne('cards', { _id: lead._id, boardId }, { $set: { 'scrum.backlogRank': 1 } });
+  db.updateOne('cards', { _id: assigned._id, boardId }, { $set: { 'scrum.sprintId': sprint } });
+  db.updateOne('cards', { _id: archived._id, boardId }, { $set: { archived: true } });
+  db.insertMany('cards', extraIds.map((_id, index) => ({
+    _id, boardId, listId: lead.listId, swimlaneId: lead.swimlaneId, userId: lead.userId,
+    title: 'Backlog card ' + index, sort: index + 10, archived: false,
+  })));
+  try {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.pop-over .js-open-product-backlog-view').click();
+    const backlog = page.locator('.scrum-view');
+    const cards = backlog.locator('tr[data-card-id]');
+    await expect(cards).toHaveCount(100);
+    await expect(cards.first()).toHaveAttribute('data-card-id', lead._id);
+    await expect(backlog.locator('tr[data-card-id="' + assigned._id + '"]')).toHaveCount(0);
+    await expect(backlog.locator('tr[data-card-id="' + archived._id + '"]')).toHaveCount(0);
+    await expect(backlog.locator('.js-scrum-show-more')).toHaveText('Show 2 more');
+    await backlog.locator('.js-scrum-show-more').click();
+    await expect(cards).toHaveCount(102);
+    const form = cards.first().locator('.js-scrum-card');
+    await form.locator('[name="sprintId"]').selectOption(sprint);
+    await form.locator('[name="releaseIds"]').selectOption([release]);
+    await form.locator('[name="backlogRank"]').fill('2');
+    await form.locator('[name="issueType"]').fill('Story');
+    await form.locator('[name="acceptanceCriteria"]').fill('One verified result');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => db.findOne('cards', { _id: lead._id, boardId }).scrum).toMatchObject({
+      sprintId: sprint, backlogRank: 2, releaseIds: [release],
+      issueType: 'Story', acceptanceCriteria: 'One verified result',
+    });
+    await expect(backlog.locator('tr[data-card-id="' + lead._id + '"]')).toHaveCount(0);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
+    db.deleteMany('cards', { boardId, _id: { $in: extraIds } });
+  }
+});

@@ -130,3 +130,21 @@ test('All-board export gives colliding board titles distinct ZIP filenames', asy
     db.cleanup({ boardIds: [first.boardId, second.boardId] });
   }
 });
+
+test('All-board Excel uses valid names for reserved and truncated titles', async ({ request, user }) => {
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const prefix = 'a'.repeat(30);
+  const reserved = db.seedBoard({ ownerId: user.id, title: 'History' });
+  const long = db.seedBoard({ ownerId: user.id, title: prefix + "'remainder" });
+  try {
+    const response = await request.get(`/api/export-all-boards/excel?boardIds=${reserved.boardId},${long.boardId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(await response.body());
+    expect(book.worksheets.map(sheet => sheet.name).sort()).toEqual(['History (2)', prefix]);
+  } finally {
+    db.cleanup({ boardIds: [reserved.boardId, long.boardId] });
+  }
+});

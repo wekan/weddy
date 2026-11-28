@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/787c9bcd716fa2ce03a443a4476433cee6a330f2">Keep all-board Excel worksheet names valid after truncation</a>. Thanks to xet7.</summary>
+
+Normalize control characters and trailing apostrophes and reserve Excel’s
+History worksheet name.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/ae2261647c6a2b6e759b47ab97838ad41b7d6ffb">Verify the all-board selection limit in Chromium</a>. Thanks to xet7.</summary>
 
 The shared browser audit checks that duplicate and invalid IDs do not

@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1ea5bd83348d2f733e06ffafff3ea3a3c4fd8966">Add Release Burndown board report</a>. Thanks to xet7.</summary>
+
+The board menu shows completed and remaining cards per release, with a
+projected finish based on the last four weeks of completions. The report
+is available in Excel and PDF, and board report headings use WeKan's
+translations.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/30db52980967b64f4adcac0a16d9c386dd26a1c3">Add Epic Progress board report</a>. Thanks to xet7.</summary>
 
 The board menu opens a chart of parent cards and their subtask completion

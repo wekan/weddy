@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/678a1557bae3935c409a781912316af4c49e486f">Weddy and WeLite share the CSV and TSV mapping tests</a>. Thanks to xet7.</summary>
+
+The seven cases cover multiline Unicode, the localized list name prompt and
+rejection of invalid mappings before board creation. See the
+[WeLite implementation](https://github.com/wekan/welite/commit/a7ad8020eb0e3d7155752b06d4ca0db424587214).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/e4408c228f3ce7b89287391cf7e1697c5befd070">Weddy and WeLite share the Kanboard task link import test</a>. Thanks to xet7.</summary>
 
 Task links become parent relationships and dependencies. The import keeps

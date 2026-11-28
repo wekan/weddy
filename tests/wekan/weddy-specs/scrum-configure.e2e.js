@@ -975,3 +975,27 @@ test('Moving a swimlane keeps the Scrum category of its shared list', async ({ b
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });
+
+test('REST board copy retains a list Scrum category with a fresh revision', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const list = db.findOne('lists', { boardId });
+  db.updateOne('lists', { _id: list._id, boardId }, {
+    $set: { scrum: { category: 'doing' }, scrumRevision: 8 },
+  });
+  const response = await request.post('/api/boards/' + boardId + '/copy', {
+    headers: { Authorization: 'Bearer ' + user.token }, data: { title: 'Scrum list category copy' },
+  });
+  expect(response.status(), await response.text()).toBe(200);
+  const copy = await response.json();
+  try {
+    expect(copy).not.toBe(boardId);
+    expect(db.findOne('lists', { boardId: copy, title: list.title })).toMatchObject({
+      scrum: { category: 'doing' }, scrumRevision: 1,
+    });
+    expect(db.findOne('lists', { _id: list._id, boardId })).toMatchObject({
+      scrum: { category: 'doing' }, scrumRevision: 8,
+    });
+  } finally {
+    if (typeof copy === 'string' && copy !== boardId) db.cleanup({ boardIds: [copy] });
+  }
+});

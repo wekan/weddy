@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9ce7b265df011f9738a613938c7b73dea35a7686">Replace card labels through REST and record the change</a></summary>
+
+Card updates accept label IDs from the board. The shared Chromium tests
+verify replacing and clearing the label set and restoring both states.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/825dcb9dde16aef52a00bd39a327ddbcc6244289">Verify multiple and empty card label sets in History</a></summary>
 
 The shared Chromium test restores two labels together and then restores

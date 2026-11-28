@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/32904935e5b8f41e66994a097b23285262b39d76">Export Asana blockers, custom fields and time spent</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit verifies that Asana export includes the selected
+comments, checklist items, typed custom fields and time spent in minutes.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/10b29d6c3f2cf8217fd78ce176d6b7fe8aa4a3e3">Export Scrum planning as GitLab iterations and milestones</a>. Thanks to xet7.</summary>
 
 Chromium verifies sprint and release dates and status, cancellation,

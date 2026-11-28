@@ -31,7 +31,9 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 <summary><a href="https://github.com/wekan/welite/commit/9e112ca97217130c375976c15a27802c38f4f66e">Weddy and WeLite share all 18 structural selection browser cases</a>. Thanks to xet7.</summary>
 
 The shared suite covers the move dialog, mixed drag, folded sources and
-destinations, cross-board moves, and rejected selections.
+destinations, cross-board moves, and rejected selections. Card moves in both
+projects also map eligible Scrum sprints and releases by name. See the
+[WeLite implementation](https://github.com/wekan/welite/commit/08e0d28d13d9ee27883ebe270130312864ec7e63).
 
 </details>
 

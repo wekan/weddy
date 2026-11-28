@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/525451ee5696f4c7fbc8b8fde0548f975704d85c">Include Taskwarrior blockers and recurrence in exports</a>. Thanks to xet7.</summary>
+
+Chromium checks that dependency UUIDs refer to the exported blockers and
+the export includes recurrence when dates are selected.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c5dfad2968c703b32b46705b31b379e7f526a6c2">Preserve issue dates and Asana time in imports</a>. Thanks to xet7.</summary>
 
 GitHub, Gitea and Forgejo import restore issue creation and close dates

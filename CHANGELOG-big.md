@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c5dfad2968c703b32b46705b31b379e7f526a6c2">Preserve issue dates and Asana time in imports</a>. Thanks to xet7.</summary>
+
+GitHub, Gitea and Forgejo import restore issue creation and close dates
+and estimates. Asana import restores time spent. The parser, people and
+loss report comparisons use the current WeKan export fixtures.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/957c94c026e59d19cce6c30fbaa44aeb1bad3927">Preserve Leo node creation timestamps</a>. Thanks to xet7.</summary>
 
 Leo export timestamps the card node IDs, and import reads those timestamps

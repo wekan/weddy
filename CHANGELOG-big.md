@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1d92ff58d0884fe5abb22e4cc9b413de005bd319">Submit Shop orders to a private order list</a>. Thanks to xet7.</summary>
+
+Shops with automatic stock decrement turned off accept orders from checkout.
+Submission rejects changed quotes and saves each checkout ID once as a card
+on the private order board. Boards that have accepted orders remain private.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bde51517510f5eb2c69fae6e915335fcc740613f">Calculate Shop VAT in cart and checkout</a>. Thanks to xet7.</summary>
 
 Shop administrators can choose a VAT rate and whether catalog prices include

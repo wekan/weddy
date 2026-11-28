@@ -263,6 +263,24 @@ test('Scrum planning records can be created and edited with board-scoped revisio
     expect(db.findOne('scrumEvents', { _id: event._id })).toMatchObject({
       revision: 2, followUpCardIds: [cardId],
     });
+
+    for (const [type, id, before, after] of [
+      ['scrum-sprint', sprint._id, { name: sprint.name }, { name: renamed.name }],
+      ['scrum-release', release._id, { state: release.state }, { state: revised.state }],
+      ['scrum-event', event._id, { followUpCardIds: [cardId] }, { notes: edited.notes }],
+    ]) {
+      const rows = db.find('changeHistory', { boardId, group: 'scrum', entityId: id, isCheckpoint: false });
+      expect(rows).toHaveLength(2);
+      const added = rows.find(row => row.changeType === 'added');
+      const changed = rows.find(row => row.changeType === 'edited');
+      expect(added.previousContent.records).toEqual([{ type, id, document: null }]);
+      expect(added.newContent.records).toMatchObject([{ type, id, document: { _id: id, boardId, ...before } }]);
+      expect(changed.previousContent).toEqual(added.newContent);
+      expect(changed.newContent.records).toMatchObject([{ type, id, document: { _id: id, boardId, ...after } }]);
+      for (const field of ['revision', 'updatedAt', 'updatedBy', 'incarnation']) {
+        expect(changed.newContent.records[0].document).not.toHaveProperty(field);
+      }
+    }
   } finally {
     for (const collection of ['scrumSprints', 'scrumReleases', 'scrumEvents']) {
       db.deleteMany(collection, { boardId });

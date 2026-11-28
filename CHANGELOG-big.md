@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/87ab9d76badd3251c821ca1b862522ade2a93e1c">Trello import restores typed custom fields</a>. Thanks to xet7.</summary>
+
+The shared export and reimport test checks numbers, checked state, dates,
+text and dropdown options in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/7adba993e1dfde0b3e88591e71958da99e806ee1).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/48c65bd61261ef9d452b90dc98f754c5a611cad3">Import Trello boards and their ZIP attachments</a>. Thanks to xet7.</summary>
 
 The import page accepts Trello JSON and single-board ZIPs. Shared Chromium

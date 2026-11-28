@@ -62,6 +62,14 @@ token stays out of the settings page.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f5a998df50827d868a8c0a7260433cd4facc005b">Show names for card labels and people in History</a>. Thanks to xet7.</summary>
+
+History resolves labels and active board members within the board of each
+row. Unresolved identifiers stay visible without looking up outside names.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8d420273d3008c32ddaa1ad99440d135dd6c41bf">Verify History restore links retain supported filters</a>. Thanks to xet7.</summary>
 
 The redirect regression test now checks the supported query parameters,

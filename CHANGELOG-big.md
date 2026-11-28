@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f43a67090b456805ce6805d9efb0ba54093c869">Add Due Date Performance board report</a>. Thanks to xet7.</summary>
+
+The board menu opens a weekly on-time completion chart, with counts for
+on-time, late and undated completions and the average days late. The table
+is available in Excel and PDF.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6f2f49334c994b73ac7196d811c7df7c19af908a">Add Average Age and Throughput Run board reports</a>. Thanks to xet7.</summary>
 
 Average Age charts the mean age of open cards at weekly checkpoints.

@@ -54,7 +54,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Global Webhooks settings parity**: add WeKan's internal destinations
   and login and registration webhook settings to the Global Webhooks page.
   Global activity webhooks already have management and follow the switch.
-- **Remaining board views**: Time in List, Due Date Performance, Release Burndown, Epic Progress, Workload,
+- **Remaining board views**: Time in List, Release Burndown, Epic Progress, Workload,
   Distribution, Dependency Map, Activity Heatmap, Website and Shop have
   Board Settings rows and still need board views.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*

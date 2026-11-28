@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/9e112ca97217130c375976c15a27802c38f4f66e">Weddy and WeLite share all 18 structural selection browser cases</a>. Thanks to xet7.</summary>
+
+The shared suite covers the move dialog, mixed drag, folded sources and
+destinations, cross-board moves, and rejected selections.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2d491b21439df5756baa3cf8ff705e9d717d28f7">WeKan in Weddy: keep the card open while its text is selected</a>. Thanks to xet7.</summary>
 
 Clicking the board canvas closes the card opened by the current route

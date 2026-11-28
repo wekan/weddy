@@ -1137,3 +1137,22 @@ test('Scrum transfer previews new and matched planning without changing the boar
     db.deleteMany('scrumSprints', { boardId });
   }
 });
+
+test('Sprints view previews a selected Scrum transfer file', async ({ boardPage: page, board }) => {
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.pop-over .js-open-sprints-view').click();
+  const panel = page.locator('.scrum-transfer-import');
+  await panel.locator('summary').click();
+  await panel.locator('.js-scrum-transfer-file').setInputFiles({
+    name: 'scrum.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ format: 'wekan-scrum-2', settings: {},
+      sprints: [{ _id: 'file-sprint', name: 'Sprint from file', state: 'planned' }],
+      releases: [], events: [], lists: [], cards: [], swimlanes: [], dailyObservations: [],
+    })),
+  });
+  const response = page.waitForResponse(res => res.url().endsWith('/_methods/scrum.importIntoBoard'));
+  await panel.locator('.js-scrum-transfer-preview').click();
+  expect((await response).status()).toBe(200);
+  await expect(panel.locator('.scrum-transfer-preview')).toContainText('1 new');
+  expect(db.find('scrumSprints', { boardId: board.boardId })).toEqual([]);
+});

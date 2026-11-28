@@ -1271,13 +1271,23 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
         consistency: 'observed', snapshot: { ...snapshot, at: capturedAt } },
     ] },
   };
+  const skipped = structuredClone(transfer.scrumTransfer.sprints[0]);
+  skipped._id = 'unavailable-estimate-sprint';
+  skipped.name = 'Sprint with unavailable estimate field';
+  skipped.startSnapshot.estimateCustomFieldId = 'missing-estimate';
+  skipped.closeSnapshot.estimateCustomFieldId = 'missing-estimate';
+  transfer.customFields.push({ _id: 'missing-estimate', name: 'No matching estimate', type: 'number' });
+  transfer.scrumTransfer.sprints.push(skipped);
   try {
     const response = await page.request.post('/_methods/scrum.importIntoBoard', {
       data: [boardId, transfer, { dryRun: false }],
     });
     const body = await response.json();
     expect(response.status(), JSON.stringify(body)).toBe(200);
-    expect(body.result).toMatchObject({ changed: true, dailyObservations: 1, sprints: { created: ['Closed sprint from file'] } });
+    expect(body.result).toMatchObject({ changed: true, dailyObservations: 1, sprints: { created: ['Closed sprint from file'], skipped: [skipped.name] } });
+    expect(body.result.losses).toEqual(expect.arrayContaining([expect.objectContaining({
+      path: 'sprints.' + skipped._id, sourceId: skipped._id, reason: 'record-not-imported',
+    })]));
     const boardData = await page.request.post('/_methods/scrum.getBoardData', { data: [boardId] });
     const { result } = await boardData.json();
     expect(boardData.status()).toBe(200);

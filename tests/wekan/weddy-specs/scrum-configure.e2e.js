@@ -377,6 +377,16 @@ test('Starting a sprint freezes the initial cards and estimates', async ({ board
     });
     expect((await call('startSprint', sprint._id, sprint.revision)).error).toBe('scrum-conflict');
     db.updateOne('cards', { _id: first._id }, { $set: { 'poker.estimation': 8, dueComplete: false } });
+    for (const [method, key, state] of [
+      ['undoLast', 'undone', 'planned'], ['redoLast', 'redone', 'active'],
+    ]) {
+      const reply = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      const body = await reply.json();
+      expect(reply.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject({ [key]: true });
+      expect(db.findOne('scrumSprints', { boardId, _id: sprint._id }).state).toBe(state);
+    }
+
 
     const response = await page.request.get(`/api/boards/${boardId}/export`, {
       headers: { Authorization: `Bearer ${user.token}` },
@@ -443,6 +453,30 @@ test('Cancelling a sprint preserves its commitment and requires a reason', async
     expect(scrumTransfer.sprints.find(row => row._id === active._id)).toMatchObject({
       state: 'cancelled', cancellationReason: reason, startSnapshot: { cards: [] },
     });
+
+    const replay = async (method, args, result) => {
+      const reply = await page.request.post(`/_methods/changeHistory.${method}`, { data: args });
+      const body = await reply.json();
+      expect(reply.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject(result);
+    };
+    const stored = () => db.findOne('scrumSprints', { boardId, _id: active._id });
+    await replay('undoLast', [boardId], { undone: true });
+    expect(stored().state).toBe('active');
+    expect(stored().cancellationReason).toBeUndefined();
+    await replay('undoLast', [boardId], { undone: true });
+    expect(stored().state).toBe('planned');
+    expect(stored().startSnapshot).toBeUndefined();
+    await replay('redoLast', [boardId], { redone: true });
+    expect(stored()).toMatchObject({ state: 'active', startSnapshot: { totalEstimate: 0 } });
+    await replay('redoLast', [boardId], { redone: true });
+    expect(stored()).toMatchObject({ state: 'cancelled', cancellationReason: reason });
+    await replay('undoLast', [boardId], { undone: true });
+    expect(stored().state).toBe('active');
+    await replay('restore', [[cancel._id]], { restored: 1 });
+    expect(stored()).toMatchObject({ state: 'cancelled', cancellationReason: reason });
+    expect(db.findOne('changeHistory', { boardId, restoredFromId: cancel._id, changeType: 'restored' })).toBeTruthy();
+
   } finally {
     db.deleteMany('scrumSnapshotRows', { boardId });
     db.deleteMany('scrumSprints', { boardId });

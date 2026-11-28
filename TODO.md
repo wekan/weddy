@@ -21,7 +21,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   checklist visibility and item completion, and list WIP limit summaries. REST date changes and clearing are covered through
   recording, display and restoration. The inactivity archive setting is now covered
   by the same 31 browser cases in both projects. Both also cover Kanboard task
-  links and their import loss report, and CSV and TSV column mapping.
+  links and their import loss report, CSV and TSV column mapping, and Excel workbook round trips.
   Work still includes TrayBleed's refusal. Then add each new feature to both.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and

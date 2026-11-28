@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/637e76a26aa8b5eaf55ec9bd9f1b9445b19ac540">Weddy and WeLite share the Excel workbook import tests</a>. Thanks to xet7.</summary>
+
+The shared audit imports one board per worksheet in a Finnish WeKan export,
+skips the Activity sheet, preserves cached formulas and Unicode, and rejects
+empty workbooks without creating a board.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/678a1557bae3935c409a781912316af4c49e486f">Weddy and WeLite share the CSV and TSV mapping tests</a>. Thanks to xet7.</summary>
 
 The seven cases cover multiline Unicode, the localized list name prompt and

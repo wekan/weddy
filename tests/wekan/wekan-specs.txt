@@ -622,3 +622,4 @@ auto-archive-setting.e2e.js
 import-export-format-audit.e2e.js: kanboard: task links import as a parent card and one dependency per link
 import-export-format-audit.e2e.js: csv: multiline Unicode text survives real file or text import
 import-export-format-audit.e2e.js: CSV: the mapping step asks for a list when the file has none, and every card goes into it in
+import-export-format-audit.e2e.js: excel: multiline Unicode text survives real file or text import

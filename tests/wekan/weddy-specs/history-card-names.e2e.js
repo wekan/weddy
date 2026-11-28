@@ -97,7 +97,7 @@ for (const source of ['the card', 'REST']) {
 }
 
 for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['assignees', 'REST']]) {
-  test(`Card History records ${field} changes from ${source}`, async ({ page, user, board }) => {
+  test(`Card History records and restores ${field} changes from ${source}`, async ({ page, user, board }) => {
     const boardId = board.boardId;
     const { _id: cardId, listId } = db.findOne('cards', { boardId });
     const rows = { boardId, cardId, group: field, 'newContent.field': field };
@@ -118,7 +118,13 @@ for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['a
       expect(db.findOne('changeHistory', { ...rows, 'newContent.value': [] })?.previousContent.value)
         .toEqual([user.id]);
       await page.goto(`/b/${boardId}/history?card=${cardId}`);
-      await expect(page.locator(`.js-history-row[data-id="${added._id}"] .history-content`)).toContainText(user.username);
+      const entry = page.locator(`.js-history-row[data-id="${added._id}"]`);
+      await expect(entry.locator('.history-content')).toContainText(user.username);
+      await entry.locator('.js-history-select').check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(() => db.findOne('cards', { _id: cardId })[field]).toEqual([user.id]);
+      await expect.poll(() => db.findOne('changeHistory', { ...rows, restoredFromId: added._id }))
+        .toMatchObject({ changeType: 'restored', newContent: { field, value: [user.id] } });
     } finally {
       db.deleteMany('changeHistory', rows);
     }

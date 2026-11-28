@@ -2,14 +2,15 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const { unzipSync, strFromU8 } = require('fflate');
 
-test('Board JSON exports and scopes stored Scrum snapshots', async ({ request, user, board }) => {
+test('Board JSON and ZIP export and scope stored Scrum snapshots', async ({ request, user, board }) => {
   const boardId = board.boardId;
   const cards = db.find('cards', { boardId }).slice(0, 2);
   const sprintId = `stored-${boardId}`;
   const releaseId = `release-${boardId}`;
   const unrelated = `unrelated-${boardId}`;
-  const at = new Date('2026-10-05T09:00:00.000Z');
+  const at = new Date('2026-10-05T09:00:00.123Z');
   const snapshot = { at, stored: 'rows', chunks: 1, rowCount: 2, unit: 'points',
     completionPolicy: 'dueComplete', estimateSource: 'poker', totalEstimate: 8, missingEstimates: 0 };
   db.insertOne('scrumSprints', {
@@ -43,10 +44,14 @@ test('Board JSON exports and scopes stored Scrum snapshots', async ({ request, u
       startsAt: at, revision: 1, followUpCardIds: cards.map(card => card._id),
     });
     const headers = { Authorization: `Bearer ${user.token}` };
-    const get = async (params = '') => {
-      const response = await request.get(`/api/boards/${boardId}/export${params}`, { headers });
-      expect(response.status(), await response.text()).toBe(200);
-      return response.json();
+    const get = async (params = '', zipped = false) => {
+      const route = zipped ? 'exportZip' : 'export';
+      const response = await request.get(`/api/boards/${boardId}/${route}${params}`, { headers });
+      expect(response.status()).toBe(200);
+      if (!zipped) return response.json();
+      const archive = unzipSync(new Uint8Array(await response.body()));
+      expect(archive['wekan.json']).toBeDefined();
+      return JSON.parse(strFromU8(archive['wekan.json']));
     };
     const full = await get();
     expect(full.scrumTransfer.format).toBe('wekan-scrum-2');
@@ -64,7 +69,8 @@ test('Board JSON exports and scopes stored Scrum snapshots', async ({ request, u
     expect(full.scrumTransfer.dailyObservations[0].boardId).toBeUndefined();
     expect(full.scrumTransfer.releases.map(row => row._id)).toEqual([releaseId]);
 
-    const scoped = await get(`?cardId=${cards[0]._id}`);
+    const cardScope = `?cardId=${cards[0]._id}`;
+    const scoped = await get(cardScope);
     expect(scoped.scrumTransfer.sprints.map(row => row._id)).toEqual([sprintId]);
     expect(scoped.scrumTransfer.sprints[0].closeSnapshot).toMatchObject({
       partial: true, totalEstimate: 4, cards: [{ cardId: cards[0]._id }],
@@ -76,8 +82,23 @@ test('Board JSON exports and scopes stored Scrum snapshots', async ({ request, u
       partial: true, totalEstimate: 4, cards: [{ cardId: cards[0]._id }],
     });
     expect(scoped.scrumTransfer.events[0].followUpCardIds).toEqual([cards[0]._id]);
-    const omitted = await get('?fields=board-header,description');
+    const selectedFields = '?fields=board-header,description';
+    const omitted = await get(selectedFields);
     expect(omitted.scrumTransfer).toBeUndefined();
+    expect((await get(selectedFields, true)).scrumTransfer).toBeUndefined();
+    for (const [scope, json] of [['', full], [cardScope, scoped]]) {
+      const zipped = await get(scope, true);
+      expect(zipped.scrumTransfer).toEqual(json.scrumTransfer);
+      expect(zipped.scrumTransferLosses).toEqual(json.scrumTransferLosses);
+    }
+    const allBoards = await request.get(`/api/export-all-boards/wekan?boardIds=${boardId}`, { headers });
+    expect(allBoards.status()).toBe(200);
+    const allFiles = unzipSync(new Uint8Array(await allBoards.body()));
+    const boardFiles = Object.keys(allFiles).filter(path => path.endsWith('.json'));
+    expect(boardFiles).toHaveLength(1);
+    const exported = JSON.parse(strFromU8(allFiles[boardFiles[0]]));
+    expect(exported.scrumTransfer).toEqual(full.scrumTransfer);
+    expect(exported.scrumTransferLosses).toEqual(full.scrumTransferLosses);
   } finally {
     db.deleteMany('scrumSnapshotRows', { boardId, sprintId });
     for (const collection of ['scrumDailySnapshots', 'scrumEvents', 'scrumReleases']) {

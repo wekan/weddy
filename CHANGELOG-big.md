@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b2e45067bea105de7acda46a0b8c28e15721a710">Add HTTPS payment links to Shop orders</a>. Thanks to xet7.</summary>
+
+A shop administrator can configure a payment link. The order confirmation
+page and email show it with the actual order number, amount and currency.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/69e28de659b2fd7eb7583acbaeb1fb0c1dda48c3">Send Shop order confirmation emails</a>. Thanks to xet7.</summary>
 
 When enabled and SMTP is configured, a newly saved order sends a localized

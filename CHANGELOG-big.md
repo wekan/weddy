@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/92b096a510c76a08b30bb37b85baffb9fe611616">Markdown export preserves task details</a>. Thanks to xet7.</summary>
+
+Markdown task lists include labels, UTC due dates and checklist items. The
+export selector controls which details appear. The shared browser test
+verifies the download, field selection and private board authorization in
+Weddy and [WeLite](https://github.com/wekan/welite/commit/a43c92c20585ccf7755a1e2ec7abca9a20631c51).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a7a32e6c25383638a26dba4f577d8f9e2cd7fdb8">Taiga imports preserve blocked cards and planned sprints</a>. Thanks to xet7.</summary>
 
 Open milestones become planned sprints, and cards retain their sprint links

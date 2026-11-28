@@ -66,19 +66,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **The rest of WeKan's REST API**: WeKan's own REST tests of specs 17, 23,
   28 and 40 now run against Weddy. REST spent-time and overtime edits
   record restorable History rows, as do list and swimlane renames. The API covers the board, card and chart exports as
-  Excel and PDF, every chart included; these routes of WeKan's are still
-  missing: the other tools' formats (Trello, Todoist and the rest - Markdown, OPML,
-  todo.txt, Taskwarrior, Zenkit, Nullboard, Obsidian Kanban, Org mode,
-  Kanri, Deck, Kanboard, OpenProject, GitHub, Gitea, Forgejo, GitLab, Trello,
-  Asana, Leo, MeisterTask, Todoist, Linear, TickTick, ClickUp, Pivotal Tracker,
-  Quire, Redmine, Notion, Focalboard, Tasks.org, Super Productivity and the
-  Wrike workflow, and the Wrike, Teamwork.com, monday.com, Businessmap and
-  Planner workbooks, Vikunja's archive, Jira and Taiga are in - all forty;
-  their custom fields and sprints are not - checked against
-  WeKan's own
-  formatters by testdata/external) of a board and of the export of all
-  boards, with the custom fields and the export boundary's sanitizing
-  WeKan's carry; Admin
+  Excel and PDF, every chart included, and supports all forty external
+  board export formats. Remaining export work covers custom fields,
+  sprints, all-board exports and their sanitizing rules; Admin
   Panel's OAuth providers and passwordless login (they need those logins in
   Weddy first - its attachment settings and all domains are done);
   imports from other tools (CSV/TSV, Excel, Kanboard, NextCloud Deck,

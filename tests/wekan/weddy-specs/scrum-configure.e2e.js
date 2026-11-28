@@ -1171,3 +1171,36 @@ test('Sprints view previews a selected Scrum transfer file', async ({ boardPage:
   await expect(panel.locator('.scrum-transfer-preview')).toContainText('1 new');
   expect(db.find('scrumSprints', { boardId: board.boardId })).toEqual([]);
 });
+
+test('Scrum transfer saves new planned records once', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const file = { format: 'wekan-scrum-2', settings: {},
+    sprints: [{ _id: 'transfer-sprint', name: 'Imported sprint', state: 'planned', goal: 'Demo',
+      plannedStart: '2026-11-10T08:00:00.000Z', plannedEnd: '2026-11-14T16:00:00.000Z' }],
+    releases: [{ _id: 'transfer-release', name: 'Imported release', state: 'planned', notes: 'Release notes' }],
+    events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [],
+  };
+  const transfer = async () => {
+    const response = await page.request.post('/_methods/scrum.importIntoBoard', {
+      data: [boardId, file, { dryRun: false }],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    return body.result;
+  };
+  try {
+    expect(await transfer()).toMatchObject({ changed: true,
+      sprints: { created: ['Imported sprint'] }, releases: { created: ['Imported release'] } });
+    const sprint = db.findOne('scrumSprints', { boardId });
+    expect(sprint).toMatchObject({ state: 'planned', revision: 1, goal: 'Demo' });
+    expect(db.findOne('scrumReleases', { boardId })).toMatchObject({ state: 'planned', revision: 1, notes: 'Release notes' });
+    expect(await transfer()).toMatchObject({ changed: false,
+      sprints: { created: [], matched: ['Imported sprint'] },
+      releases: { created: [], matched: ['Imported release'] } });
+    expect(db.find('scrumSprints', { boardId })).toEqual([sprint]);
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(1);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

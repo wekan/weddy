@@ -547,6 +547,38 @@ test('Closing a sprint snapshots results and rolls unfinished cards forward once
       expect.objectContaining({ cardId: unfinished._id, done: false, estimate: 5 }),
       expect.objectContaining({ cardId: archived._id, archived: true }),
     ]));
+
+    const replay = async (method, data, result, state, nextSprint) => {
+      const reply = await page.request.post(`/_methods/changeHistory.${method}`, { data });
+      const body = await reply.json();
+      expect(reply.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject(result);
+      expect(db.findOne('scrumSprints', { boardId, _id: sprint._id }).state).toBe(state);
+      expect(db.findOne('cards', { boardId, _id: unfinished._id }).scrum.sprintId).toBe(nextSprint);
+    };
+    const unfinishedScope = { boardId, _id: unfinished._id };
+    db.updateOne('cards', unfinishedScope, { $set: { 'scrum.backlogRank': 99 } });
+    try {
+      const blocked = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+      expect(blocked.ok()).toBe(false);
+      expect(['scrum-conflict', 'history-conflict']).toContain((await blocked.json()).error);
+      expect(db.findOne('scrumSprints', { boardId, _id: sprint._id }).state).toBe('closed');
+      expect(db.findOne('cards', { boardId, _id: done._id }).scrumRevision).toBe(2);
+      expect(db.findOne('cards', unfinishedScope).scrum.backlogRank).toBe(99);
+    } finally {
+      db.updateOne('cards', unfinishedScope, { $unset: { 'scrum.backlogRank': '' } });
+    }
+    await replay('undoLast', [boardId], { undone: true }, 'active', sprint._id);
+    for (const card of [done, unfinished, archived]) {
+      const stored = db.findOne('cards', { boardId, _id: card._id });
+      expect(stored.scrum.sprintId).toBe(sprint._id);
+      expect(stored.scrumRevision).toBe(3);
+    }
+    await replay('redoLast', [boardId], { redone: true }, 'closed', target._id);
+    await replay('undoLast', [boardId], { undone: true }, 'active', sprint._id);
+    await replay('restore', [[closeRows[0]._id]], { restored: 1 }, 'closed', target._id);
+    const restored = db.findOne('changeHistory', { boardId, restoredFromId: closeRows[0]._id, changeType: 'restored' });
+    expect(restored.newContent.records).toHaveLength(4);
   } finally {
     for (const collection of ['scrumSnapshotRows', 'scrumRolloverRows', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

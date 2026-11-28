@@ -40,7 +40,8 @@ count toward the 1,000-board limit.
 
 The API takes the first 1,000 distinct valid requested board IDs.
 Board titles containing line breaks stay on one line in skipped.txt. The browser
-audit checks the downloaded report.
+audit checks the downloaded report. It also checks case-insensitive ZIP filename
+collisions and each entry’s content.
 
 </details>
 

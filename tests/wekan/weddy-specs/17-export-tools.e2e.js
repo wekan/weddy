@@ -112,3 +112,21 @@ test('All-board export reports a skipped multiline board title on one line', asy
     db.cleanup({ boardIds: [assignedOnly.boardId] });
   }
 });
+
+test('All-board export gives colliding board titles distinct ZIP filenames', async ({ request, user }) => {
+  const { unzipSync, strFromU8 } = require('../node_modules/fflate');
+  const first = db.seedBoard({ ownerId: user.id, title: 'Release: - notes' });
+  const second = db.seedBoard({ ownerId: user.id, title: 'release notes' });
+  try {
+    const response = await request.get(`/api/export-all-boards/markdown?boardIds=${second.boardId},${first.boardId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const files = unzipSync(new Uint8Array(await response.body()));
+    expect(Object.keys(files).sort()).toEqual(['Release-notes.md', 'release-notes-2.md']);
+    expect(strFromU8(files['Release-notes.md'])).toContain('# Release: - notes');
+    expect(strFromU8(files['release-notes-2.md'])).toContain('# release notes');
+  } finally {
+    db.cleanup({ boardIds: [first.boardId, second.boardId] });
+  }
+});

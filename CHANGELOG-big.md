@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/05b2d288907fc8384515af8bd48af990ede4d371">Verify Wrike workflow exports in the shared browser audit</a>. Thanks to xet7.</summary>
+
+Chromium checks the status list in the board menu download and verifies
+that an unrelated user cannot export a private board.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/33d3b49c6cc51dfad37dad7e34fe769dea51be3a">Verify Obsidian Kanban Markdown exports</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit checks the menu download, lane limits, tags,

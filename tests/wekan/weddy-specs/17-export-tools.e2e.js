@@ -196,3 +196,36 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
     db.deleteMany('scrumReleases', { boardId });
   }
 });
+
+test('Taiga download includes typed custom attributes only when selected', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const estimate = 'taiga-estimate-' + boardId;
+  const ready = 'taiga-ready-' + boardId;
+  try {
+    db.insertOne('customFields', { _id: estimate, boardIds: [boardId], name: 'Estimate', type: 'number', sort: 1 });
+    db.insertOne('customFields', { _id: ready, boardIds: [boardId], name: 'Ready', type: 'checkbox', sort: 2 });
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }] },
+    });
+    const exported = async fields => {
+      const response = await request.get(`/api/boards/${boardId}/export/taiga?fields=${fields}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      return response.json();
+    };
+    const story = dump => dump.user_stories.find(row => row.subject === card.title);
+    const included = await exported('custom-fields');
+    expect(story(included).custom_attributes_values).toEqual({ Estimate: 0, Ready: false });
+    expect(included.userstorycustomattributes).toMatchObject([
+      { name: 'Estimate', type: 'number', order: 1 },
+      { name: 'Ready', type: 'checkbox', order: 2 },
+    ]);
+    const excluded = await exported('description');
+    expect(story(excluded).custom_attributes_values).toEqual({});
+    expect(excluded.userstorycustomattributes).toEqual([]);
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: [estimate, ready] } });
+  }
+});

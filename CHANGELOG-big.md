@@ -32,7 +32,8 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 
 Taiga project dumps include readable custom field values and attribute
 definitions for epics, user stories, tasks and issues when custom fields
-are selected. Numeric zero and unchecked checkboxes retain their types.
+are selected. Chromium verifies that numeric zero and unchecked checkboxes
+retain their types and that omitting custom fields removes values and definitions.
 
 </details>
 

@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/79852991eafb1d38bee386f9f406408d8c38f272">Offer all-board downloads and one Excel sheet per board</a>. Thanks to xet7.</summary>
+
+All Boards offers Excel and per-format ZIP downloads. Chromium verifies
+sheet and archive names and that requesting another user's board returns
+404.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7b62fc280dc1954b1ba3349219bda351bd358647">Import multiple Markdown boards from files and ZIP archives</a>. Thanks to xet7.</summary>
 
 Each Markdown file creates a board. The import page lists successful and

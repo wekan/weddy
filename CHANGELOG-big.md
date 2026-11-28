@@ -31,7 +31,8 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/61bb7e5e336e41977199a7d1a51f477c9b0d455d">Retain Taiga milestone slugs in exports</a>. Thanks to xet7.</summary>
 
 Taiga exports reuse a valid source milestone slug when it is available and
-unique within the dump.
+unique within the dump. Chromium verifies that a planned sprint retains its
+slug from import through re-export.
 
 </details>
 

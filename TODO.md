@@ -82,7 +82,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   and creator, the file's people as WeKan's placeholder users or the person
   importing, and Wrike, Teamwork.com, monday.com, Businessmap and Microsoft
   Planner workbooks, Notion and Plane exports too; remaining sprint and
-  release mappings beyond the planned Taiga sprints recorded in CHANGELOG,
+  release mappings for other import formats,
   Jira (its own creator, with Scrum, and its attachment test of
   WeKan's) and the API sources (the swimlane, list, card and
   checklist menus' Export and Import are in, and the list menu's only for

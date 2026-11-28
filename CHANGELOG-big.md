@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9b176d9357bc02004cf956a1063a6318a60d2a28">Edit comments from the opened card</a></summary>
+
+The shared Chromium tests verify editing comments from the card and via
+REST and restoring the earlier text in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/cbbf8fe0fb51925f53fd2671f3fa4c0b19d3b9ea">Verify comment History after REST edits</a></summary>
 
 The shared Chromium test edits a comment through REST, then restores the

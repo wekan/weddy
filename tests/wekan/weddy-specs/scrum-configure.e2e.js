@@ -71,6 +71,17 @@ test('Scrum settings merge Card Settings visibility and reject stale changes', a
   const restoreSettings = () => page.request.post('/_methods/changeHistory.restore', {
     data: [[settingsRow._id]],
   });
+  const pendingSprint = `pending-${id}`;
+  db.insertOne('scrumSprints', { _id: pendingSprint, boardId: id, state: 'closed', rolloverPending: true });
+  try {
+    const pending = await restoreSettings();
+    expect(pending.ok()).toBe(false);
+    expect(['scrum-conflict', 'history-conflict']).toContain((await pending.json()).error);
+    expect(stored().scrum.visibility.minicardSprint).toBe(true);
+    expect(stored().scrumRevision).toBe(initial + 4);
+  } finally {
+    db.deleteMany('scrumSprints', { _id: pendingSprint, boardId: id });
+  }
   const restored = await restoreSettings();
   expect(restored.status(), await restored.text()).toBe(200);
   expect((await restored.json()).result).toMatchObject({ restored: 1 });

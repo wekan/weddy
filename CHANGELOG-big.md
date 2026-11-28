@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/20a77f43ee4bdab92bf3c6d55aaee3ad633b49b4">Import Jira priorities and components as labels</a>. Thanks to xet7.</summary>
+
+Jira priorities and component names become card labels alongside the issue's
+existing labels. Repeated labels are stored once.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b1d69ed45e8745a622d6389e9fa4886efa74cc6e">Preserve Jira issue modification dates</a>. Thanks to xet7.</summary>
 
 Jira imports retain the issue's last modification time. Selecting Dates

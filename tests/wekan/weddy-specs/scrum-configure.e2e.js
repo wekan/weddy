@@ -1015,6 +1015,15 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     scrum: { sprintId: sprint._id, releaseId: release._id, releaseIds: [release._id],
       backlogRank: 12 }, scrumRevision: 6 };
   db.insertOne('cards', card);
+  const startedAt = new Date('2026-11-10T08:00:00Z');
+  const completedAt = new Date('2026-11-14T16:00:00Z');
+  const snapshot = { unit: 'points', estimateSource: 'poker', completionPolicy: 'dueComplete',
+    totalEstimate: 3, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
+    cards: [{ cardId: card._id, listId: list._id, estimate: 3, done: false, archived: false }] };
+  const closed = { _id: 'closed-' + boardId, boardId, state: 'closed', name: 'Finished sprint', revision: 8,
+    startedAt, completedAt, startSnapshot: { ...snapshot, at: startedAt },
+    closeSnapshot: { ...snapshot, at: completedAt, cards: [{ ...snapshot.cards[0], done: true }] } };
+  db.insertOne('scrumSprints', closed);
   let copy;
   const copiedIds = {};
   try {
@@ -1043,6 +1052,18 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     expect(copiedCard).toMatchObject({ scrum: { sprintId: copiedIds.scrumSprints,
       releaseId: copiedIds.scrumReleases, backlogRank: 12 },
       scrumRevision: 1 });
+    const copiedList = db.findOne('lists', { boardId: copy, title: list.title });
+    const exported = await request.get('/api/boards/' + copy + '/export', {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(exported.status(), await exported.text()).toBe(200);
+    const { scrumTransfer } = await exported.json();
+    const copiedClosed = scrumTransfer.sprints.find(record => record.name === closed.name);
+    expect(copiedClosed).toMatchObject({ state: 'closed',
+      startSnapshot: { totalEstimate: 3, cards: [{ cardId: copiedCard._id, listId: copiedList._id, done: false }] },
+      closeSnapshot: { totalEstimate: 3, cards: [{ cardId: copiedCard._id, listId: copiedList._id, done: true }] },
+    });
+    expect(copiedClosed._id).not.toBe(closed._id);
     expect(copiedCard.scrum.pastSprintIds ?? []).toEqual([]);
     expect(db.findOne('cards', { _id: card._id })).toMatchObject(card);
   } finally {

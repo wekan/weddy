@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b74137d8ae46105b13321fbc4e7a34a4bf608403">Import scalar Jira custom fields</a>. Thanks to xet7.</summary>
+
+Import text, numeric and boolean custom fields and option labels. Jira fields
+with the same display name remain distinct. Planning fields already mapped
+to Scrum or card relationships are omitted from the generic custom fields.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/14f0171952f943b449ed0b8c83000bc7766c1e74">Import Jira subtasks as checklist items</a>. Thanks to xet7.</summary>
 
 Jira subtask summaries and issue keys become ordered items in the card's

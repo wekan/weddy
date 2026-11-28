@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/e4408c228f3ce7b89287391cf7e1697c5befd070">Weddy and WeLite share the Kanboard task link import test</a>. Thanks to xet7.</summary>
+
+Task links become parent relationships and dependencies. The import keeps
+one copy of mirrored links and reports links to absent tasks.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4c84427803c23127677082f13f6f59f3551ac509">WeKan in Weddy: archive cards after a configurable period of inactivity</a>. Thanks to xet7.</summary>
 
 Board admins can set or clear the number of days in Board Settings. The hourly

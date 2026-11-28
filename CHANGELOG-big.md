@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d4586b1a09e375d97f5c3e1deec7d22788004cd8">Allow Shop checkout for products without tracked stock</a>. Thanks to xet7.</summary>
+
+Buyers can submit a cart of products without stock counts, even when automatic
+stock decrement is turned on in the shop's settings.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f0a613401da642534e9aad58126aa4b910725260">Add PayPal.Me payments to Shop confirmations</a>. Thanks to xet7.</summary>
 
 Shop administrators can enter a PayPal.Me name. The buyer receives a

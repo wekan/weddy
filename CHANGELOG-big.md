@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a7a32e6c25383638a26dba4f577d8f9e2cd7fdb8">Taiga imports preserve blocked cards and planned sprints</a>. Thanks to xet7.</summary>
+
+Open milestones become planned sprints, and cards retain their sprint links
+and blocked reasons. The shared Playwright audit verifies the project dump,
+invalid input and Hawaiian import instructions in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/93254dd4460b13920aa6226121ad7a6926c0446a).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/637e76a26aa8b5eaf55ec9bd9f1b9445b19ac540">Weddy and WeLite share the Excel workbook import tests</a>. Thanks to xet7.</summary>
 
 The shared audit imports one board per worksheet in a Finnish WeKan export,

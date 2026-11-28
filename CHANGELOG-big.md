@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/627503d51b1698afb82610000482682a3f4ab6ba">Verify stored Scrum daily observations in both backends</a></summary>
+
+The shared Chromium test reads observations as an assigned-only member
+and verifies scoped totals in daily history and the Excel download.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/13d534161a9137895f5b54aa40dbba8a0dfc9451">Verify single-sprint reports in both backends</a></summary>
 
 The shared Chromium test checks the selected sprint, assigned-card totals,

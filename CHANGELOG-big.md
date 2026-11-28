@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/d743953f8f638206c003e579aaba85777a657472">Verify release and event editors in both backends</a></summary>
+
+The same Chromium tests now pass in Weddy and WeLite for release editing,
+event times and follow-up links, and cards counted in multiple releases.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/cf4d65784df74d90a647b91260e50abd38d06892">Verify cancellation from Sprints in both backends</a></summary>
 
 Shared Chromium coverage cancels a planned sprint from the board and

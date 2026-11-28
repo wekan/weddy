@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/c5d47a1847b0321dc5bf5c0554345069b0f4fd45">Verify Scrum planning records in both HTML5 backends</a></summary>
+
+Shared Chromium coverage creates and edits sprints, releases, and events,
+then checks dates, revisions, and board-scoped follow-up cards.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/bf2bc734c13e5e692941d802f986a1cc3a47d872">Verify Scrum card editing in both HTML5 views</a></summary>
 
 Shared Chromium coverage saves a sprint move, release and backlog rank,

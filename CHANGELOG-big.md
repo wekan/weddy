@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d8554312">Apply stored checklist visibility settings in card details</a></summary>
+
+Card details hide completed items or all items according to the stored
+settings. Hidden items still count toward progress. The shared Chromium
+test checks the display before and after a History restore.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/b6cc7f0">Verify checklist and item title history after REST edits</a></summary>
 
 The shared Chromium test makes REST title edits and restores the earlier

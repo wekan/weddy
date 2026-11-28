@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/c48d7b5837bc6ba208b20a41366ea8505e7ca143">Verify Tasks.org backup exports in the shared browser audit</a>. Thanks to xet7.</summary>
+
+Chromium checks lists, notes, tags, dates, subtask links and field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/05b2d288907fc8384515af8bd48af990ede4d371">Verify Wrike workflow exports in the shared browser audit</a>. Thanks to xet7.</summary>
 
 Chromium checks the status list in the board menu download and verifies

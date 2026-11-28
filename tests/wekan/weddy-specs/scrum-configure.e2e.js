@@ -1153,7 +1153,7 @@ test('Scrum transfer previews new and matched planning without changing the boar
   }
 });
 
-test('Sprints view previews a selected Scrum transfer file', async ({ boardPage: page, board }) => {
+test('Sprints view previews a selected Scrum transfer file and applies it', async ({ boardPage: page, board }) => {
   await page.locator('.js-toggle-board-view').first().click();
   await page.locator('.pop-over .js-open-sprints-view').click();
   const panel = page.locator('.scrum-transfer-import');
@@ -1169,7 +1169,19 @@ test('Sprints view previews a selected Scrum transfer file', async ({ boardPage:
   await panel.locator('.js-scrum-transfer-preview').click();
   expect((await response).status()).toBe(200);
   await expect(panel.locator('.scrum-transfer-preview')).toContainText('1 new');
-  expect(db.find('scrumSprints', { boardId: board.boardId })).toEqual([]);
+  const { boardId } = board;
+  expect(db.find('scrumSprints', { boardId })).toEqual([]);
+  try {
+    const applied = page.waitForResponse(res => res.url().endsWith('/_methods/scrum.importIntoBoard'));
+    await panel.locator('.js-scrum-transfer-apply').click();
+    expect((await applied).status()).toBe(200);
+    await expect(panel.locator('.js-scrum-transfer-done')).toBeVisible();
+    expect(db.find('scrumSprints', { boardId })).toEqual([expect.objectContaining({
+      name: 'Sprint from file', state: 'planned', revision: 1,
+    })]);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+  }
 });
 
 test('Scrum transfer saves new planned records once', async ({ boardPage: page, board }) => {

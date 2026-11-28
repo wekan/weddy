@@ -190,3 +190,49 @@ test('Scrum planning records can be created and edited with board-scoped revisio
     }
   }
 });
+
+test('Starting a sprint freezes the initial cards and estimates', async ({ boardPage: page, board, user }) => {
+  const boardId = board.boardId;
+  const [first, unknown, archived] = db.find('cards', { boardId });
+  const call = async (method, ...args) => {
+    const response = await page.request.post(`/_methods/scrum.${method}`, {
+      data: [boardId, ...args],
+    });
+    return response.json();
+  };
+  try {
+    const planned = await call('saveSprint', null, {
+      name: 'Starting sprint', plannedStart: '2026-10-01', plannedEnd: '2026-10-15',
+    }, null);
+    expect(planned.error).toBeUndefined();
+    const sprint = planned.result;
+    for (const card of [first, unknown, archived]) {
+      const assigned = await call('updateCard', card._id, { sprintId: sprint._id }, 0);
+      expect(assigned.error).toBeUndefined();
+    }
+    db.updateOne('cards', { _id: first._id }, { $set: { 'poker.estimation': '3.5', dueComplete: true } });
+    db.updateOne('cards', { _id: archived._id }, { $set: { archived: true } });
+    const started = await call('startSprint', sprint._id, sprint.revision);
+    expect(started.error).toBeUndefined();
+    expect(started.result).toMatchObject({
+      state: 'active', revision: 2, startSnapshot: { totalEstimate: 3.5, missingEstimates: 1 },
+    });
+    expect((await call('startSprint', sprint._id, sprint.revision)).error).toBe('scrum-conflict');
+    db.updateOne('cards', { _id: first._id }, { $set: { 'poker.estimation': 8, dueComplete: false } });
+
+    const response = await page.request.get(`/api/boards/${boardId}/export`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const { scrumTransfer } = await response.json();
+    const { startSnapshot } = scrumTransfer.sprints.find(row => row._id === sprint._id);
+    expect(startSnapshot.cards).toHaveLength(2);
+    expect(startSnapshot.cards).toEqual(expect.arrayContaining([
+      expect.objectContaining({ cardId: first._id, estimate: 3.5, done: true }),
+      expect.objectContaining({ cardId: unknown._id, estimate: null, done: false }),
+    ]));
+  } finally {
+    db.deleteMany('scrumSnapshotRows', { boardId });
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});

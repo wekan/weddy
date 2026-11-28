@@ -96,7 +96,8 @@ for (const source of ['the card', 'REST']) {
   });
 }
 
-for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['assignees', 'REST']]) {
+for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['assignees', 'REST'],
+  ['members', 'REST replacement'], ['assignees', 'REST replacement']]) {
   test(`Card History records and restores ${field} changes from ${source}`, async ({ page, user, board }) => {
     const boardId = board.boardId;
     const { _id: cardId, listId } = db.findOne('cards', { boardId });
@@ -108,12 +109,19 @@ for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['a
       const url = source === 'REST'
         ? `/api/boards/${boardId}/lists/${listId}/cards/${cardId}/${field}/${user.id}`
         : `/b/${boardId}/cards/${cardId}/members/${user.id}`;
-      expect((await page.request.post(url, { headers })).ok()).toBe(true);
+      const replace = value => page.request.put(`/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
+        headers, data: { [field]: value },
+      });
+      const response = source === 'REST replacement'
+        ? await replace([user.id])
+        : await page.request.post(url, { headers });
+      expect(response.ok()).toBe(true);
       const added = db.findOne('changeHistory', { ...rows, 'newContent.value': [user.id] });
       expect(added?.newContent.value).toEqual([user.id]);
-      const removed = source === 'REST'
-        ? await page.request.delete(url, { headers })
-        : await page.request.post(url);
+      let removed;
+      if (source === 'REST replacement') removed = await replace([]);
+      else if (source === 'REST') removed = await page.request.delete(url, { headers });
+      else removed = await page.request.post(url);
       expect(removed.ok()).toBe(true);
       const cleared = db.findOne('changeHistory', { ...rows, 'newContent.value': [] });
       expect(cleared?.previousContent.value).toEqual([user.id]);

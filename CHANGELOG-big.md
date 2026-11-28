@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/17308f7b22495e9ce67e18bc85c7189fee48a40e">Import planned Scrum sprints from Jira</a>. Thanks to xet7.</summary>
+
+Jira future and active sprint records become planned Scrum sprints with
+their source IDs, dates, goals and card links. The import report records
+active sprints converted to planned and closed sprints skipped without
+their historical snapshots.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8aa6afae0f3085fe0fd9d035c49cd75afed243c3">Import Jira LexoRank as Scrum backlog positions</a>. Thanks to xet7.</summary>
 
 Use Jira's rank schema or Rank field name to recover backlog order. Equal

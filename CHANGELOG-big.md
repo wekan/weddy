@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/32904935e5b8f41e66994a097b23285262b39d76">Preserve Leo node creation timestamps</a>. Thanks to xet7.</summary>
+
+Leo export timestamps the card node IDs, and import reads those timestamps
+back. Chromium checks the export menu, nested marks, card bodies and
+field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/32904935e5b8f41e66994a097b23285262b39d76">Export Asana blockers, custom fields and time spent</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit verifies that Asana export includes the selected

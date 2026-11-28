@@ -64,14 +64,30 @@ test('Scrum settings merge Card Settings visibility and reject stale changes', a
     expect(stored().scrum.visibility.minicardSprint === true).toBe(visible);
   }
 
+  const settingsRow = db.find('changeHistory', { boardId: id, group: 'scrum' }).find(row =>
+    !row.isCheckpoint && row.newContent?.records?.[0]?.document?.scrum?.visibility?.cardSprint === true &&
+    !row.newContent.records[0].document.scrum.visibility.minicardSprint);
+  expect(settingsRow?._id).toBeTruthy();
+  const restoreSettings = () => page.request.post('/_methods/changeHistory.restore', {
+    data: [[settingsRow._id]],
+  });
+  const restored = await restoreSettings();
+  expect(restored.status(), await restored.text()).toBe(200);
+  expect((await restored.json()).result).toMatchObject({ restored: 1 });
+  expect(stored().scrum.visibility.cardSprint).toBe(true);
+  expect(stored().scrum.visibility.minicardSprint).not.toBe(true);
+  expect(db.findOne('changeHistory', { boardId: id, restoredFromId: settingsRow._id,
+    changeType: 'restored' })).toBeTruthy();
+
   db.updateOne('boards', { _id: id }, { $push: {
     members: { userId: user2.id, isActive: true, isAdmin: false, isReadOnly: true },
   } });
   await loginWithToken(page, user2.id, user2.token);
-  const denied = await configure({ enabled: false }, initial + 4);
+  expect((await restoreSettings()).status()).toBeGreaterThanOrEqual(400);
+  const denied = await configure({ enabled: false }, initial + 5);
   expect((await denied.json()).error).toBeTruthy();
   expect(stored().scrum.enabled).toBe(true);
-  expect(stored().scrumRevision).toBe(initial + 4);
+  expect(stored().scrumRevision).toBe(initial + 5);
   expect(stored().scrum.visibility.cardSprint).toBe(true);
 });
 
@@ -173,6 +189,18 @@ test('Scrum card editor saves a sprint move and releases at the current revision
     expect(stored().scrum).toMatchObject({ sprintId: sprint, backlogRank: 2.5 });
     const restored = db.findOne('changeHistory', { boardId, restoredFromId: change._id, changeType: 'restored' });
     expect(restored.newContent.records[0].document.scrum.backlogRank).toBe(2.5);
+
+    db.deleteMany('scrumSprints', { boardId, _id: sprint });
+    const before = stored();
+    const restorations = () => db.find('changeHistory', { boardId, restoredFromId: change._id, changeType: 'restored' });
+    const count = restorations().length;
+    const missing = await page.request.post('/_methods/changeHistory.restore', {
+      data: [[change._id]],
+    });
+    expect(missing.status()).toBeGreaterThanOrEqual(400);
+    expect(stored()).toMatchObject({ scrum: before.scrum, scrumRevision: before.scrumRevision });
+    expect(restorations()).toHaveLength(count);
+
 
 
   } finally {

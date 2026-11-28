@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/38fa7ed19d5d2fde1e00fc0fa9d500a788e94288">Verify list WIP History after board method edits</a></summary>
+
+The shared Chromium suite covers WIP history entries created by REST
+and by the board methods. Both tests pass in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a467f04c6f9fe58ec44239ff4bc8f9cbe274de40">Verify REST list WIP limits through History</a></summary>
 
 The shared Chromium test verifies the displayed limit and its enabled and

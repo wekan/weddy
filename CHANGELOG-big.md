@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/06bc5f11fe9e861f6671cb8836be94551f680c0b">Capture delivery details in Shop orders</a>. Thanks to xet7.</summary>
+
+Checkout accepts an optional phone number, delivery address and message.
+Buyer details appear as literal text on the private order card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1d92ff58d0884fe5abb22e4cc9b413de005bd319">Submit Shop orders to a private order list</a>. Thanks to xet7.</summary>
 
 Shops with automatic stock decrement turned off accept orders from checkout.

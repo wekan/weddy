@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f5732b556edc9b05b590d856328baf32b06c41c4">Verify Scrum transfer in both JSON exports</a></summary>
+
+The shared Chromium fixture checks full and card-scoped JSON exports of
+sprints, releases, events, and daily observations with stored snapshot rows.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/62bd892e899af4032aa13ccc8ec52132dc80536a">Verify scoped Scrum velocity from stored snapshots</a></summary>
 
 The shared Chromium test checks that the exported Excel totals use only

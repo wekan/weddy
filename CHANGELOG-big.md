@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/0870e20191a91a13133473736a2cf49b2fc67beb">Verify OpenProject work package exports in the shared browser audit</a>. Thanks to xet7.</summary>
+
+Chromium checks status, notes, dates, comment authors, parent links and
+field selection in the board menu download.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/e919c2e827fba9d8bc62499d44233d2b37a0d4cc">Verify Focalboard archive exports in the shared browser audit</a>. Thanks to xet7.</summary>
 
 Chromium checks the list status, tags, due date, ordered content blocks,

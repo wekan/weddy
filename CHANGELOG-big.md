@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/94e79e0cafd20942835d023879eac1c207c6e60e">Verify Scrum transfers reject cyclic rollover chains</a></summary>
+
+Shared Chromium coverage checks that preview and apply reject cyclic sprint
+rollovers without adding planning or History records.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/d018d6b4552fca8e54892083f90ac509e47e5200">Verify omitted rollover targets in Scrum imports</a></summary>
 
 Shared Chromium coverage checks that the import reports a rollover target

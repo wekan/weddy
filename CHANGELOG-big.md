@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e1b529eeadd8e246f4ce6bb08a5bd7b031501ecc">Report multiple Jira sprint assignments</a>. Thanks to xet7.</summary>
+
+Import recovery identifies each affected issue field and the last importable
+sprint retained on the card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2a9ae9640162ca0a2aff664c4accef87232d7799">Avoid duplicate mapped estimates in Jira exports</a>. Thanks to xet7.</summary>
 
 Jira time and Scrum estimate mappings use their native export fields once.

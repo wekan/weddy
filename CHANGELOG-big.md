@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/b2df043d25de157dc4fdc1dd928527998ac5d627">Verify Teamwork.com workbooks in all-board downloads</a>. Thanks to xet7.</summary>
+
+Chromium opens the workbook from the ZIP and checks its task headers and card data.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/464823f0b8490533619983007e4826d969e278f9">Verify Wrike workbook contents in all-board downloads</a>. Thanks to xet7.</summary>
 
 Chromium opens the workbook from the ZIP and checks its task headers and card data.

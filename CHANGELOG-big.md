@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e20b00755cc1712a13dd67f308bed64426f31127">Fix Scrum settings History replay</a></summary>
+
+Accept stored integer working days when undoing and redoing board settings.
+The shared Chromium test verifies settings replay and card sprint moves
+in both backends.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/627503d51b1698afb82610000482682a3f4ab6ba">Verify stored Scrum daily observations in both backends</a></summary>
 
 The shared Chromium test reads observations as an assigned-only member

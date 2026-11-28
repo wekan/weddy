@@ -188,3 +188,31 @@ for (const source of ['the card', 'REST']) {
     }
   });
 }
+
+test('Card History records visibility edits from checklist controls', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const cardId = db.findOne('cards', { boardId })._id;
+  const checklistId = db.uid('checklist');
+  const fields = ['hideCheckedChecklistItems', 'hideAllChecklistItems'];
+  const recorded = { boardId, cardId, entityId: checklistId, entityType: 'checklist', changeType: 'edited' };
+  try {
+    db.insertOne('checklists', {
+      _id: checklistId, boardId, cardId, title: 'Tasks', sort: 0,
+      hideCheckedChecklistItems: false, hideAllChecklistItems: false,
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const form = page.locator(`.js-checklist[data-checklist="${checklistId}"] .js-checklist-visibility`);
+    for (const field of fields) {
+      const button = form.locator(`button[name="${field}"]`);
+      await expect(button).toHaveAttribute('aria-pressed', 'false');
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(() => db.findOne('changeHistory', { ...recorded, 'newContent.field': field }))
+        .toMatchObject({ previousContent: { field, value: false }, newContent: { field, value: true } });
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, entityId: checklistId });
+    db.deleteMany('checklists', { _id: checklistId });
+  }
+});

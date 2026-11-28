@@ -28,6 +28,13 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/dfe06d370cf620ff3c7887fcbe9b4156026e376e">Run the shared import report localization audit</a>. Thanks to xet7.</summary>
+
+Chromium checks the warning report and its board link in 66 locales.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/b5f45db5136e2269f1ab49df2d927dcfcfec57e5">Verify Taiga project exports in the shared browser audit</a>. Thanks to xet7.</summary>
 
 Chromium checks story, task and epic links, issue facets, comments and

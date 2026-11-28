@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/43b53f30cd10ef01a16c4f25e788f586bed679dc">Verify attachment restoration and original bytes</a></summary>
+
+The shared Chromium test restores a removed attachment from card History
+and compares the downloaded bytes in Weddy and WeLite's shared store.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/97f86a7ef5f0ec0c7fb27d617fe545cc943929fd">Verify removed attachments in card History</a></summary>
 
 The shared Chromium test uploads a file, removes it with REST, and checks

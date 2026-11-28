@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/0cd17f5d4a2a289faf6a4c8bfb1ad02fbf2eb0d3">Verify Scrum History restore permissions and references</a></summary>
+
+Shared Chromium coverage restores board settings as an administrator and
+checks that read-only access and deleted sprint references prevent changes.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c2d041a9f70fa68f623ad9265979e0cc37058e95">Verify Scrum metadata restored from History</a></summary>
 
 The shared Chromium test restores a card's earlier Scrum metadata after a

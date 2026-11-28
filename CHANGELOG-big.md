@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/26de82761f917a3465465989a8cf61aec30f7ecd">Verify GitLab issue note export and field selection</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit checks GitLab notes, their authors and dates,
+and the description-only field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bc6c0df13157ecfb347337aa12502888c759d668">Include comments and issue metadata in Git service exports</a>. Thanks to xet7.</summary>
 
 GitHub, Gitea and Forgejo issue export carries selected comments, people,

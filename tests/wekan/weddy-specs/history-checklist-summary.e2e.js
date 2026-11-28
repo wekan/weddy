@@ -100,3 +100,63 @@ for (const source of ['the card', 'REST']) {
     }
   });
 }
+
+test('Card History restores checklist and item titles', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const cardId = db.findOne('cards', { boardId })._id;
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const entities = [
+    { id: checklistId, collection: 'checklists', title: 'Review tasks' },
+    { id: itemId, collection: 'checklistItems', title: 'Review draft' },
+  ];
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Tasks', sort: 0 });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId, checklistId, title: 'Draft', sort: 0, isFinished: false,
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const checklist = page.locator(`.js-checklist[data-checklist="${checklistId}"]`);
+    const checklistTitle = checklist.locator('h4.title');
+    const itemTitle = checklist.locator('.js-checklist-item .item-title');
+    async function rename(title, item) {
+      if (item) {
+        await itemTitle.click();
+        const form = checklist.locator('form.js-edit-checklist-item');
+        await form.locator('textarea').fill(title);
+        await form.locator('button.js-submit-edit-checklist-item-form').click();
+        await expect(itemTitle).toHaveText(title);
+      } else {
+        await checklistTitle.click();
+        const editor = checklist.locator('form.js-edit-checklist-title textarea');
+        await editor.fill(title);
+        await editor.press('Control+Enter');
+        await expect(checklistTitle).toHaveText(title);
+      }
+    }
+    await rename(entities[0].title, false);
+    await rename(entities[1].title, true);
+    await rename('Later tasks', false);
+    await rename('Later draft', true);
+    await page.goto('/b/' + boardId + '/history?card=' + cardId);
+    for (const entity of entities) {
+      const row = db.findOne('changeHistory', {
+        boardId, cardId, entityId: entity.id, 'newContent.field': 'title', 'newContent.value': entity.title,
+      });
+      expect(row).not.toBeNull();
+      await page.locator(`.js-history-select[value="${row._id}"]`).check();
+    }
+    await page.locator('.js-history-restore').click();
+    for (const entity of entities) {
+      await expect.poll(() => db.findOne(entity.collection, { _id: entity.id }).title).toBe(entity.title);
+      await expect.poll(() => db.findOne('changeHistory', {
+        boardId, cardId, entityId: entity.id, changeType: 'restored',
+      })).toMatchObject({ newContent: { field: 'title', value: entity.title } });
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, entityId: { $in: [checklistId, itemId] } });
+    db.deleteMany('checklistItems', { _id: itemId });
+    db.deleteMany('checklists', { _id: checklistId });
+  }
+});

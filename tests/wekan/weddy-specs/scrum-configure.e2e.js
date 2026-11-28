@@ -1101,7 +1101,12 @@ test('Scrum transfer previews new and matched planning without changing the boar
   const { boardId } = board;
   const existing = { _id: 'preview-existing-' + boardId, boardId, state: 'planned', name: 'Existing sprint', revision: 2 };
   db.insertOne('scrumSprints', existing);
-  const card = db.findOne('cards', { boardId });
+  const [card, protectedCard] = db.find('cards', { boardId });
+  const releases = ['first', 'second'].map(id => ({
+    _id: id + '-' + boardId, boardId, name: 'Ambiguous release', state: 'planned',
+  }));
+  for (const release of releases) db.insertOne('scrumReleases', release);
+  db.updateOne('cards', { _id: protectedCard._id }, { $set: { scrum: { releaseId: releases[0]._id } } });
   db.updateOne('cards', { _id: card._id }, { $set: { cardNumber: 42 } });
   const startedAt = '2026-11-10T08:00:00.000Z';
   const capturedAt = '2026-11-11T12:00:00.000Z';
@@ -1115,9 +1120,13 @@ test('Scrum transfer previews new and matched planning without changing the boar
         scrumTransfer: { format: 'wekan-scrum-2', settings: {}, sprints: [
         { _id: existing._id, name: existing.name, state: 'planned' },
         { _id: 'preview-new', name: 'New sprint', state: 'planned' },
-      ], releases: [{ _id: 'preview-release', name: 'New release', state: 'planned' }],
+      ], releases: [
+        { _id: 'preview-release', name: 'New release', state: 'planned' },
+        { _id: 'ambiguous-release', name: 'Ambiguous release', state: 'planned' },
+      ],
       events: [], cards: [
         { _id: 'preview-card', scrum: { sprintId: 'preview-new', releaseId: 'preview-release' } },
+        { _id: protectedCard._id, scrum: { releaseId: 'ambiguous-release' } },
         { _id: 'preview-unmatched', scrum: { sprintId: 'preview-new' } },
       ], lists: [], swimlanes: [], dailyObservations: [observation(existing._id), observation('preview-new')] } },
       { dryRun: true },
@@ -1126,15 +1135,21 @@ test('Scrum transfer previews new and matched planning without changing the boar
     expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.result).toMatchObject({ dryRun: true, changed: false, dailyObservations: 1,
       sprints: { created: ['New sprint'], matched: ['Existing sprint'], skipped: [] },
-      releases: { created: ['New release'], matched: [], skipped: [] },
-      cards: { updated: 1, unchanged: 0, unmatched: 1 },
+      releases: { created: ['New release'], matched: [], skipped: ['Ambiguous release'] },
+      cards: { updated: 1, unchanged: 1, unmatched: 1 },
     });
     expect(db.find('scrumSprints', { boardId })).toEqual([expect.objectContaining(existing)]);
-    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(2);
+    expect(body.result.losses).toEqual(expect.arrayContaining([expect.objectContaining({
+      path: 'cards.' + protectedCard._id + '.scrum.releaseIds',
+      sourceId: 'ambiguous-release', reason: 'record-ambiguous',
+    })]));
+    expect(db.findOne('cards', { _id: protectedCard._id }).scrum.releaseId).toBe(releases[0]._id);
     expect(db.find('scrumDailySnapshots', { boardId })).toEqual([]);
     expect(db.findOne('cards', { _id: card._id }).scrum).toEqual(card.scrum);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
   }
 });
 

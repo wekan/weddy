@@ -62,6 +62,14 @@ token stays out of the settings page.
 </details>
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5a1a33efd982bed5b5bd6294e5cfc6f67ede3071">Add custom manual payment instructions to Shop</a>. Thanks to xet7.</summary>
+
+Shop administrators can define a display name and instructions for the
+Other payment method. Buyers see both on the receipt and in the confirmation email.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/65a1d74809189e82788ff1b77c50ae4ff830ac05">Restore Shop receipts when checkout is retried</a>. Thanks to xet7.</summary>
 
 A retry of the original submission shows the saved receipt after the cart

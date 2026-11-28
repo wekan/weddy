@@ -140,3 +140,53 @@ test('Scrum card editor saves a sprint move and releases at the current revision
     db.deleteMany('scrumReleases', { boardId });
   }
 });
+
+test('Scrum planning records can be created and edited with board-scoped revisions', async ({ boardPage: page, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const call = async (method, id, changes, revision = null) => {
+    const response = await page.request.post(`/_methods/scrum.${method}`, {
+      data: [boardId, id, changes, revision],
+    });
+    return response.json();
+  };
+  const save = async (...args) => {
+    const response = await call(...args);
+    expect(response.error).toBeUndefined();
+    expect(response.result?._id).toBeTruthy();
+    return response.result;
+  };
+  try {
+    const sprint = await save('saveSprint', null, {
+      name: 'Planned sprint', goal: 'Ship the change', plannedStart: '2026-10-01', plannedEnd: '2026-10-15',
+    });
+    expect(sprint).toMatchObject({ state: 'planned', revision: 1 });
+    expect(new Date(sprint.plannedStart).toISOString()).toBe('2026-10-01T00:00:00.000Z');
+    const renamed = await save('saveSprint', sprint._id, { name: 'New sprint name' }, sprint.revision);
+    expect(renamed).toMatchObject({ _id: sprint._id, revision: 2, goal: sprint.goal });
+    expect((await call('saveSprint', sprint._id, { name: 'Stale' }, 1)).error).toBe('scrum-conflict');
+    expect((await call('saveSprint', sprint._id, { plannedEnd: '2026-09-01' }, 2)).error).toBe('invalid-scrum');
+
+    const release = await save('saveRelease', null, { name: 'Release', notes: 'Review' });
+    const revised = await save('saveRelease', release._id, { state: 'released' }, release.revision);
+    expect(revised).toMatchObject({ _id: release._id, state: 'released', notes: 'Review', revision: 2 });
+
+    const event = await save('saveEvent', null, {
+      kind: 'review', name: 'Sprint review', sprintId: sprint._id,
+      startsAt: '2026-10-15T12:30:00.123Z', followUpCardIds: [cardId, cardId],
+    });
+    expect(event.followUpCardIds).toEqual([cardId]);
+    expect(new Date(event.startsAt).toISOString()).toBe('2026-10-15T12:30:00.123Z');
+    const edited = await save('saveEvent', event._id, { notes: 'Updated agenda' }, event.revision);
+    expect(edited).toMatchObject({ _id: event._id, revision: 2, followUpCardIds: [cardId] });
+    expect((await call('saveEvent', event._id, { followUpCardIds: ['missing-card'] }, 2)).error)
+      .toBe('invalid-scrum');
+    expect(db.findOne('scrumEvents', { _id: event._id })).toMatchObject({
+      revision: 2, followUpCardIds: [cardId],
+    });
+  } finally {
+    for (const collection of ['scrumSprints', 'scrumReleases', 'scrumEvents']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

@@ -41,3 +41,32 @@ test('Card History shows board label and active member names', async ({ page, us
     db.deleteMany('changeHistory', { _id: { $in: [labelRow, memberRow] } });
   }
 });
+
+test('Card History records label additions and removals', async ({ page, user, board }) => {
+  const boardId = board.boardId;
+  const cardId = db.findOne('cards', { boardId })._id;
+  const labelId = db.uid('label');
+  const rows = { boardId, cardId, group: 'labels', 'newContent.field': 'labelIds' };
+  db.updateOne('boards', { _id: boardId }, {
+    $set: { labels: [{ _id: labelId, name: 'Ready for review', color: 'green' }] },
+  });
+  try {
+    await loginWithToken(page, user.id, user.token);
+    const toggleUrl = `/b/${boardId}/cards/${cardId}/labels/${labelId}`;
+    const added = await page.request.post(toggleUrl);
+    expect(added.ok()).toBe(true);
+    const row = db.findOne('changeHistory', { ...rows, 'newContent.value': [labelId] });
+    expect(row?.newContent.value).toEqual([labelId]);
+
+    const removed = await page.request.post(toggleUrl);
+    expect(removed.ok()).toBe(true);
+    expect(db.findOne('changeHistory', { ...rows, 'newContent.value': [] })?.previousContent.value)
+      .toEqual([labelId]);
+
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`))
+      .toContainText('Ready for review');
+  } finally {
+    db.deleteMany('changeHistory', rows);
+  }
+});

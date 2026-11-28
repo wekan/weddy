@@ -40,7 +40,8 @@ field ID, unit, numeric schema and values, including zero.
 
 Selecting Scrum includes fix versions with their dates and release state,
 issue types and Jira status categories. Releases imported from Jira retain
-their original version IDs.
+their original version IDs. Chromium checks these fields in the
+actual Jira download and confirms their omission when Scrum is deselected.
 
 </details>
 

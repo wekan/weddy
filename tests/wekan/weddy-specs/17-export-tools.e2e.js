@@ -148,3 +148,33 @@ test('All-board Excel uses valid names for reserved and truncated titles', async
     db.cleanup({ boardIds: [reserved.boardId, long.boardId] });
   }
 });
+
+test('Jira download includes mapped issue metadata and releases when Scrum is selected', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const release = 'jira-release-' + boardId;
+  try {
+    db.insertOne('scrumReleases', { _id: release, boardId, name: 'Version 1', state: 'released',
+      releasedAt: new Date('2026-10-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10050' } });
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { issueType: 'Bug', releaseIds: [release] } } });
+    db.updateOne('lists', { _id: card.listId }, { $set: { scrum: { category: 'doing' } } });
+    const issue = async fields => {
+      const response = await request.get(`/api/boards/${boardId}/export/jira?fields=${fields}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      return (await response.json()).issues.find(row => row.fields.summary === card.title).fields;
+    };
+    expect(await issue('scrum')).toMatchObject({
+      issuetype: { name: 'Bug' },
+      status: { statusCategory: { key: 'indeterminate' } },
+      fixVersions: [{ id: '10050', name: 'Version 1', released: true, releaseDate: '2026-10-10' }],
+    });
+    const excluded = await issue('description');
+    expect(excluded.issuetype).toBeUndefined();
+    expect(excluded.fixVersions).toBeUndefined();
+    expect(excluded.status.statusCategory).toBeUndefined();
+  } finally {
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

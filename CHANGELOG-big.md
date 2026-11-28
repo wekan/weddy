@@ -25,6 +25,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 **ListLockAttachBleed**, **GroupLinkBleed**, **UploadBleed**, **StampBleed**, **AdminFieldBleed**, **FrameBleed**, **RaceBleed** and **AssignedBleed** hold in Weddy too, and refused attacks show in **Problems**.
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
+<details>
+<summary><a href="https://github.com/wekan/weddy/commit/e2048072d0d21984b67eeed36226ec2a61b9dd6d">Verify Scrum History restore waits for sprint rollover</a></summary>
+
+Shared Chromium coverage checks that a pending rollover leaves board Scrum
+settings and their revision untouched and that restore works after it clears.
+
+</details>
+
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>

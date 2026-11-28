@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/26344931252643b95516b57ac798fe5ba5b701ea">Shared Nullboard NBX export coverage</a>. Thanks to xet7.</summary>
+
+The browser audit verifies the stable board ID, same-named and empty lists,
+raw notes, field selection and private board access in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/6a50f4d7228cc2d138ba1fd65f959c7fb2bffe99).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c87cc9253daa14329e3189fd6cb7abc54ef493f6">Org mode exports include selected custom fields</a>. Thanks to xet7.</summary>
 
 The shared test checks zero, false, multiselect option names, field

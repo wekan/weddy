@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/10b29d6c3f2cf8217fd78ce176d6b7fe8aa4a3e3">Export Scrum planning as GitLab iterations and milestones</a>. Thanks to xet7.</summary>
+
+Chromium verifies sprint and release dates and status, cancellation,
+field selection and private-board access.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekan/commit/26de82761f917a3465465989a8cf61aec30f7ecd">Verify GitLab issue note export and field selection</a>. Thanks to xet7.</summary>
 
 The shared Chromium audit checks GitLab notes, their authors and dates,

@@ -4,22 +4,26 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 const db = require('../tests/playwright/helpers/db');
 
-test('Card History restores recorded comment text', async ({ page, board, user }) => {
+test('Card History restores comment text changed through REST', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const cardId = db.findOne('cards', { boardId })._id;
   const commentId = db.uid('comment');
-  const rowId = db.uid('comment-history');
+  const history = { boardId, cardId, entityId: commentId, entityType: 'comment' };
   const text = 'Earlier <review> comment';
   try {
     db.insertOne('card_comments', {
-      _id: commentId, boardId, cardId, userId: user.id, text: 'Current comment', createdAt: new Date(),
+      _id: commentId, boardId, cardId, userId: user.id, text: 'Original comment', createdAt: new Date(),
     });
-    db.insertOne('changeHistory', {
-      _id: rowId, boardId, cardId, entityId: commentId, entityType: 'comment',
-      userId: user.id, group: 'comments', changeType: 'edited', createdAt: new Date(),
-      previousContent: { field: 'text', value: 'Original comment' },
-      newContent: { field: 'text', value: text },
-    });
+    for (const comment of [text, 'Current comment']) {
+      const response = await page.request.put(`/api/boards/${boardId}/cards/${cardId}/comments/${commentId}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+        data: { comment },
+      });
+      expect(response.status()).toBe(200);
+    }
+    const recorded = db.findOne('changeHistory', { ...history, 'newContent.value': text });
+    expect(recorded?.previousContent).toMatchObject({ field: 'text', value: 'Original comment' });
+    const rowId = recorded._id;
 
     await loginWithToken(page, user.id, user.token);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);

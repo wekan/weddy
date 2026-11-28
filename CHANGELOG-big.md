@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0c9a0a703eb36d0f371c339c5bf8d91aeed1a532">Export Jira original and remaining time estimates</a>. Thanks to xet7.</summary>
+
+Selected custom fields with Jira time mappings supply the original and
+remaining estimates in seconds, including zero. Dates independently control
+the export of time spent.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/61bb7e5e336e41977199a7d1a51f477c9b0d455d">Retain Taiga milestone slugs in exports</a>. Thanks to xet7.</summary>
 
 Taiga exports reuse a valid source milestone slug when it is available and

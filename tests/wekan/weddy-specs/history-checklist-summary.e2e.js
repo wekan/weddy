@@ -36,37 +36,51 @@ test('Card History shows checklist completion and visibility values', async ({ p
   }
 });
 
-test('Card History restores checklist item completion', async ({ page, board, user }) => {
-  const boardId = board.boardId;
-  const cardId = db.findOne('cards', { boardId })._id;
-  const checklistId = db.uid('checklist');
-  const itemId = db.uid('checklist-item');
-  const history = { boardId, cardId, entityId: itemId, entityType: 'checklistItem' };
-  try {
-    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Tasks', sort: 0 });
-    db.insertOne('checklistItems', {
-      _id: itemId, boardId, cardId, checklistId, title: 'Review', sort: 0, isFinished: false,
-    });
-    await loginWithToken(page, user.id, user.token);
-    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
-    const toggle = page.locator(`.js-checklist-item[data-item="${itemId}"] .js-toggle-checklist-item button`);
-    await toggle.click();
-    const completed = { ...history, 'newContent.field': 'isFinished', 'newContent.value': true };
-    await expect.poll(() => db.findOne('changeHistory', completed)).toMatchObject({
-      previousContent: { field: 'isFinished', value: false },
-    });
-    const rowId = db.findOne('changeHistory', completed)._id;
-    await toggle.click();
-    await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
-    await page.goto('/b/' + boardId + '/history?card=' + cardId);
-    await page.locator('.js-history-select[value="' + rowId + '"]').check();
-    await page.locator('.js-history-restore').click();
-    await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);
-    await expect.poll(() => db.findOne('changeHistory', { boardId, restoredFromId: rowId }))
-      .toMatchObject({ cardId, entityId: itemId, changeType: 'restored', newContent: { field: 'isFinished', value: true } });
-  } finally {
-    db.deleteMany('changeHistory', history);
-    db.deleteMany('checklistItems', { _id: itemId });
-    db.deleteMany('checklists', { _id: checklistId });
-  }
-});
+for (const source of ['the card', 'REST']) {
+  test(`Card History restores checklist item completion from ${source}`, async ({ page, board, user }) => {
+    const boardId = board.boardId;
+    const cardId = db.findOne('cards', { boardId })._id;
+    const checklistId = db.uid('checklist');
+    const itemId = db.uid('checklist-item');
+    const history = { boardId, cardId, entityId: itemId, entityType: 'checklistItem' };
+    try {
+      db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Tasks', sort: 0 });
+      db.insertOne('checklistItems', {
+        _id: itemId, boardId, cardId, checklistId, title: 'Review', sort: 0, isFinished: false,
+      });
+      await loginWithToken(page, user.id, user.token);
+      await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+      const toggle = page.locator(`.js-checklist-item[data-item="${itemId}"] .js-toggle-checklist-item button`);
+      async function setCompletion(isFinished) {
+        if (source === 'the card') {
+          await toggle.click();
+          return;
+        }
+        const url = `/api/boards/${boardId}/cards/${cardId}/checklists/${checklistId}/items/${itemId}`;
+        const response = await page.request.put(url, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          data: { isFinished },
+        });
+        expect(response.status()).toBe(200);
+      }
+      await setCompletion(true);
+      const completed = { ...history, 'newContent.field': 'isFinished', 'newContent.value': true };
+      await expect.poll(() => db.findOne('changeHistory', completed)).toMatchObject({
+        previousContent: { field: 'isFinished', value: false },
+      });
+      const rowId = db.findOne('changeHistory', completed)._id;
+      await setCompletion(false);
+      await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
+      await page.goto('/b/' + boardId + '/history?card=' + cardId);
+      await page.locator('.js-history-select[value="' + rowId + '"]').check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);
+      await expect.poll(() => db.findOne('changeHistory', { boardId, restoredFromId: rowId }))
+        .toMatchObject({ cardId, entityId: itemId, changeType: 'restored', newContent: { field: 'isFinished', value: true } });
+    } finally {
+      db.deleteMany('changeHistory', history);
+      db.deleteMany('checklistItems', { _id: itemId });
+      db.deleteMany('checklists', { _id: checklistId });
+    }
+  });
+}

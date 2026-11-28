@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7b62fc280dc1954b1ba3349219bda351bd358647">Import multiple Markdown boards from files and ZIP archives</a>. Thanks to xet7.</summary>
+
+Each Markdown file creates a board. The import page lists successful and
+failed files and links to the resulting boards. Chromium covers a mixed
+batch with a ZIP archive and an empty file.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/6f8778a9568f1d944ca03706189eccd17208aef7">Run three more shared import audits on Weddy</a>. Thanks to xet7.</summary>
 
 Chromium verifies Zenkit API stages, checklists, fields and hierarchy,

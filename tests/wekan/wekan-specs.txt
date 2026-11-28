@@ -643,3 +643,4 @@ import-export-format-audit.e2e.js: Deck export separates same-named stacks and p
 import-export-format-audit.e2e.js: zenkit: API entries import stages, checklists, fields and hierarchy
 import-export-format-audit.e2e.js: openproject: parent hierarchy and relations link the imported cards
 import-export-format-audit.e2e.js: WeKan JSON import keeps each card creation date (#1992)
+import-export-format-audit.e2e.js: Import many boards: several files and a .zip of them become one board each

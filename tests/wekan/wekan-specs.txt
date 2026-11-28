@@ -445,6 +445,7 @@ list-delete-undo.e2e.js
 history-read-scope.e2e.js
 history-nested-dates.e2e.js
 weddy-specs/history-card-names.e2e.js
+weddy-specs/jira-import-fidelity.e2e.js
 rules-history.e2e.js: ordinary board members cannot restore rule configuration through History
 rules-history.e2e.js: undo refuses to overwrite another administrator’s newer rule edit
 rules-history.e2e.js: Rules REST writes create one attributed History entry per compound operation

@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4c84427803c23127677082f13f6f59f3551ac509">WeKan in Weddy: archive cards after a configurable period of inactivity</a>. Thanks to xet7.</summary>
+
+Board admins can set or clear the number of days in Board Settings. The hourly
+scan archives qualifying cards and their eligible subtasks. Weddy and WeLite
+pass all 31 shared browser cases for the localized setting.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/d423a34d19c9790f3a202a290f7fd5e91487e79e">Weddy and WeLite share all 11 export access cases</a>. Thanks to xet7.</summary>
 
 The shared cases cover access to whole-board exports and the Scrum velocity

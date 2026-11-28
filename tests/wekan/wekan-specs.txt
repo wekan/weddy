@@ -618,3 +618,4 @@ change-settings-popup-6835.e2e.js
 export-without-archive-6946.e2e.js
 time-history.e2e.js: move dialog records reason and one reversible position
 time-history.e2e.js: = REST time corrections, move reasons, retained activity and report authors in en
+auto-archive-setting.e2e.js

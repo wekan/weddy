@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/cbbf8fe0fb51925f53fd2671f3fa4c0b19d3b9ea">Verify comment History after REST edits</a></summary>
+
+The shared Chromium test edits a comment through REST, then restores the
+earlier text in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/53f3883120192ea78d523109bf8ebb06692f05e5">Verify restoring recorded comment text</a></summary>
 
 The shared Chromium test restores an existing comment and checks the

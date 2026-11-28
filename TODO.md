@@ -54,8 +54,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Global Webhooks settings parity**: add WeKan's internal destinations
   and login and registration webhook settings to the Global Webhooks page.
   Global activity webhooks already have management and follow the switch.
-- **Shop**: add order settings and the full cart, checkout, private order-card,
-  stock, billing, payment and confirmation workflow.
+- **Shop**: implement the cart, checkout, private order-card, stock, billing,
+  payment and confirmation workflow. Billing and payment settings still need editing controls.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*
   settings; these three need a directory server or an identity provider to test
   against, which the development sandbox does not have - build them with WeKan's

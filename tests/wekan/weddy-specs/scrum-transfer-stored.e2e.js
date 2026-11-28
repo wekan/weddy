@@ -2,9 +2,11 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const Excel = require('@wekanteam/exceljs');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
 const { unzipSync, strFromU8 } = require('fflate');
 
-test('Board JSON and ZIP export and scope stored Scrum snapshots', async ({ request, user, board }) => {
+test('Board JSON and ZIP export and scope stored Scrum snapshots', async ({ request, boardPage: page, user, user2, board }) => {
   const boardId = board.boardId;
   const cards = db.find('cards', { boardId }).slice(0, 2);
   const sprintId = `stored-${boardId}`;
@@ -99,6 +101,32 @@ test('Board JSON and ZIP export and scope stored Scrum snapshots', async ({ requ
     const exported = JSON.parse(strFromU8(allFiles[boardFiles[0]]));
     expect(exported.scrumTransfer).toEqual(full.scrumTransfer);
     expect(exported.scrumTransferLosses).toEqual(full.scrumTransferLosses);
+    db.updateOne('boards', { _id: boardId }, { $push: {
+      members: { userId: user2.id, isActive: true, isReadAssignedOnly: true },
+    } });
+    db.updateOne('cards', { _id: cards[0]._id }, { $set: { assignees: [user2.id] } });
+    await loginWithToken(page, user2.id, user2.token);
+    const daily = await page.request.post('/_methods/scrum.getDailyHistory', { data: [boardId, sprintId] });
+    expect(daily.status()).toBe(200);
+    expect((await daily.json()).result).toMatchObject({
+      partial: true, truncated: false, rows: [{
+        day: '2026-10-05', partial: true, scope: { count: 1, estimate: 4, unknown: 0 },
+        remaining: { count: 1, estimate: 4 }, completed: { count: 0, estimate: 0 },
+      }],
+    });
+    const dailyBase = `/api/boards/${boardId}/charts/scrumDaily`;
+    const reader = { Authorization: `Bearer ${user2.token}` };
+    const dailyExcel = await request.get(`${dailyBase}/exportExcel?sprintId=${sprintId}`, { headers: reader });
+    expect(dailyExcel.status()).toBe(200);
+    const workbook = new Excel.Workbook();
+    await workbook.xlsx.load(await dailyExcel.body());
+    const sheet = workbook.worksheets[0];
+    const first = sheet.getColumn(2).values.indexOf('2026-10-05');
+    expect(first).toBeGreaterThan(0);
+    expect(sheet.getRow(first).getCell('F').value).toBe(4);
+    const dailyPdf = await request.get(`${dailyBase}/exportPDF?sprintId=${sprintId}`, { headers: reader });
+    expect(dailyPdf.status()).toBe(200);
+    expect((await dailyPdf.body()).subarray(0, 4).toString()).toBe('%PDF');
   } finally {
     db.deleteMany('scrumSnapshotRows', { boardId, sprintId });
     for (const collection of ['scrumDailySnapshots', 'scrumEvents', 'scrumReleases']) {

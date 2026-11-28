@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cd7cfa8d43d0517fb4263f31c748446441c5e31d">Import Jira original and remaining time estimates</a>. Thanks to xet7.</summary>
+
+Jira time estimates become numeric hours in mapped custom fields, so a
+subsequent Jira export can restore the original seconds, including zero.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/17308f7b22495e9ce67e18bc85c7189fee48a40e">Import planned Scrum sprints from Jira</a>. Thanks to xet7.</summary>
 
 Jira future and active sprint records become planned Scrum sprints with

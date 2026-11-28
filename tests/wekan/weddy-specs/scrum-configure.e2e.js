@@ -1024,6 +1024,9 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     startedAt, completedAt, startSnapshot: { ...snapshot, at: startedAt },
     closeSnapshot: { ...snapshot, at: completedAt, cards: [{ ...snapshot.cards[0], done: true }] } };
   db.insertOne('scrumSprints', closed);
+  const capturedAt = new Date('2026-11-11T12:00:00Z');
+  db.insertOne('scrumDailySnapshots', { _id: 'daily-' + boardId, boardId, sprintId: closed._id,
+    startedAt, capturedAt, day: '2026-11-11', consistency: 'observed', snapshot: { ...snapshot, at: capturedAt } });
   let copy;
   const copiedIds = {};
   try {
@@ -1064,10 +1067,16 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
       closeSnapshot: { totalEstimate: 3, cards: [{ cardId: copiedCard._id, listId: copiedList._id, done: true }] },
     });
     expect(copiedClosed._id).not.toBe(closed._id);
+    expect(scrumTransfer.dailyObservations).toEqual([expect.objectContaining({
+      sprintId: copiedClosed._id, day: '2026-11-11', consistency: 'observed',
+      snapshot: expect.objectContaining({ totalEstimate: 3, cards: [expect.objectContaining({
+        cardId: copiedCard._id, listId: copiedList._id, estimate: 3,
+      })] }),
+    })]);
     expect(copiedCard.scrum.pastSprintIds ?? []).toEqual([]);
     expect(db.findOne('cards', { _id: card._id })).toMatchObject(card);
   } finally {
-    for (const collection of ['scrumSprints', 'scrumReleases']) {
+    for (const collection of ['scrumSprints', 'scrumReleases', 'scrumDailySnapshots']) {
       db.deleteMany(collection, { boardId });
       if (typeof copy === 'string' && copy !== boardId) db.deleteMany(collection, { boardId: copy });
     }

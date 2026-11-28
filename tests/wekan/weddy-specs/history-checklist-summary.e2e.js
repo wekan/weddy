@@ -5,7 +5,7 @@ const { loginWithToken } = require('../tests/playwright/helpers/auth');
 const db = require('../tests/playwright/helpers/db');
 const words = require('../imports/i18n/data/en.i18n.json');
 
-test('Card History shows checklist completion and visibility values', async ({ page, board, user }) => {
+test('Card History shows checklist history and restores visibility values', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const cardId = db.findOne('cards', { boardId })._id;
   const checklistId = db.uid('checklist');
@@ -16,6 +16,10 @@ test('Card History shows checklist completion and visibility values', async ({ p
     { entityType: 'checklist', entityId: checklistId, field: 'hideAllChecklistItems', value: true, label: 'hideAllChecklistItems' },
   ].map(entry => ({ ...entry, id: db.uid('checklist-history') }));
   try {
+    db.insertOne('checklists', {
+      _id: checklistId, boardId, cardId, title: 'Tasks',
+      hideCheckedChecklistItems: true, hideAllChecklistItems: false,
+    });
     for (const { id, entityType, entityId, field, value } of cases) {
       db.insertOne('changeHistory', {
         _id: id, boardId, cardId, entityId, entityType, userId: user.id,
@@ -31,8 +35,20 @@ test('Card History shows checklist completion and visibility values', async ({ p
       await expect(row.locator('.history-group')).toHaveText(words[label]);
       await expect(row.locator('.history-content')).toHaveText(words[value ? 'yes' : 'no']);
     }
+    const visibilityRows = cases.filter(entry => entry.entityType === 'checklist');
+    for (const { id } of visibilityRows) {
+      await page.locator(`.js-history-select[value="${id}"]`).check();
+    }
+    await page.locator('.js-history-restore').click();
+    for (const { id, field, value } of visibilityRows) {
+      await expect.poll(() => db.findOne('checklists', { _id: checklistId })[field]).toBe(value);
+      await expect.poll(() => db.findOne('changeHistory', { boardId, restoredFromId: id }))
+        .toMatchObject({ cardId, entityId: checklistId, changeType: 'restored', newContent: { field, value } });
+    }
   } finally {
-    db.deleteMany('changeHistory', { boardId, _id: { $in: cases.map(entry => entry.id) } });
+    const ids = cases.map(entry => entry.id);
+    db.deleteMany('changeHistory', { boardId, $or: [{ _id: { $in: ids } }, { restoredFromId: { $in: ids } }] });
+    db.deleteMany('checklists', { _id: checklistId });
   }
 });
 

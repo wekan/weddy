@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bde51517510f5eb2c69fae6e915335fcc740613f">Calculate Shop VAT in cart and checkout</a>. Thanks to xet7.</summary>
+
+Shop administrators can choose a VAT rate and whether catalog prices include
+it. The cart and checkout review show the tax and total in the shop currency.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/76af58fed6fc09617ad7d622a7cf427382180aa3">Keep configured Shop order destinations private</a>. Thanks to xet7.</summary>
 
 The board visibility control refuses public and instance visibility for a

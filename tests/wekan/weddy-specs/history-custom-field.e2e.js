@@ -1,0 +1,51 @@
+'use strict';
+
+const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
+
+test('Card History replays and restores a REST custom field edit', async ({ boardPage: page, board, user }) => {
+  const boardId = board.boardId;
+  const { _id: cardId, listId } = db.findOne('cards', { boardId });
+  const scope = { boardId, entityId: cardId, group: 'customFields' };
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const base = `/api/boards/${boardId}`;
+  const field = await page.request.post(`${base}/custom-fields`, {
+    headers, data: { name: 'Review field', type: 'text' },
+  });
+  expect(field.status()).toBe(200);
+  const { _id: fieldId } = await field.json();
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [{ _id: fieldId, value: null }] } });
+  const value = () => db.findOne('cards', { _id: cardId }).customFields.find(f => f._id === fieldId).value;
+  const edit = async value => {
+    const response = await page.request.post(`${base}/lists/${listId}/cards/${cardId}/customFields/${fieldId}`, {
+      headers, data: { value },
+    });
+    expect(response.status()).toBe(200);
+  };
+  const replay = async (method, result) => {
+    const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+    expect(response.status()).toBe(200);
+    expect((await response.json()).result).toMatchObject(result);
+  };
+  try {
+    const first = 'Review notes\n日本語';
+    await edit(first);
+    const change = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
+    expect(change?.newContent.value).toContainEqual({ _id: fieldId, value: first });
+    await replay('undoLast', { undone: true });
+    expect(value()).toBeNull();
+    await replay('redoLast', { redone: true });
+    expect(value()).toBe(first);
+    await edit('Replacement');
+
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const row = page.locator(`.js-history-row[data-id="${change._id}"]`);
+    await expect(row.locator('.history-content')).toContainText('日本語');
+    await row.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(value).toBe(first);
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteMany('customFields', { _id: fieldId });
+  }
+});

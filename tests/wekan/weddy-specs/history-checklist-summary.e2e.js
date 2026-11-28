@@ -198,7 +198,6 @@ test('Card History records visibility edits from checklist controls', async ({ p
   try {
     db.insertOne('checklists', {
       _id: checklistId, boardId, cardId, title: 'Tasks', sort: 0,
-      hideCheckedChecklistItems: false, hideAllChecklistItems: false,
     });
     await loginWithToken(page, user.id, user.token);
     await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
@@ -210,6 +209,11 @@ test('Card History records visibility edits from checklist controls', async ({ p
       await expect(button).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => db.findOne('changeHistory', { ...recorded, 'newContent.field': field }))
         .toMatchObject({ previousContent: { field, value: false }, newContent: { field, value: true } });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'false');
+      await expect.poll(() => db.findOne('changeHistory', {
+        ...recorded, 'newContent.field': field, 'newContent.value': false,
+      })).toMatchObject({ previousContent: { field, value: true }, newContent: { field, value: false } });
     }
   } finally {
     db.deleteMany('changeHistory', { boardId, entityId: checklistId });

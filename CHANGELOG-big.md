@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c87cc9253daa14329e3189fd6cb7abc54ef493f6">Org mode exports include selected custom fields</a>. Thanks to xet7.</summary>
+
+The shared test checks zero, false, multiselect option names, field
+selection and administrator-only access in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/73d741b083431c4569ed9145c21972e7dcf7e36a).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a6870ff010e1a10fc6c9ead0a5b5e2cc0dc5eed3">Org mode exports keep recurring deadlines</a>. Thanks to xet7.</summary>
 
 The shared browser test checks the repeater, planning dates, Unicode labels,

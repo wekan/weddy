@@ -1174,11 +1174,14 @@ test('Sprints view previews a selected Scrum transfer file', async ({ boardPage:
 
 test('Scrum transfer saves new planned records once', async ({ boardPage: page, board }) => {
   const { boardId } = board;
+  const card = db.findOne('cards', { boardId });
   const file = { format: 'wekan-scrum-2', settings: {},
     sprints: [{ _id: 'transfer-sprint', name: 'Imported sprint', state: 'planned', goal: 'Demo',
       plannedStart: '2026-11-10T08:00:00.000Z', plannedEnd: '2026-11-14T16:00:00.000Z' }],
     releases: [{ _id: 'transfer-release', name: 'Imported release', state: 'planned', notes: 'Release notes' }],
-    events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [],
+    events: [], cards: [{ _id: card._id, scrum: {
+      sprintId: 'transfer-sprint', releaseId: 'transfer-release', backlogRank: 8,
+    } }], lists: [], swimlanes: [], dailyObservations: [],
   };
   const transfer = async () => {
     const response = await page.request.post('/_methods/scrum.importIntoBoard', {
@@ -1189,16 +1192,22 @@ test('Scrum transfer saves new planned records once', async ({ boardPage: page, 
     return body.result;
   };
   try {
-    expect(await transfer()).toMatchObject({ changed: true,
+    expect(await transfer()).toMatchObject({ changed: true, cards: { updated: 1 },
       sprints: { created: ['Imported sprint'] }, releases: { created: ['Imported release'] } });
     const sprint = db.findOne('scrumSprints', { boardId });
     expect(sprint).toMatchObject({ state: 'planned', revision: 1, goal: 'Demo' });
-    expect(db.findOne('scrumReleases', { boardId })).toMatchObject({ state: 'planned', revision: 1, notes: 'Release notes' });
-    expect(await transfer()).toMatchObject({ changed: false,
+    const release = db.findOne('scrumReleases', { boardId });
+    expect(release).toMatchObject({ state: 'planned', revision: 1, notes: 'Release notes' });
+    const savedCard = db.findOne('cards', { _id: card._id });
+    expect(savedCard).toMatchObject({ scrumRevision: 1, scrum: {
+      sprintId: sprint._id, releaseId: release._id, backlogRank: 8,
+    } });
+    expect(await transfer()).toMatchObject({ changed: false, cards: { updated: 0, unchanged: 1 },
       sprints: { created: [], matched: ['Imported sprint'] },
       releases: { created: [], matched: ['Imported release'] } });
     expect(db.find('scrumSprints', { boardId })).toEqual([sprint]);
     expect(db.find('scrumReleases', { boardId })).toHaveLength(1);
+    expect(db.findOne('cards', { _id: card._id }).scrumRevision).toBe(1);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

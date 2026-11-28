@@ -54,14 +54,24 @@ test('Scrum settings merge Card Settings visibility and reject stale changes', a
     db.deleteMany('scrumSprints', { _id: active, boardId: id });
   }
 
+  for (const [method, key, visible] of [
+    ['undoLast', 'undone', false], ['redoLast', 'redone', true],
+  ]) {
+    const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [id] });
+    const result = await response.json();
+    expect(response.status(), JSON.stringify(result)).toBe(200);
+    expect(result.result).toMatchObject({ [key]: true });
+    expect(stored().scrum.visibility.minicardSprint === true).toBe(visible);
+  }
+
   db.updateOne('boards', { _id: id }, { $push: {
     members: { userId: user2.id, isActive: true, isAdmin: false, isReadOnly: true },
   } });
   await loginWithToken(page, user2.id, user2.token);
-  const denied = await configure({ enabled: false }, initial + 2);
+  const denied = await configure({ enabled: false }, initial + 4);
   expect((await denied.json()).error).toBeTruthy();
   expect(stored().scrum.enabled).toBe(true);
-  expect(stored().scrumRevision).toBe(initial + 2);
+  expect(stored().scrumRevision).toBe(initial + 4);
   expect(stored().scrum.visibility.cardSprint).toBe(true);
 });
 
@@ -135,6 +145,22 @@ test('Scrum card editor saves a sprint move and releases at the current revision
     });
     expect((await stale.json()).error).toBe('scrum-conflict');
     expect(stored().scrum.backlogRank).toBe(2.5);
+    const change = db.findOne('changeHistory', { boardId, cardId, group: 'scrum' });
+    expect(change.previousContent.records[0]).toMatchObject({
+      type: 'card', id: cardId, document: { scrum: { sprintId: oldSprint } },
+    });
+    expect(change.newContent.records[0].document.scrum).toMatchObject({
+      sprintId: sprint, releaseIds: [release],
+    });
+    for (const [method, key, expected] of [
+      ['undoLast', 'undone', oldSprint], ['redoLast', 'redone', sprint],
+    ]) {
+      const replay = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      expect(replay.status()).toBe(200);
+      expect((await replay.json()).result).toMatchObject({ [key]: true });
+      expect(stored().scrum.sprintId).toBe(expected);
+    }
+
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

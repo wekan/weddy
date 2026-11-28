@@ -306,6 +306,42 @@ test('Scrum planning records can be created and edited with board-scoped revisio
         expect(db.findOne('changeHistory', { boardId, restoredFromId: added._id, changeType: 'restored' })).toBeTruthy();
       }
     }
+
+    const disposable = await save('saveEvent', null, {
+      kind: 'review', name: 'Temporary review', sprintId: sprint._id,
+      startsAt: '2026-10-15T12:30:00.123Z',
+    });
+    const disposableScope = { _id: disposable._id, boardId };
+    const disposableRow = db.findOne('changeHistory', { boardId, group: 'scrum',
+      entityId: disposable._id, changeType: 'added', isCheckpoint: false });
+    const replay = async (method, data, key) => {
+      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data });
+      const body = await response.json();
+      expect(response.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject(key);
+    };
+    await replay('undoLast', [boardId], { undone: true });
+    expect(db.findOne('scrumEvents', disposableScope)).toBeFalsy();
+    await replay('redoLast', [boardId], { redone: true });
+    expect(db.findOne('scrumEvents', disposableScope)).toMatchObject({ name: disposable.name, revision: 1 });
+    await replay('undoLast', [boardId], { undone: true });
+    await replay('restore', [[disposableRow._id]], { restored: 1 });
+    expect(db.findOne('scrumEvents', disposableScope)).toMatchObject({ name: disposable.name, revision: 1 });
+    const recreated = db.findOne('changeHistory', { boardId, restoredFromId: disposableRow._id, changeType: 'restored' });
+    expect(recreated.previousContent.records[0].document).toBeNull();
+
+    const referenced = await save('saveSprint', null, { name: 'Referenced sprint' });
+    const cardScope = { _id: cardId, boardId };
+    db.updateOne('cards', cardScope, { $set: { 'scrum.sprintId': referenced._id } });
+    try {
+      const blocked = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+      expect(blocked.ok()).toBe(false);
+      expect(['scrum-conflict', 'history-conflict']).toContain((await blocked.json()).error);
+      expect(db.findOne('scrumSprints', { _id: referenced._id, boardId })).toBeTruthy();
+      expect(db.findOne('cards', cardScope).scrum.sprintId).toBe(referenced._id);
+    } finally {
+      db.updateOne('cards', cardScope, { $unset: { 'scrum.sprintId': '' } });
+    }
   } finally {
     for (const collection of ['scrumSprints', 'scrumReleases', 'scrumEvents']) {
       db.deleteMany(collection, { boardId });

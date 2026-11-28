@@ -216,7 +216,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     db.insertOne('customFields', { _id: due, boardIds: [boardId], name: 'Due date reason', type: 'text' });
     db.insertOne('customFields', { _id: ready, boardIds: [boardId], name: 'Ready', type: 'checkbox', sort: 2 });
     db.updateOne('cards', { _id: card._id }, {
-      $set: { flow: { blocked: true, blockedReason: 'Waiting for review' }, customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }, { _id: points, value: 0 },
+      $set: { scrum: { backlogRank: 0 }, flow: { blocked: true, blockedReason: 'Waiting for review' }, customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }, { _id: points, value: 0 },
         { _id: client, value: true }, { _id: due, value: 'Launch day' }] },
     });
     const exported = async fields => {
@@ -236,7 +236,9 @@ test('Taiga download includes typed custom attributes only when selected', async
     expect(story(included)).toMatchObject({ client_requirement: true, due_date_reason: 'Launch day' });
     expect(story(included).role_points).toEqual([{ role: 'Team', points: '0' }]);
     expect(included.points).toMatchObject([{ name: '?', value: null }, { name: '0', value: 0 }]);
+    expect(story(await exported('scrum')).backlog_order).toBe(0);
     const excluded = await exported('description');
+    expect(story(excluded).backlog_order).toBe(story(excluded).ref);
     expect(story(excluded).role_points).toEqual([{ role: 'Team', points: '?' }]);
     expect(excluded.points).toMatchObject([{ name: '?', value: null }]);
     expect(story(excluded)).toMatchObject({ is_blocked: true, blocked_note: 'Waiting for review' });

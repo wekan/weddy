@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4e52edc99682fa9b6af843086ce36b08ff67c6c3">Export Scrum releases and issue metadata to Jira</a>. Thanks to xet7.</summary>
+
+Selecting Scrum includes fix versions with their dates and release state,
+issue types and Jira status categories. Releases imported from Jira retain
+their original version IDs.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ae6c8239a7a8fec4311c6e1f7e1cf4e1da94d626">Include selected custom fields in Jira exports</a>. Thanks to xet7.</summary>
 
 Jira issue JSON maps exported field names to customfield IDs and preserves

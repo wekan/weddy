@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/wekan/commit/fb4187850d23130237f2e76d9d58fdbef0fe2fca">Run the shared all-board ZIP membership test</a>. Thanks to xet7.</summary>
+
+Chromium checks the All Boards link, the selected ZIP entries and the
+response when the requested board belongs to another user.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/32d3ca1c67e7884b5a62e4eebb7e16de1f92630e">Apply field selection to all-board WeKan JSON exports</a>. Thanks to xet7.</summary>
 
 The ZIP uses the same field selection and date serialization as a

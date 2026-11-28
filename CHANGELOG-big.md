@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/6f8778a9568f1d944ca03706189eccd17208aef7">Run three more shared import audits on Weddy</a>. Thanks to xet7.</summary>
+
+Chromium verifies Zenkit API stages, checklists, fields and hierarchy,
+OpenProject card relationships, and individual card creation dates in
+WeKan JSON imports.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cc8d7d52c8ed901a16c71341798588d9d119a3fe">Preserve OPML card metadata on import</a>. Thanks to xet7.</summary>
 
 OPML import keeps links, categories, creation dates and custom attributes

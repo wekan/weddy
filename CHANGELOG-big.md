@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/6768a9b">Test card History fallbacks for unnamed labels and missing members</a></summary>
+
+The shared Chromium test verifies the label color and the original user ID
+when a display name is unavailable. It passes against Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cb2f0dd6258e5904f669702b8805ecf1f17e86ed">Record refused global webhook settings writes</a>. Thanks to xet7.</summary>
 
 The site-wide webhook switch refuses and records changes to account webhook

@@ -483,7 +483,7 @@ test('Cancelling a sprint preserves its commitment and requires a reason', async
   }
 });
 
-test('Closing a sprint snapshots results and rolls unfinished cards forward once', async ({ boardPage: page, board, user }) => {
+test('Closing a sprint snapshots results and rolls unfinished cards forward once', async ({ boardPage: page, board, user, user2 }) => {
   const boardId = board.boardId;
   const [done, unfinished, archived] = db.find('cards', { boardId });
   const call = async (method, ...args) => {
@@ -579,6 +579,28 @@ test('Closing a sprint snapshots results and rolls unfinished cards forward once
     await replay('restore', [[closeRows[0]._id]], { restored: 1 }, 'closed', target._id);
     const restored = db.findOne('changeHistory', { boardId, restoredFromId: closeRows[0]._id, changeType: 'restored' });
     expect(restored.newContent.records).toHaveLength(4);
+
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.pop-over .js-open-sprint-report-view').click();
+    await page.locator('.js-scrum-sprint').selectOption(sprint._id);
+    const summary = page.locator('.scrum-chart-row').filter({ has: page.getByText(sprint.name, { exact: true }) });
+    const committed = summary.locator('.scrum-chart-label').first();
+    await expect(committed).toHaveText('Committed: 3');
+    await page.locator('.js-scrum-chart-metric').selectOption('estimate');
+    await expect(committed).toHaveText('Committed: 8');
+    await expect(page.locator('.scrum-working-days')).toHaveText('11');
+
+    const reportUrl = page.url();
+    db.updateOne('boards', { _id: boardId }, { $push: { members: {
+      userId: user2.id, isActive: true, isAdmin: false, isReadAssignedOnly: true,
+    } } });
+    db.updateOne('cards', { boardId, _id: done._id }, { $set: { assignees: [user2.id] } });
+    await loginWithToken(page, user2.id, user2.token);
+    await page.goto(reportUrl);
+    await expect(summary).toContainText('only part of the original snapshot');
+    await expect(committed).toHaveText('Committed: 1');
+    await page.locator('.js-scrum-chart-metric').selectOption('estimate');
+    await expect(committed).toHaveText('Committed: 3');
   } finally {
     for (const collection of ['scrumSnapshotRows', 'scrumRolloverRows', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

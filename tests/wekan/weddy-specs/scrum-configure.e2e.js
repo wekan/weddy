@@ -264,6 +264,20 @@ test('Scrum planning records can be created and edited with board-scoped revisio
       revision: 2, followUpCardIds: [cardId],
     });
 
+    const eventScope = { _id: event._id, boardId };
+    for (const [method, key, notes, revision] of [
+      ['undoLast', 'undone', undefined, 3],
+      ['redoLast', 'redone', edited.notes, 4],
+    ]) {
+      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      const body = await response.json();
+      expect(response.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject({ [key]: true });
+      const stored = db.findOne('scrumEvents', eventScope);
+      expect(stored.notes).toBe(notes);
+      expect(stored.revision).toBe(revision);
+    }
+
     for (const [type, id, before, after] of [
       ['scrum-sprint', sprint._id, { name: sprint.name }, { name: renamed.name }],
       ['scrum-release', release._id, { state: release.state }, { state: revised.state }],
@@ -279,6 +293,17 @@ test('Scrum planning records can be created and edited with board-scoped revisio
       expect(changed.newContent.records).toMatchObject([{ type, id, document: { _id: id, boardId, ...after } }]);
       for (const field of ['revision', 'updatedAt', 'updatedBy', 'incarnation']) {
         expect(changed.newContent.records[0].document).not.toHaveProperty(field);
+      }
+      if (type === 'scrum-event') {
+        const response = await page.request.post('/_methods/changeHistory.restore', {
+          data: [[added._id]],
+        });
+        const body = await response.json();
+        expect(response.status(), JSON.stringify(body)).toBe(200);
+        expect(body.result).toMatchObject({ restored: 1 });
+        expect(db.findOne('scrumEvents', eventScope).notes).toBeUndefined();
+        expect(db.findOne('scrumEvents', eventScope).revision).toBe(5);
+        expect(db.findOne('changeHistory', { boardId, restoredFromId: added._id, changeType: 'restored' })).toBeTruthy();
       }
     }
   } finally {

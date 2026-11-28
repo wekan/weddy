@@ -75,12 +75,14 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   GitHub, Gitea, Forgejo, GitLab, Asana, Zenkit, OpenProject, Markdown,
   todo.txt, Taskwarrior, Nullboard, Kanri, OPML, Leo, Obsidian Kanban, Org
   mode, Todoist, MeisterTask, Linear, TickTick, ClickUp, Pivotal Tracker,
-  Redmine, Quire, Focalboard, Tasks.org, Super Productivity, Taiga and Vikunja
+  Redmine, Quire, Focalboard, Tasks.org, Super Productivity, Taiga, Trello JSON
+  and single-board ZIP, and Vikunja
   are in, from the import page and importBoard, through WeKan's import planner
   and creator, the file's people as WeKan's placeholder users or the person
   importing, and Wrike, Teamwork.com, monday.com, Businessmap and Microsoft
   Planner workbooks, Notion and Plane exports too; remaining sprint and
-  release mappings beyond the planned Taiga sprints recorded in CHANGELOG, Jira (its own creator, with Scrum, and its attachment test of
+  release mappings beyond the planned Taiga sprints recorded in CHANGELOG,
+  Trello multi-board ZIPs, member mapping and custom field import, Jira (its own creator, with Scrum, and its attachment test of
   WeKan's) and the API sources (the swimlane, list, card and
   checklist menus' Export and Import are in, and the list menu's only for
   those who may change the board, as Weddy's list menu is); what an import left out is reported, on its page and in Admin

@@ -32,7 +32,8 @@ This release fixes the following CRITICAL SECURITY ISSUES:
 
 The import endpoint accepts Trello JSON and ZIP. Chromium verifies
 that the site-wide import switch blocks both formats and that invalid
-uploads leave board counts unchanged.
+uploads leave board counts unchanged. A successful request in each format
+creates a board with its card and returns the board ID.
 
 </details>
 

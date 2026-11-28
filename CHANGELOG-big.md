@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3732f772e1bef3ff4f775f5b2eae8e782b61eee7">Include selected custom fields in Redmine CSV exports</a>. Thanks to xet7.</summary>
+
+Chromium verifies priorities, estimates, parent links, dependencies,
+the UTF-8 byte order mark and field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/df9d0bc715e40c921f92b737196731d8300de044">Preserve estimates and priorities in Pivotal Tracker exports</a>. Thanks to xet7.</summary>
 
 Chromium checks story estimates, priorities, states, dates, comments,

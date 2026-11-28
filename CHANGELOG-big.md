@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/67f8fccd3e64ed742f2926d1c53331662a99be85">OPML export preserves card metadata</a>. Thanks to xet7.</summary>
+
+OPML includes the selected card creation dates and categories. Active cards
+without an available list are grouped under an unnamed outline. Shared
+Chromium coverage checks nested checklists, escaped notes and private board
+access in Weddy and [WeLite](https://github.com/wekan/welite/commit/5fa745066da90631e54373ac172c6f23fde32090).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/92b096a510c76a08b30bb37b85baffb9fe611616">Markdown export preserves task details</a>. Thanks to xet7.</summary>
 
 Markdown task lists include labels, UTC due dates and checklist items. The

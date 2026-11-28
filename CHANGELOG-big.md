@@ -28,6 +28,16 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8c1e2864f54a774341952f995512920f78fa7165">Preserve Deck stacks and card completion on round trip</a>. Thanks to xet7.</summary>
+
+The shared Chromium audit verifies selected export fields, private board
+access, and reimport of distinct same-named lists and completed cards
+without a due date in Weddy and
+[WeLite](https://github.com/wekan/welite/commit/8dcec4ecb172e413a4ab708e1085fc262bf64b1a).
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d7771f272ee732f84db8d471f9d3593309bbe67f">Trello mappings travel with the import form</a>. Thanks to xet7.</summary>
 
 The shared Chromium test sends more than 8 KiB of member overrides while

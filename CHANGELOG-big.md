@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ade68581012fccad3a29de646028c4030123117">Pass Jira attachment metadata to the import downloader</a>. Thanks to xet7.</summary>
+
+Jira attachment names and content URLs reach the existing attachment importer.
+Chromium verifies the attachment form, the report for a refused address and
+the removal of the token from the resulting page.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/57c95feb741fab1541bf17285a9740fbd81643b3">Preserve Jira Scrum estimates on import</a>. Thanks to xet7.</summary>
 
 Recognize an explicit Jira estimate mapping or discover a single Jira

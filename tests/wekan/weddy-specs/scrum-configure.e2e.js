@@ -1024,7 +1024,7 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     totalEstimate: 3, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
     cards: [{ cardId: card._id, listId: list._id, estimate: 3, done: false, archived: false }] };
   const closed = { _id: 'closed-' + boardId, boardId, state: 'closed', name: 'Finished sprint', revision: 8,
-    startedAt, completedAt, startSnapshot: { ...snapshot, at: startedAt },
+    startedAt, completedAt, rolloverSprintId: sprint._id, startSnapshot: { ...snapshot, at: startedAt },
     closeSnapshot: { ...snapshot, at: completedAt, cards: [{ ...snapshot.cards[0], done: true }] } };
   db.insertOne('scrumSprints', closed);
   const capturedAt = new Date('2026-11-11T12:00:00Z');
@@ -1070,7 +1070,7 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     expect(scrumTransfer.settings).toMatchObject({ enabled: true, productGoal: 'Prepare the next demo' });
     expect(db.findOne('boards', { _id: copy }).scrumRevision).toBe(1);
     const copiedClosed = scrumTransfer.sprints.find(record => record.name === closed.name);
-    expect(copiedClosed).toMatchObject({ state: 'closed',
+    expect(copiedClosed).toMatchObject({ state: 'closed', rolloverSprintId: copiedIds.scrumSprints,
       startSnapshot: { totalEstimate: 3, cards: [{ cardId: copiedCard._id, listId: copiedList._id, done: false }] },
       closeSnapshot: { totalEstimate: 3, cards: [{ cardId: copiedCard._id, listId: copiedList._id, done: true }] },
     });

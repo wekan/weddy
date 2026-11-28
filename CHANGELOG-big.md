@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/76af58fed6fc09617ad7d622a7cf427382180aa3">Keep configured Shop order destinations private</a>. Thanks to xet7.</summary>
+
+The board visibility control refuses public and instance visibility for a
+board configured as the order destination of an enabled shop.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2ef2078d014b67d52bb0095d8b92fbe113fb4529">Add Shop checkout review</a>. Thanks to xet7.</summary>
 
 The review displays current prices, quantities and shop terms. It is

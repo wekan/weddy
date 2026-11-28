@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/61bb7e5e336e41977199a7d1a51f477c9b0d455d">Retain Taiga milestone slugs in exports</a>. Thanks to xet7.</summary>
+
+Taiga exports reuse a valid source milestone slug when it is available and
+unique within the dump.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ae4f132202688b2fd38e49bb04a84a6d9c1b6c51">Preserve Taiga sprint provenance</a>. Thanks to xet7.</summary>
 
 Imported Scrum sprints record the source milestone slug, or the milestone

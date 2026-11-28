@@ -258,7 +258,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     included.milestones = [
       { name: 'Closed first', closed: true },
       { name: 'Closed first', closed: false },
-      { name: 'Open first', slug: 'open-first-original', closed: false, estimated_start: '2026-10-01' },
+      { name: 'Open first', slug: 'open-first-original', closed: false, estimated_start: '2026-10-01', estimated_finish: '2026-10-09' },
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
     ];
     story(included).milestone = 'Closed first';
@@ -284,6 +284,11 @@ test('Taiga download includes typed custom attributes only when selected', async
     expect(sprints.map(sprint => sprint.name)).toEqual(['Open first']);
     expect(new Date(sprints[0].plannedStart).toISOString().slice(0, 10)).toBe('2026-10-01');
     expect(sprints[0].provenance).toEqual({ system: 'taiga', recordId: 'open-first-original' });
+    const reexport = await request.get('/api/boards/' + importedId + '/export/taiga?fields=scrum', {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(reexport.status()).toBe(200);
+    expect((await reexport.json()).milestones).toMatchObject([{ name: 'Open first', slug: 'open-first-original' }]);
     expect(earlier.scrum.sprintId).toBe(sprints[0]._id);
     expect(importedStory.scrum.sprintId).toBeUndefined();
     expect(importedStory.flow).toEqual({ blocked: true, blockedReason: 'Waiting for review' });

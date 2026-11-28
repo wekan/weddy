@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ecba11b7a26a04e20db0a16d361fc69e83a83ea8">Verify removed comment snapshots in History</a></summary>
+
+The shared Chromium test deletes a comment through REST and verifies the
+original author and text in the recorded removal.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9b176d9357bc02004cf956a1063a6318a60d2a28">Edit comments from the opened card</a></summary>
 
 The shared Chromium tests verify editing comments from the card and via

@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8a365c8ad7886384ef6f8e0c74078d3db0339e58">Preserve selected Quire CSV priorities</a>. Thanks to xet7.</summary>
+
+Chromium checks Quire task priorities, parent links, dates, repeated tag
+columns and field selection.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e752b90a8d1d0b3e408e82a2607cf41161e631a1">Preserve selected Linear issue custom fields</a>. Thanks to xet7.</summary>
 
 Linear CSV carries selected estimates, priorities, projects, cycles and

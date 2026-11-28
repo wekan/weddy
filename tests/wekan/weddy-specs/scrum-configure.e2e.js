@@ -419,6 +419,22 @@ test('Cancelling a sprint preserves its commitment and requires a reason', async
     expect(new Date(cancelled.cancelledAt).getTime()).toBeGreaterThanOrEqual(new Date(active.startedAt).getTime());
     expect((await call('cancelSprint', active._id, cancelled.revision, 'Again')).error).toBe('invalid-scrum');
 
+    const entries = db.find('changeHistory', { boardId, group: 'scrum', entityId: active._id, isCheckpoint: false });
+    expect(entries).toHaveLength(3);
+    const lifecycle = state => entries.find(row => row.changeType === 'edited' &&
+      row.newContent.records[0].document.state === state);
+    const start = lifecycle('active');
+    const cancel = lifecycle('cancelled');
+    expect(start.previousContent.records).toMatchObject([
+      { type: 'scrum-sprint', id: active._id, document: { state: 'planned' } },
+    ]);
+    expect(start.newContent.records[0].document.startSnapshot).toBeTruthy();
+    expect(cancel.previousContent).toEqual(start.newContent);
+    expect(cancel.newContent.records[0].document).toMatchObject({
+      state: 'cancelled', cancellationReason: reason,
+      startSnapshot: start.newContent.records[0].document.startSnapshot,
+    });
+
     const response = await page.request.get(`/api/boards/${boardId}/export`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });

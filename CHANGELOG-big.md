@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/67c8fedeb5478c7eff33b405ed6d33e47dd81cc0">Read stored dependencies when exporting external formats</a>. Thanks to xet7.</summary>
+
+The Kanboard Chromium audit verifies reciprocal parent and dependency
+links exported from an imported board.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b820e9f8964a579889baf4450276799805f4805e">Add the Trello HTTP import and its Admin Panel switch</a>. Thanks to xet7.</summary>
 
 The import endpoint accepts Trello JSON and ZIP. Chromium verifies

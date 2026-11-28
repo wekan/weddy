@@ -55,7 +55,7 @@ for (const source of ['REST', 'the card']) {
   });
 }
 
-test('Card History records removed comments with their author and text', async ({ page, board, user }) => {
+test('Card History restores removed comments with their author and text', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const cardId = db.findOne('cards', { boardId })._id;
   const commentId = db.uid('comment');
@@ -71,8 +71,18 @@ test('Card History records removed comments with their author and text', async (
     });
     expect(response.status()).toBe(200);
     expect(db.findOne('card_comments', { _id: commentId })).toBeNull();
-    expect(db.findOne('changeHistory', { ...history, changeType: 'removed' })?.previousContent.document)
-      .toMatchObject({ _id: commentId, boardId, cardId, userId: user.id, text });
+    const removal = db.findOne('changeHistory', { ...history, changeType: 'removed' });
+    expect(removal?.previousContent.document).toMatchObject({ _id: commentId, boardId, cardId, userId: user.id, text });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const row = page.locator(`.js-history-row[data-id="${removal._id}"]`);
+    await expect(row.locator('.history-content')).toContainText(text);
+    await row.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('card_comments', { _id: commentId }))
+      .toMatchObject({ boardId, cardId, userId: user.id, text });
+    await expect.poll(() => db.findOne('changeHistory', { ...history, restoredFromId: removal._id }))
+      .toMatchObject({ changeType: 'restored' });
   } finally {
     db.deleteMany('changeHistory', history);
     db.deleteMany('card_comments', { _id: commentId });

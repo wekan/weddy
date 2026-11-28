@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5549d9c0064326c6f99f9f671d1cad4cfd6e10e8">Restore removed comments from card History</a></summary>
+
+The shared Chromium test verifies that a deleted comment returns with its
+original ID, author and text in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ecba11b7a26a04e20db0a16d361fc69e83a83ea8">Verify removed comment snapshots in History</a></summary>
 
 The shared Chromium test deletes a comment through REST and verifies the

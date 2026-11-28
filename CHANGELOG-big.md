@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/df9d0bc715e40c921f92b737196731d8300de044">Preserve estimates and priorities in Pivotal Tracker exports</a>. Thanks to xet7.</summary>
+
+Chromium checks story estimates, priorities, states, dates, comments,
+tasks and field selection in the CSV export.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8a365c8ad7886384ef6f8e0c74078d3db0339e58">Preserve selected Quire CSV priorities</a>. Thanks to xet7.</summary>
 
 Chromium checks Quire task priorities, parent links, dates, repeated tag

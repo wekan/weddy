@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/364b85447eb18c055d22545043a26959981758fd">Verify REST assignment replacements in card History</a></summary>
+
+The shared Chromium tests verify replacing and clearing member and assignee
+sets through the REST card update, then restoring both recorded states.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/6deed87704b656908d16042942358ab2d1f1959a">Verify restoring empty member and assignee sets</a></summary>
 
 The shared Chromium tests verify clearing card members and assignees by

@@ -202,6 +202,7 @@ test('Taiga download includes typed custom attributes only when selected', async
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const estimate = 'taiga-estimate-' + boardId;
   const points = 'taiga-points-' + boardId;
+  const blocked = 'taiga-blocked-' + boardId;
   const ready = 'taiga-ready-' + boardId;
   const { navigateInApp } = require('../tests/playwright/helpers/auth');
   const { waitForImportedBoard } = require('../tests/playwright/helpers/import');
@@ -211,7 +212,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     db.insertOne('customFields', { _id: points, boardIds: [boardId], name: 'Story points', type: 'number', sort: 3 });
     db.insertOne('customFields', { _id: ready, boardIds: [boardId], name: 'Ready', type: 'checkbox', sort: 2 });
     db.updateOne('cards', { _id: card._id }, {
-      $set: { customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }, { _id: points, value: 0 }] },
+      $set: { flow: { blocked: true, blockedReason: 'Waiting for review' }, customFields: [{ _id: estimate, value: 0 }, { _id: ready, value: false }, { _id: points, value: 0 }] },
     });
     const exported = async fields => {
       const response = await request.get(`/api/boards/${boardId}/export/taiga?fields=${fields}`, {
@@ -232,8 +233,16 @@ test('Taiga download includes typed custom attributes only when selected', async
     const excluded = await exported('description');
     expect(story(excluded).role_points).toEqual([{ role: 'Team', points: '?' }]);
     expect(excluded.points).toMatchObject([{ name: '?', value: null }]);
+    expect(story(excluded)).toMatchObject({ is_blocked: true, blocked_note: 'Waiting for review' });
     expect(story(excluded).custom_attributes_values).toEqual({});
     expect(excluded.userstorycustomattributes).toEqual([]);
+    db.insertOne('customFields', { _id: blocked, boardIds: [boardId], name: 'Blocked', type: 'text' });
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { flow: { blocked: false }, customFields: [{ _id: blocked, value: 'Legacy reason' }] },
+    });
+    const legacy = story(await exported('custom-fields'));
+    expect(legacy).toMatchObject({ is_blocked: true, blocked_note: 'Legacy reason', custom_attributes_values: {} });
+    expect(story(await exported('description'))).toMatchObject({ is_blocked: false, blocked_note: '' });
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(included));
     await page.locator('.js-import-without-mapping').click();
@@ -241,12 +250,13 @@ test('Taiga download includes typed custom attributes only when selected', async
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const importedField = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });
     const importedStory = db.findOne('cards', { boardId: importedId, title: card.title });
+    expect(importedStory.flow).toEqual({ blocked: true, blockedReason: 'Waiting for review' });
     expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: importedField._id, value: 0 }));
   } finally {
     if (importedId) {
       db.deleteMany('scrumImportSteps', { boardId: importedId });
       db.cleanup({ boardIds: [importedId] });
     }
-    db.deleteMany('customFields', { _id: { $in: [estimate, ready, points] } });
+    db.deleteMany('customFields', { _id: { $in: [estimate, ready, points, blocked] } });
   }
 });

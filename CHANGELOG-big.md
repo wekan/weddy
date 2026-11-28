@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f37560e71427254bb66d352aeb0af4b32d1793c">Preserve blocked cards in Taiga exports</a>. Thanks to xet7.</summary>
+
+Taiga project dumps preserve a card's blocked state and reason. Older boards
+can supply the same information through the selected Blocked custom field.
+Chromium verifies both mappings and re-import of the native blocked state.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/34ab843c0006c8577b359694789edce07ae79906">Export native Taiga story points</a>. Thanks to xet7.</summary>
 
 Taiga exports map Story points to the Team role and point scale when custom

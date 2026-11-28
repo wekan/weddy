@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/9dd987c60cec1f08a98cb5880e5344d4847c3ef5">Verify Scrum sprint close replay and card conflicts</a></summary>
+
+Shared Chromium coverage verifies undo, redo and restore of sprint close
+and its card changes. A conflicting card edit leaves the close intact.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/e1f1112124f17cec93a3d6962c6a554bbe501d82">Verify Scrum sprint close records its card changes</a></summary>
 
 Shared Chromium coverage checks that closing a sprint records the sprint

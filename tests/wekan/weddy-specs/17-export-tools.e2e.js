@@ -89,3 +89,26 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     db.deleteMany('scrumSprints', { boardId });
   }
 });
+
+test('All-board export reports a skipped multiline board title on one line', async ({ request, board, user }) => {
+  const { unzipSync, strFromU8 } = require('../node_modules/fflate');
+  const assignedOnly = db.seedBoard({ ownerId: user.id, title: 'Skipped\nboard\u2028example' });
+  try {
+    const member = db.findOne('boards', { _id: assignedOnly.boardId }).members.find(row => row.userId === user.id);
+    db.updateOne('boards', { _id: assignedOnly.boardId }, { $set: { members: [
+      { ...member, isAdmin: false, isReadAssignedOnly: true },
+    ] } });
+    const response = await request.get(`/api/export-all-boards/markdown?boardIds=${board.boardId},${assignedOnly.boardId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const files = unzipSync(new Uint8Array(await response.body()));
+    expect(Object.keys(files)).toHaveLength(2);
+    const report = strFromU8(files['skipped.txt']);
+    expect(report.trim().split(/\r?\n|[\u2028\u2029]/)).toEqual([
+      expect.stringContaining(`Skipped board example (${assignedOnly.boardId})`),
+    ]);
+  } finally {
+    db.cleanup({ boardIds: [assignedOnly.boardId] });
+  }
+});

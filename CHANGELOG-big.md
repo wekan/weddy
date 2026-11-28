@@ -39,7 +39,8 @@ count toward the 1,000-board limit.
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/03582debca45fa25da62c436ffcfae174e2eae10">Bound all-board selections and normalize skip reports</a>. Thanks to xet7.</summary>
 
 The API takes the first 1,000 distinct valid requested board IDs.
-Board titles containing line breaks stay on one line in skipped.txt.
+Board titles containing line breaks stay on one line in skipped.txt. The browser
+audit checks the downloaded report.
 
 </details>
 

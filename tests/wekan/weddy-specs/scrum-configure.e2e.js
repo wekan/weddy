@@ -1232,3 +1232,48 @@ test('Scrum transfer saves new planned records once', async ({ boardPage: page, 
     db.deleteMany('scrumEvents', { boardId });
   }
 });
+
+test('Scrum transfer restores sprint snapshots with destination card and list IDs', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId });
+  const list = db.findOne('lists', { _id: card.listId, boardId });
+  db.updateOne('cards', { _id: card._id }, { $set: { cardNumber: 41 } });
+  const startedAt = '2026-11-10T08:00:00.000Z';
+  const completedAt = '2026-11-14T16:00:00.000Z';
+  const snapshot = { unit: 'points', estimateSource: 'poker', completionPolicy: 'dueComplete',
+    totalEstimate: 5, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
+    cards: [{ cardId: 'source-card', listId: 'source-list', estimate: 5, done: false, archived: false }] };
+  const transfer = { _id: 'source-board',
+    cards: [{ _id: 'source-card', title: card.title, cardNumber: 41 }],
+    lists: [{ _id: 'source-list', title: list.title }],
+    scrumTransfer: { format: 'wekan-scrum-2', settings: {}, sprints: [
+      { _id: 'source-sprint', name: 'Closed sprint from file', state: 'closed', startedAt, completedAt,
+        startSnapshot: { ...snapshot, at: startedAt },
+        closeSnapshot: { ...snapshot, at: completedAt, cards: [{ ...snapshot.cards[0], done: true }] } },
+    ], releases: [], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [] },
+  };
+  try {
+    const response = await page.request.post('/_methods/scrum.importIntoBoard', {
+      data: [boardId, transfer, { dryRun: false }],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toMatchObject({ changed: true, sprints: { created: ['Closed sprint from file'] } });
+    const exported = await page.request.get('/api/boards/' + boardId + '/export', {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(exported.status(), await exported.text()).toBe(200);
+    const { scrumTransfer } = await exported.json();
+    expect(scrumTransfer.sprints).toEqual([expect.objectContaining({ state: 'closed',
+      startSnapshot: expect.objectContaining({ totalEstimate: 5, cards: [expect.objectContaining({
+        cardId: card._id, listId: list._id, done: false,
+      })] }),
+      closeSnapshot: expect.objectContaining({ totalEstimate: 5, cards: [expect.objectContaining({
+        cardId: card._id, listId: list._id, done: true,
+      })] }),
+    })]);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumSnapshotRows', { boardId });
+  }
+});

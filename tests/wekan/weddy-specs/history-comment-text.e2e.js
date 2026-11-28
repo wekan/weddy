@@ -54,3 +54,27 @@ for (const source of ['REST', 'the card']) {
     }
   });
 }
+
+test('Card History records removed comments with their author and text', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const cardId = db.findOne('cards', { boardId })._id;
+  const commentId = db.uid('comment');
+  const history = { boardId, cardId, entityId: commentId, entityType: 'comment' };
+  const text = 'Comment before removal';
+  try {
+    db.insertOne('card_comments', {
+      _id: commentId, boardId, cardId, userId: user.id, text,
+      createdAt: new Date(), modifiedAt: new Date(),
+    });
+    const response = await page.request.delete(`/api/boards/${boardId}/cards/${cardId}/comments/${commentId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    expect(db.findOne('card_comments', { _id: commentId })).toBeNull();
+    expect(db.findOne('changeHistory', { ...history, changeType: 'removed' })?.previousContent.document)
+      .toMatchObject({ _id: commentId, boardId, cardId, userId: user.id, text });
+  } finally {
+    db.deleteMany('changeHistory', history);
+    db.deleteMany('card_comments', { _id: commentId });
+  }
+});

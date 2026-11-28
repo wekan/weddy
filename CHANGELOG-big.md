@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cc8d7d52c8ed901a16c71341798588d9d119a3fe">Preserve OPML card metadata on import</a>. Thanks to xet7.</summary>
+
+OPML import keeps links, categories, creation dates and custom attributes
+on cards. The parser and import loss report match WeKan's fixtures.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f6315bc5d263fecb0f901ae2f1c21f2b8e06ade0">Restore Markdown card labels, due dates and checklists on import</a>. Thanks to xet7.</summary>
 
 Markdown import reads card labels, due dates with times, and indented

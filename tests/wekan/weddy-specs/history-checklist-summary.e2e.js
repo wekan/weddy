@@ -19,7 +19,7 @@ test('Card History shows checklist history and restores visibility values', asyn
   try {
     db.insertOne('checklists', {
       _id: checklistId, boardId, cardId, title: 'Tasks',
-      hideCheckedChecklistItems: true, hideAllChecklistItems: false,
+      hideCheckedChecklistItems: true, hideAllChecklistItems: false, showChecklistAtMinicard: true,
     });
     db.insertOne('checklistItems', {
       _id: itemId, boardId, cardId, checklistId, title: 'Reviewed', sort: 0, isFinished: true,
@@ -38,6 +38,11 @@ test('Card History shows checklist history and restores visibility values', asyn
     await loginWithToken(page, user.id, user.token);
     const cardUrl = `/b/${boardId}/${board.slug}/${cardId}`;
     const checklist = page.locator(`.js-checklist[data-checklist="${checklistId}"]`);
+    const boardUrl = `/b/${boardId}/${board.slug}`;
+    const minicard = page.locator(`.minicard-checklist[data-checklist="${checklistId}"]`);
+    await page.goto(boardUrl);
+    await expect(minicard.locator('.js-checklist-item')).toHaveCount(1);
+    await expect(minicard.locator('.js-checklist-item')).toContainText('Pending');
     await page.goto(cardUrl);
     await expect(checklist.locator(`.js-checklist-item[data-item="${itemId}"]`)).toBeHidden();
     await expect(checklist.locator(`.js-checklist-item[data-item="${openItemId}"]`)).toBeVisible();
@@ -61,6 +66,9 @@ test('Card History shows checklist history and restores visibility values', asyn
     await page.goto(cardUrl);
     await expect(checklist.locator('.js-checklist-item')).toHaveCount(0);
     await expect(checklist.locator('.checklist-progress-text')).toHaveText('50%');
+    await page.goto(boardUrl);
+    await expect(minicard).toBeVisible();
+    await expect(minicard.locator('.js-checklist-item')).toHaveCount(0);
   } finally {
     const ids = cases.map(entry => entry.id);
     db.deleteMany('changeHistory', { boardId, $or: [{ _id: { $in: ids } }, { restoredFromId: { $in: ids } }] });

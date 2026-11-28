@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e852c3f05ed27e54fb9dc137f2ce60803b78963e">Edit swimlane colors from the board</a></summary>
+
+The swimlane menu sets or clears the color, the header shows it, and
+History records and restores it. Shared Chromium coverage passes in both apps.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a1131a6e063331a7e9661189c7e4ead0bd926c26">Verify recorded swimlane color restoration</a></summary>
 
 The shared Chromium test displays a recorded swimlane color and restores

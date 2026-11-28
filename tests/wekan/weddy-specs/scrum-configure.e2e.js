@@ -1324,3 +1324,25 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
     db.deleteMany('scrumDailySnapshots', { boardId });
   }
 });
+
+test('Scrum transfer rejects cyclic sprint rollover before writing', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const startedAt = '2026-11-10T08:00:00.000Z';
+  const completedAt = '2026-11-14T16:00:00.000Z';
+  const snapshot = { unit: 'points', estimateSource: 'poker', completionPolicy: 'dueComplete',
+    totalEstimate: 0, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5], cards: [] };
+  const sprints = ['one', 'two'].map((id, index) => ({
+    _id: id, name: 'Sprint ' + id, state: 'closed', startedAt, completedAt,
+    startSnapshot: { ...snapshot, at: startedAt }, closeSnapshot: { ...snapshot, at: completedAt },
+    rolloverSprintId: index === 0 ? 'two' : 'one',
+  }));
+  for (const dryRun of [true, false]) {
+    const response = await page.request.post('/_methods/scrum.importIntoBoard', {
+      data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints,
+        releases: [], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [] }, { dryRun }],
+    });
+    expect(await response.json()).toMatchObject({ error: 'invalid-scrum-transfer' });
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('changeHistory', { boardId, entityType: 'scrum' })).toEqual([]);
+  }
+});

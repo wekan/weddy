@@ -950,3 +950,28 @@ test('Cross-board card copy maps matching Scrum planning records', async ({ boar
     }
   }
 });
+
+test('Moving a swimlane keeps the Scrum category of its shared list', async ({ boardPage: page, board, user }) => {
+  const { boardId, swimlaneId } = board;
+  const destination = db.seedBoard({ ownerId: user.id, title: 'Swimlane planning destination' });
+  const card = db.findOne('cards', { boardId, swimlaneId });
+  const list = { _id: card.listId, boardId };
+  db.updateOne('lists', list, { $set: { swimlaneId: '', scrum: { category: 'doing' }, scrumRevision: 8 } });
+  try {
+    const response = await page.request.post('/_methods/moveBoardObjects', {
+      data: [boardId, [{ kind: 'swimlane', id: swimlaneId }], { boardId: destination.boardId }],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toMatchObject({ moved: 1 });
+    const moved = db.findOne('cards', { _id: card._id, boardId: destination.boardId });
+    expect(moved.swimlaneId).toBe(swimlaneId);
+    expect(moved.listId).not.toBe(card.listId);
+    expect(db.findOne('lists', { _id: moved.listId, boardId: destination.boardId })).toMatchObject({
+      scrum: { category: 'doing' }, scrumRevision: 8,
+    });
+    expect(db.findOne('lists', list)).toMatchObject({ scrum: { category: 'doing' }, scrumRevision: 8 });
+  } finally {
+    db.cleanup({ boardIds: [destination.boardId] });
+  }
+});

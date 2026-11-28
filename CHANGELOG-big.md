@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b5da6eded7644e1c937ccba4020f0bc3d9654813">Restore Scrum backlog order from Taiga stories</a>. Thanks to xet7.</summary>
+
+Taiga imports assign consecutive Scrum backlog ranks in story order. Equal
+order values keep their order in the source dump.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c6af16e1761b46b7c710591bf5ada584958c44d6">Export Scrum backlog ranks as Taiga story order</a>. Thanks to xet7.</summary>
 
 Selecting Scrum writes backlog ranks to Taiga stories, including zero.

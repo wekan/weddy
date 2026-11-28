@@ -251,6 +251,9 @@ test('Taiga download includes typed custom attributes only when selected', async
     const legacy = story(await exported('custom-fields'));
     expect(legacy).toMatchObject({ is_blocked: true, blocked_note: 'Legacy reason', custom_attributes_values: {} });
     expect(story(await exported('description'))).toMatchObject({ is_blocked: false, blocked_note: '' });
+    story(included).backlog_order = 0;
+    const first = { ...story(included), ref: 999, subject: 'Earlier story', backlog_order: -1 };
+    included.user_stories.push(first);
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(included));
     await page.locator('.js-import-without-mapping').click();
@@ -262,6 +265,8 @@ test('Taiga download includes typed custom attributes only when selected', async
       const field = db.findOne('customFields', { boardIds: importedId, name });
       expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value }));
     }
+    expect(importedStory.scrum.backlogRank).toBe(2);
+    expect(db.findOne('cards', { boardId: importedId, title: first.subject }).scrum.backlogRank).toBe(1);
     expect(importedStory.flow).toEqual({ blocked: true, blockedReason: 'Waiting for review' });
     expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: importedField._id, value: 0 }));
   } finally {

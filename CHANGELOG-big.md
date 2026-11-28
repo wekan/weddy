@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/b2431a889c4cd1007e372219dde5542d56d0777c">Verify repeatable Scrum event imports</a></summary>
+
+Shared Chromium coverage checks imported events’ sprint and follow-up card
+references and verifies that a repeat import matches the existing event.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ffc26769b94d3a4e8806eb7bcd11d79b36e87697">Verify Scrum transfer card updates on repeat imports</a></summary>
 
 Shared Chromium coverage checks that Scrum transfers save a card’s remapped

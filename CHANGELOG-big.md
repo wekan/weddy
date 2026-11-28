@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0f86c26d69db3904211f711c151b5cf5d356337f">Verify REST custom-field History replay</a></summary>
+
+The HTTP integration test edits an existing card field twice and verifies
+undo, redo and restoration, including empty and multiline Unicode values.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/43b53f30cd10ef01a16c4f25e788f586bed679dc">Verify attachment restoration and original bytes</a></summary>
 
 The shared Chromium test restores a removed attachment from card History

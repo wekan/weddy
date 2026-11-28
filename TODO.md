@@ -16,7 +16,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. Remaining shared coverage includes Scrum, the import
-  page's format audit, chart export access and remaining History row types
+  page's format audit and remaining History row types
   beyond card, list and swimlane colors, card dates, completion and time tracking,
   checklist visibility and item completion, and list WIP limit summaries. REST date changes and clearing are covered through
   recording, display and restoration.

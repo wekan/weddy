@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/d423a34d19c9790f3a202a290f7fd5e91487e79e">Weddy and WeLite share all 11 export access cases</a>. Thanks to xet7.</summary>
+
+The shared cases cover access to whole-board exports and the Scrum velocity
+export scoped to an assigned-only member's visible cards.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/9e112ca97217130c375976c15a27802c38f4f66e">Weddy and WeLite share all 18 structural selection browser cases</a>. Thanks to xet7.</summary>
 
 The shared suite covers the move dialog, mixed drag, folded sources and

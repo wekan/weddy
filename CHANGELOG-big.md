@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/65a1d74809189e82788ff1b77c50ae4ff830ac05">Restore Shop receipts when checkout is retried</a>. Thanks to xet7.</summary>
+
+A retry of the original submission shows the saved receipt after the cart
+has cleared, without another card or confirmation email. Modified
+submissions cannot retrieve the receipt.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d4586b1a09e375d97f5c3e1deec7d22788004cd8">Allow Shop checkout for products without tracked stock</a>. Thanks to xet7.</summary>
 
 Buyers can submit a cart of products without stock counts, even when automatic

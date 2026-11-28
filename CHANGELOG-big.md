@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/2e8015e">Verify restoring an unarchived card state from History</a></summary>
+
+The shared Chromium test checks that restoration unarchives the card,
+clears its archive timestamp and records a new History row.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/13bcb3a">Verify the shared import and export format audit</a></summary>
 
 The default lists select the same 194 Chromium cases, including the shared

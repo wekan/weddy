@@ -1002,6 +1002,9 @@ test('REST board copy retains a list Scrum category with a fresh revision', asyn
 
 test('REST board copy creates independent planned Scrum records', async ({ request, board, user }) => {
   const { boardId } = board;
+  db.updateOne('boards', { _id: boardId }, { $set: {
+    scrum: { enabled: true, productGoal: 'Prepare the next demo' }, scrumRevision: 6,
+  } });
   const sprint = { _id: 'planned-' + boardId, boardId, state: 'planned', name: 'Next sprint', goal: 'Prepare demo', revision: 7 };
   const release = { _id: 'release-' + boardId, boardId, state: 'planned', name: 'Next release', notes: 'Release notes', revision: 5 };
   db.insertOne('scrumSprints', sprint);
@@ -1064,6 +1067,8 @@ test('REST board copy creates independent planned Scrum records', async ({ reque
     });
     expect(exported.status(), await exported.text()).toBe(200);
     const { scrumTransfer } = await exported.json();
+    expect(scrumTransfer.settings).toMatchObject({ enabled: true, productGoal: 'Prepare the next demo' });
+    expect(db.findOne('boards', { _id: copy }).scrumRevision).toBe(1);
     const copiedClosed = scrumTransfer.sprints.find(record => record.name === closed.name);
     expect(copiedClosed).toMatchObject({ state: 'closed',
       startSnapshot: { totalEstimate: 3, cards: [{ cardId: copiedCard._id, listId: copiedList._id, done: false }] },

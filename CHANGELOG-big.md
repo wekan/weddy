@@ -28,6 +28,14 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/aaa058d7">Preserve name-only Jira fix versions as card labels</a></summary>
+
+Jira fix versions without an ID now produce a `version:<name>` label.
+The shared Chromium import test checks the label in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7dc1476">Verify Jira import fidelity in Weddy and WeLite</a></summary>
 
 The shared Chromium test covers comment attribution, completed checklist

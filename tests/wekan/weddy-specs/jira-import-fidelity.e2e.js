@@ -38,7 +38,7 @@ test('Jira import preserves comment attribution, checklist completion and card f
     expect(card.sort).toBe(0);
     const board = db.findOne('boards', { _id: boardId });
     const labels = board.labels.filter(label => card.labelIds.includes(label._id)).map(label => label.name);
-    expect(labels).toEqual(expect.arrayContaining(['Audit label', 'priority:High', 'Audit component']));
+    expect(labels).toEqual(expect.arrayContaining(['Audit label', 'priority:High', 'Audit component', 'version:1.0']));
   } finally {
     if (boardId) db.cleanup({ boardIds: [boardId] });
   }

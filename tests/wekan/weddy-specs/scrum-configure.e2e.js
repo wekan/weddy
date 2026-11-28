@@ -917,3 +917,36 @@ test('Scrum container metadata checks revisions and appears in board data', asyn
     db.deleteMany('scrumSprints', { _id: sprintId, boardId });
   }
 });
+
+test('Cross-board card copy maps matching Scrum planning records', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const destination = db.seedBoard({ ownerId: user.id, title: 'Copy planning destination' });
+  const records = ids => ({ sprintId: ids.sprint, releaseId: ids.release, releaseIds: [ids.release] });
+  const source = { sprint: 'copy-sprint-' + boardId, release: 'copy-release-' + boardId };
+  const target = { sprint: 'copy-sprint-' + destination.boardId, release: 'copy-release-' + destination.boardId };
+  try {
+    for (const [id, ids] of [[boardId, source], [destination.boardId, target]]) {
+      db.insertOne('scrumSprints', { _id: ids.sprint, boardId: id, name: 'Matching sprint', state: 'planned' });
+      db.insertOne('scrumReleases', { _id: ids.release, boardId: id, name: 'Matching release', state: 'planned' });
+    }
+    const card = db.findOne('cards', { boardId });
+    const original = { ...records(source), backlogRank: 4, issueType: 'Story' };
+    db.updateOne('cards', { boardId, _id: card._id }, { $set: { scrum: original, scrumRevision: 9 } });
+    const list = db.findOne('lists', { boardId: destination.boardId });
+    const reply = await page.request.post('/_methods/copyCard', {
+      data: [card._id, destination.boardId, destination.swimlaneId, list._id, false, {}],
+    });
+    const body = await reply.json();
+    expect(reply.status(), JSON.stringify(body)).toBe(200);
+    expect(db.findOne('cards', { _id: body.result, boardId: destination.boardId })).toMatchObject({
+      scrum: { ...records(target), issueType: 'Story' }, scrumRevision: 1,
+    });
+    expect(db.findOne('cards', { _id: body.result }).scrum.backlogRank).toBeUndefined();
+    expect(db.findOne('cards', { _id: card._id, boardId })).toMatchObject({ scrum: original, scrumRevision: 9 });
+  } finally {
+    db.cleanup({ boardIds: [destination.boardId] });
+    for (const collection of ['scrumSprints', 'scrumReleases']) {
+      for (const id of [boardId, destination.boardId]) db.deleteMany(collection, { boardId: id });
+    }
+  }
+});

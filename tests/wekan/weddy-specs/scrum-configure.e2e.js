@@ -621,6 +621,14 @@ test('A sprint close replays every part of its History batch', async ({ boardPag
     await call('changeHistory.redoLast', [boardId], { redone: true });
     expect(parts().every(part => !part.undone)).toBe(true);
     expect(cards().filter(card => card.scrum.sprintId === null)).toHaveLength(ids.length);
+    await call('changeHistory.undoLast', [boardId], { undone: true });
+    const cardPart = parts().find(part => part._id !== close._id);
+    await call('changeHistory.restore', [[cardPart._id]], { restored: 1 });
+    expect(cards().filter(card => card.scrum.sprintId === null)).toHaveLength(cardPart.newContent.records.length);
+    expect(db.findOne('scrumSprints', { boardId, _id: sprint._id }).state).toBe('active');
+    await call('changeHistory.restore', [[close._id]], { restored: 1 });
+    expect(db.findOne('scrumSprints', { boardId, _id: sprint._id }).state).toBe('closed');
+
   } finally {
     for (const collection of ['scrumSnapshotRows', 'scrumRolloverRows', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

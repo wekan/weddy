@@ -1277,6 +1277,7 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
   skipped.startSnapshot.estimateCustomFieldId = 'missing-estimate';
   skipped.closeSnapshot.estimateCustomFieldId = 'missing-estimate';
   transfer.customFields.push({ _id: 'missing-estimate', name: 'No matching estimate', type: 'number' });
+  transfer.scrumTransfer.sprints[0].rolloverSprintId = skipped._id;
   transfer.scrumTransfer.sprints.push(skipped);
   try {
     const response = await page.request.post('/_methods/scrum.importIntoBoard', {
@@ -1288,6 +1289,9 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
     expect(body.result.losses).toEqual(expect.arrayContaining([expect.objectContaining({
       path: 'sprints.' + skipped._id, sourceId: skipped._id, reason: 'record-not-imported',
     })]));
+    expect(body.result.losses).toContainEqual(expect.objectContaining({
+      path: 'sprints.source-sprint.rolloverSprintId', sourceId: skipped._id, reason: 'record-not-imported',
+    }));
     const boardData = await page.request.post('/_methods/scrum.getBoardData', { data: [boardId] });
     const { result } = await boardData.json();
     expect(boardData.status()).toBe(200);

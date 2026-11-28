@@ -274,3 +274,59 @@ test('Cancelling a sprint preserves its commitment and requires a reason', async
     db.deleteMany('scrumSprints', { boardId });
   }
 });
+
+test('Closing a sprint snapshots results and rolls unfinished cards forward once', async ({ boardPage: page, board, user }) => {
+  const boardId = board.boardId;
+  const [done, unfinished, archived] = db.find('cards', { boardId });
+  const call = async (method, ...args) => {
+    const response = await page.request.post(`/_methods/scrum.${method}`, { data: [boardId, ...args] });
+    return response.json();
+  };
+  const create = async name => (await call('saveSprint', null, {
+    name, plannedStart: '2026-10-01', plannedEnd: '2026-10-15',
+  }, null)).result;
+  try {
+    const sprint = await create('Original sprint');
+    const target = await create('Rollover sprint');
+    for (const card of [done, unfinished, archived]) {
+      expect((await call('updateCard', card._id, { sprintId: sprint._id }, 0)).error).toBeUndefined();
+    }
+    db.updateOne('cards', { _id: done._id }, { $set: { 'poker.estimation': 3, dueComplete: true } });
+    db.updateOne('cards', { _id: unfinished._id }, { $set: { 'poker.estimation': 5 } });
+    const { result: active } = await call('startSprint', sprint._id, sprint.revision);
+    expect(active.state).toBe('active');
+    db.updateOne('cards', { _id: archived._id }, { $set: { archived: true } });
+    expect((await call('closeSprint', sprint._id, active.revision, sprint._id)).error).toBe('invalid-scrum');
+
+    const closed = await call('closeSprint', sprint._id, active.revision, target._id);
+    expect(closed.error).toBeUndefined();
+    expect(closed.result).toMatchObject({ state: 'closed', revision: active.revision + 1,
+      rolloverSprintId: target._id, closeSnapshot: { totalEstimate: 8, missingEstimates: 1 },
+    });
+    const retry = await call('closeSprint', sprint._id, active.revision, target._id);
+    expect(retry.error).toBeUndefined();
+    expect(retry.result.revision).toBe(closed.result.revision);
+    for (const [card, next] of [[done, null], [unfinished, target._id], [archived, null]]) {
+      const stored = db.findOne('cards', { _id: card._id });
+      expect(stored.scrumRevision).toBe(2);
+      expect(stored.scrum).toMatchObject({ sprintId: next, pastSprintIds: [sprint._id] });
+    }
+
+    const response = await page.request.get(`/api/boards/${boardId}/export`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const { scrumTransfer } = await response.json();
+    const { closeSnapshot } = scrumTransfer.sprints.find(row => row._id === sprint._id);
+    expect(closeSnapshot.cards).toHaveLength(3);
+    expect(closeSnapshot.cards).toEqual(expect.arrayContaining([
+      expect.objectContaining({ cardId: done._id, done: true, estimate: 3 }),
+      expect.objectContaining({ cardId: unfinished._id, done: false, estimate: 5 }),
+      expect.objectContaining({ cardId: archived._id, archived: true }),
+    ]));
+  } finally {
+    for (const collection of ['scrumSnapshotRows', 'scrumRolloverRows', 'scrumSprints']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

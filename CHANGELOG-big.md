@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f0a613401da642534e9aad58126aa4b910725260">Add PayPal.Me payments to Shop confirmations</a>. Thanks to xet7.</summary>
+
+Shop administrators can enter a PayPal.Me name. The buyer receives a
+PayPal.Me link with the order total and currency on the confirmation page
+and in the confirmation email.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ffee01242dac762784121cc829fc55b74d9c44c">Add Shop cash and cheque instructions</a>. Thanks to xet7.</summary>
 
 Shop administrators can enter cash and cheque instructions alongside bank

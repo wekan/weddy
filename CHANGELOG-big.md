@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7dc1476">Verify Jira import fidelity in Weddy and WeLite</a></summary>
+
+The shared Chromium test covers comment attribution, completed checklist
+items, card custom fields and labels. Weddy keeps the comment body and the
+disabled placeholder author in separate records.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7a08134">Enable twelve shared browser tests for board imports</a></summary>
 
 The tests cover a Jira fixture, ten cases of malformed JSON or invalid

@@ -41,19 +41,23 @@ test('Card History restores checklist item completion', async ({ page, board, us
   const cardId = db.findOne('cards', { boardId })._id;
   const checklistId = db.uid('checklist');
   const itemId = db.uid('checklist-item');
-  const rowId = db.uid('checklist-history');
+  const history = { boardId, cardId, entityId: itemId, entityType: 'checklistItem' };
   try {
     db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Tasks', sort: 0 });
     db.insertOne('checklistItems', {
       _id: itemId, boardId, cardId, checklistId, title: 'Review', sort: 0, isFinished: false,
     });
-    db.insertOne('changeHistory', {
-      _id: rowId, boardId, cardId, entityId: itemId, entityType: 'checklistItem',
-      userId: user.id, group: 'checklists', changeType: 'edited', createdAt: new Date(),
-      previousContent: { field: 'isFinished', value: false },
-      newContent: { field: 'isFinished', value: true },
-    });
     await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const toggle = page.locator(`.js-checklist-item[data-item="${itemId}"] .js-toggle-checklist-item button`);
+    await toggle.click();
+    const completed = { ...history, 'newContent.field': 'isFinished', 'newContent.value': true };
+    await expect.poll(() => db.findOne('changeHistory', completed)).toMatchObject({
+      previousContent: { field: 'isFinished', value: false },
+    });
+    const rowId = db.findOne('changeHistory', completed)._id;
+    await toggle.click();
+    await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
     await page.goto('/b/' + boardId + '/history?card=' + cardId);
     await page.locator('.js-history-select[value="' + rowId + '"]').check();
     await page.locator('.js-history-restore').click();
@@ -61,7 +65,7 @@ test('Card History restores checklist item completion', async ({ page, board, us
     await expect.poll(() => db.findOne('changeHistory', { boardId, restoredFromId: rowId }))
       .toMatchObject({ cardId, entityId: itemId, changeType: 'restored', newContent: { field: 'isFinished', value: true } });
   } finally {
-    db.deleteMany('changeHistory', { boardId, $or: [{ _id: rowId }, { restoredFromId: rowId }] });
+    db.deleteMany('changeHistory', history);
     db.deleteMany('checklistItems', { _id: itemId });
     db.deleteMany('checklists', { _id: checklistId });
   }

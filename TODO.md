@@ -55,7 +55,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   and login and registration webhook settings to the Global Webhooks page.
   Global activity webhooks already have management and follow the switch.
 - **Remaining board views**: Time in List, Workload,
-  Dependency Map, Activity Heatmap, Website and Shop have
+  Dependency Map, Website and Shop have
   Board Settings rows and still need board views.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*
   settings; these three need a directory server or an identity provider to test

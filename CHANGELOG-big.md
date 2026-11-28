@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/e79e998b49f40a62277d89aff889788f2282fb05">Verify Scrum transfer in ZIP exports</a></summary>
+
+The shared Chromium test compares Scrum transfer data and loss reports in
+full and card-scoped board ZIPs, the multi-board ZIP, and board JSON.
+It also checks that field selection can omit Scrum from the ZIP.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f5732b556edc9b05b590d856328baf32b06c41c4">Verify Scrum transfer in both JSON exports</a></summary>
 
 The shared Chromium fixture checks full and card-scoped JSON exports of

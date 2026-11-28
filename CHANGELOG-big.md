@@ -28,6 +28,15 @@ WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 This release fixes the following CRITICAL SECURITY ISSUES:
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7fd1adc3">Record default visibility for older checklists</a></summary>
+
+Missing checklist visibility flags now appear as false in History. The
+shared Chromium test verifies turning both settings on and off on an older
+checklist in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fe415522">Edit checklist visibility from card details</a></summary>
 
 The card has controls to hide checked items or hide all items. Each change

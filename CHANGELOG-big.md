@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/99fa1c7dff80deb34cc8aea1e57dd00e628fa0b3">Convert Jira wiki tables on import</a></summary>
+
+Jira wiki tables become Markdown tables, including headerless tables and
+rows with missing cells. Links and literal pipes in inline code stay
+inside their cells.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/701c53cf4d57999e6027e5e4c22a43cba494a0ef">Convert common Jira wiki markup on import</a></summary>
 
 Jira descriptions and comments convert headings, lists, quotes, links,

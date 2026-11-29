@@ -1474,3 +1474,40 @@ test('Scrum transfer rejects a closed sprint with inconsistent snapshot dates', 
   expect(db.find('scrumSprints', { boardId })).toEqual([]);
   expect(db.find('changeHistory', { boardId, entityType: 'scrum' })).toEqual([]);
 });
+
+test('Scrum transfer History replays a standalone closed sprint and its snapshots', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const startedAt = '2026-11-10T08:00:00.000Z';
+  const completedAt = '2026-11-14T16:00:00.000Z';
+  const snapshot = { unit: 'points', estimateSource: 'poker', completionPolicy: 'dueComplete',
+    totalEstimate: 0, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5], cards: [] };
+  const sprint = { _id: 'closed-replay-source', name: 'Closed replay', state: 'closed', startedAt, completedAt,
+    startSnapshot: { ...snapshot, at: startedAt }, closeSnapshot: { ...snapshot, at: completedAt } };
+  try {
+    const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
+      data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints: [sprint],
+        releases: [], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [] }, { dryRun: false }],
+    });
+    expect(applied.status(), await applied.text()).toBe(200);
+    const saved = db.findOne('scrumSprints', { boardId });
+    for (const [method, key, count] of [['undoLast', 'undone', 0], ['redoLast', 'redone', 1]]) {
+      const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+      const body = await response.json();
+      expect(response.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject({ [key]: true });
+      expect(db.find('scrumSprints', { boardId, _id: saved._id })).toHaveLength(count);
+    }
+    const exported = await page.request.get('/api/boards/' + boardId + '/export', {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(exported.status(), await exported.text()).toBe(200);
+    expect((await exported.json()).scrumTransfer.sprints).toEqual([expect.objectContaining({
+      _id: saved._id, state: 'closed',
+      startSnapshot: expect.objectContaining({ at: startedAt, cards: [] }),
+      closeSnapshot: expect.objectContaining({ at: completedAt, cards: [] }),
+    })]);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumSnapshotRows', { boardId });
+  }
+});

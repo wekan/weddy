@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/24cc8e7975a42b1c380807c46177ac93a44539d9">List newest minicard attachments first</a></summary>
+
+The minicard attachment list shows the five most recent live attachments
+in newest-first order.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d87081c69a754a9cdd2bca33363065a95641c148">Show card stickers on minicards</a></summary>
 
 Render sticker icons, names and highlights according to Card Settings.

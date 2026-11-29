@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8a8c84e53c05d8f13e142bc12fed34edda167350">Link Jira subtasks listed only by their parent</a></summary>
+
+Jira import can link a subtask card from its parent's subtask list by
+issue ID or key. Explicit parent references take precedence and conflicting
+inferred parents are reported.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6cbc98b4a42e09d65110c7f50cb07acfbe5e5eae">Report missing Jira attachment URLs and deduplicate subtasks</a></summary>
 
 Jira imports report attachments without web download addresses. Subtasks

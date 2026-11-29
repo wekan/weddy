@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fd650aa97cd0bad9a0c570c0771a18015fab4fa0">Preserve the original field name in creation notifications</a></summary>
+
+Shared Chromium coverage verifies that an HTML5 or REST creation notice
+continues to show the original name after the custom field is renamed.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/fb335c3c901ec495ccf87a5a219dc0fbbbeba7ea">Verify HTML5 archive and restore-all notifications</a></summary>
 
 Shared Chromium coverage verifies that HTML5 Archive, single-card restore

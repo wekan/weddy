@@ -16,6 +16,13 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/69077ab04b28300cd28ee4003c019295f34ae12a">Count text notes on minicards</a></summary>
+
+The optional minicard badge shows the number of live text notes on the card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/24cc8e7975a42b1c380807c46177ac93a44539d9">List newest minicard attachments first</a></summary>
 
 The minicard attachment list shows the five most recent live attachments

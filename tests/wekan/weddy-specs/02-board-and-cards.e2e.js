@@ -104,3 +104,22 @@ test('#6811: the minicard draws filled custom fields and hides the empty ones', 
   await expect(minicard.locator('.minicard-custom-field', { hasText: 'Blank field' })).toHaveCount(0);
   await expect(minicard.locator('.minicard-custom-field')).toHaveCount(3);
 });
+
+test('minicard text notes count only the card’s live notes', async ({ boardPage: page, board }) => {
+  const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
+  const note = (card, extra = {}) => db.insertOne('card_text_notes', {
+    _id: db.uid('note'), boardId: board.boardId, cardId: card._id, title: 'Note', text: 'Private note body', ...extra,
+  });
+  note(alpha);
+  note(alpha);
+  note(alpha, { deletedAt: new Date() });
+  note(beta);
+  const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
+  await page.reload();
+  await expect(mini.locator('.minicard-text-notes')).toHaveCount(0);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsTextNotesOnMinicard: true } });
+  await page.reload();
+  await expect(mini.locator('.minicard-text-notes')).toHaveText('2');
+  await expect(mini).not.toContainText('Private note body');
+});

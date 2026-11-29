@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/a2edc2e8e2c9d7b92d72b11429de4faceafdf52a">Share REST card move notification coverage</a></summary>
+
+Chromium checks the destination list watcher, recorded move reason, and
+duplicate suppression in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/ebfa25e581c3e94e4472fbfe311e0b22e21dacd9">Share card creation notification coverage</a></summary>
 
 The shared Chromium test verifies that creating a card through HTML5 or REST

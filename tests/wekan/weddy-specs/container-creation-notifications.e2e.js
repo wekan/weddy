@@ -578,3 +578,26 @@ test('HTML5 and REST card creation notify a list watcher once per card', async (
     expect(count(user.id)).toBe(0);
   }
 });
+
+test('REST card moves notify the destination list watcher once', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const [source, destination] = board.listIds;
+  const card = db.findOne('cards', { boardId: board.boardId, listId: source });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  db.updateOne('lists', { _id: destination }, { $set: { watchers: [user2.id, user.id] } });
+  const route = list => '/api/boards/' + board.boardId + '/lists/' + list + '/cards/' + card._id;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const data = { listId: destination, moveReason: 'Ready for review' };
+  expect((await request.put(route(source), { headers, data })).status()).toBe(200);
+  expect((await request.put(route(destination), { headers, data })).status()).toBe(200);
+  const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'moveCard' });
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ oldListId: source, listId: destination, moveReason: data.moveReason });
+  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+    .filter(note => note.activity === rows[0]._id).length;
+  await expect.poll(() => count(user2.id)).toBe(1);
+  expect(count(user.id)).toBe(0);
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: card.title })).toHaveCount(1);
+});

@@ -19,39 +19,47 @@ test('Latin checklist menu distinguishes moving from copying', async ({ boardPag
   await expect(pop.locator('.js-move-checklist')).not.toContainText('Exscribe');
 });
 
-test('checklist menu copies and moves completed items between cards', async ({ boardPage: page, board }) => {
-  const db = require('../helpers/db');
-  const boardId = board.boardId;
-  const source = db.findOne('cards', { boardId, title: 'Alpha Card' });
-  const target = db.findOne('cards', { boardId, title: 'Beta Card' });
-  const checklistId = db.uid('checklist');
-  const itemId = db.uid('item');
-  db.insertOne('checklists', { _id: checklistId, boardId, cardId: source._id, title: 'Transfer steps', sort: 0 });
-  db.insertOne('checklistItems', {
-    _id: itemId, boardId, cardId: source._id, checklistId, title: 'Checked step', sort: 0, isFinished: true,
-  });
-  await page.goto(`/b/${boardId}/${board.slug}/${source._id}`);
-  for (const action of ['copy', 'move']) {
-    const checklist = page.locator(`.js-checklist[data-checklist="${checklistId}"]`);
-    await checklist.locator('.js-open-checklist-details-menu').click();
-    await page.locator(`.js-pop-over .js-${action}-checklist`).click();
-    const form = page.locator('.js-pop-over .js-checklist-target');
-    await form.locator('.js-select-lists').selectOption(target.listId);
-    await form.locator('.js-select-cards').selectOption(target._id);
-    await form.locator('button[type="submit"]').click();
-    if (action === 'copy') {
-      const scope = { boardId, cardId: target._id, title: 'Transfer steps' };
-      await expect.poll(() => db.countDocuments('checklists', scope)).toBe(1);
-      const copy = db.findOne('checklists', scope);
-      expect(copy._id).not.toBe(checklistId);
-      await expect.poll(() => db.findOne('checklistItems', { checklistId: copy._id }))
-        .toMatchObject({ cardId: target._id, title: 'Checked step', isFinished: true });
-      expect(db.findOne('checklists', { _id: checklistId }).cardId).toBe(source._id);
-    } else {
-      await expect.poll(() => db.findOne('checklists', { _id: checklistId }).cardId).toBe(target._id);
-      expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({
-        cardId: target._id, checklistId, isFinished: true,
+for (const crossBoard of [false, true]) {
+  test(`checklist menu copies and moves completed items ${crossBoard ? 'across boards' : 'within a board'}`, async ({ boardPage: page, board, user }) => {
+    const db = require('../helpers/db');
+    const boardId = board.boardId;
+    const source = db.findOne('cards', { boardId, title: 'Alpha Card' });
+    const destination = crossBoard ? db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Beta Card']] }) : board;
+    const target = db.findOne('cards', { boardId: destination.boardId, title: 'Beta Card' });
+    try {
+      const checklistId = db.uid('checklist');
+      const itemId = db.uid('item');
+      db.insertOne('checklists', { _id: checklistId, boardId, cardId: source._id, title: 'Transfer steps', sort: 0 });
+      db.insertOne('checklistItems', {
+        _id: itemId, boardId, cardId: source._id, checklistId, title: 'Checked step', sort: 0, isFinished: true,
       });
+      await page.goto(`/b/${boardId}/${board.slug}/${source._id}`);
+      for (const action of ['copy', 'move']) {
+        const checklist = page.locator(`.js-checklist[data-checklist="${checklistId}"]`);
+        await checklist.locator('.js-open-checklist-details-menu').click();
+        await page.locator(`.js-pop-over .js-${action}-checklist`).click();
+        const form = page.locator('.js-pop-over .js-checklist-target');
+        if (crossBoard) await form.locator('.js-select-boards').selectOption(destination.boardId);
+        await form.locator('.js-select-lists').selectOption(target.listId);
+        await form.locator('.js-select-cards').selectOption(target._id);
+        await form.locator('button[type="submit"]').click();
+        if (action === 'copy') {
+          const scope = { boardId: destination.boardId, cardId: target._id, title: 'Transfer steps' };
+          await expect.poll(() => db.countDocuments('checklists', scope)).toBe(1);
+          const copy = db.findOne('checklists', scope);
+          expect(copy._id).not.toBe(checklistId);
+          await expect.poll(() => db.findOne('checklistItems', { checklistId: copy._id }))
+            .toMatchObject({ boardId: destination.boardId, cardId: target._id, title: 'Checked step', isFinished: true });
+          expect(db.findOne('checklists', { _id: checklistId }).cardId).toBe(source._id);
+        } else {
+          await expect.poll(() => db.findOne('checklists', { _id: checklistId }).cardId).toBe(target._id);
+          expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({
+            boardId: destination.boardId, cardId: target._id, checklistId, isFinished: true,
+          });
+        }
+      }
+    } finally {
+      if (crossBoard) db.cleanup({ boardIds: [destination.boardId] });
     }
-  }
-});
+  });
+}

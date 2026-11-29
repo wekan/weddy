@@ -45,3 +45,13 @@ test('negative: a card without a title is not added', async ({ boardPage: page, 
   expect(res.status()).toBe(400);
   expect(db.countDocuments('cards', { boardId: board.boardId })).toBe(before);
 });
+test('the minicard menu opens the correct card actions', async ({ boardPage: page, board }) => {
+  const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
+  const menu = mini.locator('.js-open-minicard-details-menu');
+  await expect(menu).toBeVisible();
+  const cardPath = await menu.getAttribute('href');
+  await menu.click();
+  const actions = page.locator('.js-pop-over');
+  await expect(actions.locator('.js-copy-card-link')).toHaveAttribute('data-path', cardPath);
+  await expect(actions.locator('.js-move-card')).toBeVisible();
+});

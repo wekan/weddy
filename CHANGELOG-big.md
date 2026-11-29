@@ -19,7 +19,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/999d27734d1fb2323ffadf31f43d46056d99d77b">Open card actions from minicards</a></summary>
 
 The minicard menu button opens the existing card actions for card writers.
-Card Settings controls its visibility.
+Card Settings controls its visibility. Chromium checks that the menu opens actions
+for the selected card in both Weddy and WeLite.
 
 </details>
 

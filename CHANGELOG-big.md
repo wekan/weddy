@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/40398de703c99290f92dc70a680b5cc03ba5d7fc">Share board import activity coverage</a></summary>
+
+The shared Chromium test verifies that REST board imports record one activity
+attributed to the importer in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/a1ccf8a4321a69aa28245b9ba8f6fa64f00e02b1">Verify HTML5 custom field creation notifications</a></summary>
 
 Shared Chromium coverage verifies that HTML5 and REST field creation both

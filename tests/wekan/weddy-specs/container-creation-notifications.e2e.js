@@ -798,3 +798,23 @@ for (const mode of ['HTML5', 'REST']) {
     await expect(cleared.getByRole('link')).toContainText(card.title);
   });
 }
+
+test('REST board import records one import activity for the importer', async ({ user, request }) => {
+  const headers = { Authorization: `Bearer ${user.token}` };
+  let boardId;
+  try {
+    const response = await request.post('/api/boards/import', {
+      headers, data: { board: { _format: 'wekan-board-1.0.0', title: 'Activity import', swimlanes: [], lists: [], cards: [] } },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    boardId = (await response.json())._id;
+    expect(boardId).toBeTruthy();
+    const rows = db.find('activities', { boardId, activityType: 'importBoard' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ userId: user.id, activityTypeId: boardId, type: 'board' });
+    const notifications = db.findOne('users', { _id: user.id }).profile.notifications || [];
+    expect(notifications.some(note => note.activity === rows[0]._id)).toBe(false);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+  }
+});

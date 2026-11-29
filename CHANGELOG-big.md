@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0379efcbf8385dcab2b4261afb55435e1db8d512">Respect the legacy minicard member setting</a></summary>
+
+Use the board's member visibility setting when it has no separate minicard
+choice. An explicit minicard choice takes precedence.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/29c617324c451625b9e746a5570cc2efead365a6">Honor site visibility for minicard controls</a></summary>
 
 Site settings can hide minicard collapse and card actions across boards

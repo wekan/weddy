@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1951ec9ff81d747940f33eaca9490a46dc24423c">Show spent time on minicards</a></summary>
+
+Show the tracked duration and overtime color in the configured Minicard
+order. Linked minicards show spent time from the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a90a2b242dd149ebc65233dd43317579969fa748">Show attachment names on minicards</a></summary>
 
 When enabled in Card Settings, show up to five attachment names in the

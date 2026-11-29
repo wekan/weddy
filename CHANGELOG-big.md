@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/4ab585299f578b66173e70bae762217dbc8c4101">Verify undo and redo of list archive restoration</a></summary>
+
+Shared Chromium coverage verifies that undo archives the list again and redo
+returns it to the board in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6447b8664430976d16d8ba06e76467ab2a00d783">Record history when restoring an archived list</a></summary>
 
 The shared Chromium test verifies the lifecycle History entry and the

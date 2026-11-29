@@ -96,6 +96,17 @@ test('list archiving and archive restores notify board watchers', async ({ board
     newContent: { field: 'archived', value: false },
   });
 
+  const replay = name => page.evaluate(async ({ boardId, name }) => {
+    const response = await fetch('/_methods/changeHistory.' + name, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([boardId]),
+    });
+    return response.json();
+  }, { boardId: board.boardId, name });
+  expect(await replay('undoLast')).toMatchObject({ result: { undone: true } });
+  expect(db.findOne('lists', { _id: listId }).archived).toBe(true);
+  expect(await replay('redoLast')).toMatchObject({ result: { redone: true } });
+  expect(db.findOne('lists', { _id: listId }).archived).toBe(false);
+
   const laneId = db.uid('archivedLane');
   db.insertOne('swimlanes', { _id: laneId, title: 'Archived lane', boardId: board.boardId, type: 'swimlane', archived: true, sort: 2 });
   expect(await restore('swimlanes', laneId)).toBe(200);

@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/79b12808538178f2c6cef389cc86b27e155d6564">Export tracked time and estimates in GitLab issues</a></summary>
+
+GitLab export writes selected spent time and the readable Time estimate
+(hours) custom field as seconds in the issue's time statistics.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6de3f7f78074ea2e40737dff7a6b67903bfbe81b">Map the configured Scrum estimate to Taiga story points</a></summary>
 
 With Scrum and custom fields selected, Taiga export uses the readable

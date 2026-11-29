@@ -16,7 +16,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. Remaining shared coverage includes Scrum and
-  additional History row types. The inactivity archive setting is now covered
+  additional History row types. Undo of a Scrum transfer leaves imported
+  daily observations behind in Weddy; see the WeLite-only browser case in
+  `tests/wekan/weddy-specs/scrum-daily-replay.e2e.js`. The inactivity archive setting is now covered
   by the same 31 browser cases in both projects. Both also cover Kanboard task
   links and their import loss report, CSV and TSV column mapping, and Excel workbook round trips.
   Work still includes TrayBleed's refusal. Then add each new feature to both.

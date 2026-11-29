@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/1e99447221b933cfb2242aceb6a4eb779ecf5684">Share attachment deletion notification coverage</a></summary>
+
+The shared Chromium test verifies that a REST deletion keeps the filename
+in the board watcher's tray in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/0989202fe0a6ebb4bc8f38fdf54471c01c02dd54">Share attachment upload notification coverage</a></summary>
 
 The shared Chromium test verifies that a card attachment upload notifies

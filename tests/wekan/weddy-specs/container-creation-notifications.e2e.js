@@ -462,7 +462,7 @@ test('REST comment edits and deletion notify watchers with the saved text', asyn
   await expect(notices.filter({ hasText: 'Final revision' })).toHaveCount(2);
 });
 
-test('uploading a card attachment notifies watchers with its filename', async ({ boardPage: page, board, user, user2 }) => {
+test('uploading and deleting a card attachment notify watchers with its filename', async ({ boardPage: page, board, user, user2, request }) => {
   const { loginWithToken } = require('../tests/playwright/helpers/auth');
   const card = db.findOne('cards', { boardId: board.boardId });
   db.updateOne('boards', { _id: board.boardId }, {
@@ -477,13 +477,20 @@ test('uploading a card attachment notifies watchers with its filename', async ({
     return (await fetch(route, { method: 'POST', body })).status;
   }, { route, filename });
   expect(status).toBe(200);
-  const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'addAttachment', attachmentName: filename });
-  expect(rows).toHaveLength(1);
-  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-    .filter(note => note.activity === rows[0]._id).length;
-  await expect.poll(() => count(user2.id)).toBe(1);
-  expect(count(user.id)).toBe(0);
+  const activities = kind => db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: kind, attachmentName: filename });
+  const added = activities('addAttachment');
+  expect(added).toHaveLength(1);
+  const headers = { Authorization: `Bearer ${user.token}` };
+  expect((await request.delete('/api/attachment/delete/' + added[0].attachmentId, { headers })).status()).toBe(200);
+  const removed = activities('deleteAttachment');
+  expect(removed).toHaveLength(1);
+  for (const row of [added[0], removed[0]]) {
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === row._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  }
   await loginWithToken(page, user2.id, user2.token);
   await page.locator('.notifications-drawer-toggle').first().click();
-  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: filename })).toHaveCount(1);
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: filename })).toHaveCount(2);
 });

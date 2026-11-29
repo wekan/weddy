@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6350697c221af85b6bb9de4570921338cd93b7c9">Notify watchers when selected cards move within a board</a></summary>
+
+Shared Chromium coverage verifies one notice per moved card for each
+destination list watcher, including repeated submissions.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/a2edc2e8e2c9d7b92d72b11429de4faceafdf52a">Share REST card move notification coverage</a></summary>
 
 Chromium checks the destination list watcher, recorded move reason, and

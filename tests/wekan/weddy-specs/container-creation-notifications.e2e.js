@@ -601,3 +601,35 @@ test('REST card moves notify the destination list watcher once', async ({ boardP
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: card.title })).toHaveCount(1);
 });
+
+test('moving selected cards notifies destination list watchers only once per card', async ({ boardPage: page, board, user, user2 }) => {
+  const [source, listId] = board.listIds;
+  const first = db.findOne('cards', { boardId: board.boardId, listId: source });
+  const second = db.uid('secondCard');
+  db.insertOne('cards', { _id: second, boardId: board.boardId, listId: source, swimlaneId: board.swimlaneId,
+    title: 'Second selected card', sort: 9, archived: false });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  db.updateOne('lists', { _id: listId }, { $set: { watchers: [user2.id, user.id] } });
+  const ids = [first._id, second];
+  const args = [board.boardId, ids.map(id => ({ id, kind: 'card' })),
+    { boardId: board.boardId, listId, swimlaneId: board.swimlaneId }];
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const reply = await page.evaluate(async args => {
+      const response = await fetch('/_methods/moveBoardObjects', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+      });
+      return { status: response.status, body: await response.json() };
+    }, args);
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+  }
+  for (const cardId of ids) {
+    expect(db.findOne('cards', { _id: cardId }).listId).toBe(listId);
+    const rows = db.find('activities', { boardId: board.boardId, cardId, activityType: 'moveCard' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ oldListId: source, listId });
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  }
+});

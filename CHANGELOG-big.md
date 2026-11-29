@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/35ef524eb374f00c93c1b8b9f95180088b2a8bff">Show subtask progress on minicards</a></summary>
+
+The badge counts readable subtasks and marks completed and archived subtasks
+as done. Linked minicards use the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/69077ab04b28300cd28ee4003c019295f34ae12a">Count text notes on minicards</a></summary>
 
 The optional minicard badge shows the number of live text notes on the card.

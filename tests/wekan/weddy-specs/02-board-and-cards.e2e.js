@@ -123,3 +123,22 @@ test('minicard text notes count only the card’s live notes', async ({ boardPag
   await expect(mini.locator('.minicard-text-notes')).toHaveText('2');
   await expect(mini).not.toContainText('Private note body');
 });
+
+test('minicard subtask progress includes completed and archived subtasks', async ({ boardPage: page, board }) => {
+  const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
+  const child = (title, fields) => db.insertOne('cards', {
+    _id: db.uid('card'), boardId: board.boardId, listId: beta.listId, swimlaneId: beta.swimlaneId,
+    title, archived: false, sort: 100, ...fields,
+  });
+  db.updateOne('cards', { _id: beta._id }, { $set: { parentId: alpha._id } });
+  child('Done child', { parentIds: [alpha._id], dueComplete: true });
+  child('Archived child', { parentId: alpha._id, parentIds: [alpha._id], archived: true });
+  child('Deleted child', { parentId: alpha._id, deletedAt: new Date() });
+  await page.reload();
+  const badge = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card').locator('.minicard-subtask-progress');
+  await expect(badge).toHaveText('2/3');
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsSubtasksOnMinicard: false } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+});

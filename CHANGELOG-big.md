@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4a28ebbebcb97c4de4d6ddd5495d018a96c2ce95">Reconstruct closed Jira sprint snapshots on import</a></summary>
+
+Closed Jira sprints with usable dates keep their card history. Start and
+close snapshots use the exported Sprint and status changes and are marked
+partial. The import reports sprints without usable dates.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8a8c84e53c05d8f13e142bc12fed34edda167350">Link Jira subtasks listed only by their parent</a></summary>
 
 Jira import can link a subtask card from its parent's subtask list by

@@ -235,3 +235,27 @@ test('creating a board records one activity for its creator', async ({ boardPage
     db.cleanup({ boardIds });
   }
 });
+
+test('card label changes notify watchers and name the label', async ({ boardPage: page, board, user, user2 }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const card = db.findOne('cards', { boardId: board.boardId });
+  const label = { _id: db.uid('label'), name: 'Watcher label', color: 'green' };
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true }, labels: label },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const route = '/b/' + board.boardId + '/cards/' + card._id + '/labels/' + label._id;
+  for (const activityType of ['addedLabel', 'removedLabel']) {
+    const status = await page.evaluate(async url => (await fetch(url, { method: 'POST' })).status, route);
+    expect(status).toBe(200);
+    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType, labelId: label._id });
+    expect(rows).toHaveLength(1);
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  }
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: label.name })).toHaveCount(2);
+});

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/19d7df4d527eb4d1ec107c17f8e9498168a21515">Share card label notification coverage</a></summary>
+
+The shared Chromium test checks that adding or removing a card label in HTML5
+notifies the board watcher once and names the label in the notification tray.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/fda17f94c237070ed4e622cda62c713d04ebeaf5">Share board creation activity coverage</a></summary>
 
 The shared Chromium test checks that HTML5 and REST board creation each

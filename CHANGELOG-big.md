@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bfcc48369582d29244ac8536b2ace0847c0b8fd9">Show vote results on minicards</a></summary>
+
+Signed-in viewers can see positive and negative vote counts, with their
+own choice highlighted. Linked minicards use the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/404f628c83c62f2e3a8ecfe261d285829f991acb">Show filled custom fields on minicards</a></summary>
 
 When enabled, minicards show filled custom fields the viewer may read,

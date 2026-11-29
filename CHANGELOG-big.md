@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e71428649b1807deb7570aeccde4bfee1582c572">Honor minicard collapse visibility</a></summary>
+
+Disabling minicard collapse hides its control and keeps cards expanded.
+Re-enabling it restores each user's saved folds.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/72659dd8bef10eb851a2c52f018d0dd5dd8da4ac">Honor minicard cover visibility</a></summary>
 
 Card Settings can hide minicard covers. When enabled, the cover appears

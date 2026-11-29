@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c011c3db694da36e55682b015376ac4c215469ac">Export Scrum cycles and milestones to Linear CSV</a></summary>
+
+With Scrum selected, Linear CSV includes the card's cycle number, cycle
+name and planned dates, plus its first release as a project milestone.
+Cancelled sprints and releases are skipped.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cbafaf664b0f220684769dcd785aa7d01c4ab847">Import Linear cycles and project milestones into Scrum</a></summary>
 
 Linear CSV imports keep cycles separated by team, carry planned dates, and

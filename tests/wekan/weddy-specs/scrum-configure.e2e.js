@@ -1264,10 +1264,11 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
   const startedAt = '2026-11-10T08:00:00.000Z';
   const completedAt = '2026-11-14T16:00:00.000Z';
   const snapshot = { unit: 'points', estimateSource: 'customField', estimateCustomFieldId: 'source-estimate', completionPolicy: 'dueComplete',
-    totalEstimate: 12, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
+    totalEstimate: 14, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5],
     cards: [
       { cardId: 'source-card', listId: 'source-list', estimate: 5, done: false, archived: false },
       { cardId: otherCard._id, listId: 'unmatched-list', estimate: 7, done: false, archived: false },
+      { cardId: 'unmatched-snapshot-card', listId: 'source-list', estimate: 2, done: false, archived: false },
     ] };
   const capturedAt = '2026-11-11T12:00:00.000Z';
   const transfer = { _id: 'source-board',
@@ -1320,6 +1321,9 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
     expect(result.importLosses).toEqual(expect.arrayContaining([expect.objectContaining({
       path: 'sprints.source-sprint.startSnapshot', sourceId: otherCard._id, reason: 'card-not-matched',
     })]));
+    expect(result.importLosses).toContainEqual(expect.objectContaining({
+      path: 'sprints.source-sprint.startSnapshot.cards', sourceId: 'unmatched-snapshot-card', reason: 'not-transferred',
+    }));
     const exported = await page.request.get('/api/boards/' + boardId + '/export', {
       headers: { Authorization: 'Bearer ' + user.token },
     });

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/077002035034322974e79a4cca545fc93dc592c6">Preserve Notion CSV custom field values</a></summary>
+
+Shared Chromium coverage verifies multi-select dropdown labels, checkbox
+captions, integer values, and exclusion of unselected custom fields.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/2b5f32688a8b862338b994be8795db0d1e947fd0">Verify Pivotal Tracker CSV priority and estimates</a></summary>
 
 The shared suite covers dropdown labels, nonnegative estimates and field

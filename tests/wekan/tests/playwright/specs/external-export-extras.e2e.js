@@ -271,3 +271,37 @@ test('Pivotal Tracker CSV exports dropdown priority and nonnegative estimates', 
   setEstimate(-1);
   expect(await exportTask('custom-fields')).toEqual(['', 'P1 - High']);
 });
+
+test('Notion CSV preserves dropdown labels and checkbox captions', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const areas = db.uid('areas');
+  const reviewed = db.uid('reviewed');
+  const count = db.uid('count');
+  db.insertOne('customFields', {
+    _id: areas, name: 'Areas', type: 'dropdownMultiSelect', boardIds: [boardId],
+    settings: { dropdownItems: [{ _id: 'a1', name: 'Office' }, { _id: 'a2', name: 'Factory' }] },
+  });
+  db.insertOne('customFields', { _id: reviewed, name: 'Reviewed', type: 'checkbox', boardIds: [boardId] });
+  db.insertOne('customFields', { _id: count, name: 'Units', type: 'number', boardIds: [boardId] });
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+    { _id: areas, value: ['a1', 'a2'] }, { _id: reviewed, value: true }, { _id: count, value: 42 },
+  ] } });
+  async function exportTask(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/notion`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    const [header, ...rows] = (await response.text()).split(/\r?\n/);
+    return { header: header.split(','), row: rows.find(line => line.startsWith('Alpha Card,')) };
+  }
+  const selected = await exportTask('custom-fields');
+  expect(selected.header).toEqual(expect.arrayContaining(['Areas', 'Reviewed', 'Units']));
+  expect(selected.row).toContain('"Office, Factory"');
+  expect(selected.row).toMatch(/,Yes(?:,|$)/);
+  expect(selected.row).toMatch(/,42(?:,|$)/);
+  const bare = await exportTask('description');
+  expect(bare.header).not.toContain('Areas');
+  expect(bare.header).not.toContain('Reviewed');
+  expect(bare.header).not.toContain('Units');
+});

@@ -27,6 +27,28 @@ test('move dialog records reason and one reversible position', async ({ boardPag
   await expect.poll(() => db.getCard(source._id).lastMoveReason).toBe('Ready for review');
 });
 
+test('History replays fractional spent time and zero without rounding', async ({ boardPage: page, board, user }) => {
+  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const endpoint = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const hours = 1.2345678901234567;
+  for (const spentTime of [hours, 0]) {
+    const response = await page.request.put(endpoint, { headers, data: { spentTime } });
+    expect(response.status()).toBe(200);
+    await expect.poll(() => db.getCard(cardId).spentTime).toBe(spentTime);
+  }
+  const correction = db.findOne('changeHistory', { entityId: cardId, 'newContent.field': 'spentTime', 'newContent.value': 0 });
+  expect(correction?.previousContent.value).toBe(hours);
+  for (const [method, key, spentTime] of [
+    ['undoLast', 'undone', hours], ['redoLast', 'redone', 0],
+  ]) {
+    const result = await page.evaluate(({ boardId, method }) => Meteor.callAsync('changeHistory.' + method, boardId),
+      { boardId: board.boardId, method });
+    expect(result[key]).toBe(true);
+    await expect.poll(() => db.getCard(cardId).spentTime).toBe(spentTime);
+  }
+});
+
 for (const language of ['en', ...require('../../timeHistoryTranslationMeanings.json').flatMap(row => row.locales)]) {
 test(`REST time corrections, move reasons, retained activity and report authors in ${language}`, async ({ boardPage: page, board, user }) => {
   const strings = require(`../../../imports/i18n/data/${language}.i18n.json`);

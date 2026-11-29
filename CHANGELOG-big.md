@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9d6c402017ea4116f094ef8d946b58dc77aad753">Show card numbers in minicard titles</a></summary>
+
+The Minicard setting controls the number in the title. It uses the board key
+when valid and the source board and number for linked cards the viewer can read.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/56503c99dc5508124ce9b19b016bc5e322de6f9d">Show visible dependencies on minicards</a></summary>
 
 The badge follows the Minicard pane's visibility and order, uses a readable

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9cda250ed91157cb5be50f889e5cb7aeb8a3d3e8">Show assigned by on minicards</a></summary>
+
+Show the Assigned By text and selected active board members in the configured
+Minicard order. Linked minicards use the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1951ec9ff81d747940f33eaca9490a46dc24423c">Show spent time on minicards</a></summary>
 
 Show the tracked duration and overtime color in the configured Minicard

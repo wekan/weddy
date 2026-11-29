@@ -681,3 +681,4 @@ import-export-format-audit.e2e.js: Leo export preserves the outline, marks and l
 
 weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions
 weddy-specs/02-board-and-cards.e2e.js: site settings hide the minicard controls independently of board settings
+weddy-specs/02-board-and-cards.e2e.js: #6811: the minicard draws filled custom fields and hides the empty ones

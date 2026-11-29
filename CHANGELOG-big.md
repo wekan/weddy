@@ -20,7 +20,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 When enabled, minicards show filled custom fields the viewer may read,
 including field names where requested. Linked minicards use the readable
-source card.
+source card. The shared #6811 browser case covers
+[whitespace-only values](https://github.com/wekan/caddy-wekan-plugin/commit/8698fdd49db8fdebc2d66e7580d81dbd13002a1f),
+zero and unticked checkboxes.
 
 </details>
 

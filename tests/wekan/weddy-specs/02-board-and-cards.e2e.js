@@ -77,3 +77,30 @@ test('site settings hide the minicard controls independently of board settings',
   await expect(menu).toBeVisible();
   await expect(collapse).toBeVisible();
 });
+
+test('#6811: the minicard draws filled custom fields and hides the empty ones', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const ids = { filled: db.uid('cf'), empty: db.uid('cf'), blank: db.uid('cf'), zero: db.uid('cf'), unticked: db.uid('cf') };
+  const def = (id, name, type) => db.insertOne('customFields', {
+    _id: id, boardIds: [board.boardId], name, type, settings: {}, showOnCard: true, showLabelOnMiniCard: true, automaticallyOnCard: true,
+  });
+  def(ids.filled, 'Filled field', 'text');
+  def(ids.empty, 'Empty field', 'text');
+  def(ids.blank, 'Blank field', 'text');
+  def(ids.zero, 'Zero field', 'number');
+  def(ids.unticked, 'Unticked field', 'checkbox');
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [
+    { _id: ids.filled, value: 'BVH 123' }, { _id: ids.empty, value: null }, { _id: ids.blank, value: '   ' },
+    { _id: ids.zero, value: 0 }, { _id: ids.unticked, value: false },
+  ] } });
+  await page.reload();
+  const minicard = page.locator('.minicard', { hasText: 'Alpha Card' }).first();
+  await expect(minicard.locator('.minicard-custom-field', { hasText: 'Filled field' })).toHaveCount(1);
+  await expect(minicard.locator('.minicard-custom-field', { hasText: 'Zero field' })).toHaveCount(1);
+  await expect(minicard.locator('.minicard-custom-field', { hasText: 'Unticked field' })).toHaveCount(1);
+  // Negative: the empty and the blank one are not drawn.
+  await expect(minicard.locator('.minicard-custom-field', { hasText: 'Empty field' })).toHaveCount(0);
+  await expect(minicard.locator('.minicard-custom-field', { hasText: 'Blank field' })).toHaveCount(0);
+  await expect(minicard.locator('.minicard-custom-field')).toHaveCount(3);
+});

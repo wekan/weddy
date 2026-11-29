@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/87f7dd21d47a47221a37a7e19a80753d7f95815f">Record REST custom field value changes</a></summary>
+
+The shared Chromium test verifies that a card watcher receives one notice
+with the new value and that an identical retry adds no notice.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/301581e6881639c7ec19bf9c25f867786e1a5348">Notify watchers of custom field deletion</a></summary>
 
 The shared Chromium test verifies that a board watcher receives one deletion

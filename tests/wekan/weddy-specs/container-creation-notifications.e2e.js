@@ -745,3 +745,29 @@ test('REST custom field deletion retains the name in the watcher notification', 
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name })).toHaveCount(1);
 });
+
+test('REST custom field value changes notify a card watcher once', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const card = db.findOne('cards', { boardId: board.boardId });
+  const fieldId = db.uid('customField');
+  const name = 'Watcher field value';
+  db.insertOne('customFields', { _id: fieldId, boardIds: [board.boardId], name, type: 'text' });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: null }], watchers: [user2.id, user.id] } });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id + '/customFields/' + fieldId;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const value = 'Reviewed by the team';
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    expect((await request.post(route, { headers, data: { value } })).status()).toBe(200);
+  }
+  const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, customFieldId: fieldId, activityType: 'setCustomField' });
+  expect(rows).toHaveLength(1);
+  expect(rows[0].value).toBe(value);
+  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+    .filter(note => note.activity === rows[0]._id).length;
+  await expect.poll(() => count(user2.id)).toBe(1);
+  expect(count(user.id)).toBe(0);
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name })).toContainText(value);
+});

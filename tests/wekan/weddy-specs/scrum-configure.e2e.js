@@ -1512,15 +1512,16 @@ test('Scrum transfer History replays a standalone closed sprint and its snapshot
   }
 });
 
-test('Scrum transfer History replays planned records and events together', async ({ boardPage: page, board }) => {
+test('Scrum transfer History replays planning, events and card assignments together', async ({ boardPage: page, board }) => {
   const { boardId } = board;
+  const card = db.findOne('cards', { boardId });
   try {
     const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
       data: [boardId, { format: 'wekan-scrum-2', settings: {},
         sprints: [{ _id: 'batch-sprint', name: 'Batch sprint', state: 'planned' }],
         releases: [{ _id: 'batch-release', name: 'Batch release', state: 'planned' }],
         events: [{ _id: 'batch-event', sprintId: 'batch-sprint', kind: 'review', startsAt: '2026-11-20T12:00:00.000Z' }],
-        cards: [], lists: [], swimlanes: [], dailyObservations: [],
+        cards: [{ _id: card._id, scrum: { sprintId: 'batch-sprint', releaseId: 'batch-release' } }], lists: [], swimlanes: [], dailyObservations: [],
       }, { dryRun: false }],
     });
     expect(applied.status(), await applied.text()).toBe(200);
@@ -1538,6 +1539,10 @@ test('Scrum transfer History replays planned records and events together', async
       expect(response.status(), JSON.stringify(body)).toBe(200);
       expect(body.result).toMatchObject({ [key]: true });
       for (const [collection, _id] of ids) expect(db.find(collection, { boardId, _id })).toHaveLength(count);
+      const restoredCard = db.findOne('cards', { _id: card._id, boardId });
+      expect(restoredCard.scrumRevision).toBe(count === 0 ? 2 : 3);
+      if (count === 0) expect(restoredCard.scrum).toEqual({});
+      else expect(restoredCard.scrum).toMatchObject({ sprintId: ids[0][1], releaseId: ids[1][1] });
     }
   } finally {
     db.deleteMany('scrumSprints', { boardId });

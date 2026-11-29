@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8343d97e066f67b7ff8de7d51db79fa461a4acd0">Export Jira vote counts and affected versions</a></summary>
+
+Jira export maps selected positive integral vote counts and affected-version
+labels back to their native issue fields.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f84961262f25ba2cb0f0ca432e6a66feaabf9ec5">Preserve watchers in Jira exports with people selected</a></summary>
 
 Jira exports include resolved card watchers when People is selected.

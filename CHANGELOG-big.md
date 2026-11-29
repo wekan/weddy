@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d87081c69a754a9cdd2bca33363065a95641c148">Show card stickers on minicards</a></summary>
+
+Render sticker icons, names and highlights according to Card Settings.
+Linked minicards show stickers from the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b1f782c8208e60fdcf30c43fa1818785b3159e09">Show Planning Poker on minicards</a></summary>
 
 The badge highlights whether the viewer has voted and shows the estimate

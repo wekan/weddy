@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6cbc98b4a42e09d65110c7f50cb07acfbe5e5eae">Report missing Jira attachment URLs and deduplicate subtasks</a></summary>
+
+Jira imports report attachments without web download addresses. Subtasks
+already imported as cards are omitted from the parent issue's checklist.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/428ae19092ca9bc3d4f9e02c58889610bf61e012">Copy Jira issue web links into imported descriptions</a></summary>
 
 Jira issue exports that include remote links preserve HTTP and HTTPS

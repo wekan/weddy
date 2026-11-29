@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f84961262f25ba2cb0f0ca432e6a66feaabf9ec5">Preserve watchers in Jira exports with people selected</a></summary>
+
+Jira exports include resolved card watchers when People is selected.
+The exported watcher list uses the board's existing export anonymization.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0a2efc4681ca536312015b867e0a4c286ba8ac1c">Include Jira worklog authors in import member mapping</a></summary>
 
 Jira worklog authors participate in member mapping even when they appear

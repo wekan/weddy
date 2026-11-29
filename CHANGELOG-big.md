@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a58891a81a1fd666a437325d2e9f64dd626fb675">Preserve selected custom fields in Focalboard exports</a>. Thanks to xet7.</summary>
+
+Selected custom field values export as Focalboard text properties and
+can be imported back, including zero and false. Omitting Custom Fields
+removes the corresponding property definitions and card values.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/2c5ae91acef556f1d3220d4d71063807df0c2add">Verify ambiguous source lists in Scrum snapshot imports</a></summary>
 
 Shared Chromium coverage checks that duplicate source list titles prevent

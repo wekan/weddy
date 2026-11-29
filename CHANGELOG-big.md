@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/650a92f8e9f62196d8e17e52d8ac05f109fc7459">Verify card restoration to a different swimlane</a></summary>
+
+The shared Chromium test verifies placement and the destination list watcher
+notification when a card is restored to a swimlane-specific list.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/5877068a410ed8894a7df736573f35e0d7230f88">Verify the full shared notification suite</a></summary>
 
 All 37 shared Chromium cases passed in Weddy and WeLite against FerretDB.

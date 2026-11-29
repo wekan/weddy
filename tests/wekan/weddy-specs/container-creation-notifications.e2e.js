@@ -909,3 +909,24 @@ for (const [mode, field] of [['HTML5', 'title'], ['REST', 'title'], ['HTML5', 'd
     await expect(notice.getByRole('link')).toContainText(card.title);
   });
 }
+
+test('restoring a card into a swimlane-specific list uses the destination swimlane', async ({ boardPage: page, board, user, user2 }) => {
+  const [source, listId] = board.listIds;
+  const card = db.findOne('cards', { boardId: board.boardId, listId: source });
+  const swimlaneId = db.uid('restoreLane');
+  db.insertOne('swimlanes', { _id: swimlaneId, title: 'Restore destination', boardId: board.boardId, type: 'swimlane', archived: false });
+  db.updateOne('lists', { _id: listId }, { $set: { swimlaneId, watchers: [user2.id] } });
+  db.updateOne('cards', { _id: card._id }, { $set: { archived: true } });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  const status = await page.evaluate(async ({ boardId, id, toList }) =>
+    (await fetch('/b/' + boardId + '/archive/restore', {
+      method: 'POST', body: new URLSearchParams({ kind: 'cards', id, toList }),
+    })).status, { boardId: board.boardId, id: card._id, toList: listId });
+  expect(status).toBe(200);
+  expect(db.findOne('cards', { _id: card._id })).toMatchObject({ archived: false, listId, swimlaneId });
+  const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'restoredCard' });
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ listId, swimlaneId, userId: user.id });
+  await expect.poll(() => (db.findOne('users', { _id: user2.id }).profile.notifications || [])
+    .filter(note => note.activity === rows[0]._id).length).toBe(1);
+});

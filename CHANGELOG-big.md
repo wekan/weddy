@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/24443b736f7f8ee0d7c4fea8fa97f65fc9f25ddb">Honor minicard date visibility overrides</a></summary>
+
+Received, Start, Due and End use the minicard's own visibility choice.
+Boards without that choice use the corresponding card setting.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0379efcbf8385dcab2b4261afb55435e1db8d512">Respect the legacy minicard member setting</a></summary>
 
 Use the board's member visibility setting when it has no separate minicard

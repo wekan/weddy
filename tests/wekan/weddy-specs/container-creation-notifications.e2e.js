@@ -63,3 +63,36 @@ test('renaming a board, list or swimlane notifies its board watcher once', async
   expect(status).toBe(200);
   expect(db.find('activities', { boardId: board.boardId, activityType: 'changedSwimlaneTitle', swimlaneId: board.swimlaneId })).toHaveLength(2);
 });
+
+test('list archiving and archive restores notify board watchers', async ({ boardPage: page, board, user, user2, request }) => {
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
+    watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],
+  } });
+  const listId = board.listIds[0];
+  const path = '/api/boards/' + board.boardId + '/lists/' + listId;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const check = async (activityType, ref) => {
+    const rows = db.find('activities', { boardId: board.boardId, activityType, ...ref });
+    expect(rows).toHaveLength(1);
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  };
+  const restore = (kind, id) => page.evaluate(async ({ boardId, kind, id }) => {
+    const response = await fetch('/b/' + encodeURIComponent(boardId) + '/archive/restore', {
+      method: 'POST', body: new URLSearchParams({ kind, id }),
+    });
+    return response.status;
+  }, { boardId: board.boardId, kind, id });
+
+  expect((await request.post(path + '/archive', { headers })).status()).toBe(200);
+  await check('archivedList', { listId });
+  expect(await restore('lists', listId)).toBe(200);
+  await check('restoredList', { listId });
+
+  const laneId = db.uid('archivedLane');
+  db.insertOne('swimlanes', { _id: laneId, title: 'Archived lane', boardId: board.boardId, type: 'swimlane', archived: true, sort: 2 });
+  expect(await restore('swimlanes', laneId)).toBe(200);
+  await check('restoredSwimlane', { swimlaneId: laneId });
+});

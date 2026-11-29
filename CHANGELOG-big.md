@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0f24220e159783e43fc2f33de71c57ddb7f4f158">Notify watchers when a list or swimlane is restored</a></summary>
+
+Restoring a list or swimlane from the Archive records an activity and
+notifies watchers. The shared Chromium test also covers archiving a list
+through REST.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/790f9060d5fb1416f8d2059834e7e45a49f16168">Notify watchers when board and container titles change</a></summary>
 
 Changing a board, list or swimlane title records an activity and notifies

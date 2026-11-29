@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/088d9d4be74d3181966247a3d07a22b4ad3c9d26">Verify whole-column card visibility updates</a></summary>
+
+Shared Chromium coverage verifies both visibility sides, their Scrum flags,
+and preservation of personal label preferences in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/6d4ab817bb88526105bc2e9315f2fa4a3296f4d3">Verify swimlane height and resize locking</a></summary>
 
 The shared Chromium suite verifies that dragging saves a viewer's swimlane

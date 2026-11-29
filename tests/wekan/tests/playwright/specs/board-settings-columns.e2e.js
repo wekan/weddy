@@ -138,3 +138,25 @@ test('Card settings have no select-all for Show on Minicard or Show on Card (neg
   await expect(page.locator('.board-settings-column-actions[data-section="card"][data-column="draggable"]')).toBeVisible();
   await expect(page.locator('.board-settings-column-actions[data-section="card"][data-column="minicard"], .board-settings-column-actions[data-section="card"][data-column="card"]')).toHaveCount(0);
 });
+
+test('the visibility column method updates board and Scrum flags for the requested side', async ({ boardPage: page, board, user }) => {
+  const read = () => db.findOne('boards', { _id: board.boardId });
+  const profile = db.findOne('users', { _id: user.id }).profile;
+  for (const side of ['card', 'minicard']) {
+    const fields = columnFields('card', side);
+    const otherFields = columnFields('card', side === 'card' ? 'minicard' : 'card')
+      .filter(field => !fields.includes(field));
+    const before = read();
+    for (const enabled of [true, false]) {
+      await page.evaluate(args => Meteor.callAsync('setBoardSettingsColumn', ...args),
+        [board.boardId, 'card', side, enabled]);
+      const saved = read();
+      for (const field of fields) expect(valueOf(saved, field), field).toBe(enabled);
+      for (const field of otherFields) expect(valueOf(saved, field), field).toEqual(valueOf(before, field));
+      expect(saved.scrumRevision).toBeGreaterThan(before.scrumRevision ?? 0);
+    }
+  }
+  const after = db.findOne('users', { _id: user.id }).profile;
+  expect(after.showLabelTextOverride).toEqual(profile.showLabelTextOverride);
+  expect(after.cardLabelTextOverride).toEqual(profile.cardLabelTextOverride);
+});

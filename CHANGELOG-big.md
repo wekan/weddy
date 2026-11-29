@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/759c77db17ae1e48e63ff29ffe14f89b31fe91a5">Honor board visibility for opened card sections</a></summary>
+
+Checklists, subtasks and comments each follow their own board setting
+on opened cards.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5542c6a78e732cf13c2af74090be5e0f6495c352">Show the cover image on opened cards</a></summary>
 
 The opened card shows its cover when the board enables it. Minicards

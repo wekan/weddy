@@ -520,3 +520,36 @@ test('uploading and deleting a card attachment notify watchers with its filename
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: filename })).toHaveCount(2);
 });
+
+test('card archiving and restoration notify the destination list watcher', async ({ boardPage: page, board, user, user2, request }) => {
+  const card = db.findOne('cards', { boardId: board.boardId });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  db.updateOne('lists', { _id: card.listId }, { $set: { watchers: [user2.id, user.id] } });
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const path = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
+  const check = async (activityType, total) => {
+    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType });
+    expect(rows).toHaveLength(total);
+    for (const row of rows) {
+      expect(row.listId).toBe(card.listId);
+      expect(row.swimlaneId).toBe(card.swimlaneId);
+      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+        .filter(note => note.activity === row._id).length;
+      await expect.poll(() => count(user2.id)).toBe(1);
+      expect(count(user.id)).toBe(0);
+    }
+  };
+  expect((await request.post(path + '/archive', { headers })).status()).toBe(200);
+  expect((await request.post(path + '/archive', { headers })).status()).toBe(404);
+  await check('archivedCard', 1);
+  expect((await request.post(path + '/unarchive', { headers })).status()).toBe(200);
+  await check('restoredCard', 1);
+  expect((await request.post(path + '/archive', { headers })).status()).toBe(200);
+  const restored = await page.evaluate(async ({ boardId, id }) =>
+    (await fetch('/b/' + boardId + '/archive/restore', {
+      method: 'POST', body: new URLSearchParams({ kind: 'cards', id }),
+    })).status, { boardId: board.boardId, id: card._id });
+  expect(restored).toBe(200);
+  await check('archivedCard', 2);
+  await check('restoredCard', 2);
+});

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7e5b605110e16af2a081c5e06b7c6ba71f48e066">Include destination placement in card restore notifications</a></summary>
+
+Shared Chromium coverage verifies that REST archiving and restoration and
+HTML5 restoration notify list watchers in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/17cb004fdadd3ff161b46d77c94d04b4db57e2ef">Allow authors to delete comments on HTML5 cards</a></summary>
 
 Card editors can delete their own comments. Shared Chromium coverage clicks

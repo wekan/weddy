@@ -38,3 +38,34 @@ test('add and remove a label on selected cards without changing other labels', a
   expect(labels(first._id)).toEqual([other]);
   expect(labels(untouched._id)).toEqual([label]);
 });
+
+test('add and remove a member on selected cards without changing other members', async ({ boardPage: page, board, user, user2 }) => {
+  const [first, second, untouched] = db.find('cards', { boardId: board.boardId });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  db.updateOne('cards', { _id: first._id }, { $set: { members: [user.id, user2.id] } });
+  db.updateOne('cards', { _id: untouched._id }, { $set: { members: [user.id] } });
+  await page.reload();
+  const members = id => db.findOne('cards', { _id: id }).members || [];
+  const rejected = await page.evaluate(async ({ boardId, cardId }) => {
+    const response = await fetch('/b/' + encodeURIComponent(boardId) + '/selection/members', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cardIds: [cardId], addMemberIds: ['missing-member'] }),
+    });
+    return response.status;
+  }, { boardId: board.boardId, cardId: second._id });
+  expect(rejected).toBe(400);
+  expect(members(second._id)).not.toContain('missing-member');
+
+  await page.locator('.js-multiselection-activate').click();
+  for (const card of [first, second]) {
+    await page.locator('.js-toggle-multi-selection[data-card="' + card._id + '"]').click();
+  }
+  const button = action => page.locator('.js-selection-member[data-action="' + action + '"][data-user="' + user.id + '"]');
+  await button('add').click();
+  await expect.poll(() => members(second._id)).toContain(user.id);
+  await button('remove').click();
+  await expect.poll(() => members(second._id)).not.toContain(user.id);
+  expect(members(first._id)).toEqual([user2.id]);
+  expect(members(untouched._id)).toEqual([user.id]);
+});

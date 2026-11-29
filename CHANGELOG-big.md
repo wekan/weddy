@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f6364ec5bd4d28c2281d1551846c6b9fefab293">Add and remove members on selected cards</a></summary>
+
+The multi-selection sidebar can add or remove a board member on selected
+cards while preserving their other memberships. The shared Chromium test
+checks both operations and rejects adding a user outside the board.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/217614ec77da7f9b19a2cbf1f5cb17dae32830cc">Add and remove labels on selected cards</a></summary>
 
 The multi-selection sidebar can add or remove a label on selected cards.

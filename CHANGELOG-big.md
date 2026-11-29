@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c1269645ba571a7bbabc6d9fce25582fabeee8ac">Archive swimlanes and restore their archived batches</a></summary>
+
+The swimlane menu archives the lane and its active cards. Restoring the
+lane restores the cards in that archive batch. A retry resumes an
+interrupted batch, and a completed operation notifies watchers.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8cb9e4dad7f662616dc75a6c7999b7c80efbe949">Notify watchers when lists or swimlanes are deleted</a></summary>
 
 Deleting a list or swimlane records an activity and notifies board

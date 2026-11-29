@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c53d87553eaf887589daafc50f909aba313a6b3e">Show the creator on minicards</a></summary>
+
+When enabled in Card Settings, show the creator's avatar or initials in the
+configured order. Linked minicards use the creator of the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9d6c402017ea4116f094ef8d946b58dc77aad753">Show card numbers in minicard titles</a></summary>
 
 The Minicard setting controls the number in the title. It uses the board key

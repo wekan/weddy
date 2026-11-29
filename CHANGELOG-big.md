@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/8dd6d4a3868b270df91776a2db244c7e59d2a5c2">Verify active Scrum import replay checks board settings</a></summary>
+
+Shared Chromium coverage checks that redo restores an active sprint and
+that mismatched board settings reject the whole replay.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/b8a25472a4f80e8f1b9347512edd43eccff05dda">Verify cancelled Scrum sprint import replay</a></summary>
 
 Shared Chromium coverage checks that redo restores a cancelled sprint’s

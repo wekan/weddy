@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/95982b3bfa6ab96f0aaeb0313f46f8b5072081b8">Export standard Jira priority labels as native priorities</a></summary>
+
+A single recognized priority label also supplies the Jira priority field.
+The export retains all original labels, including conflicting priorities.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8343d97e066f67b7ff8de7d51db79fa461a4acd0">Export Jira vote counts and affected versions</a></summary>
 
 Jira export maps selected positive integral vote counts and affected-version

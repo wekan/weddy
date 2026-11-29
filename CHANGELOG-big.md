@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b65e788fec547da3398b0511488f5392433b0386">Keep comment edits and deletions in watcher notifications</a></summary>
+
+The drawer shows the saved text of each edit or deletion. Shared Chromium
+coverage checks REST edits, identical retries and deletion on both apps.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0d591f0b532b669d6ab3d9fe74866141b5ed0a08">Notify watchers of REST checklist changes</a></summary>
 
 Shared Chromium coverage verifies notifications for creating a checklist,

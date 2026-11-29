@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/43cb0c7b304681e1ec1e155467c60c272d59ebc0">Verify ClickUp CSV dropdown labels</a></summary>
+
+The shared export suite verifies both single-select priorities and quoted
+multi-select values in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4a6ef1ffd56a4137708794e045827af977eed463">Preserve numeric ClickUp priorities in CSV exports</a></summary>
 
 The shared export suite checks priority codes 1 through 4, the blank fallback

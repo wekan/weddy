@@ -131,3 +131,31 @@ test('ClickUp CSV maps numeric priorities and respects custom field selection', 
   expect(selected.Priority).toBe('');
   expect(selected).not.toHaveProperty('Batch reference');
 });
+
+test('ClickUp CSV uses dropdown labels for single and multiple selections', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const priority = db.uid('priority');
+  const areas = db.uid('areas');
+  db.insertOne('customFields', {
+    _id: priority, name: 'Priority', type: 'dropdown', boardIds: [boardId],
+    settings: { dropdownItems: [{ _id: 'p1', name: 'High' }] },
+  });
+  db.insertOne('customFields', {
+    _id: areas, name: 'Areas', type: 'dropdownMultiSelect', boardIds: [boardId],
+    settings: { dropdownItems: [{ _id: 'a1', name: 'Office' }, { _id: 'a2', name: 'Factory' }] },
+  });
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+    { _id: priority, value: 'p1' }, { _id: areas, value: ['a1', 'a2'] },
+  ] } });
+  const response = await request.get(`/api/boards/${boardId}/export/clickup`, {
+    params: { authToken: user.token, fields: 'custom-fields' },
+  });
+  expect(response.status()).toBe(200);
+  const [header, ...rows] = (await response.text()).trim().split(/\r?\n/);
+  expect(header.split(',')).toContain('Areas');
+  const row = rows.find(line => line.startsWith(cardId + ','));
+  expect(row).toBeDefined();
+  expect(row.split(',')[18]).toBe('high');
+  expect(row).toContain('"Office, Factory"');
+});

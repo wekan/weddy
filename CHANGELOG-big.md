@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3140dfcdf4103ef4de39bf0be58f05dfeac9bb0e">Show selected requesters on minicards</a></summary>
+
+The Requested By badge shows free text and selected active board members.
+Linked minicards use the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9cda250ed91157cb5be50f889e5cb7aeb8a3d3e8">Show assigned by on minicards</a></summary>
 
 Show the Assigned By text and selected active board members in the configured

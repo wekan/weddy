@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/ebfa25e581c3e94e4472fbfe311e0b22e21dacd9">Share card creation notification coverage</a></summary>
+
+The shared Chromium test verifies that creating a card through HTML5 or REST
+notifies the list watcher once in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7e5b605110e16af2a081c5e06b7c6ba71f48e066">Include destination placement in card restore notifications</a></summary>
 
 Shared Chromium coverage verifies that REST archiving and restoration and

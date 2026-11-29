@@ -553,3 +553,28 @@ test('card archiving and restoration notify the destination list watcher', async
   await check('archivedCard', 2);
   await check('restoredCard', 2);
 });
+
+test('HTML5 and REST card creation notify a list watcher once per card', async ({ boardPage: page, board, user, user2, request }) => {
+  const listId = board.listIds[0];
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+  db.updateOne('lists', { _id: listId }, { $set: { watchers: [user2.id, user.id] } });
+  const fields = { title: 'Card via HTML5', listId, swimlaneId: board.swimlaneId };
+  const response = await page.evaluate(async ({ boardId, fields }) =>
+    (await fetch('/b/' + boardId + '/cards', { method: 'POST', body: new URLSearchParams(fields) })).status,
+  { boardId: board.boardId, fields });
+  expect(response).toBe(200);
+  const rest = await request.post('/api/boards/' + board.boardId + '/lists/' + listId + '/cards', {
+    headers: { Authorization: `Bearer ${user.token}` },
+    data: { title: 'Card via REST', swimlaneId: board.swimlaneId },
+  });
+  expect(rest.status()).toBe(200);
+  for (const title of ['Card via HTML5', 'Card via REST']) {
+    const card = db.findOne('cards', { boardId: board.boardId, title });
+    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, listId, activityType: 'createCard' });
+    expect(rows).toHaveLength(1);
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  }
+});

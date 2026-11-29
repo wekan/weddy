@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0d591f0b532b669d6ab3d9fe74866141b5ed0a08">Notify watchers of REST checklist changes</a></summary>
+
+Shared Chromium coverage verifies notifications for creating a checklist,
+adding its initial and later items, and deleting it through REST.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f99f0f960ff6cfe3b9685a76dcde1d27e0ace7fc">Notify watchers of REST checklist completion changes</a></summary>
 
 Shared Chromium coverage verifies item and checklist completion and reopening

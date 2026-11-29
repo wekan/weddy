@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/20787b19671969de41d3f4c93772ff60b3971208">Export OpenProject planning and work package fields</a></summary>
+
+OpenProject exports carry sprints, versions, backlog positions, readable
+custom fields, spent time and blocker relations. Cancelled planning records
+are skipped.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/21a97b8086d0347206f135d1f85f035261f6bdf3">Preserve native Kanboard task fields on export</a></summary>
 
 Kanboard exports include card colors, spent time and recurrence, and map

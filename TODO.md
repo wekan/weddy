@@ -61,7 +61,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   record restorable History rows, as do list and swimlane renames. The API covers the board, card and chart exports as
   Excel and PDF, every chart included, and supports forty-three external
   board export formats. Remaining export work covers custom fields in
-  additional formats beyond Kanboard and the other mappings in the changelog, and sprint mappings beyond those in
+  additional formats beyond Kanboard, OpenProject and the other mappings in the changelog, and sprint mappings beyond those in
   [CHANGELOG.md](CHANGELOG.md); Admin
   Panel's OAuth providers and passwordless login (they need those logins in
   Weddy first - its attachment settings and all domains are done);

@@ -173,10 +173,11 @@ test('minicards show the list title when the card or board requests it', async (
   const badge = mini.locator('.minicard-list-name');
   await expect(badge).toHaveCount(0);
   const boardURL = page.url();
-  async function setListPreference(value) {
-    await mini.locator('.js-open-minicard-details-menu').click();
+  async function setListPreference(value, card = mini) {
+    await card.locator('.js-open-minicard-details-menu').click();
     const control = page.locator('.js-pop-over .js-toggle-show-list-on-minicard');
     await expect(control).toHaveAttribute('aria-checked', String(!value));
+    await expect(control).toHaveAttribute('data-card', alpha._id);
     const saved = page.waitForResponse(response => decodeURIComponent(response.url()).endsWith('/_methods//cards/update'));
     await control.click();
     expect((await (await saved).json()).result).toBe(1);
@@ -198,6 +199,16 @@ test('minicards show the list title when the card or board requests it', async (
   await page.reload();
   await expect(badge).toHaveText('List A');
   await setListPreference(false);
+  const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
+  db.updateOne('cards', { _id: beta._id }, { $set: { type: 'cardType-linkedCard', linkedId: alpha._id, showListOnMinicard: false } });
+  await page.reload();
+  const linked = page.locator(`.js-minicard[data-card-id="${beta._id}"]`);
+  await setListPreference(true, linked);
+  await expect(linked.locator('.minicard-list-name')).toHaveText('List B');
+  expect(db.findOne('cards', { _id: alpha._id }).showListOnMinicard).toBe(true);
+  expect(db.findOne('cards', { _id: beta._id }).showListOnMinicard).toBe(false);
+  await setListPreference(false, linked);
+  await expect(linked.locator('.minicard-list-name')).toHaveCount(0);
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsShowListsOnMinicard: true } });
   await page.reload();
   await expect(badge).toHaveText('List A');

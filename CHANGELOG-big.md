@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/70a94ca8e47edfc9829f4637c772772b586f4e19">Show attachment counts on minicards</a></summary>
+
+Card Settings can show the number of live attachments on a minicard.
+Linked minicards count attachments on the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4b601091c85faa955cbc2929db4a2efe7ebb0f6b">Show checklist progress on minicards</a></summary>
 
 When enabled in Card Settings, show finished and total checklist items.

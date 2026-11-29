@@ -26,6 +26,16 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/51233287089a79bfe75dca1ce24c7ea1e6b236fd">Import GitLab iterations and milestones into Scrum</a></summary>
+
+GitLab issue imports map iterations to sprints and milestones to releases,
+preserving shared assignments and planned dates. The import reports current
+iterations imported as planned and closed iterations skipped when snapshots
+are unavailable.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2fc54de782a0cc7f1c0cabf0b399a3526eef6759">Use imported OpenProject story points for Scrum estimates</a></summary>
 
 Native OpenProject story points select the imported numeric estimate field

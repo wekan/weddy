@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4decf7010ba390a938c34bf6a2277ffc9e88667a">Verify the Excel and CSV import pages</a>. Thanks to xet7.</summary>
+
+The HTTP test recognizes the file input's class within the rendered class
+list and verifies workbook upload, mapping and board creation.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7a6fc1094f4f49ace31bb452fd4d49c39905dfdf">Link Microsoft CSV imports from All Boards</a>. Thanks to xet7.</summary>
 
 All Boards links to the Azure DevOps Boards and Microsoft Lists CSV import

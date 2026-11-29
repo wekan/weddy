@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/8f82751b49378e180342cccc1819bb6c5857d112">Verify undo and redo after card restoration to another list</a></summary>
+
+Shared Chromium coverage checks that undo and redo replay the placement
+and archive state in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/680fae5dd9e770790076ae62a25b46193ed3182c">Record history when restoring an archived card</a></summary>
 
 Shared Chromium coverage verifies both the archive-state entry and the

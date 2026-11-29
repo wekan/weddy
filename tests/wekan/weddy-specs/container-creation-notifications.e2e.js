@@ -935,4 +935,20 @@ test('restoring a card into a swimlane-specific list uses the destination swimla
   expect(rows[0]).toMatchObject({ listId, swimlaneId, userId: user.id });
   await expect.poll(() => (db.findOne('users', { _id: user2.id }).profile.notifications || [])
     .filter(note => note.activity === rows[0]._id).length).toBe(1);
+  const replay = name => page.evaluate(async ({ boardId, name }) => {
+    const response = await fetch('/_methods/changeHistory.' + name, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([boardId]),
+    });
+    return response.json();
+  }, { boardId: board.boardId, name });
+  for (let step = 0; step < 2; step += 1) {
+    expect(await replay('undoLast')).toMatchObject({ result: { undone: true } });
+  }
+  expect(db.findOne('cards', { _id: card._id })).toMatchObject({
+    archived: true, listId: source, swimlaneId: card.swimlaneId,
+  });
+  for (let step = 0; step < 2; step += 1) {
+    expect(await replay('redoLast')).toMatchObject({ result: { redone: true } });
+  }
+  expect(db.findOne('cards', { _id: card._id })).toMatchObject({ archived: false, listId, swimlaneId });
 });

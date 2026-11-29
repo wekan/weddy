@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/910ce71fb7ee6c8ee73dfa0764868931966c7088">Link to readable sources from minicards</a></summary>
+
+Linked minicards can show a direct link to the readable source card or board.
+Card Settings controls the link's visibility.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e71428649b1807deb7570aeccde4bfee1582c572">Honor minicard collapse visibility</a></summary>
 
 Disabling minicard collapse hides its control and keeps cards expanded.

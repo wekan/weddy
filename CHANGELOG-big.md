@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d7eb1bc465a23ea22bfa0757bf430e5347e19824">Show card sorting numbers on minicards</a></summary>
+
+Show the card's stored sorting number when the board and Minicard settings
+both enable it.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f225c38665082fc6ae8d531292370c7cef2b3abb">Show comment counts on minicards</a></summary>
 
 Card Settings controls the comment count independently of comment previews.

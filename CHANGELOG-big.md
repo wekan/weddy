@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/279c583ffd229f4f9aedda7c96425c3f90c2d158">Notify watchers of deleted checklist items</a></summary>
+
+The notification tray retains the deleted item's title. The same Chromium
+test verifies the notice in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/59327998f14e7834cb39e892773fb14f8eff56aa">Retain the deleted checklist title in notifications</a></summary>
 
 Shared Chromium coverage verifies watcher notifications for adding a

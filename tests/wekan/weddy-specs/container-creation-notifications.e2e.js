@@ -338,9 +338,13 @@ test('checklist creation and removal notify watchers, retaining the deleted name
   const title = 'Named checklist for watchers';
   expect(await post(path, title)).toBe(200);
   const checklist = db.findOne('checklists', { cardId: card._id, title });
-  expect(await post(path + '/' + checklist._id + '/items', 'Named checklist item')).toBe(200);
+  const itemTitle = 'Named checklist item';
+  const itemsPath = path + '/' + checklist._id + '/items';
+  expect(await post(itemsPath, itemTitle)).toBe(200);
+  const item = db.findOne('checklistItems', { checklistId: checklist._id, title: itemTitle });
+  expect(await post(itemsPath + '/' + item._id + '/delete')).toBe(200);
   expect(await post(path + '/' + checklist._id + '/delete')).toBe(200);
-  for (const activityType of ['addChecklist', 'addChecklistItem', 'removeChecklist']) {
+  for (const activityType of ['addChecklist', 'addChecklistItem', 'removeChecklist', 'removedChecklistItem']) {
     const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, checklistId: checklist._id, activityType });
     expect(rows).toHaveLength(1);
     const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
@@ -350,5 +354,6 @@ test('checklist creation and removal notify watchers, retaining the deleted name
   }
   await loginWithToken(page, user2.id, user2.token);
   await page.locator('.notifications-drawer-toggle').first().click();
-  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'removed checklist' })).toContainText(title);
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'removed checklist "' })).toContainText(title);
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'removed checklist item' })).toContainText(itemTitle);
 });

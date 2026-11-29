@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/aa3d9ccc30a7c1770850d43a4c83f7eb2bbe5850">Preserve selected custom fields in Wrike workbooks</a>. Thanks to xet7.</summary>
+
+Priority and Duration use Wrike's native columns. Other readable custom
+fields use their own columns and retain numeric and Boolean values.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/19b92a34bd21ff3c0e3ba56e9482523e763e91ba">Preserve selected Businessmap workbook fields</a>. Thanks to xet7.</summary>
 
 Businessmap workbooks restore selected native field values, including

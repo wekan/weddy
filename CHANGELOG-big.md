@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e00f79ee233269cc39a8fe2339ef32d655027829">Deliver webhooks to configured internal destinations</a></summary>
+
+Outgoing webhooks use the internal destinations configured by a site
+administrator. An entry matches one host and can restrict delivery to
+one port. Delivery uses a direct connection with certificate verification
+and rejects redirects. Other destinations follow the existing outbound
+network rules.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/688f236e6e421c317a4510843db66b62ff6b627f">Omit the description section when disabled</a></summary>
 
 The opened card hides the description section when its title and text

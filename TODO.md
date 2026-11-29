@@ -41,8 +41,6 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   teams' feature flags and group sync, and Admin Panel / People's users,
   organizations and teams are done; the rest of Admin Panel (its settings
   panes) is not.
-- **Global Webhooks settings parity**: apply configured internal destinations to outgoing delivery.
-  Global activity webhooks already have management and follow the switch.
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and payment methods beyond links, PayPal.Me, bank transfer, cash, cheque and custom manual instructions still need editing controls.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*

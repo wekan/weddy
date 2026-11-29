@@ -770,6 +770,15 @@ for (const mode of ['HTML5', 'REST']) {
     const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id + '/customFields/' + fieldId;
     const headers = { Authorization: `Bearer ${user.token}` };
     const value = 'Reviewed by the team';
+    if (mode === 'REST') {
+      db.updateOne('customFields', { _id: fieldId }, { $set: { adminOnly: true } });
+      const denied = await request.post(route, {
+        headers: { Authorization: `Bearer ${user2.token}` }, data: { value },
+      });
+      expect(denied.status()).toBe(403);
+      expect(db.find('activities', { boardId: board.boardId, customFieldId: fieldId })).toHaveLength(0);
+      db.updateOne('customFields', { _id: fieldId }, { $set: { adminOnly: false } });
+    }
     const form = '/b/' + board.boardId + '/cards/' + card._id + '/custom-fields/' + fieldId;
     for (const input of [value, value, null, null]) {
       if (mode === 'REST') {

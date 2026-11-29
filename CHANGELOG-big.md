@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/801caf1ae1658bd3203c094ab1b276b1a514a423">Enforce custom field write permissions before notifying</a></summary>
+
+Shared Chromium coverage verifies that a regular member cannot change an
+admin-only field through REST and the refused change emits no activity.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4f01e39cde134c232ce51059058047072096ae73">Notify watchers of ZIP imports into existing boards</a></summary>
 
 The shared Chromium test verifies one import notice for the existing board's

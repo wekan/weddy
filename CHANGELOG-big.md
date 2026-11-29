@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/fb335c3c901ec495ccf87a5a219dc0fbbbeba7ea">Verify HTML5 archive and restore-all notifications</a></summary>
+
+Shared Chromium coverage verifies that HTML5 Archive, single-card restore
+and Restore all notify the destination list watcher in both apps.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9c6b037605e7b54761a6f609d660245ac0fd0407">Render card description changes in the notification drawer</a></summary>
 
 Shared Chromium coverage verifies linkable watcher notices from HTML5 and

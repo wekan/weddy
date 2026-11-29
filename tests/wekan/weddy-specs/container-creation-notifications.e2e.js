@@ -544,7 +544,10 @@ test('card archiving and restoration notify the destination list watcher', async
   await check('archivedCard', 1);
   expect((await request.post(path + '/unarchive', { headers })).status()).toBe(200);
   await check('restoredCard', 1);
-  expect((await request.post(path + '/archive', { headers })).status()).toBe(200);
+  const archiveFromHTML5 = () => page.evaluate(async ({ boardId, id }) =>
+    (await fetch('/b/' + boardId + '/cards/' + id + '/archive', { method: 'POST' })).status,
+  { boardId: board.boardId, id: card._id });
+  expect(await archiveFromHTML5()).toBe(200);
   const restored = await page.evaluate(async ({ boardId, id }) =>
     (await fetch('/b/' + boardId + '/archive/restore', {
       method: 'POST', body: new URLSearchParams({ kind: 'cards', id }),
@@ -552,6 +555,12 @@ test('card archiving and restoration notify the destination list watcher', async
   expect(restored).toBe(200);
   await check('archivedCard', 2);
   await check('restoredCard', 2);
+  expect(await archiveFromHTML5()).toBe(200);
+  const restoreAll = await page.evaluate(async boardId =>
+    (await fetch('/b/' + boardId + '/archive/restore-all-cards', { method: 'POST' })).status, board.boardId);
+  expect(restoreAll).toBe(200);
+  await check('archivedCard', 3);
+  await check('restoredCard', 3);
 });
 
 test('HTML5 and REST card creation notify a list watcher once per card', async ({ boardPage: page, board, user, user2, request }) => {

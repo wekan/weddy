@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/c1ee4c9766c5c4c9b7cace4125b14f9e746e7a8d">Verify undo and redo of comment text edits</a></summary>
+
+The shared Chromium suite verifies that History can undo and redo a comment
+text edit in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/4ab585299f578b66173e70bae762217dbc8c4101">Verify undo and redo of list archive restoration</a></summary>
 
 Shared Chromium coverage verifies that undo archives the list again and redo

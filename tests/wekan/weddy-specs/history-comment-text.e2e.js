@@ -88,3 +88,34 @@ test('Card History restores removed comments with their author and text', async 
     db.deleteMany('card_comments', { _id: commentId });
   }
 });
+
+test('History undoes and redoes a comment edit', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const cardId = db.findOne('cards', { boardId })._id;
+  const commentId = db.uid('comment');
+  const original = 'Original comment';
+  const edited = 'Edited comment';
+  try {
+    db.insertOne('card_comments', {
+      _id: commentId, boardId, cardId, userId: user.id, text: original, createdAt: new Date(),
+    });
+    const response = await page.request.put(`/api/boards/${boardId}/cards/${cardId}/comments/${commentId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { comment: edited },
+    });
+    expect(response.status()).toBe(200);
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    for (const [method, result, text] of [
+      ['undoLast', 'undone', original], ['redoLast', 'redone', edited],
+    ]) {
+      const replay = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+      expect(replay.status()).toBe(200);
+      expect(await replay.json()).toMatchObject({ result: { [result]: true } });
+      await expect.poll(() => db.findOne('card_comments', { _id: commentId }).text).toBe(text);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, entityId: commentId });
+    db.deleteMany('card_comments', { _id: commentId });
+  }
+});

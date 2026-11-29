@@ -3,7 +3,7 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
-test('Scrum transfer History replays a standalone closed sprint with snapshots and daily observations', async ({ boardPage: page, board, user }) => {
+test('Scrum transfer History replays a closed sprint, release and daily observations together', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const startedAt = '2026-11-10T08:00:00.000Z';
   const completedAt = '2026-11-14T16:00:00.000Z';
@@ -19,10 +19,11 @@ test('Scrum transfer History replays a standalone closed sprint with snapshots a
   try {
     const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
       data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints: [sprint],
-        releases: [], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [observation] }, { dryRun: false }],
+        releases: [{ _id: 'daily-replay-release', name: 'Recorded release', state: 'planned' }], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [observation] }, { dryRun: false }],
     });
     expect(applied.status(), await applied.text()).toBe(200);
     const saved = db.findOne('scrumSprints', { boardId });
+    const release = db.findOne('scrumReleases', { boardId });
     const daily = db.findOne('scrumDailySnapshots', { boardId, sprintId: saved._id });
     expect(daily).toBeTruthy();
     for (const [method, key, count] of [['undoLast', 'undone', 0], ['redoLast', 'redone', 1]]) {
@@ -31,6 +32,7 @@ test('Scrum transfer History replays a standalone closed sprint with snapshots a
       expect(response.status(), JSON.stringify(body)).toBe(200);
       expect(body.result).toMatchObject({ [key]: true });
       expect(db.find('scrumSprints', { boardId, _id: saved._id })).toHaveLength(count);
+      expect(db.find('scrumReleases', { boardId, _id: release._id })).toHaveLength(count);
       expect(db.find('scrumDailySnapshots', { boardId, _id: daily._id })).toHaveLength(count);
     }
     const exported = await page.request.get('/api/boards/' + boardId + '/export', {
@@ -49,6 +51,7 @@ test('Scrum transfer History replays a standalone closed sprint with snapshots a
     })]);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
     db.deleteMany('scrumSnapshotRows', { boardId });
     db.deleteMany('scrumDailySnapshots', { boardId });
   }

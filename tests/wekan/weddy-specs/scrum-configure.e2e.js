@@ -1512,18 +1512,26 @@ test('Scrum transfer History replays a standalone closed sprint and its snapshot
   }
 });
 
-test('Scrum transfer History replays multiple planned records together', async ({ boardPage: page, board }) => {
+test('Scrum transfer History replays planned records and events together', async ({ boardPage: page, board }) => {
   const { boardId } = board;
   try {
     const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
       data: [boardId, { format: 'wekan-scrum-2', settings: {},
         sprints: [{ _id: 'batch-sprint', name: 'Batch sprint', state: 'planned' }],
         releases: [{ _id: 'batch-release', name: 'Batch release', state: 'planned' }],
-        events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [],
+        events: [{ _id: 'batch-event', sprintId: 'batch-sprint', kind: 'review', startsAt: '2026-11-20T12:00:00.000Z' }],
+        cards: [], lists: [], swimlanes: [], dailyObservations: [],
       }, { dryRun: false }],
     });
     expect(applied.status(), await applied.text()).toBe(200);
-    const ids = ['scrumSprints', 'scrumReleases'].map(collection => [collection, db.findOne(collection, { boardId })._id]);
+    const ids = ['scrumSprints', 'scrumReleases', 'scrumEvents'].map(collection => [collection, db.findOne(collection, { boardId })._id]);
+    const external = { _id: 'external-event-' + boardId, boardId };
+    db.insertOne('scrumEvents', { ...external, kind: 'review', sprintId: ids[0][1], startsAt: new Date() });
+    const refused = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    const refusal = await refused.json();
+    expect(refusal.result?.undone).not.toBe(true);
+    for (const [collection, _id] of ids) expect(db.find(collection, { boardId, _id })).toHaveLength(1);
+    db.deleteMany('scrumEvents', external);
     for (const [method, key, count] of [['undoLast', 'undone', 0], ['redoLast', 'redone', 1]]) {
       const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
       const body = await response.json();
@@ -1534,5 +1542,6 @@ test('Scrum transfer History replays multiple planned records together', async (
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });
+    db.deleteMany('scrumEvents', { boardId });
   }
 });

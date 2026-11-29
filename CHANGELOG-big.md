@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0622286b9ed43ef7f5d5246da83f02f20a02e185">Keep original card label names in notifications</a></summary>
+
+Shared Chromium coverage verifies that label addition and removal notices
+still show the original name after the label is renamed.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fd650aa97cd0bad9a0c570c0771a18015fab4fa0">Preserve the original field name in creation notifications</a></summary>
 
 Shared Chromium coverage verifies that an HTML5 or REST creation notice

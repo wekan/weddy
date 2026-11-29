@@ -250,11 +250,13 @@ test('card label changes notify watchers and name the label', async ({ boardPage
     expect(status).toBe(200);
     const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType, labelId: label._id });
     expect(rows).toHaveLength(1);
+    expect(rows[0].labelName).toBe(label.name);
     const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
       .filter(note => note.activity === rows[0]._id).length;
     await expect.poll(() => count(user2.id)).toBe(1);
     expect(count(user.id)).toBe(0);
   }
+  db.updateOne('boards', { _id: board.boardId }, { $set: { labels: [{ ...label, name: 'Renamed label' }] } });
   await loginWithToken(page, user2.id, user2.token);
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: label.name })).toHaveCount(2);

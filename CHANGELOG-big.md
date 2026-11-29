@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/3f8238c8e810fa124f2c5e532e5a9ddc39929045">Verify Scrum planning import batch replay</a></summary>
+
+Shared Chromium coverage checks that one undo removes an imported sprint
+and release and one redo restores both with their original IDs.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/af1d5b0510b211de32e1f15f8abd50dee1926111">Replay imported Scrum daily observations with History</a></summary>
 
 Undo removes imported daily observations with their sprint, and redo restores

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/688f236e6e421c317a4510843db66b62ff6b627f">Omit the description section when disabled</a></summary>
+
+The opened card hides the description section when its title and text
+are both disabled in Card Settings.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b5bac80f6d9cdfee1017605c73753e3af9626d52">Honor opened card label and member settings</a></summary>
 
 The board can hide labels and card members. Requested By and Assigned By

@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/256ae4fe415af1ea83c90fcaed422d049f6e3b59">Import Pivotal Tracker iterations and Scrum estimates</a></summary>
+
+Pivotal Tracker CSV imports map unfinished iterations to planned Scrum
+sprints and story points to the numeric estimate field. The import reports
+finished iterations skipped due to missing snapshots.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f6c7674283fac11d2bb77487afdc86e788e6588c">Import Asana milestones as Scrum releases</a></summary>
 
 Asana milestones become planned or released Scrum releases. The import

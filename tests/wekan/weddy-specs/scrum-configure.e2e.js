@@ -1378,3 +1378,27 @@ test('Standalone swimlane move remaps Scrum planning and renames the swimlane', 
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });
+
+test('Standalone list copy retains its Scrum category and copies its cards', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const destination = db.seedBoard({ ownerId: user.id, title: 'Standalone list destination' });
+  const card = db.findOne('cards', { boardId });
+  const source = { _id: card.listId, boardId };
+  db.updateOne('lists', source, { $set: { scrum: { category: 'doing' }, scrumRevision: 8 } });
+  try {
+    const response = await page.request.post('/_methods/copyList', {
+      data: [card.listId, destination.boardId, destination.swimlaneId, 'Copied planning list'],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(db.findOne('lists', { _id: body.result, boardId: destination.boardId })).toMatchObject({
+      title: 'Copied planning list', swimlaneId: destination.swimlaneId,
+      scrum: { category: 'doing' }, scrumRevision: 1,
+    });
+    expect(db.findOne('cards', { boardId: destination.boardId, listId: body.result, title: card.title }))
+      .toMatchObject({ swimlaneId: destination.swimlaneId });
+    expect(db.findOne('lists', source)).toMatchObject({ scrumRevision: 8 });
+  } finally {
+    db.cleanup({ boardIds: [destination.boardId] });
+  }
+});

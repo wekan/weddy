@@ -16,6 +16,13 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/5877068a410ed8894a7df736573f35e0d7230f88">Verify the full shared notification suite</a></summary>
+
+All 37 shared Chromium cases passed in Weddy and WeLite against FerretDB.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2c01746ce337903d75430a76fd707075525ab278">Notify only after a card membership change</a></summary>
 
 Shared Chromium coverage verifies that adding or removing a member through

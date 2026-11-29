@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/be2904efa14223055f286e5ca6f31bb7f11679ff">Export task estimates and priority to Super Productivity</a>. Thanks to xet7.</summary>
+
+When Custom Fields is selected, Super Productivity backups map
+Time estimate (hours) to milliseconds and Priority to the native task
+priority.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/039f4b6d85b5b43ca1c2952bc9f6959039348635">Map selected custom fields to Tasks.org backups</a>. Thanks to xet7.</summary>
 
 Tasks.org exports include the selected Priority and Estimate (hours)

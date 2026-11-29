@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/86c03456bb995380e6c5602e4bd6282c96bd0f89">Export issue time estimates in GitHub, Gitea and Forgejo JSON</a></summary>
+
+Selecting custom fields includes readable Time estimate (hours) values
+as seconds in issue JSON.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/79b12808538178f2c6cef389cc86b27e155d6564">Export tracked time and estimates in GitLab issues</a></summary>
 
 GitLab export writes selected spent time and the readable Time estimate

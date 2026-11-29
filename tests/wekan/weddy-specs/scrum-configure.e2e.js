@@ -1179,6 +1179,14 @@ test('Sprints view previews a selected Scrum transfer file and applies it', asyn
     expect(db.find('scrumSprints', { boardId })).toEqual([expect.objectContaining({
       name: 'Sprint from file', state: 'planned', revision: 1,
     })]);
+    const saved = db.findOne('scrumSprints', { boardId });
+    for (const [method, key, expectedCount] of [['undoLast', 'undone', 0], ['redoLast', 'redone', 1]]) {
+      const replay = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+      const body = await replay.json();
+      expect(replay.status(), JSON.stringify(body)).toBe(200);
+      expect(body.result).toMatchObject({ [key]: true });
+      expect(db.find('scrumSprints', { boardId, _id: saved._id })).toHaveLength(expectedCount);
+    }
   } finally {
     db.deleteMany('scrumSprints', { boardId });
   }

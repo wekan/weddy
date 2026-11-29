@@ -172,11 +172,16 @@ test('minicards show the list title when the card or board requests it', async (
   const mini = page.locator(`.js-minicard[data-card-id="${alpha._id}"]`);
   const badge = mini.locator('.minicard-list-name');
   await expect(badge).toHaveCount(0);
+  const boardURL = page.url();
   async function setListPreference(value) {
-    const response = await page.request.post('/_methods/%2Fcards%2Fupdate', {
-      data: [{ _id: alpha._id }, { $set: { showListOnMinicard: value } }],
-    });
-    expect((await response.json()).result).toBe(1);
+    await mini.locator('.js-open-minicard-details-menu').click();
+    const control = page.locator('.js-pop-over .js-toggle-show-list-on-minicard');
+    await expect(control).toHaveAttribute('aria-checked', String(!value));
+    const saved = page.waitForResponse(response => decodeURIComponent(response.url()).endsWith('/_methods//cards/update'));
+    await control.click();
+    expect((await (await saved).json()).result).toBe(1);
+    await expect(control).toHaveCount(0);
+    await page.goto(boardURL);
   }
 
   await setListPreference(true);

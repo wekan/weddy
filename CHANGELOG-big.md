@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8001523968718a0e5472bfd9d1e10017a8f55f54">Toggle the minicard list title from card actions</a></summary>
+
+The card actions menu can toggle Show List on Minicard. For a linked card,
+the menu offers the setting when the viewer can edit its source.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1f3a14266676a8958337c3716ab9a846b19294d2">Show list titles on minicards</a></summary>
 
 Show the current list title in the configured Minicard order when requested

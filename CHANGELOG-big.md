@@ -20,7 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 Show the current list title in the configured Minicard order when requested
 by the board or the card. The shared Chromium test covers the site setting
-that suppresses the individual card choice without clearing it.
+that suppresses the individual card choice without clearing it. The choice can also be saved through the
+[cards update method](https://github.com/wekan/caddy-wekan-plugin/commit/ee16953f00d8eba7b2d769453dcd56976a994d58).
 
 </details>
 

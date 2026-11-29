@@ -172,7 +172,14 @@ test('minicards show the list title when the card or board requests it', async (
   const mini = page.locator(`.js-minicard[data-card-id="${alpha._id}"]`);
   const badge = mini.locator('.minicard-list-name');
   await expect(badge).toHaveCount(0);
-  db.updateOne('cards', { _id: alpha._id }, { $set: { showListOnMinicard: true } });
+  async function setListPreference(value) {
+    const response = await page.request.post('/_methods/%2Fcards%2Fupdate', {
+      data: [{ _id: alpha._id }, { $set: { showListOnMinicard: value } }],
+    });
+    expect((await response.json()).result).toBe(1);
+  }
+
+  await setListPreference(true);
   await page.reload();
   await expect(badge).toHaveText('List A');
   db.updateOne('settings', {}, { $set: { 'cardFieldStates.listTitle': false } });
@@ -185,7 +192,7 @@ test('minicards show the list title when the card or board requests it', async (
   }
   await page.reload();
   await expect(badge).toHaveText('List A');
-  db.updateOne('cards', { _id: alpha._id }, { $set: { showListOnMinicard: false } });
+  await setListPreference(false);
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsShowListsOnMinicard: true } });
   await page.reload();
   await expect(badge).toHaveText('List A');

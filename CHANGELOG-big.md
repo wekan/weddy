@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2c01746ce337903d75430a76fd707075525ab278">Notify only after a card membership change</a></summary>
+
+Shared Chromium coverage verifies that adding or removing a member through
+HTML5 notifies watchers and names the affected member in both apps.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0622286b9ed43ef7f5d5246da83f02f20a02e185">Keep original card label names in notifications</a></summary>
 
 Shared Chromium coverage verifies that label addition and removal notices

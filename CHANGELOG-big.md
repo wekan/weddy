@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/befcac4e92b64061288a02085aae60fe14e2c34e">Verify TickTick CSV field selection</a></summary>
+
+The shared export test verifies folder, priority and recurrence in both
+apps, including their defaults when excluded.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/63c327c8cfbaf1b5632d301c5f44f341ffde7188">Verify shared Todoist CSV field selection</a></summary>
 
 The shared export suite verifies start date and deadline columns, checklist

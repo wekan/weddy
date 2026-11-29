@@ -73,3 +73,33 @@ test('Todoist CSV preserves date columns and honors selected checklist and comme
   expect(selected.find(row => row[0] === 'task' && row[1] === 'Alpha Card')?.[13]).toBe('en');
   expect(selected.some(row => ['Inspect valve', 'Exported Todoist note'].includes(row[1]))).toBe(false);
 });
+
+test('TickTick CSV exports folder, priority and recurrence only when selected', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    { _id: db.uid('folder'), name: 'Folder', value: 'Operations' },
+    { _id: db.uid('priority'), name: 'Priority', value: 'High' },
+  ];
+  for (const { _id, name } of fields) {
+    db.insertOne('customFields', { _id, name, type: 'text', boardIds: [boardId] });
+  }
+  db.updateOne('cards', { _id: cardId }, { $set: {
+    recurrenceInterval: 'weekly',
+    customFields: fields.map(({ _id, value }) => ({ _id, value })),
+  } });
+  async function exportTask(selection) {
+    const response = await request.get(`/api/boards/${boardId}/export/ticktick`, {
+      params: { authToken: user.token, fields: selection },
+    });
+    expect(response.status()).toBe(200);
+    const task = (await response.text()).split(/\r?\n/).find(line => line.startsWith('"') && line.split('","')[2] === 'Alpha Card');
+    expect(task).toBeDefined();
+    const cells = task.slice(1, -1).split('","');
+    return { folder: cells[0], repeat: cells[10], priority: cells[11] };
+  }
+  expect(await exportTask('custom-fields,dates')).toEqual({
+    folder: 'Operations', repeat: 'RRULE:FREQ=WEEKLY;INTERVAL=1', priority: '5',
+  });
+  expect(await exportTask('description')).toEqual({ folder: '', repeat: '', priority: '0' });
+});

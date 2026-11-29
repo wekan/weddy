@@ -162,3 +162,33 @@ test('ClickUp CSV uses dropdown labels for single and multiple selections', asyn
   expect(row.split(',')[18]).toBe('high');
   expect(row).toContain('"Office, Factory"');
 });
+
+test('Redmine CSV exports readable dropdown values and omits unselected fields', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    { name: 'Priority', value: 'p1', label: 'Urgent' },
+    { name: 'Category', value: 'c1', label: 'Maintenance' },
+  ].map(field => ({ ...field, _id: db.uid('field') }));
+  for (const { _id, name, value, label } of fields) {
+    db.insertOne('customFields', {
+      _id, name, type: 'dropdown', boardIds: [boardId],
+      settings: { dropdownItems: [{ _id: value, name: label }] },
+    });
+  }
+  db.updateOne('cards', { _id: cardId }, { $set: {
+    customFields: fields.map(({ _id, value }) => ({ _id, value })),
+  } });
+  async function exportTask(selection) {
+    const response = await request.get(`/api/boards/${boardId}/export/redmine`, {
+      params: { authToken: user.token, fields: selection },
+    });
+    expect(response.status()).toBe(200);
+    const row = (await response.text()).split(/\r?\n/).find(line => line.startsWith(cardId + ','));
+    expect(row).toBeDefined();
+    const cells = row.split(',');
+    return { priority: cells[4], category: cells[9] };
+  }
+  expect(await exportTask('custom-fields')).toEqual({ priority: 'Urgent', category: 'Maintenance' });
+  expect(await exportTask('description')).toEqual({ priority: '', category: '' });
+});

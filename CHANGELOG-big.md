@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/0939ff3647bdd34930ba8cee6bce2a33e0e0ebc6">Verify Redmine CSV dropdown labels</a></summary>
+
+The shared export suite verifies readable Priority and Category values and
+omission of those fields when the custom fields group is unselected.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/f2798eed8d272dee8efa6e52972bd558643efe2f">Verify TickTick dropdown labels in exports</a></summary>
 
 The shared export suite verifies that the folder and priority CSV fields use

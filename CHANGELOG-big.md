@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a90a2b242dd149ebc65233dd43317579969fa748">Show attachment names on minicards</a></summary>
+
+When enabled in Card Settings, show up to five attachment names in the
+configured order. Linked minicards show names from the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c53d87553eaf887589daafc50f909aba313a6b3e">Show the creator on minicards</a></summary>
 
 When enabled in Card Settings, show the creator's avatar or initials in the

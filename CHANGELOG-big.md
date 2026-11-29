@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/6d4ab817bb88526105bc2e9315f2fa4a3296f4d3">Verify swimlane height and resize locking</a></summary>
+
+The shared Chromium suite verifies that dragging saves a viewer's swimlane
+height, reload restores it, and the board lock hides the resize handle.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/8421673bb640dcc106527f1c9963de8cff632a11">Verify shared list width and resize locking</a></summary>
 
 Chromium verifies shared list widths after a drag and reload, hidden handles

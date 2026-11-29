@@ -62,3 +62,28 @@ test('board-wide list width is shared and hides resize handles when locked', asy
   await expect(page.locator('.js-list-resize-handle')).toHaveCount(0);
   await expect(first).toHaveCSS('flex-basis', width + 'px');
 });
+
+test('swimlane height persists in the viewer profile and the lock hides its handle', async ({ boardPage: page, board, user }) => {
+  const db = require('../helpers/db');
+  const lane = page.locator('#swimlane-' + board.swimlaneId);
+  const handle = lane.locator('.js-swimlane-resize-handle');
+  await expect(handle).toBeVisible();
+  const box = await handle.boundingBox();
+  const x = box.x + Math.min(box.width / 2, 200);
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 100, { steps: 8 });
+  await page.mouse.up();
+
+  const savedHeight = () => db.findOne('users', { _id: user.id }).profile.swimlaneHeights?.[board.boardId]?.[board.swimlaneId];
+  await expect.poll(savedHeight).toBeGreaterThanOrEqual(100);
+  const height = savedHeight();
+  await page.reload();
+  await expect(lane).toHaveCSS('height', Math.round(height) + 5 + 'px');
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: { swimlaneHeightResizeLocked: true } });
+  await page.reload();
+  await expect(handle).toHaveCount(0);
+  expect(savedHeight()).toBe(height);
+});

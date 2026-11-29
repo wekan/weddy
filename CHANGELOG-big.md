@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5f9617d3520dfe043159da062cb8c7fb3ea44b86">Show deleted card titles as text in notifications</a></summary>
+
+Shared Chromium coverage verifies that a list watcher receives one REST card
+deletion notification with the deleted card's title.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/f87ecf1cfc880a2c71248b2261ea1eae590b11db">Share REST cross-board card move coverage</a></summary>
 
 The shared Chromium test verifies REST card placement, source information,

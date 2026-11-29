@@ -1402,3 +1402,38 @@ test('Standalone list copy retains its Scrum category and copies its cards', asy
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });
+
+test('Standalone swimlane copy remaps Scrum planning and copies its lists and cards', async ({ boardPage: page, board, user }) => {
+  const { boardId, swimlaneId } = board;
+  const destination = db.seedBoard({ ownerId: user.id, title: 'Swimlane copy destination' });
+  const card = db.findOne('cards', { boardId, swimlaneId });
+  db.updateOne('lists', { _id: card.listId, boardId }, {
+    $set: { swimlaneId: '', scrum: { category: 'doing' }, scrumRevision: 5 },
+  });
+  db.insertOne('scrumSprints', { _id: 'source-sprint-' + boardId, boardId, name: 'Copy sprint', state: 'planned' });
+  const targetSprint = 'target-sprint-' + destination.boardId;
+  db.insertOne('scrumSprints', { _id: targetSprint, boardId: destination.boardId, name: 'Copy sprint', state: 'planned' });
+  db.updateOne('swimlanes', { _id: swimlaneId, boardId }, {
+    $set: { scrum: { sprintId: 'source-sprint-' + boardId, purpose: 'Copy planning' }, scrumRevision: 6 },
+  });
+  try {
+    const response = await page.request.post('/_methods/copySwimlane', {
+      data: [swimlaneId, destination.boardId, null, 'below', 'Copied planning swimlane'],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toBe(true);
+    const copy = db.findOne('swimlanes', { boardId: destination.boardId, title: 'Copied planning swimlane' });
+    expect(copy).toMatchObject({ scrum: { sprintId: targetSprint, purpose: 'Copy planning' }, scrumRevision: 1 });
+    const copiedCard = db.findOne('cards', { boardId: destination.boardId, swimlaneId: copy._id, title: card.title });
+    expect(copiedCard._id).not.toBe(card._id);
+    expect(db.findOne('lists', { _id: copiedCard.listId, boardId: destination.boardId })).toMatchObject({
+      swimlaneId: copy._id, scrum: { category: 'doing' }, scrumRevision: 1,
+    });
+    expect(db.findOne('swimlanes', { _id: swimlaneId, boardId })).toMatchObject({ scrumRevision: 6 });
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumSprints', { boardId: destination.boardId });
+    db.cleanup({ boardIds: [destination.boardId] });
+  }
+});

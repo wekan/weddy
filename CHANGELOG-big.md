@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/19b92a34bd21ff3c0e3ba56e9482523e763e91ba">Preserve selected Businessmap workbook fields</a>. Thanks to xet7.</summary>
+
+Businessmap workbooks restore selected native field values, including
+priority and size, and add columns for readable custom fields. Parent
+references use the parent's exported Businessmap Card ID.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/000864c9d1737d1ae267976b5603f61e0bc6857e">Preserve selected fields in monday.com workbooks</a>. Thanks to xet7.</summary>
 
 Selected Priority values populate the workbook's Priority column. Other

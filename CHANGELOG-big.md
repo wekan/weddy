@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d2ef56af4d59001615b85c11a2661ac660582c7a">Rename swimlanes from their board headers</a></summary>
+
+Board editors can rename a swimlane from its header. History records the
+title change.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e00f79ee233269cc39a8fe2339ef32d655027829">Deliver webhooks to configured internal destinations</a></summary>
 
 Outgoing webhooks use the internal destinations configured by a site

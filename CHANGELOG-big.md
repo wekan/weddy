@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/530db837975c5a12717cde3dca1c312753b3a9f0">Verify daily Scrum snapshot settings during import</a></summary>
+
+Shared Chromium coverage checks that preview and apply reject an observation
+whose estimate unit differs from the matching sprint start snapshot.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/aff6f5814a66c8bed0e6c3ac207f721731f90ede">Verify inconsistent Scrum snapshot dates are rejected</a></summary>
 
 Shared Chromium coverage verifies preview and apply reject a snapshot date

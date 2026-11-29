@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/0e410fcdc4bf330aee95affbc1674c66a3dcbe03">Verify Microsoft CSV downloads from the board menu</a></summary>
+
+Chromium downloads Azure DevOps Boards and Microsoft Lists CSV files with and
+without selected custom fields in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/9d66bc50e29456f8952b7e013f432d879c37270b">Verify Microsoft Lists CSV exports</a></summary>
 
 Shared Chromium coverage verifies selected dates, zero and false values, and

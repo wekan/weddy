@@ -381,3 +381,44 @@ test('Microsoft Lists CSV exports dates, safe column names and selected custom v
   expect(bare).not.toHaveProperty('Batch ID');
   expect(bare).not.toHaveProperty('Reviewed');
 });
+
+test('board menu downloads both Microsoft CSV formats with the current field selection', async ({ boardPage: page, board }) => {
+  const BoardPage = require('../pages/BoardPage');
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const points = db.uid('points');
+  db.insertOne('customFields', { _id: points, name: 'Story Points', type: 'number', boardIds: [boardId] });
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [{ _id: points, value: 13 }] } });
+
+  await new BoardPage(page).openSidebar();
+  await page.locator('.board-sidebar .js-open-board-menu').click();
+  await page.locator('.js-pop-over .js-export-board').click();
+  const popover = page.locator('.js-pop-over');
+  const custom = popover.locator('.js-export-field-toggle[data-field="custom-fields"]');
+
+  async function downloadCsv(format) {
+    const link = popover.locator(`a[href*="/export/${format}?"]`);
+    await expect(link).toBeVisible();
+    const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+    expect(download.suggestedFilename()).toMatch(/\.csv$/);
+    const stream = await download.createReadStream();
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    const [header, ...rows] = Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+    return { columns: header.split(','), row: rows.find(line => line.includes('Alpha Card')) };
+  }
+
+  await expect(custom).toHaveAttribute('aria-checked', 'true');
+  for (const format of ['azuredevops', 'mslists']) {
+    const csv = await downloadCsv(format);
+    expect(csv.columns).toContain('Story Points');
+    expect(csv.row).toMatch(/,13$/);
+  }
+  await custom.click();
+  await expect(custom).toHaveAttribute('aria-checked', 'false');
+  for (const format of ['azuredevops', 'mslists']) {
+    const csv = await downloadCsv(format);
+    expect(csv.columns).not.toContain('Story Points');
+    expect(csv.row).toContain('Alpha Card');
+  }
+});

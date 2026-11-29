@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/000864c9d1737d1ae267976b5603f61e0bc6857e">Preserve selected fields in monday.com workbooks</a>. Thanks to xet7.</summary>
+
+Selected Priority values populate the workbook's Priority column. Other
+readable custom fields that do not overlap native columns get their own
+columns, preserving numeric and Boolean cells.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1f23d4180ff27f97f8a85cf0fc5304f538698200">Export task priority, estimates and completion to Teamwork.com</a>. Thanks to xet7.</summary>
 
 Selected custom fields supply Priority, Estimated time and Status in

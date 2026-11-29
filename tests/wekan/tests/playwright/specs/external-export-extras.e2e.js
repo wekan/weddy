@@ -78,11 +78,14 @@ test('TickTick CSV exports folder, priority and recurrence only when selected', 
   const boardId = board.boardId;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const fields = [
-    { _id: db.uid('folder'), name: 'Folder', value: 'Operations' },
-    { _id: db.uid('priority'), name: 'Priority', value: 'High' },
+    { _id: db.uid('folder'), name: 'Folder', value: 'folder-option', label: 'Operations' },
+    { _id: db.uid('priority'), name: 'Priority', value: 'priority-option', label: 'High' },
   ];
-  for (const { _id, name } of fields) {
-    db.insertOne('customFields', { _id, name, type: 'text', boardIds: [boardId] });
+  for (const { _id, name, value, label } of fields) {
+    db.insertOne('customFields', {
+      _id, name, type: 'dropdown', boardIds: [boardId],
+      settings: { dropdownItems: [{ _id: value, name: label }] },
+    });
   }
   db.updateOne('cards', { _id: cardId }, { $set: {
     recurrenceInterval: 'weekly',

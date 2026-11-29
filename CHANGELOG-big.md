@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/f2798eed8d272dee8efa6e52972bd558643efe2f">Verify TickTick dropdown labels in exports</a></summary>
+
+The shared export suite verifies that the folder and priority CSV fields use
+the selected dropdown labels in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/43cb0c7b304681e1ec1e155467c60c272d59ebc0">Verify ClickUp CSV dropdown labels</a></summary>
 
 The shared export suite verifies both single-select priorities and quoted

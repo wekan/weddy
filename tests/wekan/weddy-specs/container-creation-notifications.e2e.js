@@ -180,3 +180,30 @@ test('History can undo and redo a swimlane archive with its original cards', asy
   expect(db.findOne('cards', { _id: included._id }).archived).toBe(true);
   expect(db.findOne('cards', { _id: later }).archived).toBe(false);
 });
+
+test('board membership changes notify watchers and name the affected member', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const target = db.seedUser();
+  const notes = id => db.findOne('users', { _id: id }).profile.notifications || [];
+  try {
+    db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
+      watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],
+    } });
+    const path = '/api/boards/' + board.boardId + '/members/' + target.id + '/';
+    const headers = { Authorization: `Bearer ${user.token}` };
+    for (const action of ['add', 'add', 'remove']) {
+      expect((await request.post(path + action, { headers, data: { action } })).status()).toBe(200);
+    }
+    for (const activityType of ['addBoardMember', 'removeBoardMember']) {
+      const rows = db.find('activities', { boardId: board.boardId, activityType, memberId: target.id });
+      expect(rows).toHaveLength(1);
+      await expect.poll(() => notes(user2.id).filter(note => note.activity === rows[0]._id)).toHaveLength(1);
+      expect(notes(user.id).some(note => note.activity === rows[0]._id)).toBe(false);
+    }
+    await loginWithToken(page, user2.id, user2.token);
+    await page.locator('.notifications-drawer-toggle').first().click();
+    await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: target.username })).toHaveCount(2);
+  } finally {
+    db.cleanup({ userIds: [target.id] });
+  }
+});

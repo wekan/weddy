@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a511858d6fc814bb22edab41b61d83da9edeef54">Notify watchers of board membership changes</a></summary>
+
+REST membership changes notify board watchers. The notification tray names
+the affected member. Chromium verifies these notifications on Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/64b20500febb37f3d729de6995d7cd3e639adb22">Replay swimlane archive batches in History</a></summary>
 
 Undo and redo use the saved card and template-list selection. A replay

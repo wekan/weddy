@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/8421673bb640dcc106527f1c9963de8cff632a11">Verify shared list width and resize locking</a></summary>
+
+Chromium verifies shared list widths after a drag and reload, hidden handles
+when locked, and both directions of manual resize in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/1a0c418dae659c9711d66bbdb2a777b9d8d7b0cf">Verify notifications for all four card dates</a></summary>
 
 Chromium covers received, start, due and end date changes through HTML5 and

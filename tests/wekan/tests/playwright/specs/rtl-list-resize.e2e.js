@@ -39,3 +39,26 @@ for (const dir of ['ltr', 'rtl']) {
     expect(shrunk, `${dir}: the list follows the handle back`).toBeLessThan(-30);
   });
 }
+
+test('board-wide list width is shared and hides resize handles when locked', async ({ boardPage: page, board }) => {
+  const db = require('../helpers/db');
+  const boardId = board.boardId;
+  const first = page.locator('#js-list-' + board.listIds[0]);
+  const second = page.locator('#js-list-' + board.listIds[1]);
+  db.updateOne('boards', { _id: boardId }, { $set: { sameWidthForAllLists: true, sameWidthForAllListsValue: 250 } });
+  await page.reload();
+  await expect(first).toHaveCSS('flex-basis', '250px');
+  await expect(second).toHaveCSS('flex-basis', '250px');
+
+  expect(await dragHandle(page, 'ltr', 80)).toBeGreaterThan(40);
+  await expect.poll(() => db.findOne('boards', { _id: boardId }).sameWidthForAllListsValue).toBeGreaterThan(290);
+  const width = db.findOne('boards', { _id: boardId }).sameWidthForAllListsValue;
+  await page.reload();
+  await expect(first).toHaveCSS('flex-basis', width + 'px');
+  await expect(second).toHaveCSS('flex-basis', width + 'px');
+
+  db.updateOne('boards', { _id: boardId }, { $set: { listWidthResizeLocked: true } });
+  await page.reload();
+  await expect(page.locator('.js-list-resize-handle')).toHaveCount(0);
+  await expect(first).toHaveCSS('flex-basis', width + 'px');
+});

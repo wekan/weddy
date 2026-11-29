@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/0989202fe0a6ebb4bc8f38fdf54471c01c02dd54">Share attachment upload notification coverage</a></summary>
+
+The shared Chromium test verifies that a card attachment upload notifies
+the board watcher once and shows the filename in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b65e788fec547da3398b0511488f5392433b0386">Keep comment edits and deletions in watcher notifications</a></summary>
 
 The drawer shows the saved text of each edit or deletion. Shared Chromium

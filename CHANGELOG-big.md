@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/64b20500febb37f3d729de6995d7cd3e639adb22">Replay swimlane archive batches in History</a></summary>
+
+Undo and redo use the saved card and template-list selection. A replay
+refuses to apply if a selected item has moved or no longer has the saved
+archive state. Chromium verifies undo and redo on Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c1269645ba571a7bbabc6d9fce25582fabeee8ac">Archive swimlanes and restore their archived batches</a></summary>
 
 The swimlane menu archives the lane and its active cards. Restoring the

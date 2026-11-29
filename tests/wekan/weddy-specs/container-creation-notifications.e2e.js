@@ -153,3 +153,30 @@ test('archive a swimlane from its menu and restore only cards archived with it',
   expect(db.findOne('cards', { _id: live._id }).archived).toBe(false);
   expect(db.findOne('cards', { _id: alreadyArchived._id }).archived).toBe(true);
 });
+
+test('History can undo and redo a swimlane archive with its original cards', async ({ boardPage: page, board }) => {
+  const laneId = board.swimlaneId;
+  const [separate, included] = db.find('cards', { boardId: board.boardId, swimlaneId: laneId });
+  db.updateOne('cards', { _id: separate._id }, { $set: { archived: true, archivedAt: new Date('2024-01-01T00:00:00Z') } });
+  await page.reload();
+  await page.locator('.js-open-swimlane-menu[data-swimlane="' + laneId + '"]').click();
+  await page.locator('.js-pop-over .js-close-swimlane').click();
+  await expect.poll(() => db.findOne('swimlanes', { _id: laneId }).archived).toBe(true);
+  const move = name => page.evaluate(async ({ boardId, name }) => {
+    const result = await fetch('/_methods/changeHistory.' + name, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([boardId]),
+    });
+    return result.json();
+  }, { boardId: board.boardId, name });
+  expect(await move('undoLast')).toMatchObject({ result: { undone: true } });
+  expect(db.findOne('swimlanes', { _id: laneId }).archived).toBe(false);
+  expect(db.findOne('cards', { _id: included._id }).archived).toBe(false);
+  expect(db.findOne('cards', { _id: separate._id }).archived).toBe(true);
+
+  const later = db.uid('later');
+  db.insertOne('cards', { _id: later, boardId: board.boardId, swimlaneId: laneId, listId: included.listId, title: 'Later card', archived: false });
+  expect(await move('redoLast')).toMatchObject({ result: { redone: true } });
+  expect(db.findOne('swimlanes', { _id: laneId }).archived).toBe(true);
+  expect(db.findOne('cards', { _id: included._id }).archived).toBe(true);
+  expect(db.findOne('cards', { _id: later }).archived).toBe(false);
+});

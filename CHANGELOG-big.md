@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6de3f7f78074ea2e40737dff7a6b67903bfbe81b">Map the configured Scrum estimate to Taiga story points</a></summary>
+
+With Scrum and custom fields selected, Taiga export uses the readable
+numeric estimate field configured in points, even under a different name.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8053d9dcbfe0f345d3fe8f2cca32a92dbc15516c">Use imported Taiga story points for Scrum estimates</a></summary>
 
 Taiga imports select the numeric Story points field as the Scrum estimate.

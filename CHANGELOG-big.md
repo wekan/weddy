@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cbafaf664b0f220684769dcd785aa7d01c4ab847">Import Linear cycles and project milestones into Scrum</a></summary>
+
+Linear CSV imports keep cycles separated by team, carry planned dates, and
+link project milestones as releases. The report explains why completed
+cycles are skipped and why other cycles and milestones become planned.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4b81806840fa185665128fae42d66694439e4b2d">Report Trello Power-Up records omitted during import</a></summary>
 
 Trello JSON and ZIP imports report the number of omitted board Power-Up

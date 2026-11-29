@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/63c327c8cfbaf1b5632d301c5f44f341ffde7188">Verify shared Todoist CSV field selection</a></summary>
+
+The shared export suite verifies start date and deadline columns, checklist
+steps and comments, and exclusion of unselected groups in both apps.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/5f216488e7e819b2643551faab8ade91b11596de">Verify the full cross-board card move suite</a></summary>
 
 Weddy and WeLite share the full Chromium spec, including the REST round trip

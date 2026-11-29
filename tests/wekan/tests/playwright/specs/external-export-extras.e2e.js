@@ -36,3 +36,40 @@ test('Kanboard and Asana exports carry comments and checklists, and the selectio
   expect(bare.comments).toBeUndefined();
   expect(bare.subtasks).toBeUndefined();
 });
+
+test('Todoist CSV preserves date columns and honors selected checklist and comment fields', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('cl');
+  const now = new Date();
+  db.updateOne('cards', { _id: cardId }, { $set: {
+    startAt: new Date('2026-12-01T00:00:00Z'),
+    dueAt: new Date('2026-12-03T00:00:00Z'),
+  } });
+  db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Steps', sort: 0, createdAt: now, modifiedAt: now });
+  db.insertOne('checklistItems', {
+    _id: db.uid('ci'), checklistId, boardId, cardId, title: 'Inspect valve', isFinished: false,
+    sort: 0, createdAt: now, modifiedAt: now,
+  });
+  db.insertOne('card_comments', {
+    _id: db.uid('cm'), boardId, cardId, userId: user.id, text: 'Exported Todoist note',
+    createdAt: now, modifiedAt: now,
+  });
+  async function exportRows(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/todoist`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/csv');
+    return (await response.text()).trim().split(/\r?\n/).map(line => line.split(','));
+  }
+  const rows = await exportRows('dates,checklists,comments');
+  expect(rows[0].slice(7, 14)).toEqual(['DATE', 'DATE_LANG', 'TIMEZONE', 'DURATION', 'DURATION_UNIT', 'DEADLINE', 'DEADLINE_LANG']);
+  expect(rows.find(row => row[0] === 'task' && row[1] === 'Alpha Card').slice(7, 14))
+    .toEqual(['2026-12-01', 'en', 'UTC', '', '', '2026-12-03', 'en']);
+  expect(rows.find(row => row[0] === 'task' && row[1] === 'Inspect valve')?.[4]).toBe('2');
+  expect(rows.some(row => row[0] === 'note' && row[1] === 'Exported Todoist note')).toBe(true);
+  const selected = await exportRows('dates');
+  expect(selected.find(row => row[0] === 'task' && row[1] === 'Alpha Card')?.[13]).toBe('en');
+  expect(selected.some(row => ['Inspect valve', 'Exported Todoist note'].includes(row[1]))).toBe(false);
+});

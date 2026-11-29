@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/609600dd4702d71a1e36f62a636f7bafe0710c49">Show swimlane names on minicards</a></summary>
+
+Show the swimlane name in the configured Minicard order when enabled.
+Linked minicards use the swimlane of the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d7eb1bc465a23ea22bfa0757bf430e5347e19824">Show card sorting numbers on minicards</a></summary>
 
 Show the card's stored sorting number when the board and Minicard settings

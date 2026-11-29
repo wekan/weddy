@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1f3a14266676a8958337c3716ab9a846b19294d2">Show list titles on minicards</a></summary>
+
+Show the current list title in the configured Minicard order when requested
+by the board or the card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a2280f5b36ba932fcca93c904f5181d53387b019">Show parent card titles on minicards</a></summary>
 
 Show the readable parent title or ancestor path above or below the

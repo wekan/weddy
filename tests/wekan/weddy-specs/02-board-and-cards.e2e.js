@@ -166,3 +166,17 @@ test('minicard parent titles follow the board’s placement and path settings', 
   await page.reload();
   await expect(mini.locator('.parent-prefix, .parent-subtext')).toHaveCount(0);
 });
+
+test('minicards show the list title when the card or board requests it', async ({ boardPage: page, board }) => {
+  const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const mini = page.locator(`.js-minicard[data-card-id="${alpha._id}"]`);
+  const badge = mini.locator('.minicard-list-name');
+  await expect(badge).toHaveCount(0);
+  db.updateOne('cards', { _id: alpha._id }, { $set: { showListOnMinicard: true } });
+  await page.reload();
+  await expect(badge).toHaveText('List A');
+  db.updateOne('cards', { _id: alpha._id }, { $set: { showListOnMinicard: false } });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsShowListsOnMinicard: true } });
+  await page.reload();
+  await expect(badge).toHaveText('List A');
+});

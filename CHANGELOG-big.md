@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/eb13a19a5191db8ccfeffda289be87dacc6dc4d4">Notify watchers of REST card date changes</a></summary>
+
+Setting and clearing a card date through REST records the same activity and
+notifies watchers as the HTML5 route. Shared Chromium tests cover both routes
+in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/eb1bd959de4a5f3ae694d3f9b2ad8f9483475fcd">Verify card due-date notifications</a></summary>
 
 Shared Chromium coverage verifies that setting and clearing a card's due date

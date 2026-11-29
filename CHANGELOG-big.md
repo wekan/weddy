@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1f23d4180ff27f97f8a85cf0fc5304f538698200">Export task priority, estimates and completion to Teamwork.com</a>. Thanks to xet7.</summary>
+
+Selected custom fields supply Priority, Estimated time and Status in
+Teamwork.com workbooks. Estimates in hours become hours and minutes.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/97efab46a47b3f4d627ccfe7033f1254d6db796c">Export progress and priority to Microsoft Planner</a>. Thanks to xet7.</summary>
 
 Selected custom fields supply Progress, Priority and Completed By in

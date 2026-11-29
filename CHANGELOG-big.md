@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/301596efde7276c18ce7d7c58036ef9c75e01d11">Honor minicard checklist header settings</a></summary>
+
+Checklist titles and due dates follow separate visibility settings on
+minicards.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8001523968718a0e5472bfd9d1e10017a8f55f54">Toggle the minicard list title from card actions</a></summary>
 
 The card actions menu can toggle Show List on Minicard. For a linked card,

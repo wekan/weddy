@@ -213,3 +213,27 @@ test('minicards show the list title when the card or board requests it', async (
   await page.reload();
   await expect(badge).toHaveText('List A');
 });
+
+test('minicard checklist titles and due dates have separate visibility settings', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const checklist = db.uid('checklist');
+  db.insertOne('checklists', {
+    _id: checklist, boardId: board.boardId, cardId: card._id, title: 'Prepare release',
+    dueAt: new Date('2099-03-17T12:00:00.000Z'), showChecklistAtMinicard: true, sort: 0,
+  });
+  db.insertOne('checklistItems', {
+    _id: db.uid('item'), boardId: board.boardId, cardId: card._id, checklistId: checklist,
+    title: 'Verify package', isFinished: false, sort: 0,
+  });
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  await page.reload();
+  await expect(mini.locator('.checklist-title')).toHaveText('Prepare release');
+  await expect(mini.locator('.minicard-checklist-due')).toHaveCount(0);
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsChecklistTitleOnMinicard: false, allowsChecklistDueDateOnMinicard: true,
+  } });
+  await page.reload();
+  await expect(mini.locator('.checklist-title')).toHaveCount(0);
+  await expect(mini.locator('.minicard-checklist-due')).toContainText('2099');
+  await expect(mini.locator('.js-checklist-item')).toHaveText('Verify package');
+});

@@ -157,6 +157,7 @@ sanitize-html-nested-iframe.e2e.js: a board whose card holds nested iframes expo
 assist-due-from-title.e2e.js: Board Settings / Card turns it off for the add-card form (negative)
 due-date-keyboard-shortcut.e2e.js: negative: Space on a focused button activates the button, not the Space shortcut (#6755)
 due-date-keyboard-shortcut.e2e.js: negative: d over a minicard does nothing when shortcuts are disabled (#6755)
+issue-6793-comments-follow-card-move.e2e.js: Move Card popup: the comment is shown on the destination board, and not left behind
 issue-6793-comments-follow-card-move.e2e.js: NEGATIVE: a refused REST move moves neither the card nor its comment
 issue-6793-comments-follow-card-move.e2e.js: REST move: the comment and checklist follow the card there and back
 minicard-requested-by-6872.e2e.js: Show on Minicard off hides a picked member

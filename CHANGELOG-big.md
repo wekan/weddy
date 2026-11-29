@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/ebf25a192e0228549e7135a08301edd40e777d50">Share the cross-board Move Card browser test</a></summary>
+
+The test verifies that a comment follows its card to another board when
+moved through the card menu. It runs against Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d2ef56af4d59001615b85c11a2661ac660582c7a">Rename swimlanes from their board headers</a></summary>
 
 Board editors can rename a swimlane from its header. History records the

@@ -1259,6 +1259,8 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
   const [card, otherCard] = db.find('cards', { boardId });
   const list = db.findOne('lists', { _id: card.listId, boardId });
   db.updateOne('cards', { _id: card._id }, { $set: { cardNumber: 41 } });
+  const ambiguousList = 'ambiguous-list-' + boardId;
+  db.insertOne('lists', { _id: ambiguousList, boardId, swimlaneId: card.swimlaneId, title: 'Duplicate source list', archived: false });
   const estimateField = 'estimate-' + boardId;
   db.insertOne('customFields', { _id: estimateField, boardIds: [boardId], name: 'Sprint estimate', type: 'number' });
   const startedAt = '2026-11-10T08:00:00.000Z';
@@ -1274,7 +1276,7 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
   const transfer = { _id: 'source-board',
     customFields: [{ _id: 'source-estimate', name: 'Sprint estimate', type: 'number' }],
     cards: [{ _id: 'source-card', title: card.title, cardNumber: 41 }],
-    lists: [{ _id: 'source-list', title: list.title }, { _id: 'unmatched-list', title: 'No destination list' }],
+    lists: [{ _id: 'source-list', title: list.title }, { _id: 'unmatched-list', title: 'Duplicate source list' }, { _id: 'other-source-list', title: 'Duplicate source list' }],
     scrumTransfer: { format: 'wekan-scrum-2', settings: {}, sprints: [
       { _id: 'source-sprint', name: 'Closed sprint from file', state: 'closed', startedAt, completedAt,
         startSnapshot: { ...snapshot, at: startedAt },
@@ -1344,6 +1346,7 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
       })] }),
     })]);
   } finally {
+    db.deleteMany('lists', { _id: ambiguousList, boardId });
     db.deleteMany('customFields', { _id: estimateField });
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumSnapshotRows', { boardId });

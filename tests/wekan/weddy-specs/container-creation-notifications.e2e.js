@@ -718,3 +718,30 @@ test('REST custom field creation notifies board watchers', async ({ boardPage: p
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name })).toHaveCount(1);
 });
+
+test('REST custom field deletion retains the name in the watcher notification', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const name = 'Deleted watcher field';
+  const base = '/api/boards/' + board.boardId + '/custom-fields';
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const created = await request.post(base, { headers, data: { name, type: 'text' } });
+  expect(created.status()).toBe(200);
+  const customFieldId = (await created.json())._id;
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const route = base + '/' + customFieldId;
+  expect((await request.delete(route, { headers })).status()).toBe(200);
+  expect((await request.delete(route, { headers })).status()).toBe(404);
+  const rows = db.find('activities', { boardId: board.boardId, customFieldId, activityType: 'deleteCustomField' });
+  expect(rows).toHaveLength(1);
+  expect(rows[0].customFieldName).toBe(name);
+  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+    .filter(note => note.activity === rows[0]._id).length;
+  await expect.poll(() => count(user2.id)).toBe(1);
+  expect(count(user.id)).toBe(0);
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name })).toHaveCount(1);
+});

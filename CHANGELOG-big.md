@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/301581e6881639c7ec19bf9c25f867786e1a5348">Notify watchers of custom field deletion</a></summary>
+
+The shared Chromium test verifies that a board watcher receives one deletion
+notice and the notification retains the deleted field's name.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e75154855eba39c626701ceec148a3d767492496">Notify watchers of REST custom field creation</a></summary>
 
 The shared Chromium test verifies that a board watcher receives one notice

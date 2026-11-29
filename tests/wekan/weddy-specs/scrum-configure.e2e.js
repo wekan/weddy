@@ -1280,6 +1280,16 @@ test('Scrum transfer restores sprint snapshots with destination card and list ID
   transfer.scrumTransfer.sprints[0].rolloverSprintId = skipped._id;
   transfer.scrumTransfer.sprints.push(skipped);
   try {
+    const incompatible = structuredClone(transfer);
+    incompatible.scrumTransfer.dailyObservations[0].snapshot.unit = 'hours';
+    for (const dryRun of [true, false]) {
+      const rejected = await page.request.post('/_methods/scrum.importIntoBoard', {
+        data: [boardId, incompatible, { dryRun }],
+      });
+      expect(await rejected.json()).toMatchObject({ error: 'invalid-scrum-transfer' });
+      expect(db.find('scrumSprints', { boardId })).toEqual([]);
+      expect(db.find('scrumDailySnapshots', { boardId })).toEqual([]);
+    }
     const response = await page.request.post('/_methods/scrum.importIntoBoard', {
       data: [boardId, transfer, { dryRun: false }],
     });

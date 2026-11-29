@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4b81806840fa185665128fae42d66694439e4b2d">Report Trello Power-Up records omitted during import</a></summary>
+
+Trello JSON and ZIP imports report the number of omitted board Power-Up
+records and affected cards in Recovery. The report contains counts only.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/256ae4fe415af1ea83c90fcaed422d049f6e3b59">Import Pivotal Tracker iterations and Scrum estimates</a></summary>
 
 Pivotal Tracker CSV imports map unfinished iterations to planned Scrum

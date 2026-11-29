@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6795ad392c17bae7c62ffbcc15025f5fba213c82">Show board labels on minicards</a></summary>
+
+Minicards show board labels in the configured position and honor the user's
+label text preference. Linked minicards use labels from the readable source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/609600dd4702d71a1e36f62a636f7bafe0710c49">Show swimlane names on minicards</a></summary>
 
 Show the swimlane name in the configured Minicard order when enabled.

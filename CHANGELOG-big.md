@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/4ef07577e431cd85c7642cb3a6891d7b87480c8b">Verify HTML5 custom field notifications in both apps</a></summary>
+
+The shared Chromium test verifies watcher notifications when the HTML5 form
+sets and clears a custom field. It also verifies identical saves add no notice.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bd59b749baac047050cd3266f99d2d8877a2ff3d">Show custom field clearing in notifications</a></summary>
 
 The tray uses the translated clearing message and links the card. Shared

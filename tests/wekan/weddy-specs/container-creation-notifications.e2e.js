@@ -746,37 +746,43 @@ test('REST custom field deletion retains the name in the watcher notification', 
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name })).toHaveCount(1);
 });
 
-test('REST custom field value changes and clearing notify a card watcher once', async ({ boardPage: page, board, user, user2, request }) => {
-  const { loginWithToken } = require('../tests/playwright/helpers/auth');
-  const card = db.findOne('cards', { boardId: board.boardId });
-  const fieldId = db.uid('customField');
-  const name = 'Watcher field value';
-  db.insertOne('customFields', { _id: fieldId, boardIds: [board.boardId], name, type: 'text' });
-  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: null }], watchers: [user2.id, user.id] } });
-  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
-  const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id + '/customFields/' + fieldId;
-  const headers = { Authorization: `Bearer ${user.token}` };
-  const value = 'Reviewed by the team';
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    expect((await request.post(route, { headers, data: { value } })).status()).toBe(200);
-  }
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    expect((await request.post(route, { headers, data: { value: null } })).status()).toBe(200);
-  }
-  for (const activityType of ['setCustomField', 'unsetCustomField']) {
-    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, customFieldId: fieldId, activityType });
-    expect(rows).toHaveLength(1);
-    expect(rows[0].value).toBe(activityType === 'setCustomField' ? value : null);
-    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-      .filter(note => note.activity === rows[0]._id).length;
-    await expect.poll(() => count(user2.id)).toBe(1);
-    expect(count(user.id)).toBe(0);
-  }
-  await loginWithToken(page, user2.id, user2.token);
-  await page.locator('.notifications-drawer-toggle').first().click();
-  const notices = page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name });
-  await expect(notices.filter({ hasText: value })).toHaveCount(1);
-  const cleared = notices.filter({ hasText: 'unset custom field' });
-  await expect(cleared).toHaveCount(1);
-  await expect(cleared.getByRole('link')).toContainText(card.title);
-});
+for (const mode of ['HTML5', 'REST']) {
+  test(mode + ' custom field value changes and clearing notify a card watcher once', async ({ boardPage: page, board, user, user2, request }) => {
+    const { loginWithToken } = require('../tests/playwright/helpers/auth');
+    const card = db.findOne('cards', { boardId: board.boardId });
+    const fieldId = db.uid('customField');
+    const name = 'Watcher field value';
+    db.insertOne('customFields', { _id: fieldId, boardIds: [board.boardId], name, type: 'text' });
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: null }], watchers: [user2.id, user.id] } });
+    db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+    const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id + '/customFields/' + fieldId;
+    const headers = { Authorization: `Bearer ${user.token}` };
+    const value = 'Reviewed by the team';
+    const form = '/b/' + board.boardId + '/cards/' + card._id + '/custom-fields/' + fieldId;
+    for (const input of [value, value, null, null]) {
+      if (mode === 'REST') {
+        expect((await request.post(route, { headers, data: { value: input } })).status()).toBe(200);
+      } else {
+        const status = await page.evaluate(async ({ form, input }) =>
+          (await fetch(form, { method: 'POST', body: new URLSearchParams({ value: input ?? '' }) })).status, { form, input });
+        expect(status).toBe(200);
+      }
+    }
+    for (const activityType of ['setCustomField', 'unsetCustomField']) {
+      const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, customFieldId: fieldId, activityType });
+      expect(rows).toHaveLength(1);
+      expect(rows[0].value ?? null).toBe(activityType === 'setCustomField' ? value : null);
+      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+        .filter(note => note.activity === rows[0]._id).length;
+      await expect.poll(() => count(user2.id)).toBe(1);
+      expect(count(user.id)).toBe(0);
+    }
+    await loginWithToken(page, user2.id, user2.token);
+    await page.locator('.notifications-drawer-toggle').first().click();
+    const notices = page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name });
+    await expect(notices.filter({ hasText: value })).toHaveCount(1);
+    const cleared = notices.filter({ hasText: 'unset custom field' });
+    await expect(cleared).toHaveCount(1);
+    await expect(cleared.getByRole('link')).toContainText(card.title);
+  });
+}

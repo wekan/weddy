@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/1a0c418dae659c9711d66bbdb2a777b9d8d7b0cf">Verify notifications for all four card dates</a></summary>
+
+Chromium covers received, start, due and end date changes through HTML5 and
+REST in both apps. Clearing an empty date produces no activity or notice.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/eb13a19a5191db8ccfeffda289be87dacc6dc4d4">Notify watchers of REST card date changes</a></summary>
 
 Setting and clearing a card date through REST records the same activity and

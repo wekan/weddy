@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/bd59b749baac047050cd3266f99d2d8877a2ff3d">Show custom field clearing in notifications</a></summary>
+
+The tray uses the translated clearing message and links the card. Shared
+Chromium coverage checks that repeating a REST clear creates no duplicate.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/87f7dd21d47a47221a37a7e19a80753d7f95815f">Record REST custom field value changes</a></summary>
 
 The shared Chromium test verifies that a card watcher receives one notice

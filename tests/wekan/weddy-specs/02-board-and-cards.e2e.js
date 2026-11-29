@@ -175,6 +175,16 @@ test('minicards show the list title when the card or board requests it', async (
   db.updateOne('cards', { _id: alpha._id }, { $set: { showListOnMinicard: true } });
   await page.reload();
   await expect(badge).toHaveText('List A');
+  db.updateOne('settings', {}, { $set: { 'cardFieldStates.listTitle': false } });
+  try {
+    await page.reload();
+    await expect(badge).toHaveCount(0);
+    expect(db.findOne('cards', { _id: alpha._id }).showListOnMinicard).toBe(true);
+  } finally {
+    db.updateOne('settings', {}, { $unset: { 'cardFieldStates.listTitle': '' } });
+  }
+  await page.reload();
+  await expect(badge).toHaveText('List A');
   db.updateOne('cards', { _id: alpha._id }, { $set: { showListOnMinicard: false } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsShowListsOnMinicard: true } });
   await page.reload();

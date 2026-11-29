@@ -19,7 +19,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1f3a14266676a8958337c3716ab9a846b19294d2">Show list titles on minicards</a></summary>
 
 Show the current list title in the configured Minicard order when requested
-by the board or the card.
+by the board or the card. The shared Chromium test covers the site setting
+that suppresses the individual card choice without clearing it.
 
 </details>
 

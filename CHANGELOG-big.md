@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/50d220d8b33bf2a40a52abd82345fdaee705a703">Honor opened card attachment settings</a></summary>
+
+Card Settings controls the attachment gallery and can show the count
+of live files in the gallery heading.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/759c77db17ae1e48e63ff29ffe14f89b31fe91a5">Honor board visibility for opened card sections</a></summary>
 
 Checklists, subtasks and comments each follow their own board setting

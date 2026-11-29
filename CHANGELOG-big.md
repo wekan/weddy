@@ -15,6 +15,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+<details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/56503c99dc5508124ce9b19b016bc5e322de6f9d">Show visible dependencies on minicards</a></summary>
+
+The badge follows the Minicard pane's visibility and order, uses a readable
+linked card's source, and counts live targets the viewer can read.
+
+</details>
+
 **In short:** Weddy is **Caddy with the WeKan, FerretDB, Gitea and rclone
 plugins** - WeKan **written in Go**, no Node.js - built with **xcaddy** from
 upstream Caddy and the plugins, and released with its source **with and without

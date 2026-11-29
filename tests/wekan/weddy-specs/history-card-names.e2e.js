@@ -42,6 +42,17 @@ test('Card History shows board label and active member names', async ({ page, us
   }
 });
 
+async function replayCardSet(page, boardId, read, before, after) {
+  for (const [method, key, value] of [
+    ['undoLast', 'undone', before], ['redoLast', 'redone', after],
+  ]) {
+    const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({ result: { [key]: true } });
+    await expect.poll(read).toEqual(value);
+  }
+}
+
 for (const source of ['the card', 'REST']) {
   test(`Card History records and restores card labels from ${source}`, async ({ page, user, board }) => {
     const boardId = board.boardId;
@@ -74,6 +85,8 @@ for (const source of ['the card', 'REST']) {
       await toggle(secondLabelId, labelIds);
       const populated = db.findOne('changeHistory', { ...rows, 'newContent.value': { $all: labelIds } });
       expect(populated?.newContent.value.slice().sort()).toEqual(labelIds);
+      await replayCardSet(page, boardId, () => db.findOne('cards', { _id: cardId }).labelIds?.slice().sort(),
+        [labelId], labelIds);
       await toggle(secondLabelId, [labelId]);
       await toggle(labelId, []);
       const cleared = db.findOne('changeHistory', { ...rows, 'newContent.value': [] });
@@ -118,6 +131,7 @@ for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['a
       expect(response.ok()).toBe(true);
       const added = db.findOne('changeHistory', { ...rows, 'newContent.value': [user.id] });
       expect(added?.newContent.value).toEqual([user.id]);
+      await replayCardSet(page, boardId, () => db.findOne('cards', { _id: cardId })[field], [], [user.id]);
       let removed;
       if (source === 'REST replacement') removed = await replace([]);
       else if (source === 'REST') removed = await page.request.delete(url, { headers });

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/634ba70559892324d1124c086e23b7ade847430f">Verify undo and redo of card labels and assignments</a></summary>
+
+Shared Chromium tests verify undo and redo of card label, member and
+assignee changes in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/43894fc0c8f56effd91008f80c036fb4bd04f637">Verify undo and redo of checklist edits</a></summary>
 
 Shared Chromium tests verify replay of checklist and item titles, checklist

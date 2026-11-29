@@ -12,8 +12,10 @@ test('Scrum transfer History replays a standalone closed sprint with snapshots a
   const sprint = { _id: 'closed-replay-source', name: 'Closed replay', state: 'closed', startedAt, completedAt,
     startSnapshot: { ...snapshot, at: startedAt }, closeSnapshot: { ...snapshot, at: completedAt } };
   const capturedAt = '2026-11-11T12:00:00.000Z';
+  const card = db.findOne('cards', { boardId });
+  const observationCard = { cardId: card._id, listId: card.listId, estimate: 3, done: false, archived: false };
   const observation = { sprintId: sprint._id, startedAt, capturedAt, day: '2026-11-11',
-    consistency: 'observed', snapshot: { ...snapshot, at: capturedAt } };
+    consistency: 'observed', snapshot: { ...snapshot, at: capturedAt, totalEstimate: 3, cards: [observationCard] } };
   try {
     const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
       data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints: [sprint],
@@ -35,7 +37,12 @@ test('Scrum transfer History replays a standalone closed sprint with snapshots a
       headers: { Authorization: 'Bearer ' + user.token },
     });
     expect(exported.status(), await exported.text()).toBe(200);
-    expect((await exported.json()).scrumTransfer.sprints).toEqual([expect.objectContaining({
+    const { scrumTransfer } = await exported.json();
+    expect(scrumTransfer.dailyObservations).toEqual([expect.objectContaining({
+      sprintId: saved._id, day: observation.day,
+      snapshot: expect.objectContaining({ at: capturedAt, cards: [expect.objectContaining(observationCard)] }),
+    })]);
+    expect(scrumTransfer.sprints).toEqual([expect.objectContaining({
       _id: saved._id, state: 'closed',
       startSnapshot: expect.objectContaining({ at: startedAt, cards: [] }),
       closeSnapshot: expect.objectContaining({ at: completedAt, cards: [] }),

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/a1ccf8a4321a69aa28245b9ba8f6fa64f00e02b1">Verify HTML5 custom field creation notifications</a></summary>
+
+Shared Chromium coverage verifies that HTML5 and REST field creation both
+notify the board watcher once and include the field name.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/4ef07577e431cd85c7642cb3a6891d7b87480c8b">Verify HTML5 custom field notifications in both apps</a></summary>
 
 The shared Chromium test verifies watcher notifications when the HTML5 form

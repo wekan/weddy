@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/5f216488e7e819b2643551faab8ade91b11596de">Verify the full cross-board card move suite</a></summary>
+
+Weddy and WeLite share the full Chromium spec, including the REST round trip
+that carries a card's comment and checklist across boards and back.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/2e7de3841948c464ba24d480a71c12d64d070b60">Verify checklist move and copy menus</a></summary>
 
 Shared Chromium tests verify that copying and moving checklists within and

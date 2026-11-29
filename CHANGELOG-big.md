@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ee3535c8a6712e5607eb1f42ac7ee11e7fe6a3b">Check Microsoft CSV export parity and preserve empty Wrike cells</a></summary>
+
+- Azure DevOps Boards and Microsoft Lists CSV fixtures now come from WeKan's own exporters.
+- Wrike workbook cells without a value stay empty, matching WeKan.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4decf7010ba390a938c34bf6a2277ffc9e88667a">Verify the Excel and CSV import pages</a>. Thanks to xet7.</summary>
 
 The HTTP test recognizes the file input's class within the rendered class

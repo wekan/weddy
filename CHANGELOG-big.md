@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6f8f74638a4e6289324478ef58d3519b66695abf">Export Azure DevOps Boards and Microsoft Lists CSV</a>. Thanks to xet7.</summary>
+
+The export menu offers CSV for Azure DevOps Boards and Microsoft Lists.
+Azure DevOps includes selected work item fields, such as Story Points.
+Microsoft Lists adds columns for selected custom fields.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/aa3d9ccc30a7c1770850d43a4c83f7eb2bbe5850">Preserve selected custom fields in Wrike workbooks</a>. Thanks to xet7.</summary>
 
 Priority and Duration use Wrike's native columns. Other readable custom

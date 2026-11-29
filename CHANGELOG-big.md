@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0268e5e70da883dd4f25098b43e504d3302ade0f">Include closed sprint memberships in Jira exports</a></summary>
+
+Jira exports with Scrum selected carry closed sprint memberships alongside
+the current sprint. They use a closed sprint's actual start date when
+available, so reimport can reconstruct partial snapshots.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4a28ebbebcb97c4de4d6ddd5495d018a96c2ce95">Reconstruct closed Jira sprint snapshots on import</a></summary>
 
 Closed Jira sprints with usable dates keep their card history. Start and

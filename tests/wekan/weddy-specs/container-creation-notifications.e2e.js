@@ -207,3 +207,31 @@ test('board membership changes notify watchers and name the affected member', as
     db.cleanup({ userIds: [target.id] });
   }
 });
+
+test('creating a board records one activity for its creator', async ({ boardPage: page, user, request }) => {
+  const boardIds = [];
+  try {
+    const rest = await request.post('/api/boards', {
+      headers: { Authorization: `Bearer ${user.token}` }, data: { title: 'REST board activity' },
+    });
+    expect(rest.status()).toBe(200);
+    boardIds.push((await rest.json())._id);
+
+    const form = await page.evaluate(async () => {
+      const response = await fetch('/boards', { method: 'POST', body: new URLSearchParams({ title: 'HTML5 board activity' }) });
+      return { status: response.status, url: response.url };
+    });
+    expect(form.status).toBe(200);
+    boardIds.push(new URL(form.url).pathname.split('/')[2]);
+    for (const boardId of boardIds) {
+      expect(boardId).toBeTruthy();
+      const rows = db.find('activities', { boardId, activityType: 'createBoard' });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ userId: user.id, type: 'board', activityTypeId: boardId });
+      const notes = db.findOne('users', { _id: user.id }).profile.notifications || [];
+      expect(notes.some(note => note.activity === rows[0]._id)).toBe(false);
+    }
+  } finally {
+    db.cleanup({ boardIds });
+  }
+});

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/fda17f94c237070ed4e622cda62c713d04ebeaf5">Share board creation activity coverage</a></summary>
+
+The shared Chromium test checks that HTML5 and REST board creation each
+record one activity for the creator, without a notification to the creator.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a511858d6fc814bb22edab41b61d83da9edeef54">Notify watchers of board membership changes</a></summary>
 
 REST membership changes notify board watchers. The notification tray names

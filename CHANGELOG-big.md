@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9c6b037605e7b54761a6f609d660245ac0fd0407">Render card description changes in the notification drawer</a></summary>
+
+Shared Chromium coverage verifies linkable watcher notices from HTML5 and
+REST description changes, with no duplicate on an identical save.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/3d28fa69a6b6da084e0d0aea926b4ce09111df53">Share REST card title notification coverage</a></summary>
 
 The shared Chromium test verifies both titles and one notification for

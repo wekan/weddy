@@ -853,35 +853,35 @@ test('ZIP import into an existing board notifies its watcher', async ({ boardPag
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'imported board' })).toHaveCount(1);
 });
 
-for (const mode of ['HTML5', 'REST']) {
-  test(mode + ' card title changes notify card watchers with both titles', async ({ boardPage: page, board, user, user2, request }) => {
+for (const [mode, field] of [['HTML5', 'title'], ['REST', 'title'], ['HTML5', 'description'], ['REST', 'description']]) {
+  test(mode + ' card ' + field + ' changes notify card watchers', async ({ boardPage: page, board, user, user2, request }) => {
     const { loginWithToken } = require('../tests/playwright/helpers/auth');
     const card = db.findOne('cards', { boardId: board.boardId });
     db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
     db.updateOne('cards', { _id: card._id }, { $set: { watchers: [user2.id, user.id] } });
-    const title = 'Revised card title';
-    const url = '/b/' + board.boardId + '/cards/' + card._id + '/title';
+    const value = 'Revised card ' + field;
+    const url = '/b/' + board.boardId + '/cards/' + card._id + '/' + field;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (mode === 'REST') {
         const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
-        const response = await request.put(route, { headers: { Authorization: `Bearer ${user.token}` }, data: { title } });
+        const response = await request.put(route, { headers: { Authorization: `Bearer ${user.token}` }, data: { [field]: value } });
         expect(response.status()).toBe(200);
       } else {
-        const status = await page.evaluate(async ({ url, title }) =>
-          (await fetch(url, { method: 'POST', body: new URLSearchParams({ title }) })).status, { url, title });
+        const status = await page.evaluate(async ({ url, field, value }) =>
+          (await fetch(url, { method: 'POST', body: new URLSearchParams({ [field]: value }) })).status, { url, field, value });
         expect(status).toBe(200);
       }
     }
-    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'a-changedTitle' });
+    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: field === 'title' ? 'a-changedTitle' : 'a-changedDescription' });
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ oldValue: card.title, value: title });
+    expect(rows[0]).toMatchObject({ oldValue: card[field] || '', value });
     const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
       .filter(note => note.activity === rows[0]._id).length;
     await expect.poll(() => count(user2.id)).toBe(1);
     expect(count(user.id)).toBe(0);
     await loginWithToken(page, user2.id, user2.token);
     await page.locator('.notifications-drawer-toggle').first().click();
-    const notice = page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: title });
+    const notice = page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: field === 'title' ? value : 'changed description' });
     await expect(notice).toHaveCount(1);
     await expect(notice.getByRole('link')).toContainText(card.title);
   });

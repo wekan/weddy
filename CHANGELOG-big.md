@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2fc54de782a0cc7f1c0cabf0b399a3526eef6759">Use imported OpenProject story points for Scrum estimates</a></summary>
+
+Native OpenProject story points select the imported numeric estimate field
+and the points unit in Scrum settings. Zero estimates are preserved.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5325ef62f7f080a89b70bb07b6d6acf807db6530">Import OpenProject sprint and release assignments</a></summary>
 
 OpenProject imports preserve backlog order and linked versions and sprints.

@@ -305,3 +305,42 @@ test('Notion CSV preserves dropdown labels and checkbox captions', async ({ requ
   expect(bare.header).not.toContain('Reviewed');
   expect(bare.header).not.toContain('Units');
 });
+
+test('Azure DevOps Boards CSV exports selected work-item fields and checklist HTML', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const label = db.uid('label');
+  const points = db.uid('points');
+  const checklist = db.uid('checklist');
+  const now = new Date();
+  db.updateOne('boards', { _id: boardId }, { $set: { labels: [{ _id: label, name: 'Bug', color: 'red' }] } });
+  db.updateOne('lists', { _id: card.listId }, { $set: { title: 'Active' } });
+  db.insertOne('customFields', { _id: points, name: 'Story Points', type: 'number', boardIds: [boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: {
+    description: 'Check < 5 & scope', labelIds: [label], customFields: [{ _id: points, value: 8 }],
+  } });
+  db.insertOne('checklists', { _id: checklist, boardId, cardId: card._id, title: 'Steps', sort: 0, createdAt: now, modifiedAt: now });
+  db.insertOne('checklistItems', {
+    _id: db.uid('item'), checklistId: checklist, boardId, cardId: card._id, title: 'Check valve',
+    isFinished: true, sort: 0, createdAt: now, modifiedAt: now,
+  });
+  async function exportBoard(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/azuredevops`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/csv');
+    const [header, ...rows] = (await response.text()).split(/\r?\n/);
+    return { header: header.replace(/^\uFEFF/, ''), row: rows.find(line => line.split(',')[2] === 'Alpha Card') };
+  }
+  const selected = await exportBoard('description,labels,checklists,custom-fields');
+  expect(selected.header).toBe('ID,Work Item Type,Title,Assigned To,State,Tags,Description,Story Points');
+  expect(selected.row).toMatch(/^,Bug,Alpha Card,,Active,/);
+  expect(selected.row).toContain('<p>Check &lt; 5 &amp; scope</p>');
+  expect(selected.row).toContain('Check valve');
+  expect(selected.row).toMatch(/,8$/);
+  const bare = await exportBoard('description');
+  expect(bare.header).not.toContain('Story Points');
+  expect(bare.row).toMatch(/^,Task,Alpha Card,,Active,/);
+  expect(bare.row).not.toContain('Check valve');
+});

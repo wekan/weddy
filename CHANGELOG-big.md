@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/6661fc9fab407cc278b67e9b58a66b8ad2595b1c">Verify Azure DevOps Boards CSV exports</a></summary>
+
+Shared Chromium coverage verifies work item type, state, escaped description
+HTML, checklist completion and selected custom fields in both apps.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/077002035034322974e79a4cca545fc93dc592c6">Preserve Notion CSV custom field values</a></summary>
 
 Shared Chromium coverage verifies multi-select dropdown labels, checkbox

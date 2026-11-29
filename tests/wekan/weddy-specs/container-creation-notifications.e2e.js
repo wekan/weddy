@@ -96,3 +96,32 @@ test('list archiving and archive restores notify board watchers', async ({ board
   expect(await restore('swimlanes', laneId)).toBe(200);
   await check('restoredSwimlane', { swimlaneId: laneId });
 });
+
+test('deleting a list or swimlane notifies watchers with the deleted name', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const notes = id => db.findOne('users', { _id: id }).profile.notifications || [];
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
+    watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],
+  } });
+
+  for (const [collection, ref, activityType, type] of [
+    ['lists', 'listId', 'removeList', 'list'],
+    ['swimlanes', 'swimlaneId', 'removeSwimlane', 'swimlane'],
+  ]) {
+    const id = db.uid(type);
+    const title = 'Deleted test ' + type;
+    db.insertOne(collection, { _id: id, boardId: board.boardId, title, sort: 10, type, archived: false });
+    const headers = { Authorization: `Bearer ${user.token}` };
+    const response = await request.delete('/api/boards/' + board.boardId + '/' + collection + '/' + id, { headers });
+    expect(response.status()).toBe(200);
+    const rows = db.find('activities', { boardId: board.boardId, activityType, [ref]: id });
+    expect(rows).toHaveLength(1);
+    await expect.poll(() => notes(user2.id).filter(note => note.activity === rows[0]._id)).toHaveLength(1);
+    expect(notes(user.id).some(note => note.activity === rows[0]._id)).toBe(false);
+  }
+
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer')).toContainText('Deleted test list');
+  await expect(page.locator('#notifications-drawer')).toContainText('Deleted test swimlane');
+});

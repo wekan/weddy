@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8cb9e4dad7f662616dc75a6c7999b7c80efbe949">Notify watchers when lists or swimlanes are deleted</a></summary>
+
+Deleting a list or swimlane records an activity and notifies board
+watchers. The notification retains the deleted item's title.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0f24220e159783e43fc2f33de71c57ddb7f4f158">Notify watchers when a list or swimlane is restored</a></summary>
 
 Restoring a list or swimlane from the Archive records an activity and

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4b601091c85faa955cbc2929db4a2efe7ebb0f6b">Show checklist progress on minicards</a></summary>
+
+When enabled in Card Settings, show finished and total checklist items.
+The count includes items hidden from the expanded minicard preview.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f89c53a72aa83bb1becbb2abc000d54c4f61e04a">Show description text on minicards</a></summary>
 
 Show the card description with the board's text policy when enabled in

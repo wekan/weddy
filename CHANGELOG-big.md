@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/c4790487df48ac5fde98525105fd4f8319959a96">Verify archive restoration respects list capacity</a></summary>
+
+Shared Chromium coverage verifies that a full destination list refuses a
+card restoration without changing its archive state or writing History.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/8f82751b49378e180342cccc1819bb6c5857d112">Verify undo and redo after card restoration to another list</a></summary>
 
 Shared Chromium coverage checks that undo and redo replay the placement

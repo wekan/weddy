@@ -918,11 +918,19 @@ test('restoring a card into a swimlane-specific list uses the destination swimla
   db.updateOne('lists', { _id: listId }, { $set: { swimlaneId, watchers: [user2.id] } });
   db.updateOne('cards', { _id: card._id }, { $set: { archived: true } });
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
-  const status = await page.evaluate(async ({ boardId, id, toList }) =>
+  const restore = () => page.evaluate(async ({ boardId, id, toList }) =>
     (await fetch('/b/' + boardId + '/archive/restore', {
       method: 'POST', body: new URLSearchParams({ kind: 'cards', id, toList }),
     })).status, { boardId: board.boardId, id: card._id, toList: listId });
-  expect(status).toBe(200);
+  const filler = db.uid('fullListCard');
+  db.insertOne('cards', { _id: filler, boardId: board.boardId, listId, swimlaneId, title: 'List at capacity', archived: false });
+  db.updateOne('lists', { _id: listId }, { $set: { wipLimit: { enabled: true, soft: false, value: 1 } } });
+  expect(await restore()).toBe(409);
+  expect(db.findOne('cards', { _id: card._id })).toMatchObject({ archived: true, listId: source });
+  expect(db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'restoredCard' })).toHaveLength(0);
+  expect(db.find('changeHistory', { boardId: board.boardId, entityId: card._id })).toHaveLength(0);
+  db.updateOne('lists', { _id: listId }, { $set: { 'wipLimit.enabled': false } });
+  expect(await restore()).toBe(200);
   expect(db.findOne('cards', { _id: card._id })).toMatchObject({ archived: false, listId, swimlaneId });
   const history = db.find('changeHistory', { boardId: board.boardId, entityType: 'card', entityId: card._id });
   expect(history.find(row => row.group === 'position')).toMatchObject({

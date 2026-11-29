@@ -29,9 +29,15 @@ for (const crossBoard of [false, true]) {
     try {
       const checklistId = db.uid('checklist');
       const itemId = db.uid('item');
+      const activityId = db.uid('activity');
       db.insertOne('checklists', { _id: checklistId, boardId, cardId: source._id, title: 'Transfer steps', sort: 0 });
       db.insertOne('checklistItems', {
         _id: itemId, boardId, cardId: source._id, checklistId, title: 'Checked step', sort: 0, isFinished: true,
+      });
+      db.insertOne('activities', {
+        _id: activityId, boardId, cardId: source._id, checklistId,
+        listId: source.listId, swimlaneId: source.swimlaneId,
+        userId: user.id, activityType: 'addChecklist', createdAt: new Date(),
       });
       await page.goto(`/b/${boardId}/${board.slug}/${source._id}`);
       for (const action of ['copy', 'move']) {
@@ -57,6 +63,16 @@ for (const crossBoard of [false, true]) {
             boardId: destination.boardId, cardId: target._id, checklistId, isFinished: true,
           });
         }
+      }
+      const activity = () => db.findOne('activities', { _id: activityId });
+      expect(activity()).toMatchObject({ boardId, cardId: target._id, listId: source.listId, swimlaneId: source.swimlaneId });
+      if (crossBoard) {
+        const response = await page.request.post(`/b/${destination.boardId}/cards/${target._id}/checklists/${checklistId}/move-to`, {
+          form: { boardId, cardId: source._id },
+        });
+        expect(response.ok()).toBe(true);
+        expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ boardId, cardId: source._id });
+        expect(activity()).toMatchObject({ boardId, cardId: source._id });
       }
     } finally {
       if (crossBoard) db.cleanup({ boardIds: [destination.boardId] });

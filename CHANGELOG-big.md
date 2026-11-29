@@ -20,7 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 Shared Chromium tests verify that copying and moving checklists within and
 between boards preserves completion, updates destination references, and
-uses distinct Latin labels for the two actions.
+uses distinct Latin labels for the two actions. A round trip verifies that
+activity card references follow the checklist while retaining their original board.
 
 Thanks to xet7 !
 

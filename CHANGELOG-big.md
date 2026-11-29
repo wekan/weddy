@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b5bac80f6d9cdfee1017605c73753e3af9626d52">Honor opened card label and member settings</a></summary>
+
+The board can hide labels and card members. Requested By and Assigned By
+still follow their own settings.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/50d220d8b33bf2a40a52abd82345fdaee705a703">Honor opened card attachment settings</a></summary>
 
 Card Settings controls the attachment gallery and can show the count

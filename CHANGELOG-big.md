@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a2280f5b36ba932fcca93c904f5181d53387b019">Show parent card titles on minicards</a></summary>
+
+Show the readable parent title or ancestor path above or below the
+minicard title, according to the board's parent-card settings.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/35ef524eb374f00c93c1b8b9f95180088b2a8bff">Show subtask progress on minicards</a></summary>
 
 The badge counts readable subtasks and marks completed and archived subtasks

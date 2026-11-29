@@ -142,3 +142,27 @@ test('minicard subtask progress includes completed and archived subtasks', async
   await page.reload();
   await expect(badge).toHaveCount(0);
 });
+
+test('minicard parent titles follow the board’s placement and path settings', async ({ boardPage: page, board }) => {
+  const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
+  const root = db.uid('card');
+  db.insertOne('cards', {
+    _id: root, boardId: board.boardId, listId: beta.listId, swimlaneId: beta.swimlaneId,
+    title: 'Root <card>', parentId: beta._id, archived: false, sort: 100,
+  });
+  db.updateOne('cards', { _id: beta._id }, { $set: { parentId: alpha._id } });
+  db.updateOne('cards', { _id: alpha._id }, { $set: { parentId: root } });
+  const mini = page.locator(`.js-minicard[data-card-id="${beta._id}"]`);
+  for (const [mode, selector, title] of [
+    ['prefix-with-full-path', '.parent-prefix', 'Root <card> > Alpha Card'],
+    ['subtext-with-parent', '.parent-subtext', 'Alpha Card'],
+  ]) {
+    db.updateOne('boards', { _id: board.boardId }, { $set: { presentParentTask: mode } });
+    await page.reload();
+    await expect(mini.locator(selector)).toHaveText(title);
+  }
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsParentCardOnMinicard: false } });
+  await page.reload();
+  await expect(mini.locator('.parent-prefix, .parent-subtext')).toHaveCount(0);
+});

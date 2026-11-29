@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/217614ec77da7f9b19a2cbf1f5cb17dae32830cc">Add and remove labels on selected cards</a></summary>
+
+The multi-selection sidebar can add or remove a label on selected cards.
+Weddy and WeLite run the same Chromium test for mixed selections and
+invalid batches.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/ebf25a192e0228549e7135a08301edd40e777d50">Share the cross-board Move Card browser test</a></summary>
 
 The test verifies that a comment follows its card to another board when

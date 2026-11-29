@@ -469,6 +469,7 @@ rules-history.e2e.js: method button trigger changes synchronize menu metadata an
 rules-history.e2e.js: REST button trigger changes synchronize menu metadata and History
 # moveBoardObjects; the multi-selection UI's tests wait for that UI.
 structural-selection.e2e.js
+weddy-specs/selection-labels.e2e.js
 scrum-read-access.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility

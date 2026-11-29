@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/3d28fa69a6b6da084e0d0aea926b4ce09111df53">Share REST card title notification coverage</a></summary>
+
+The shared Chromium test verifies both titles and one notification for
+an actual REST title change, with no extra notice on an identical save.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/145c833cdb6497a43f73b4233bb5202e48217f92">Render card title changes in the notification drawer</a></summary>
 
 The shared Chromium test verifies that changing a card title in HTML5

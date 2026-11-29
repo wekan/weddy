@@ -242,3 +242,32 @@ test('Quire CSV resolves a dropdown priority and defaults to Medium when exclude
   expect(await priority('custom-fields')).toBe('Urgent');
   expect(await priority('description')).toBe('Medium');
 });
+
+test('Pivotal Tracker CSV exports dropdown priority and nonnegative estimates', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const priority = db.uid('priority');
+  const estimate = db.uid('estimate');
+  db.insertOne('customFields', {
+    _id: priority, name: 'Priority', type: 'dropdown', boardIds: [boardId],
+    settings: { dropdownItems: [{ _id: 'priority-option', name: 'P1 - High' }] },
+  });
+  db.insertOne('customFields', { _id: estimate, name: 'Estimate', type: 'number', boardIds: [boardId] });
+  const setEstimate = value => db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+    { _id: priority, value: 'priority-option' }, { _id: estimate, value },
+  ] } });
+  async function exportTask(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/pivotal`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    const row = (await response.text()).split(/\r?\n/).find(line => line.startsWith('Alpha Card,'));
+    expect(row).toBeDefined();
+    return row.split(',').slice(3, 5);
+  }
+  setEstimate(4);
+  expect(await exportTask('custom-fields')).toEqual(['4', 'P1 - High']);
+  expect(await exportTask('description')).toEqual(['', '']);
+  setEstimate(-1);
+  expect(await exportTask('custom-fields')).toEqual(['', 'P1 - High']);
+});

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/2b5f32688a8b862338b994be8795db0d1e947fd0">Verify Pivotal Tracker CSV priority and estimates</a></summary>
+
+The shared suite covers dropdown labels, nonnegative estimates and field
+selection in both apps.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/b77a05e38b2b9352df25af5a1a89a9cf3b30f5b9">Verify Quire CSV priority dropdowns</a></summary>
 
 The shared export suite verifies the selected priority label and the Medium

@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/039f4b6d85b5b43ca1c2952bc9f6959039348635">Map selected custom fields to Tasks.org backups</a>. Thanks to xet7.</summary>
+
+Tasks.org exports include the selected Priority and Estimate (hours)
+fields as the native task priority and estimated seconds.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ac50c32597f21dc0aff8928cb08a955819ddf0ae">Preserve custom fields in Obsidian Kanban exports</a>. Thanks to xet7.</summary>
 
 Selected custom field values export as indented inline fields in Markdown.

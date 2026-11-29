@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/57e4310e147459680a074c9d104f79ed7d2a4600">Import Jira worklogs as card time entries</a></summary>
+
+Jira worklogs retain their date, hours, author and note. A legacy entry
+accounts for remaining reported time when the export includes only part
+of the worklog. The import reports missing entries.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9894578bb7f9f2121822cb56d8bc17901553f093">Import Jira watchers, affected versions and vote counts</a></summary>
 
 Jira imports pass watcher identities to the member mapping, label affected

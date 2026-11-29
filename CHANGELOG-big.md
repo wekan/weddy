@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3da84cd15de7fa6a1a7f12df3048bdfded1808c8">Preserve Linear CSV estimates and verify priorities</a></summary>
+
+Shared tests verify dropdown priorities, integer estimates and field selection
+in the Linear CSV export in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/0939ff3647bdd34930ba8cee6bce2a33e0e0ebc6">Verify Redmine CSV dropdown labels</a></summary>
 
 The shared export suite verifies readable Priority and Category values and

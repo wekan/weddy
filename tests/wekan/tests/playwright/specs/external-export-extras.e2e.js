@@ -192,3 +192,29 @@ test('Redmine CSV exports readable dropdown values and omits unselected fields',
   expect(await exportTask('custom-fields')).toEqual({ priority: 'Urgent', category: 'Maintenance' });
   expect(await exportTask('description')).toEqual({ priority: '', category: '' });
 });
+
+test('Linear CSV preserves dropdown priority and integer estimate when selected', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const priority = db.uid('priority');
+  const estimate = db.uid('estimate');
+  db.insertOne('customFields', {
+    _id: priority, name: 'Priority', type: 'dropdown', boardIds: [boardId],
+    settings: { dropdownItems: [{ _id: 'urgent-option', name: 'Urgent' }] },
+  });
+  db.insertOne('customFields', { _id: estimate, name: 'Estimate', type: 'number', boardIds: [boardId] });
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+    { _id: priority, value: 'urgent-option' }, { _id: estimate, value: 8 },
+  ] } });
+  async function exportTask(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/linear`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    const row = (await response.text()).split(/\r?\n/).find(line => line.startsWith(cardId + ','));
+    expect(row).toBeDefined();
+    return row.split(',').slice(5, 7);
+  }
+  expect(await exportTask('custom-fields')).toEqual(['8', 'Urgent']);
+  expect(await exportTask('description')).toEqual(['', 'No priority']);
+});

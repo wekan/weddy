@@ -677,7 +677,7 @@ test('deleted card notifications retain its title without a card link', async ({
   const { loginWithToken } = require('../tests/playwright/helpers/auth');
   const card = db.findOne('cards', { boardId: board.boardId });
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
-  db.updateOne('lists', { _id: card.listId }, { $set: { watchers: [user2.id, user.id] } });
+  db.updateOne('cards', { _id: card._id }, { $set: { watchers: [user2.id, user.id] } });
   const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
   const headers = { Authorization: `Bearer ${user.token}` };
   expect((await request.delete(route, { headers })).status()).toBe(200);

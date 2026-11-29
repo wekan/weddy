@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/03743bfbf4c7a24f6a0e844611f34863e6de018c">Preserve card watcher delivery after card deletion</a></summary>
+
+A member who watches only the card receives its deletion notice.
+Shared Chromium coverage verifies delivery in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5f9617d3520dfe043159da062cb8c7fb3ea44b86">Show deleted card titles as text in notifications</a></summary>
 
 Shared Chromium coverage verifies that a list watcher receives one REST card

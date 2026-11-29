@@ -26,6 +26,16 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/be4b524f6a325c398176c23e6ee551f3b0143ec6">Import Microsoft Lists CSV boards</a>. Thanks to xet7.</summary>
+
+The Microsoft Lists import page accepts CSV uploads and pasted CSV.
+Status becomes the list, each item becomes a card, and people, regional
+dates, labels and custom fields follow. SharePoint metadata and invalid
+dates appear in the import report.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6f8f74638a4e6289324478ef58d3519b66695abf">Export Azure DevOps Boards and Microsoft Lists CSV</a>. Thanks to xet7.</summary>
 
 The export menu offers CSV for Azure DevOps Boards and Microsoft Lists.

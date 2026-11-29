@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5542c6a78e732cf13c2af74090be5e0f6495c352">Show the cover image on opened cards</a></summary>
+
+The opened card shows its cover when the board enables it. Minicards
+continue to follow their own cover setting.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7f55b03b022f6267f93d24d1f12a696e0f61f08c">Honor checklist heading and count settings on opened cards</a></summary>
 
 The Checklists section heading and total progress have separate visibility

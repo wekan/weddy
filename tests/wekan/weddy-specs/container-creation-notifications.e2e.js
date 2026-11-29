@@ -818,3 +818,28 @@ test('REST board import records one import activity for the importer', async ({ 
     if (boardId) db.cleanup({ boardIds: [boardId] });
   }
 });
+
+test('ZIP import into an existing board notifies its watcher', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const archive = await request.get('/api/boards/' + board.boardId + '/exportZip', { headers });
+  expect(archive.status()).toBe(200);
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const response = await request.post('/api/import/zip?boardId=' + board.boardId, {
+    headers: { ...headers, 'Content-Type': 'application/zip' }, data: await archive.body(),
+  });
+  expect(response.status(), await response.text()).toBe(200);
+  const rows = db.find('activities', { boardId: board.boardId, activityType: 'importBoard' });
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ userId: user.id, activityTypeId: board.boardId });
+  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+    .filter(note => note.activity === rows[0]._id).length;
+  await expect.poll(() => count(user2.id)).toBe(1);
+  expect(count(user.id)).toBe(0);
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'imported board' })).toHaveCount(1);
+});

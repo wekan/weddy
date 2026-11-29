@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4f01e39cde134c232ce51059058047072096ae73">Notify watchers of ZIP imports into existing boards</a></summary>
+
+The shared Chromium test verifies one import notice for the existing board's
+watcher in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/40398de703c99290f92dc70a680b5cc03ba5d7fc">Share board import activity coverage</a></summary>
 
 The shared Chromium test verifies that REST board imports record one activity

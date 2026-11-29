@@ -3,7 +3,7 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
-test('Scrum transfer History replays a closed sprint, release and daily observations together', async ({ boardPage: page, board, user }) => {
+test('Scrum transfer History replays closed and cancelled sprints with daily observations', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const startedAt = '2026-11-10T08:00:00.000Z';
   const completedAt = '2026-11-14T16:00:00.000Z';
@@ -11,6 +11,9 @@ test('Scrum transfer History replays a closed sprint, release and daily observat
     totalEstimate: 0, missingEstimates: 0, workingDays: [1, 2, 3, 4, 5], cards: [] };
   const sprint = { _id: 'closed-replay-source', name: 'Closed replay', state: 'closed', startedAt, completedAt,
     startSnapshot: { ...snapshot, at: startedAt }, closeSnapshot: { ...snapshot, at: completedAt } };
+  const cancelled = { _id: 'cancelled-replay-source', name: 'Cancelled replay', state: 'cancelled',
+    startedAt, cancelledAt: completedAt, cancellationReason: 'Priorities changed',
+    startSnapshot: { ...snapshot, at: startedAt } };
   const capturedAt = '2026-11-11T12:00:00.000Z';
   const card = db.findOne('cards', { boardId });
   const observationCard = { cardId: card._id, listId: card.listId, estimate: 3, done: false, archived: false };
@@ -18,11 +21,12 @@ test('Scrum transfer History replays a closed sprint, release and daily observat
     consistency: 'observed', snapshot: { ...snapshot, at: capturedAt, totalEstimate: 3, cards: [observationCard] } };
   try {
     const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
-      data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints: [sprint],
+      data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints: [sprint, cancelled],
         releases: [{ _id: 'daily-replay-release', name: 'Recorded release', state: 'planned' }], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [observation] }, { dryRun: false }],
     });
     expect(applied.status(), await applied.text()).toBe(200);
-    const saved = db.findOne('scrumSprints', { boardId });
+    const saved = db.findOne('scrumSprints', { boardId, state: 'closed' });
+    const savedCancelled = db.findOne('scrumSprints', { boardId, state: 'cancelled' });
     const release = db.findOne('scrumReleases', { boardId });
     const daily = db.findOne('scrumDailySnapshots', { boardId, sprintId: saved._id });
     expect(daily).toBeTruthy();
@@ -32,6 +36,7 @@ test('Scrum transfer History replays a closed sprint, release and daily observat
       expect(response.status(), JSON.stringify(body)).toBe(200);
       expect(body.result).toMatchObject({ [key]: true });
       expect(db.find('scrumSprints', { boardId, _id: saved._id })).toHaveLength(count);
+      expect(db.find('scrumSprints', { boardId, _id: savedCancelled._id })).toHaveLength(count);
       expect(db.find('scrumReleases', { boardId, _id: release._id })).toHaveLength(count);
       expect(db.find('scrumDailySnapshots', { boardId, _id: daily._id })).toHaveLength(count);
     }
@@ -44,11 +49,15 @@ test('Scrum transfer History replays a closed sprint, release and daily observat
       sprintId: saved._id, day: observation.day,
       snapshot: expect.objectContaining({ at: capturedAt, cards: [expect.objectContaining(observationCard)] }),
     })]);
-    expect(scrumTransfer.sprints).toEqual([expect.objectContaining({
+    expect(scrumTransfer.sprints).toEqual(expect.arrayContaining([expect.objectContaining({
       _id: saved._id, state: 'closed',
       startSnapshot: expect.objectContaining({ at: startedAt, cards: [] }),
       closeSnapshot: expect.objectContaining({ at: completedAt, cards: [] }),
-    })]);
+    }), expect.objectContaining({
+      _id: savedCancelled._id, state: 'cancelled', cancelledAt: completedAt,
+      cancellationReason: cancelled.cancellationReason,
+      startSnapshot: expect.objectContaining({ at: startedAt, cards: [] }),
+    })]));
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

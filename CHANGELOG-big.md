@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a41e73478b92f17ac14defddb0a258efafba311e">Show mixed label and member choices for selected cards</a></summary>
+
+When only some selected cards have a label or member, the sidebar shows
+a mixed state and offers both actions in a pop-up. WeKan's #6694 Chromium
+case runs against Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f6364ec5bd4d28c2281d1551846c6b9fefab293">Add and remove members on selected cards</a></summary>
 
 The multi-selection sidebar can add or remove a board member on selected

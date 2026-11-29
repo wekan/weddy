@@ -31,9 +31,13 @@ test('add and remove a label on selected cards without changing other labels', a
     await page.locator('.js-toggle-multi-selection[data-card="' + card._id + '"]').click();
   }
   const labels = id => db.findOne('cards', { _id: id }).labelIds || [];
-  await page.locator('.js-selection-label[data-action="add"][data-label="' + label + '"]').click();
+  const row = page.locator('.js-toggle-label-multiselection[data-label="' + label + '"]');
+  await expect(row).toHaveAttribute('aria-pressed', 'mixed');
+  await row.click();
+  await page.locator('.pop-over .js-add-selection-label').click();
   await expect.poll(() => labels(second._id)).toContain(label);
-  await page.locator('.js-selection-label[data-action="remove"][data-label="' + label + '"]').click();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+  await row.click();
   await expect.poll(() => labels(second._id)).not.toContain(label);
   expect(labels(first._id)).toEqual([other]);
   expect(labels(untouched._id)).toEqual([label]);
@@ -61,10 +65,13 @@ test('add and remove a member on selected cards without changing other members',
   for (const card of [first, second]) {
     await page.locator('.js-toggle-multi-selection[data-card="' + card._id + '"]').click();
   }
-  const button = action => page.locator('.js-selection-member[data-action="' + action + '"][data-user="' + user.id + '"]');
-  await button('add').click();
+  const row = page.locator('.js-toggle-member-multiselection[data-user="' + user.id + '"]');
+  await expect(row).toHaveAttribute('aria-pressed', 'mixed');
+  await row.click();
+  await page.locator('.pop-over .js-assign-member').click();
   await expect.poll(() => members(second._id)).toContain(user.id);
-  await button('remove').click();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+  await row.click();
   await expect.poll(() => members(second._id)).not.toContain(user.id);
   expect(members(first._id)).toEqual([user2.id]);
   expect(members(untouched._id)).toEqual([user.id]);

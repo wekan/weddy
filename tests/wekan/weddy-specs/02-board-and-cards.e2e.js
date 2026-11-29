@@ -55,3 +55,25 @@ test('the minicard menu opens the correct card actions', async ({ boardPage: pag
   await expect(actions.locator('.js-copy-card-link')).toHaveAttribute('data-path', cardPath);
   await expect(actions.locator('.js-move-card')).toBeVisible();
 });
+
+test('site settings hide the minicard controls independently of board settings', async ({ boardPage: page, board }) => {
+  const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
+  const menu = mini.locator('.js-open-minicard-details-menu');
+  const collapse = mini.locator('.js-collapse-minicard');
+  await expect(menu).toBeVisible();
+  await expect(collapse).toBeVisible();
+  db.updateOne('settings', {}, { $set: { 'cardFieldStates.minicardMenu': false, 'cardFieldStates.collapse': false } });
+  try {
+    await page.reload();
+    await expect(menu).toHaveCount(0);
+    await expect(collapse).toHaveCount(0);
+    const settings = db.findOne('boards', { _id: board.boardId });
+    expect(settings.allowsMinicardMenu).not.toBe(false);
+    expect(settings.allowsMinicardCollapse).not.toBe(false);
+  } finally {
+    db.updateOne('settings', {}, { $unset: { 'cardFieldStates.minicardMenu': '', 'cardFieldStates.collapse': '' } });
+  }
+  await page.reload();
+  await expect(menu).toBeVisible();
+  await expect(collapse).toBeVisible();
+});

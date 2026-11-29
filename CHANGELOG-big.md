@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/29c617324c451625b9e746a5570cc2efead365a6">Honor site visibility for minicard controls</a></summary>
+
+Site settings can hide minicard collapse and card actions across boards
+while preserving each board's own choices.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/999d27734d1fb2323ffadf31f43d46056d99d77b">Open card actions from minicards</a></summary>
 
 The minicard menu button opens the existing card actions for card writers.

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/9d66bc50e29456f8952b7e013f432d879c37270b">Verify Microsoft Lists CSV exports</a></summary>
+
+Shared Chromium coverage verifies selected dates, zero and false values, and
+clean custom headings that avoid built-in name collisions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/6661fc9fab407cc278b67e9b58a66b8ad2595b1c">Verify Azure DevOps Boards CSV exports</a></summary>
 
 Shared Chromium coverage verifies work item type, state, escaped description

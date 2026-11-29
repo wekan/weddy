@@ -344,3 +344,40 @@ test('Azure DevOps Boards CSV exports selected work-item fields and checklist HT
   expect(bare.row).toMatch(/^,Task,Alpha Card,,Active,/);
   expect(bare.row).not.toContain('Check valve');
 });
+
+test('Microsoft Lists CSV exports dates, safe column names and selected custom values', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    { name: 'Batch # ID', type: 'number', value: 0 },
+    { name: 'Reviewed?', type: 'checkbox', value: false },
+    { name: 'Status', type: 'text', value: 'Conflicting status' },
+  ].map((field, sort) => ({ ...field, _id: db.uid('field'), sort }));
+  for (const { _id, name, type, sort } of fields) {
+    db.insertOne('customFields', { _id, name, type, sort, boardIds: [boardId] });
+  }
+  db.updateOne('cards', { _id: cardId }, { $set: {
+    startAt: new Date('2026-12-01T00:00:00Z'),
+    dueAt: new Date('2026-12-03T00:00:00Z'),
+    customFields: fields.map(({ _id, value }) => ({ _id, value })),
+  } });
+  async function exportTask(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/mslists`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/csv');
+    const [header, ...rows] = (await response.text()).replace(/^\uFEFF/, '').split(/\r?\n/).map(line => line.split(','));
+    const task = rows.find(row => row[0] === 'Alpha Card');
+    expect(task).toBeDefined();
+    expect(header.filter(name => name === 'Status')).toHaveLength(1);
+    return Object.fromEntries(header.map((name, index) => [name, task[index]]));
+  }
+  expect(await exportTask('dates,custom-fields')).toMatchObject({
+    Status: 'List A', 'Start date': '2026-12-01', 'Due date': '2026-12-03', 'Batch ID': '0', Reviewed: 'FALSE',
+  });
+  const bare = await exportTask('description');
+  expect(bare).toMatchObject({ 'Start date': '', 'Due date': '' });
+  expect(bare).not.toHaveProperty('Batch ID');
+  expect(bare).not.toHaveProperty('Reviewed');
+});

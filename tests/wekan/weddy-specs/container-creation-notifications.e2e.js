@@ -430,40 +430,55 @@ test('REST checklist creation and removal notify watchers, including initial ite
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'removed checklist' })).toContainText(title);
 });
 
-test('REST comment creation, edits and deletion notify watchers with the saved text', async ({ boardPage: page, board, user, user2, request }) => {
-  const { loginWithToken } = require('../tests/playwright/helpers/auth');
-  const card = db.findOne('cards', { boardId: board.boardId });
-  db.updateOne('boards', { _id: board.boardId }, {
-    $push: { members: { userId: user2.id, isActive: true } },
-    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
-  });
-  const comments = '/api/boards/' + board.boardId + '/cards/' + card._id + '/comments';
-  const headers = { Authorization: `Bearer ${user.token}` };
-  const created = await request.post(comments, { headers, data: { comment: 'Original comment' } });
-  expect(created.status()).toBe(200);
-  const commentId = (await created.json())._id;
-  const route = comments + '/' + commentId;
-  for (const comment of ['First revision', 'Final revision', 'Final revision']) {
-    expect((await request.put(route, { headers, data: { comment } })).status()).toBe(200);
-  }
-  expect((await request.delete(route, { headers })).status()).toBe(200);
-  for (const [activityType, texts] of [['addComment', ['Original comment']], ['editComment', ['First revision', 'Final revision']], ['deleteComment', ['Final revision']]]) {
-    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, commentId, activityType });
-    expect(rows.map(row => row.commentText).sort()).toEqual(texts.sort());
-    for (const row of rows) {
-      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-        .filter(note => note.activity === row._id).length;
-      await expect.poll(() => count(user2.id)).toBe(1);
-      expect(count(user.id)).toBe(0);
+for (const mode of ['HTML5', 'REST']) {
+  test(mode + ' comment creation and edits retain the saved text after deletion', async ({ boardPage: page, board, user, user2, request }) => {
+    const { loginWithToken } = require('../tests/playwright/helpers/auth');
+    const card = db.findOne('cards', { boardId: board.boardId });
+    db.updateOne('boards', { _id: board.boardId }, {
+      $push: { members: { userId: user2.id, isActive: true } },
+      $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+    });
+    const comments = '/api/boards/' + board.boardId + '/cards/' + card._id + '/comments';
+    const headers = { Authorization: `Bearer ${user.token}` };
+    const form = '/b/' + board.boardId + '/cards/' + card._id + '/comments';
+    const post = (url, comment) => page.evaluate(async ({ url, comment }) =>
+      (await fetch(url, { method: 'POST', body: new URLSearchParams({ comment }) })).status, { url, comment });
+    let commentId;
+    if (mode === 'REST') {
+      const created = await request.post(comments, { headers, data: { comment: 'Original comment' } });
+      expect(created.status()).toBe(200);
+      commentId = (await created.json())._id;
+    } else {
+      expect(await post(form, 'Original comment')).toBe(200);
+      commentId = db.findOne('card_comments', { cardId: card._id, text: 'Original comment' })._id;
     }
-  }
-  await loginWithToken(page, user2.id, user2.token);
-  await page.locator('.notifications-drawer-toggle').first().click();
-  const notices = page.locator('#notifications-drawer .notification-clear-item');
-  await expect(notices.filter({ hasText: 'Original comment' })).toHaveCount(1);
-  await expect(notices.filter({ hasText: 'First revision' })).toHaveCount(1);
-  await expect(notices.filter({ hasText: 'Final revision' })).toHaveCount(2);
-});
+    const route = comments + '/' + commentId;
+    for (const comment of ['First revision', 'Final revision', 'Final revision']) {
+      if (mode === 'REST') {
+        expect((await request.put(route, { headers, data: { comment } })).status()).toBe(200);
+      } else {
+        expect(await post(form + '/' + commentId + '/edit', comment)).toBe(200);
+      }
+    }
+    expect((await request.delete(route, { headers })).status()).toBe(200);
+    for (const [activityType, texts] of [['addComment', ['Original comment']], ['editComment', ['First revision', 'Final revision']], ['deleteComment', ['Final revision']]]) {
+      const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, commentId, activityType });
+      expect(rows.map(row => row.commentText).sort()).toEqual(texts.sort());
+      for (const row of rows) {
+        const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+          .filter(note => note.activity === row._id).length;
+        await expect.poll(() => count(user2.id)).toBe(1);
+        expect(count(user.id)).toBe(0);
+      }
+    }
+    await loginWithToken(page, user2.id, user2.token);
+    await page.locator('.notifications-drawer-toggle').first().click();
+    const notices = page.locator('#notifications-drawer .notification-clear-item');
+    await expect(notices.filter({ hasText: 'Original comment' })).toHaveCount(1);
+    await expect(notices.filter({ hasText: 'First revision' })).toHaveCount(1);
+    await expect(notices.filter({ hasText: 'Final revision' })).toHaveCount(2);
+  });
+}
 
 test('uploading and deleting a card attachment notify watchers with its filename', async ({ boardPage: page, board, user, user2, request }) => {
   const { loginWithToken } = require('../tests/playwright/helpers/auth');

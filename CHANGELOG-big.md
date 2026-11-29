@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c42811e1ab8948949c06214393b0e667f428dac6">Save the original text in HTML5 comment notifications</a></summary>
+
+Shared Chromium coverage verifies that notifications for creating and editing
+a comment through HTML5 retain their text after REST deletion.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/516a1c4c03bb70b57fab4f103909b71dfdfab0f0">Save the original text in REST comment notifications</a></summary>
 
 Shared Chromium coverage verifies that the original comment notification

@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/21a97b8086d0347206f135d1f85f035261f6bdf3">Preserve native Kanboard task fields on export</a></summary>
+
+Kanboard exports include card colors, spent time and recurrence, and map
+selected custom fields to Kanboard's estimate, score and reference.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8dbfeca76e71de02e2af74bff6d612ee2d5c27c4">Identify Markdown in Jira exports</a></summary>
 
 - Jira exports declare their Markdown text format, so WeKan imports preserve descriptions and comments. The export comparison fixture also covers Jira issue links.

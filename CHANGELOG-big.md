@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/2c5ae91acef556f1d3220d4d71063807df0c2add">Verify ambiguous source lists in Scrum snapshot imports</a></summary>
+
+Shared Chromium coverage checks that duplicate source list titles prevent
+a name match, even with one destination list of that name.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/0bbfbd2c879cb3a5ddcdd13ef1e79ef6e4a4cbe1">Verify missing Scrum snapshot card reports</a></summary>
 
 Shared Chromium coverage distinguishes a missing card from a matched card

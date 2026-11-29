@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b817ad450c6bd0dd42ad58c019a8c6bbb407959f">Preserve Jira wiki image references and inline effects</a></summary>
+
+Jira wiki imports convert image references, citations, superscripts and
+subscripts. Image references with thumbnail options stay in their table
+cells.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/66c4d1656576dd8bba06144bc9e351ee46a565f8">Preserve Jira wiki quote blocks and autolinks</a></summary>
 
 Jira wiki imports preserve block quotes, panel contents, separator lines

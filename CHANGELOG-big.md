@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/72659dd8bef10eb851a2c52f018d0dd5dd8da4ac">Honor minicard cover visibility</a></summary>
+
+Card Settings can hide minicard covers. When enabled, the cover appears
+immediately below the title.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6795ad392c17bae7c62ffbcc15025f5fba213c82">Show board labels on minicards</a></summary>
 
 Minicards show board labels in the configured position and honor the user's

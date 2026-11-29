@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/eb1bd959de4a5f3ae694d3f9b2ad8f9483475fcd">Verify card due-date notifications</a></summary>
+
+Shared Chromium coverage verifies that setting and clearing a card's due date
+each sends one notification to a board watcher in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/78fda0a75d0be23e396d46e1a0cb8ca2dd258775">Verify fractional spent-time undo and redo</a></summary>
 
 The shared Chromium test verifies that undo restores fractional hours at full

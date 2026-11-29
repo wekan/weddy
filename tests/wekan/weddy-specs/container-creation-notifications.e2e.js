@@ -976,3 +976,30 @@ test('restoring a card into a swimlane-specific list uses the destination swimla
   }
   expect(db.findOne('cards', { _id: card._id })).toMatchObject({ archived: false, listId, swimlaneId });
 });
+
+test('setting and clearing a card due date notifies a board watcher', async ({ boardPage: page, board, user, user2 }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const notifications = userId => db.findOne('users', { _id: userId }).profile.notifications || [];
+  const scope = { boardId, cardId, activityType: 'a-dueAt' };
+  const seen = new Set(db.find('activities', scope).map(row => row._id));
+  for (const data of [{ at: '2026-12-07T12:00:00.000Z' }, { delete: '1' }]) {
+    const status = await page.evaluate(async ({ boardId, cardId, data }) => {
+      const response = await fetch(`/b/${boardId}/cards/${cardId}/dates/due`, {
+        method: 'POST', body: new URLSearchParams(data),
+      });
+      return response.status;
+    }, { boardId, cardId, data });
+    expect(status).toBe(200);
+    const rows = db.find('activities', scope).filter(row => !seen.has(row._id));
+    expect(rows).toHaveLength(1);
+    const activityId = rows[0]._id;
+    seen.add(activityId);
+    await expect.poll(() => notifications(user2.id).filter(note => note.activity === activityId)).toHaveLength(1);
+    expect(notifications(user.id).some(note => note.activity === activityId)).toBe(false);
+  }
+});

@@ -1200,7 +1200,7 @@ test('Scrum transfer saves new planned records once', async ({ boardPage: page, 
       plannedStart: '2026-11-10T08:00:00.000Z', plannedEnd: '2026-11-14T16:00:00.000Z' }],
     releases: [{ _id: 'transfer-release', name: 'Imported release', state: 'planned', notes: 'Release notes' }],
     events: [{ _id: 'transfer-event', sprintId: 'transfer-sprint', kind: 'review',
-      startsAt: '2026-11-14T16:00:00.000Z', followUpCardIds: [card._id] }],
+      startsAt: '2026-11-14T16:00:00.000Z', followUpCardIds: [card._id, 'unmatched-event-card'] }],
     cards: [{ _id: card._id, scrum: {
       sprintId: 'transfer-sprint', releaseId: 'transfer-release', backlogRank: 8,
     } }], lists: [], swimlanes: [], dailyObservations: [],
@@ -1214,7 +1214,11 @@ test('Scrum transfer saves new planned records once', async ({ boardPage: page, 
     return body.result;
   };
   try {
-    expect(await transfer()).toMatchObject({ changed: true, cards: { updated: 1 }, events: { created: 1 },
+    const applied = await transfer();
+    expect(applied.losses).toEqual(expect.arrayContaining([expect.objectContaining({
+      sourceId: 'unmatched-event-card', reason: 'not-transferred',
+    })]));
+    expect(applied).toMatchObject({ changed: true, cards: { updated: 1 }, events: { created: 1 },
       sprints: { created: ['Imported sprint'] }, releases: { created: ['Imported release'] } });
     const sprint = db.findOne('scrumSprints', { boardId });
     expect(sprint).toMatchObject({ state: 'planned', revision: 1, goal: 'Demo' });

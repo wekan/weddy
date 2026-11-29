@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/0bbfbd2c879cb3a5ddcdd13ef1e79ef6e4a4cbe1">Verify missing Scrum snapshot card reports</a></summary>
+
+Shared Chromium coverage distinguishes a missing card from a matched card
+whose snapshot list cannot be matched.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7fb13314846a1ecc8937a8b4234df4ae684372b0">Restore stored Scrum numbers during History replay</a></summary>
 
 Shared Chromium coverage checks that an import changing one card can be

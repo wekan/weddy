@@ -218,3 +218,27 @@ test('Linear CSV preserves dropdown priority and integer estimate when selected'
   expect(await exportTask('custom-fields')).toEqual(['8', 'Urgent']);
   expect(await exportTask('description')).toEqual(['', 'No priority']);
 });
+
+test('Quire CSV resolves a dropdown priority and defaults to Medium when excluded', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fieldId = db.uid('priority');
+  db.insertOne('customFields', {
+    _id: fieldId, name: 'Priority', type: 'dropdown', boardIds: [boardId],
+    settings: { dropdownItems: [{ _id: 'urgent-option', name: 'Urgent' }] },
+  });
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+    { _id: fieldId, value: 'urgent-option' },
+  ] } });
+  async function priority(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/quire`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    const rows = (await response.text()).split(/\r?\n/).map(line => line.split(','));
+    expect(rows[0][5]).toBe('Priority');
+    return rows.find(row => row[2] === 'Alpha Card')?.[5];
+  }
+  expect(await priority('custom-fields')).toBe('Urgent');
+  expect(await priority('description')).toBe('Medium');
+});

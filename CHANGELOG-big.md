@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/b77a05e38b2b9352df25af5a1a89a9cf3b30f5b9">Verify Quire CSV priority dropdowns</a></summary>
+
+The shared export suite verifies the selected priority label and the Medium
+fallback when custom fields are excluded in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3da84cd15de7fa6a1a7f12df3048bdfded1808c8">Preserve Linear CSV estimates and verify priorities</a></summary>
 
 Shared tests verify dropdown priorities, integer estimates and field selection

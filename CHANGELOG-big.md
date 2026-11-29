@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/701c53cf4d57999e6027e5e4c22a43cba494a0ef">Convert common Jira wiki markup on import</a></summary>
+
+Jira descriptions and comments convert headings, lists, quotes, links,
+mentions, emphasis and code to Markdown. Text marked as Markdown by WeKan
+is kept as exported.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/46742c1ab9ec4275b20c59410a76b261d2f28854">Export native OpenProject estimates and progress</a></summary>
 
 Selected numeric custom fields populate OpenProject's native estimated time,

@@ -324,3 +324,31 @@ test('checking and reopening a checklist notifies watchers', async ({ boardPage:
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'Watcher checklist' })).toHaveCount(5);
 });
+
+test('checklist creation and removal notify watchers, retaining the deleted name', async ({ boardPage: page, board, user, user2 }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const card = db.findOne('cards', { boardId: board.boardId });
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const path = '/b/' + board.boardId + '/cards/' + card._id + '/checklists';
+  const post = (url, title = '') => page.evaluate(async ({ url, title }) =>
+    (await fetch(url, { method: 'POST', body: new URLSearchParams({ title }) })).status, { url, title });
+  const title = 'Named checklist for watchers';
+  expect(await post(path, title)).toBe(200);
+  const checklist = db.findOne('checklists', { cardId: card._id, title });
+  expect(await post(path + '/' + checklist._id + '/items', 'Named checklist item')).toBe(200);
+  expect(await post(path + '/' + checklist._id + '/delete')).toBe(200);
+  for (const activityType of ['addChecklist', 'addChecklistItem', 'removeChecklist']) {
+    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, checklistId: checklist._id, activityType });
+    expect(rows).toHaveLength(1);
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  }
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'removed checklist' })).toContainText(title);
+});

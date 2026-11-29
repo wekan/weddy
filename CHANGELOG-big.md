@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/59327998f14e7834cb39e892773fb14f8eff56aa">Retain the deleted checklist title in notifications</a></summary>
+
+Shared Chromium coverage verifies watcher notifications for adding a
+checklist, adding an item and deleting the checklist in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/55116b37a5797168c974e5b5c8bf8cc533c6c520">Share checklist completion notification coverage</a></summary>
 
 The shared Chromium test verifies watcher notifications for checking and

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/790f9060d5fb1416f8d2059834e7e45a49f16168">Notify watchers when board and container titles change</a></summary>
+
+Changing a board, list or swimlane title records an activity and notifies
+watchers. The shared test covers repeated saves and excludes the author.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/8464f0ce6cd44f6c1496ce2a0f4d32cb9697e173">Share board watcher notification coverage for new lists and swimlanes</a></summary>
 
 The shared Chromium case checks that creating a list or swimlane notifies

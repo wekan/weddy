@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4a6ef1ffd56a4137708794e045827af977eed463">Preserve numeric ClickUp priorities in CSV exports</a></summary>
+
+The shared export suite checks priority codes 1 through 4, the blank fallback
+and omission of unselected custom fields in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/befcac4e92b64061288a02085aae60fe14e2c34e">Verify TickTick CSV field selection</a></summary>
 
 The shared export test verifies folder, priority and recurrence in both

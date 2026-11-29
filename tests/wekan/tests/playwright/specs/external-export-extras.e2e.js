@@ -103,3 +103,31 @@ test('TickTick CSV exports folder, priority and recurrence only when selected', 
   });
   expect(await exportTask('description')).toEqual({ folder: '', repeat: '', priority: '0' });
 });
+
+test('ClickUp CSV maps numeric priorities and respects custom field selection', async ({ request, user, board }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const priority = db.uid('priority');
+  const reference = db.uid('reference');
+  db.insertOne('customFields', { _id: priority, name: 'Priority', type: 'number', boardIds: [boardId] });
+  db.insertOne('customFields', { _id: reference, name: 'Batch reference', type: 'text', boardIds: [boardId] });
+  async function exportTask(fields) {
+    const response = await request.get(`/api/boards/${boardId}/export/clickup`, {
+      params: { authToken: user.token, fields },
+    });
+    expect(response.status()).toBe(200);
+    const [header, ...rows] = (await response.text()).trim().split(/\r?\n/).map(line => line.split(','));
+    const task = rows.find(row => row[0] === cardId);
+    expect(task).toBeDefined();
+    return Object.fromEntries(header.map((column, index) => [column, task[index]]));
+  }
+  for (const [value, expected] of [[1, 'urgent'], [2, 'high'], [3, 'normal'], [4, 'low'], [5, '']]) {
+    db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+      { _id: priority, value }, { _id: reference, value: 'Batch 42' },
+    ] } });
+    expect(await exportTask('custom-fields')).toMatchObject({ Priority: expected, 'Batch reference': 'Batch 42' });
+  }
+  const selected = await exportTask('description');
+  expect(selected.Priority).toBe('');
+  expect(selected).not.toHaveProperty('Batch reference');
+});

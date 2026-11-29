@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/97efab46a47b3f4d627ccfe7033f1254d6db796c">Export progress and priority to Microsoft Planner</a>. Thanks to xet7.</summary>
+
+Selected custom fields supply Progress, Priority and Completed By in
+Planner workbooks. The selected completion state also controls whether
+a past-due task is marked late.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/be2904efa14223055f286e5ca6f31bb7f11679ff">Export task estimates and priority to Super Productivity</a>. Thanks to xet7.</summary>
 
 When Custom Fields is selected, Super Productivity backups map

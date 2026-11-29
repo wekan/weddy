@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f6c7674283fac11d2bb77487afdc86e788e6588c">Import Asana milestones as Scrum releases</a></summary>
+
+Asana milestones become planned or released Scrum releases. The import
+preserves planned dates and the completion date, links milestone blockers,
+and reports absent or conflicting assignments.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/51233287089a79bfe75dca1ce24c7ea1e6b236fd">Import GitLab iterations and milestones into Scrum</a></summary>
 
 GitLab issue imports map iterations to sprints and milestones to releases,

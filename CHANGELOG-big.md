@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/16c3ecb2303f9d158c08cd000dd20dde69c37ea0">Import Azure DevOps CSV work items</a>. Thanks to xet7.</summary>
+
+The Azure DevOps import page accepts flat and tree-query CSV. Work items
+become cards with their board columns, lanes, parent links, people, labels,
+dates, completed work and custom fields.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/be4b524f6a325c398176c23e6ee551f3b0143ec6">Import Microsoft Lists CSV boards</a>. Thanks to xet7.</summary>
 
 The Microsoft Lists import page accepts CSV uploads and pasted CSV.

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/145c833cdb6497a43f73b4233bb5202e48217f92">Render card title changes in the notification drawer</a></summary>
+
+The shared Chromium test verifies that changing a card title in HTML5
+shows both titles and links to the card in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/801caf1ae1658bd3203c094ab1b276b1a514a423">Enforce custom field write permissions before notifying</a></summary>
 
 Shared Chromium coverage verifies that a regular member cannot change an

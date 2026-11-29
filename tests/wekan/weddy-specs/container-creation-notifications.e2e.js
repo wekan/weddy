@@ -634,28 +634,41 @@ test('moving selected cards notifies destination list watchers only once per car
   }
 });
 
-test('cross-board selected card moves notify the destination watcher', async ({ boardPage: page, board, user, user2 }) => {
-  const target = db.seedBoard({ ownerId: user.id, title: 'Move notification destination', listCount: 1 });
-  try {
-    db.updateOne('boards', { _id: target.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
-    const listId = target.listIds[0];
-    db.updateOne('lists', { _id: listId }, { $set: { watchers: [user2.id, user.id] } });
-    const card = db.findOne('cards', { boardId: board.boardId });
-    const args = [board.boardId, [{ id: card._id, kind: 'card' }],
-      { boardId: target.boardId, listId, swimlaneId: target.swimlaneId }];
-    const status = await page.evaluate(async args => (await fetch('/_methods/moveBoardObjects', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args),
-    })).status, args);
-    expect(status).toBe(200);
-    expect(db.findOne('cards', { _id: card._id }).boardId).toBe(target.boardId);
-    const rows = db.find('activities', { boardId: target.boardId, cardId: card._id, activityType: 'moveCard' });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ oldBoardId: board.boardId, oldListId: card.listId, listId });
-    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-      .filter(note => note.activity === rows[0]._id).length;
-    await expect.poll(() => count(user2.id)).toBe(1);
-    expect(count(user.id)).toBe(0);
-  } finally {
-    db.cleanup({ boardIds: [target.boardId] });
-  }
-});
+for (const mode of ['HTML5', 'REST']) {
+  test(mode + ' cross-board card moves notify the destination watcher', async ({ boardPage: page, board, user, user2, request }) => {
+    const target = db.seedBoard({ ownerId: user.id, title: 'Move notification destination', listCount: 1 });
+    try {
+      db.updateOne('boards', { _id: target.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+      const listId = target.listIds[0];
+      db.updateOne('lists', { _id: listId }, { $set: { watchers: [user2.id, user.id] } });
+      const card = db.findOne('cards', { boardId: board.boardId });
+      if (mode === 'REST') {
+        const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
+        const headers = { Authorization: `Bearer ${user.token}` };
+        const response = await request.put(route, { headers, data: {
+          newBoardId: target.boardId, newListId: listId, newSwimlaneId: target.swimlaneId, moveReason: 'Handoff',
+        } });
+        expect(response.status()).toBe(200);
+        expect((await response.json())._id).toBe(card._id);
+      } else {
+        const args = [board.boardId, [{ id: card._id, kind: 'card' }],
+          { boardId: target.boardId, listId, swimlaneId: target.swimlaneId }];
+        const status = await page.evaluate(async args => (await fetch('/_methods/moveBoardObjects', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+        })).status, args);
+        expect(status).toBe(200);
+      }
+      expect(db.findOne('cards', { _id: card._id }).boardId).toBe(target.boardId);
+      const rows = db.find('activities', { boardId: target.boardId, cardId: card._id, activityType: 'moveCard' });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ oldBoardId: board.boardId, oldListId: card.listId, listId });
+      if (mode === 'REST') expect(rows[0].moveReason).toBe('Handoff');
+      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+        .filter(note => note.activity === rows[0]._id).length;
+      await expect.poll(() => count(user2.id)).toBe(1);
+      expect(count(user.id)).toBe(0);
+    } finally {
+      db.cleanup({ boardIds: [target.boardId] });
+    }
+  });
+}

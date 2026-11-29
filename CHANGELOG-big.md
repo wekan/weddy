@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/f87ecf1cfc880a2c71248b2261ea1eae590b11db">Share REST cross-board card move coverage</a></summary>
+
+The shared Chromium test verifies REST card placement, source information,
+move reason and destination watcher notifications in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/9deb5317fc8eb14750f9b58a336869a28dd36df6">Share cross-board card move notification coverage</a></summary>
 
 The shared Chromium test verifies that the destination list watcher receives

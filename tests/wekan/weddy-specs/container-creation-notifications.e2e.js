@@ -290,40 +290,52 @@ test('REST card assignments notify watchers and name the assigned user', async (
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: user2.username })).toHaveCount(4);
 });
 
-test('checking and reopening a checklist notifies watchers', async ({ boardPage: page, board, user, user2 }) => {
-  const { loginWithToken } = require('../tests/playwright/helpers/auth');
-  const card = db.findOne('cards', { boardId: board.boardId });
-  db.updateOne('boards', { _id: board.boardId }, {
-    $push: { members: { userId: user2.id, isActive: true } },
-    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
-  });
-  const ids = { boardId: board.boardId, cardId: card._id, checklistId: db.uid('checklist') };
-  db.insertOne('checklists', { _id: ids.checklistId, boardId: ids.boardId, cardId: ids.cardId, title: 'Watcher checklist', sort: 0 });
-  const items = [db.uid('item'), db.uid('item')];
-  for (const [sort, id] of items.entries()) {
-    db.insertOne('checklistItems', { _id: id, ...ids, title: 'Watcher item ' + sort, sort, isFinished: false });
-  }
-  const toggle = id => page.evaluate(async url => (await fetch(url, { method: 'POST' })).status,
-    '/b/' + ids.boardId + '/cards/' + ids.cardId + '/checklists/' + ids.checklistId + '/items/' + id + '/toggle');
-  const activities = kind => db.find('activities', { boardId: ids.boardId, cardId: ids.cardId, activityType: kind });
-  expect(await toggle(items[0])).toBe(200);
-  expect(activities('completeChecklist')).toHaveLength(0);
-  expect(await toggle(items[1])).toBe(200);
-  expect(await toggle(items[1])).toBe(200);
-  for (const [kind, total] of [['checkedItem', 2], ['uncheckedItem', 1], ['completeChecklist', 1], ['uncompleteChecklist', 1]]) {
-    const rows = activities(kind);
-    expect(rows).toHaveLength(total);
-    for (const row of rows) {
-      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-        .filter(note => note.activity === row._id).length;
-      await expect.poll(() => count(user2.id)).toBe(1);
-      expect(count(user.id)).toBe(0);
+for (const mode of ['HTML5', 'REST']) {
+  test(mode + ' checking and reopening a checklist notifies watchers', async ({ boardPage: page, board, user, user2, request }) => {
+    const { loginWithToken } = require('../tests/playwright/helpers/auth');
+    const card = db.findOne('cards', { boardId: board.boardId });
+    db.updateOne('boards', { _id: board.boardId }, {
+      $push: { members: { userId: user2.id, isActive: true } },
+      $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+    });
+    const ids = { boardId: board.boardId, cardId: card._id, checklistId: db.uid('checklist') };
+    db.insertOne('checklists', { _id: ids.checklistId, boardId: ids.boardId, cardId: ids.cardId, title: 'Watcher checklist', sort: 0 });
+    const items = [db.uid('item'), db.uid('item')];
+    for (const [sort, id] of items.entries()) {
+      db.insertOne('checklistItems', { _id: id, ...ids, title: 'Watcher item ' + sort, sort, isFinished: false });
     }
-  }
-  await loginWithToken(page, user2.id, user2.token);
-  await page.locator('.notifications-drawer-toggle').first().click();
-  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'Watcher checklist' })).toHaveCount(5);
-});
+    const change = async (id, isFinished) => {
+      const suffix = ids.boardId + '/cards/' + ids.cardId + '/checklists/' + ids.checklistId + '/items/' + id;
+      if (mode === 'REST') {
+        const headers = { Authorization: `Bearer ${user.token}` };
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          expect((await request.put('/api/boards/' + suffix, { headers, data: { isFinished } })).status()).toBe(200);
+        }
+      } else {
+        const status = await page.evaluate(async url => (await fetch(url, { method: 'POST' })).status, '/b/' + suffix + '/toggle');
+        expect(status).toBe(200);
+      }
+    };
+    const activities = kind => db.find('activities', { boardId: ids.boardId, cardId: ids.cardId, activityType: kind });
+    await change(items[0], true);
+    expect(activities('completeChecklist')).toHaveLength(0);
+    await change(items[1], true);
+    await change(items[1], false);
+    for (const [kind, total] of [['checkedItem', 2], ['uncheckedItem', 1], ['completeChecklist', 1], ['uncompleteChecklist', 1]]) {
+      const rows = activities(kind);
+      expect(rows).toHaveLength(total);
+      for (const row of rows) {
+        const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+          .filter(note => note.activity === row._id).length;
+        await expect.poll(() => count(user2.id)).toBe(1);
+        expect(count(user.id)).toBe(0);
+      }
+    }
+    await loginWithToken(page, user2.id, user2.token);
+    await page.locator('.notifications-drawer-toggle').first().click();
+    await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: 'Watcher checklist' })).toHaveCount(5);
+  });
+}
 
 test('checklist creation and removal notify watchers, retaining the deleted name', async ({ boardPage: page, board, user, user2 }) => {
   const { loginWithToken } = require('../tests/playwright/helpers/auth');

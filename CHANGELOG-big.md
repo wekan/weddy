@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f99f0f960ff6cfe3b9685a76dcde1d27e0ace7fc">Notify watchers of REST checklist completion changes</a></summary>
+
+Shared Chromium coverage verifies item and checklist completion and reopening
+through REST and HTML5. Repeating the REST request creates no duplicate.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f8524032491d22458117ff0b8702ff59a015f827">Notify watchers of REST checklist item deletion</a></summary>
 
 The shared Chromium test verifies that the tray retains the deleted item title

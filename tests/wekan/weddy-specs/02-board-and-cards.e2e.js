@@ -236,4 +236,13 @@ test('minicard checklist titles and due dates have separate visibility settings'
   await expect(mini.locator('.checklist-title')).toHaveCount(0);
   await expect(mini.locator('.minicard-checklist-due')).toContainText('2099');
   await expect(mini.locator('.js-checklist-item')).toHaveText('Verify package');
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsChecklistTitle: false, allowsChecklistCountBadgeOnCard: true,
+  } });
+  await page.reload();
+  await mini.click();
+  const details = page.locator('.card-details .js-checklists-section');
+  await expect(details.locator('.checklists-title')).toHaveCount(0);
+  await expect(details.locator('.checklist-count-on-card')).toHaveText('0/1');
+  await expect(details.locator('.checklist-title')).toContainText('Prepare release');
 });

@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7f55b03b022f6267f93d24d1f12a696e0f61f08c">Honor checklist heading and count settings on opened cards</a></summary>
+
+The Checklists section heading and total progress have separate visibility
+settings. Individual checklists and their titles remain available.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/301596efde7276c18ce7d7c58036ef9c75e01d11">Honor minicard checklist header settings</a></summary>
 
 Checklist titles and due dates follow separate visibility settings on

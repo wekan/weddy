@@ -1437,3 +1437,22 @@ test('Standalone swimlane copy remaps Scrum planning and copies its lists and ca
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });
+
+test('Scrum transfer rejects a closed sprint with inconsistent snapshot dates', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const startedAt = '2026-11-10T08:00:00.000Z';
+  const completedAt = '2026-11-14T16:00:00.000Z';
+  const snapshot = { unit: 'points', estimateSource: 'poker', completionPolicy: 'dueComplete',
+    totalEstimate: 0, missingEstimates: 0, cards: [] };
+  const sprint = { _id: 'invalid-snapshot-sprint', name: 'Invalid snapshot', state: 'closed', startedAt, completedAt,
+    startSnapshot: { ...snapshot, at: startedAt }, closeSnapshot: { ...snapshot, at: startedAt } };
+  for (const dryRun of [true, false]) {
+    const response = await page.request.post('/_methods/scrum.importIntoBoard', {
+      data: [boardId, { format: 'wekan-scrum-2', settings: {}, sprints: [sprint],
+        releases: [], events: [], cards: [], lists: [], swimlanes: [], dailyObservations: [] }, { dryRun }],
+    });
+    expect(await response.json()).toMatchObject({ error: 'invalid-scrum-transfer' });
+  }
+  expect(db.find('scrumSprints', { boardId })).toEqual([]);
+  expect(db.find('changeHistory', { boardId, entityType: 'scrum' })).toEqual([]);
+});

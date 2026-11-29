@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/55116b37a5797168c974e5b5c8bf8cc533c6c520">Share checklist completion notification coverage</a></summary>
+
+The shared Chromium test verifies watcher notifications for checking and
+unchecking an item, completing the checklist and reopening it.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1a645a0e1b92af48e01b814c4d94789247ca5eb0">Notify watchers of REST card assignment changes</a></summary>
 
 Adding or removing a card member or assignee through REST notifies board

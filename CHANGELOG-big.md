@@ -26,6 +26,15 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ac50c32597f21dc0aff8928cb08a955819ddf0ae">Preserve custom fields in Obsidian Kanban exports</a>. Thanks to xet7.</summary>
+
+Selected custom field values export as indented inline fields in Markdown.
+Recognized Priority values use Obsidian Tasks emojis. Line breaks in field
+names and values become spaces to keep each field on one card line.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b37e76359d3adbccc0dd3a46ebdd4d570d46d9ca">Map selected custom fields to Vikunja task status</a>. Thanks to xet7.</summary>
 
 Vikunja ZIP exports map readable Done, Percent Done and Priority field

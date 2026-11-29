@@ -1554,3 +1554,23 @@ test('Scrum transfer History replays planning, events and card assignments toget
     db.deleteMany('scrumEvents', { boardId });
   }
 });
+
+test('Scrum transfer History replays an import that only updates one card', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId });
+  const applied = await page.request.post('/_methods/scrum.importIntoBoard', {
+    data: [boardId, { format: 'wekan-scrum-2', settings: {},
+      sprints: [], releases: [], events: [], lists: [], swimlanes: [], dailyObservations: [],
+      cards: [{ _id: card._id, scrum: { backlogRank: 12 } }],
+    }, { dryRun: false }],
+  });
+  expect(applied.status(), await applied.text()).toBe(200);
+  expect(db.findOne('cards', { _id: card._id }).scrum).toMatchObject({ backlogRank: 12 });
+  for (const [method, key, expected] of [['undoLast', 'undone', {}], ['redoLast', 'redone', { backlogRank: 12 }]]) {
+    const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(body.result).toMatchObject({ [key]: true });
+    expect(db.findOne('cards', { _id: card._id }).scrum).toEqual(expected);
+  }
+});

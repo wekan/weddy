@@ -259,3 +259,33 @@ test('card label changes notify watchers and name the label', async ({ boardPage
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: label.name })).toHaveCount(2);
 });
+
+test('REST card assignments notify watchers and name the assigned user', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const card = db.findOne('cards', { boardId: board.boardId });
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const base = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id + '/';
+  for (const [collection, noun] of [['members', 'Member'], ['assignees', 'Assignee']]) {
+    const route = base + collection + '/' + user2.id;
+    for (const [method, kind] of [['post', 'join'], ['delete', 'unjoin']]) {
+      expect((await request[method](route, { headers })).status()).toBe(200);
+      expect((await request[method](route, { headers })).status()).toBe(200);
+      const rows = db.find('activities', {
+        boardId: board.boardId, cardId: card._id, activityType: kind + noun,
+        [noun.toLowerCase() + 'Id']: user2.id,
+      });
+      expect(rows).toHaveLength(1);
+      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+        .filter(note => note.activity === rows[0]._id).length;
+      await expect.poll(() => count(user2.id)).toBe(1);
+      expect(count(user.id)).toBe(0);
+    }
+  }
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: user2.username })).toHaveCount(4);
+});

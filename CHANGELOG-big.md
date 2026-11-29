@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1a645a0e1b92af48e01b814c4d94789247ca5eb0">Notify watchers of REST card assignment changes</a></summary>
+
+Adding or removing a card member or assignee through REST notifies board
+watchers and names the assigned user. Repeating a request creates no duplicate.
+The shared Chromium test covers Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/19d7df4d527eb4d1ec107c17f8e9498168a21515">Share card label notification coverage</a></summary>
 
 The shared Chromium test checks that adding or removing a card label in HTML5

@@ -695,3 +695,26 @@ test('deleted card notifications retain its title without a card link', async ({
   await expect(notice).toHaveCount(1);
   await expect(notice.getByRole('link')).toHaveCount(0);
 });
+
+test('REST custom field creation notifies board watchers', async ({ boardPage: page, board, user, user2, request }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  });
+  const name = 'Field for watcher notification';
+  const response = await request.post('/api/boards/' + board.boardId + '/custom-fields', {
+    headers: { Authorization: `Bearer ${user.token}` }, data: { name, type: 'text' },
+  });
+  expect(response.status()).toBe(200);
+  const customFieldId = (await response.json())._id;
+  const rows = db.find('activities', { boardId: board.boardId, customFieldId, activityType: 'createCustomField' });
+  expect(rows).toHaveLength(1);
+  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+    .filter(note => note.activity === rows[0]._id).length;
+  await expect.poll(() => count(user2.id)).toBe(1);
+  expect(count(user.id)).toBe(0);
+  await loginWithToken(page, user2.id, user2.token);
+  await page.locator('.notifications-drawer-toggle').first().click();
+  await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: name })).toHaveCount(1);
+});

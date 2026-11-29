@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e75154855eba39c626701ceec148a3d767492496">Notify watchers of REST custom field creation</a></summary>
+
+The shared Chromium test verifies that a board watcher receives one notice
+and the notification names the newly created field.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/03743bfbf4c7a24f6a0e844611f34863e6de018c">Preserve card watcher delivery after card deletion</a></summary>
 
 A member who watches only the card receives its deletion notice.

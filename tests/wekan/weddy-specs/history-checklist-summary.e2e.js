@@ -77,6 +77,17 @@ test('Card History shows checklist history and restores visibility values', asyn
   }
 });
 
+async function replayHistoryEdit(page, boardId, checkValue, before, after) {
+  for (const [method, key, value] of [
+    ['undoLast', 'undone', before], ['redoLast', 'redone', after],
+  ]) {
+    const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({ result: { [key]: true } });
+    await expect.poll(checkValue).toBe(value);
+  }
+}
+
 for (const source of ['the card', 'REST']) {
   test(`Card History restores checklist item completion from ${source}`, async ({ page, board, user }) => {
     const boardId = board.boardId;
@@ -110,6 +121,9 @@ for (const source of ['the card', 'REST']) {
         previousContent: { field: 'isFinished', value: false },
       });
       const rowId = db.findOne('changeHistory', completed)._id;
+      await replayHistoryEdit(page, boardId,
+        () => db.findOne('checklistItems', { _id: itemId }).isFinished, false, true);
+      await page.reload();
       await setCompletion(false);
       await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
       await page.goto('/b/' + boardId + '/history?card=' + cardId);
@@ -171,7 +185,13 @@ for (const source of ['the card', 'REST']) {
         }
       }
       await rename(entities[0].title, false);
+      await replayHistoryEdit(page, boardId,
+        () => db.findOne('checklists', { _id: checklistId }).title, 'Tasks', entities[0].title);
+      await page.reload();
       await rename(entities[1].title, true);
+      await replayHistoryEdit(page, boardId,
+        () => db.findOne('checklistItems', { _id: itemId }).title, 'Draft', entities[1].title);
+      await page.reload();
       await rename('Later tasks', false);
       await rename('Later draft', true);
       await page.goto('/b/' + boardId + '/history?card=' + cardId);
@@ -217,6 +237,9 @@ test('Card History records visibility edits from checklist controls', async ({ p
       await expect(button).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => db.findOne('changeHistory', { ...recorded, 'newContent.field': field }))
         .toMatchObject({ previousContent: { field, value: false }, newContent: { field, value: true } });
+      await replayHistoryEdit(page, boardId,
+        () => db.findOne('checklists', { _id: checklistId })[field], false, true);
+      await page.reload();
       await button.click();
       await expect(button).toHaveAttribute('aria-pressed', 'false');
       await expect.poll(() => db.findOne('changeHistory', {

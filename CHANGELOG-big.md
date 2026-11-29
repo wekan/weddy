@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/404f628c83c62f2e3a8ecfe261d285829f991acb">Show filled custom fields on minicards</a></summary>
+
+When enabled, minicards show filled custom fields the viewer may read,
+including field names where requested. Linked minicards use the readable
+source card.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/24443b736f7f8ee0d7c4fea8fa97f65fc9f25ddb">Honor minicard date visibility overrides</a></summary>
 
 Received, Start, Due and End use the minicard's own visibility choice.

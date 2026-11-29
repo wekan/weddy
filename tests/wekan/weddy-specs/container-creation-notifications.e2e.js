@@ -978,35 +978,52 @@ test('restoring a card into a swimlane-specific list uses the destination swimla
 });
 
 for (const source of ['HTML5', 'REST']) {
-  test(`setting and clearing a card due date from ${source} notifies a board watcher`, async ({ boardPage: page, board, user, user2 }) => {
-    const boardId = board.boardId;
-    const { _id: cardId, listId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
-    db.updateOne('boards', { _id: boardId }, {
-      $push: { members: { userId: user2.id, isActive: true } },
-      $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+  for (const kind of ['received', 'start', 'due', 'end']) {
+    test(`card date notifications for ${kind} from ${source}`, async ({ boardPage: page, board, user, user2 }) => {
+      const boardId = board.boardId;
+      const { _id: cardId, listId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+      db.updateOne('boards', { _id: boardId }, {
+        $push: { members: { userId: user2.id, isActive: true } },
+        $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
+      });
+      const notes = userId => db.findOne('users', { _id: userId }).profile.notifications || [];
+      const field = kind + 'At';
+      const scope = { boardId, cardId, activityType: 'a-' + field };
+      const seen = new Set(db.find('activities', scope).map(row => row._id));
+      const initialNotes = new Set(notes(user2.id).map(note => note.activity));
+      const date = '2026-12-07T12:00:00.000Z';
+      async function change(at) {
+        const response = source === 'REST'
+          ? await page.request.put(`/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
+              headers: { Authorization: `Bearer ${user.token}` },
+              data: { [field]: at },
+            })
+          : await page.request.post(`/b/${boardId}/cards/${cardId}/dates/${kind}`, {
+              form: at === null ? { delete: '1' } : { at },
+            });
+        expect(response.status()).toBe(200);
+      }
+
+      for (const at of [date, null]) {
+        await change(at);
+        const rows = db.find('activities', scope).filter(row => !seen.has(row._id));
+        expect(rows).toHaveLength(1);
+        const activity = rows[0];
+        expect(activity.timeKey).toBe(field);
+        if (at === null) {
+          expect(activity.timeValue).toBeUndefined();
+          expect(new Date(activity.timeOldValue).toISOString()).toBe(date);
+        } else {
+          expect(new Date(activity.timeValue).toISOString()).toBe(date);
+        }
+        seen.add(activity._id);
+        await expect.poll(() => notes(user2.id).filter(note => note.activity === activity._id)).toHaveLength(1);
+        expect(notes(user.id).some(note => note.activity === activity._id)).toBe(false);
+      }
+
+      await change(null);
+      expect(db.find('activities', scope).filter(row => !seen.has(row._id))).toHaveLength(0);
+      expect(notes(user2.id).filter(note => !initialNotes.has(note.activity))).toHaveLength(2);
     });
-    const notifications = userId => db.findOne('users', { _id: userId }).profile.notifications || [];
-    const scope = { boardId, cardId, activityType: 'a-dueAt' };
-    const seen = new Set(db.find('activities', scope).map(row => row._id));
-    for (const data of [{ at: '2026-12-07T12:00:00.000Z' }, { delete: '1' }]) {
-      const status = source === 'REST'
-        ? (await page.request.put(`/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
-            headers: { Authorization: `Bearer ${user.token}` },
-            data: { dueAt: data.at ?? null },
-          })).status()
-        : await page.evaluate(async ({ boardId, cardId, data }) => {
-        const response = await fetch(`/b/${boardId}/cards/${cardId}/dates/due`, {
-          method: 'POST', body: new URLSearchParams(data),
-        });
-        return response.status;
-      }, { boardId, cardId, data });
-      expect(status).toBe(200);
-      const rows = db.find('activities', scope).filter(row => !seen.has(row._id));
-      expect(rows).toHaveLength(1);
-      const activityId = rows[0]._id;
-      seen.add(activityId);
-      await expect.poll(() => notifications(user2.id).filter(note => note.activity === activityId)).toHaveLength(1);
-      expect(notifications(user.id).some(note => note.activity === activityId)).toBe(false);
-    }
-  });
+  }
 }

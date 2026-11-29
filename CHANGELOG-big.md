@@ -26,6 +26,13 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8dbfeca76e71de02e2af74bff6d612ee2d5c27c4">Identify Markdown in Jira exports</a></summary>
+
+- Jira exports declare their Markdown text format, so WeKan imports preserve descriptions and comments. The export comparison fixture also covers Jira issue links.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5ee3535c8a6712e5607eb1f42ac7ee11e7fe6a3b">Check Microsoft CSV export parity and preserve empty Wrike cells</a></summary>
 
 - Azure DevOps Boards and Microsoft Lists CSV fixtures now come from WeKan's own exporters.

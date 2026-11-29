@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f8524032491d22458117ff0b8702ff59a015f827">Notify watchers of REST checklist item deletion</a></summary>
+
+The shared Chromium test verifies that the tray retains the deleted item title
+and that retrying the delete creates no duplicate notification.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/279c583ffd229f4f9aedda7c96425c3f90c2d158">Notify watchers of deleted checklist items</a></summary>
 
 The notification tray retains the deleted item's title. The same Chromium

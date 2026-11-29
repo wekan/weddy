@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/680fae5dd9e770790076ae62a25b46193ed3182c">Record history when restoring an archived card</a></summary>
+
+Shared Chromium coverage verifies both the archive-state entry and the
+old and new placement when a card is restored into another list.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/650a92f8e9f62196d8e17e52d8ac05f109fc7459">Verify card restoration to a different swimlane</a></summary>
 
 The shared Chromium test verifies placement and the destination list watcher

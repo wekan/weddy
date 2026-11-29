@@ -924,6 +924,12 @@ test('restoring a card into a swimlane-specific list uses the destination swimla
     })).status, { boardId: board.boardId, id: card._id, toList: listId });
   expect(status).toBe(200);
   expect(db.findOne('cards', { _id: card._id })).toMatchObject({ archived: false, listId, swimlaneId });
+  const history = db.find('changeHistory', { boardId: board.boardId, entityType: 'card', entityId: card._id });
+  expect(history.find(row => row.group === 'position')).toMatchObject({
+    previousContent: { listId: source, swimlaneId: card.swimlaneId },
+    newContent: { listId, swimlaneId },
+  });
+  expect(history.find(row => row.group === 'lifecycle')).toBeTruthy();
   const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'restoredCard' });
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ listId, swimlaneId, userId: user.id });

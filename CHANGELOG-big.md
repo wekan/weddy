@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/6447b8664430976d16d8ba06e76467ab2a00d783">Record history when restoring an archived list</a></summary>
+
+The shared Chromium test verifies the lifecycle History entry and the
+watcher notification in Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/c4790487df48ac5fde98525105fd4f8319959a96">Verify archive restoration respects list capacity</a></summary>
 
 Shared Chromium coverage verifies that a full destination list refuses a

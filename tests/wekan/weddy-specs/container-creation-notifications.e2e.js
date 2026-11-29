@@ -90,6 +90,11 @@ test('list archiving and archive restores notify board watchers', async ({ board
   await check('archivedList', { listId });
   expect(await restore('lists', listId)).toBe(200);
   await check('restoredList', { listId });
+  const history = db.find('changeHistory', { boardId: board.boardId, entityType: 'list', entityId: listId, group: 'lifecycle' });
+  expect(history.find(row => row.newContent?.value === false)).toMatchObject({
+    previousContent: { field: 'archived', value: true },
+    newContent: { field: 'archived', value: false },
+  });
 
   const laneId = db.uid('archivedLane');
   db.insertOne('swimlanes', { _id: laneId, title: 'Archived lane', boardId: board.boardId, type: 'swimlane', archived: true, sort: 2 });

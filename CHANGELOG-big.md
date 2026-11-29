@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/17cb004fdadd3ff161b46d77c94d04b4db57e2ef">Allow authors to delete comments on HTML5 cards</a></summary>
+
+Card editors can delete their own comments. Shared Chromium coverage clicks
+the confirmation and checks that the notification keeps the comment text.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c42811e1ab8948949c06214393b0e667f428dac6">Save the original text in HTML5 comment notifications</a></summary>
 
 Shared Chromium coverage verifies that notifications for creating and editing

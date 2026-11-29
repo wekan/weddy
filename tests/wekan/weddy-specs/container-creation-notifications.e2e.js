@@ -460,7 +460,15 @@ for (const mode of ['HTML5', 'REST']) {
         expect(await post(form + '/' + commentId + '/edit', comment)).toBe(200);
       }
     }
-    expect((await request.delete(route, { headers })).status()).toBe(200);
+    if (mode === 'REST') {
+      expect((await request.delete(route, { headers })).status()).toBe(200);
+    } else {
+      await page.goto('/b/' + board.boardId + '/' + board.slug + '/' + card._id);
+      const control = page.locator('.comment[data-id="' + commentId + '"] .js-delete-comment');
+      await control.locator('summary').click();
+      await control.locator('button[type=submit]').click();
+      await expect(control).toHaveCount(0);
+    }
     for (const [activityType, texts] of [['addComment', ['Original comment']], ['editComment', ['First revision', 'Final revision']], ['deleteComment', ['Final revision']]]) {
       const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, commentId, activityType });
       expect(rows.map(row => row.commentText).sort()).toEqual(texts.sort());

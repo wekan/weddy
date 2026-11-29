@@ -26,6 +26,14 @@ Gitea's own. WeKan's fixes of **CrossBoardExportBleed**, **ListLockBleed**,
 WeKan's **change history** and **Scrum** sprints and reports are in Weddy too.
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/d26df0dcd51eea054455332726d45792b51e8503">Verify daily observation replay in mixed Scrum imports</a></summary>
+
+Shared Chromium coverage checks that one undo and redo handles a closed
+sprint, release, lifecycle snapshots and daily observation together.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/15fc693cca9d8a1f701dab8776eb26bd8906053f">Verify mixed Scrum import replay restores card assignments</a></summary>
 
 Shared Chromium coverage checks that undo clears imported card assignments,

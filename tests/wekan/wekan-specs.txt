@@ -470,6 +470,7 @@ rules-history.e2e.js: REST button trigger changes synchronize menu metadata and 
 # moveBoardObjects; the multi-selection UI's tests wait for that UI.
 structural-selection.e2e.js
 weddy-specs/selection-labels.e2e.js
+weddy-specs/container-creation-notifications.e2e.js
 03-cards-operations.e2e.js: #6694 multi-selection adds labels and members to a mixed selection
 scrum-read-access.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF

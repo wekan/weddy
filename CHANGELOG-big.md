@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/8464f0ce6cd44f6c1496ce2a0f4d32cb9697e173">Share board watcher notification coverage for new lists and swimlanes</a></summary>
+
+The shared Chromium case checks that creating a list or swimlane notifies
+a board watcher once and skips the author. It runs against Weddy and WeLite.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a41e73478b92f17ac14defddb0a258efafba311e">Show mixed label and member choices for selected cards</a></summary>
 
 When only some selected cards have a label or member, the sidebar shows

@@ -24,11 +24,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   pop-over, comments and activities, and Problems' Recovery, Password length
   and Security Report. The other 154 are listed in caddy-wekan-plugin's
   [TEMPLATES.md](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md):
-  card details (members, labels, subtasks - listed, added and ticked done - checklists - added, renamed,
-  deleted and exported, items added, edited, checked and deleted; moved and
-  copied; items given an assignee, a due date and a new
-  order and dragging between checklists on the same card -
-  comments, attachments, custom fields - done), the board header and its menus, the board views, Admin Panel,
+  the remaining card details, the board header and its menus, the board views, Admin Panel,
   Member Settings, search, templates, rules, import and export. The card
   description is edited in place, and a list ends with WeKan's "+ Add card".
 - **Attachments, the rest**: the Office documents' preview (docx, xlsx and

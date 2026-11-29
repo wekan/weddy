@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/2e7de3841948c464ba24d480a71c12d64d070b60">Verify checklist move and copy menus</a></summary>
+
+Shared Chromium tests verify that copying and moving checklists between cards
+preserves completion and that the Latin menu distinguishes the two actions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/088d9d4be74d3181966247a3d07a22b4ad3c9d26">Verify whole-column card visibility updates</a></summary>
 
 Shared Chromium coverage verifies both visibility sides, their Scrum flags,

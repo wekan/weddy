@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f5781093bedabe48344b8d79a8b22db488d7f0aa">Summarize bulk checklist edits in History</a></summary>
+
+Saved bulk checklist rows show item titles, checked and unchecked states,
+and translated labels for added and removed items.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d3e8982ff95151f18ce68f2f6bc5cb6576d7909f">Expand History summaries for rules and Scrum</a></summary>
 
 Rule History lists every saved trigger and action, including those of

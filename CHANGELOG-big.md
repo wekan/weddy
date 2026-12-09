@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ccd46937557ce32ee45ba2c11bf9207a4271b013">Replay bulk checklist edits from History</a></summary>
+
+Restore, Undo and Redo replay saved bulk checklist edits, including
+item order, completion and additions or removals. Replay checks for
+intervening changes before applying the saved edit.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a3ad61837087448c35939bf40f4b188b4daf5ba2">Show Forecast dates on minicards</a></summary>
 
 When Forecast is enabled on minicards, the date row shows the

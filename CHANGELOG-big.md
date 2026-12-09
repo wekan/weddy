@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3fc8b212260be50aefed593dd64467a0342f08e6">Assign Story and Task kinds from card actions</a></summary>
+
+Choose Story, Task, or the ordinary card kind from Card Actions. The
+card gains missing fields for the selected kind and keeps saved values
+when switching kinds.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8b5740a62c7c9e5b1d13bf9a1a56b8ec2db03f4f">Edit custom field card kinds from the picker</a></summary>
 
 Limit a field to Story cards, Task cards, or both. Card details and

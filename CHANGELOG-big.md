@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3262a76279d2c3b756ef87d3beeadcc6b1982cac">Show Story and Task badges on minicards</a></summary>
+
+The minicard's Scrum section shows a book for Story cards or a
+check-square for Task cards.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c59f87275b1181a086fa6c122881d883297010d4">Edit dropdown options from the card picker</a></summary>
 
 Add, rename, and remove options in single-select and multi-select

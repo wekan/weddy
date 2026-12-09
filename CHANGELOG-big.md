@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f405279d1cde87d1af7e1a4b41b58123003c1e4e">Preview TGA image attachments</a></summary>
+
+The thumbnail route reads raw and RLE indexed, grayscale and truecolor
+TGA images. Tests cover palette offsets, pixel origins, transparency and
+invalid raster data.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/088779a1ed4e15ab83d5c43c95e8eb8a6a5ae029">Preview Netpbm image attachments</a></summary>
 
 The thumbnail route reads plain and binary PBM, PGM and PPM images.

@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d36d90b627f648e2911b79c2c169205074900e9a">Guard card dependency History replay</a></summary>
+
+Dependency undo and redo preserve later changes to the edge list.
+History replay checks source and target access and refuses missing or
+archived targets before writing.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a696929fd481714e09425557eca115dc41ec3187">Verify dependency History restore</a></summary>
 
 The REST dependency regression now restores a saved History row through

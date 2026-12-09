@@ -18,7 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/754ed3b85c9b262877c3b44c3c462ba5778d579d">Edit checklist items as text</a></summary>
 
-Paste or reorder checklist lines with Markdown checkbox markers.
+Open **Edit as text** from [Checklist Actions](https://github.com/wekan/caddy-wekan-plugin/commit/cf685d865a5ee95eb8d438bbd275faab2e1381d3)
+to paste or reorder checklist lines with Markdown checkbox markers.
 Preview additions and removals before saving. Items matched by their
 titles keep their IDs and metadata, and the saved edit can be undone
 and redone from History.

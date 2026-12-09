@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e1c546cafd5463dff8b6345f6cc531e29b5ca038">Preview QOI image attachments</a></summary>
+
+The attachment thumbnail route reads QOI images and preserves transparency
+in PNG previews. Tests cover each QOI encoding operation, invalid image
+streams and the attachment route.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/533e924c019ab7e4e0d8afe22c0814652d485188">Preview more bitmap-backed ICO files</a></summary>
 
 ICO thumbnails now read CORE palettes, INFO color masks and V4/V5 alpha

@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/996201a6b8775f3ba41dd0ca00039d75fa6218dc">Preview PNG-backed ICO attachments</a></summary>
+
+The thumbnail route selects the largest PNG frame with matching dimensions
+inside an ICO and preserves transparency. Tests cover the download route,
+frame selection and out-of-file offsets.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8c6f4e76497fa8b36551e10fa0b1b37a48d85fc7">Show readable card dependencies in History</a></summary>
 
 Dependency rows show the localized relationship and the title of each

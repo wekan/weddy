@@ -16,8 +16,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. Remaining shared coverage includes Scrum and
-  additional History row types, TrayBleed's refusal, list date ranges,
-  and type-specific settings in both pickers.
+  additional History row types, TrayBleed's refusal, list date ranges in
+  WeLite, and type-specific settings in both pickers.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and
   cards, a card's title, description and attachments, the profile and the

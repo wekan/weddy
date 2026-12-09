@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5318f5d2add5a4714a48b1726de560fe2354433a">Show custom field date ranges in list headers</a></summary>
+
+The card picker can include date fields in a list header range. The
+badge shows the earliest and latest eligible dates and the tooltip
+counts the open cards that have a date.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ebb84983f5589a830a280327c58f151f3c1e473c">Show numeric field ranges and counts in list totals</a></summary>
 
 The list total tooltip shows the smallest and largest eligible values

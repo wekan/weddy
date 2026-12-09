@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a3ad61837087448c35939bf40f4b188b4daf5ba2">Show Forecast dates on minicards</a></summary>
+
+When Forecast is enabled on minicards, the date row shows the
+85th-percentile date. The tooltip also gives the 50th-percentile date.
+The forecast uses recent completed cards the viewer can access.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/73f3f3f577b7bc3eab782ac1eb9de28330481e93">Show At Risk badges on minicards</a></summary>
 
 The badge follows the Minicard pane's date order and visibility settings.

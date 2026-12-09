@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8b41346fa69cdb81c5ebd7c80e5d571490050833">Guard requester and assigner History replay</a></summary>
+
+Undo and redo require the current list to match the saved snapshot, so a
+later edit stays intact. Replay checks the board's field settings and
+permissions and restores an absent list when undoing its first addition.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78aa9f7bfbe762366d8950457fd261177cebda7">Edit card assigners with History</a></summary>
 
 The Assigned By picker adds and removes board members and records those

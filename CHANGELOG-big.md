@@ -19,7 +19,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f052c2c60b892b0b3b087eab4cbb95379bec104f">Preview Wireless Bitmap attachments</a></summary>
 
 The thumbnail route reads type 0 monochrome WBMP images, with support for
-packed rows and multibyte dimensions.
+packed rows and multibyte dimensions. The authenticated HTTP test verifies
+previews for both the WBMP media type and the filename extension.
 
 Thanks to xet7 !
 

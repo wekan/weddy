@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b35470266a20677daed6ba2c8433c0f8c803a83a">Edit card requesters with History</a></summary>
+
+The card's Requested By section can add and remove board members.
+Changes appear in History, repeated clicks add no duplicate rows, and edits
+from linked cards update the source when its permissions allow it.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0ac95b83af6ac49e04ddc8c71af60e39c4f820c8">Verify requester and assigner History restore</a></summary>
 
 The card History HTTP test selects saved requester and assigner rows and

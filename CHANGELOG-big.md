@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2a7bdaac48ec1b5d551f7f6f7fe67371ab7dd237">Delete custom fields from the card picker</a></summary>
+
+The picker asks for confirmation before removing a field and its values.
+Shared fields and their values stay on the other boards that use them.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d13b5568112f42effa2d8cd4a80a06a528a8d537">Edit custom field settings from the card picker</a></summary>
 
 The card's Custom Fields picker can edit a field's name and four card

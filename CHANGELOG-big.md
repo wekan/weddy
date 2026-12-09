@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8c6f4e76497fa8b36551e10fa0b1b37a48d85fc7">Show readable card dependencies in History</a></summary>
+
+Dependency rows show the localized relationship and the title of each
+readable target on the same board. Missing and inaccessible targets keep
+their saved IDs. WeLite displays the same information.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f5781093bedabe48344b8d79a8b22db488d7f0aa">Summarize bulk checklist edits in History</a></summary>
 
 Saved bulk checklist rows show item titles, checked and unchecked states,

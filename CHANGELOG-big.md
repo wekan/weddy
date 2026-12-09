@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/35d93ee3f8ba491542a72cc5a1f6d6980cb8d054">Preview farbfeld image attachments</a></summary>
+
+The gallery and Excel exports preview farbfeld images with transparency.
+The decoder rejects oversized or incomplete rasters.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d36d90b627f648e2911b79c2c169205074900e9a">Guard card dependency History replay</a></summary>
 
 Dependency undo and redo preserve later changes to the edge list.

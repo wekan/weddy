@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f5f0400c9dd3f7c21cc286c046eee1dd1ada5048">Verify REST dependency History snapshots</a></summary>
+
+The REST regression checks saved dependency additions, edits and removals,
+including preserved edge metadata and omission of repeated no-op edits.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8b41346fa69cdb81c5ebd7c80e5d571490050833">Guard requester and assigner History replay</a></summary>
 
 Undo and redo require the current list to match the saved snapshot, so a

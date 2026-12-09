@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/6b9552737ff7be3e7ade7747d1c8f1e298a82433">Match Scrum board planner container metadata in WeLite</a></summary>
+
+WeLite now returns Scrum metadata and revisions for swimlanes alongside
+lists, matching the Weddy board planner. Native HTTP verification covers
+both linked and CLI SQLite in WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/cf8c2e0b41dc7f11175f8d0613df668e00841433">Match Azure DevOps Boards CSV import in WeLite</a></summary>
 
 WeLite now accepts the flat and tree-query CSV layouts that Weddy imports.

@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/088779a1ed4e15ab83d5c43c95e8eb8a6a5ae029">Preview Netpbm image attachments</a></summary>
+
+The thumbnail route reads plain and binary PBM, PGM and PPM images.
+Tests cover packed bitmap rows, grayscale and RGB samples, 16-bit binary
+samples and invalid input.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e1c546cafd5463dff8b6345f6cc531e29b5ca038">Preview QOI image attachments</a></summary>
 
 The attachment thumbnail route reads QOI images and preserves transparency

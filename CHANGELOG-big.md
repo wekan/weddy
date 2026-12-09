@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a3fdd629a97d497194892429726e07e0fd06bd36">Honor JPEG EXIF orientation in attachment thumbnails</a></summary>
+
+JPEG thumbnails now follow the photo's stored EXIF orientation, including
+rotations and reflections. Tests cover both metadata byte orders and verify
+the dimensions and pixel placement of rotated previews.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/6b9552737ff7be3e7ade7747d1c8f1e298a82433">Match Scrum board planner container metadata in WeLite</a></summary>
 
 WeLite now returns Scrum metadata and revisions for swimlanes alongside

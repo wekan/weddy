@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/aa57deb47a8f691f95da2afd178320367a7b0690">Embed more attachment formats in Excel exports</a></summary>
+
+Board and card workbooks embed bounded previews for additional formats
+supported by the thumbnail route, including PAM and WBMP. Malformed files
+are skipped, and formats Excel can embed directly keep their original bytes.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f052c2c60b892b0b3b087eab4cbb95379bec104f">Preview Wireless Bitmap attachments</a></summary>
 
 The thumbnail route reads type 0 monochrome WBMP images, with support for

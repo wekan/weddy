@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a696929fd481714e09425557eca115dc41ec3187">Verify dependency History restore</a></summary>
+
+The REST dependency regression now restores a saved History row through
+the board's History form and checks all dependency metadata.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f5f0400c9dd3f7c21cc286c046eee1dd1ada5048">Verify REST dependency History snapshots</a></summary>
 
 The REST regression checks saved dependency additions, edits and removals,

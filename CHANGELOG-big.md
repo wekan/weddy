@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d13b5568112f42effa2d8cd4a80a06a528a8d537">Edit custom field settings from the card picker</a></summary>
+
+The card's Custom Fields picker can edit a field's name and four card
+display settings. The editor follows the field's existing permissions
+and preserves saved card values.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/35d93ee3f8ba491542a72cc5a1f6d6980cb8d054">Preview farbfeld image attachments</a></summary>
 
 The gallery and Excel exports preview farbfeld images with transparency.

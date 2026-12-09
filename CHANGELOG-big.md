@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/93ecd25f7001dce85ae1df7f708a14e2cedbeede">Edit string template settings from the card picker</a></summary>
+
+Change a string-template field's format and separator. Existing items
+are shown with the updated template and remain saved as entered.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/80a3cda219fb8a73a1ab15d0678dbef6a39c4f2d">Edit custom field currency from the card picker</a></summary>
 
 Choose the currency for an existing currency field. The picker updates

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8b5740a62c7c9e5b1d13bf9a1a56b8ec2db03f4f">Edit custom field card kinds from the picker</a></summary>
+
+Limit a field to Story cards, Task cards, or both. Card details and
+minicards hide the field on other cards and keep existing values.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f51e6e552345a7a7064905deec52a026cc703ee9">Edit custom field access from the card picker</a></summary>
 
 Board admins can set admin-only visibility and read-only values.

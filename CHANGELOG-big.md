@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7d53eccee6503e0bed8d85b5a792ad7554ed720b">Add Flowtime controls to card details</a></summary>
+
+Start a Flowtime session, record interruptions, and stop it from the
+card's Time section. Stopping adds elapsed hours to the card's spent
+time once and records the change in History.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c71a06949ad21dd4e0148ac8d6f154d5aeb74f8f">Show Flowtime and Pomodoro badges on minicards</a></summary>
 
 When enabled in Card Settings, the minicard's time section shows

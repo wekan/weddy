@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ba563bad9ecc9ffe8d0e437c3ea795f7ae76f46e">Add Pomodoro controls to card details</a></summary>
+
+The card's Time section runs work and break countdowns, with a longer
+break after every fourth completed work interval. Completed work and
+partial work on Stop add to the card's spent time and History.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7d53eccee6503e0bed8d85b5a792ad7554ed720b">Add Flowtime controls to card details</a></summary>
 
 Start a Flowtime session, record interruptions, and stop it from the

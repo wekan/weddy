@@ -16,6 +16,18 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a9ab93e278f9dda8c807e1be6c00e7bb5fc182b9">Preview bitmap-backed ICO attachments</a></summary>
+
+ICO thumbnails can use uncompressed Windows BITMAPINFOHEADER frames as
+well as PNG frames. They preserve 32-bit alpha and use the trailing
+transparency mask for legacy icons. Tests cover both through the
+thumbnail encoder and the attachment route.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/996201a6b8775f3ba41dd0ca00039d75fa6218dc">Preview PNG-backed ICO attachments</a></summary>
 
 The thumbnail route selects the largest PNG frame with matching dimensions

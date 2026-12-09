@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/73f3f3f577b7bc3eab782ac1eb9de28330481e93">Show At Risk badges on minicards</a></summary>
+
+The badge follows the Minicard pane's date order and visibility settings.
+Its tooltip explains the overdue dates, unfinished checklists, visible
+blockers, and inactivity that contribute to WeKan's risk score.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ba563bad9ecc9ffe8d0e437c3ea795f7ae76f46e">Add Pomodoro controls to card details</a></summary>
 
 The card's Time section runs work and break countdowns, with a longer

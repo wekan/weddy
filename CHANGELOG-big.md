@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/25699d97009f8288f441601708c07667554b47fd">Summarize voting and Planning Poker in History</a></summary>
+
+Card History shows the saved voting question or Planning Poker estimate,
+with localized labels. The summary leaves individual ballots out of the table.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/aa57deb47a8f691f95da2afd178320367a7b0690">Embed more attachment formats in Excel exports</a></summary>
 
 Board and card workbooks embed bounded previews for additional formats

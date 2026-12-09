@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f52fd2ec06fca54ace7c441b7228245d6bdc4df">Close the card kind picker after saving</a></summary>
+
+Keep the picker open until the selected kind is saved and the card view
+has refreshed.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3fc8b212260be50aefed593dd64467a0342f08e6">Assign Story and Task kinds from card actions</a></summary>
 
 Choose Story, Task, or the ordinary card kind from Card Actions. The

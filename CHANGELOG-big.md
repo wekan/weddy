@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f052c2c60b892b0b3b087eab4cbb95379bec104f">Preview Wireless Bitmap attachments</a></summary>
+
+The thumbnail route reads type 0 monochrome WBMP images, with support for
+packed rows and multibyte dimensions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d5e07b83816b7da64ac5d7c5d4907d809e4d6059">Preview Netpbm PAM attachments</a></summary>
 
 The thumbnail route reads visual PAM images with grayscale or RGB samples,

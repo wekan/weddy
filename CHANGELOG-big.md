@@ -16,6 +16,18 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/754ed3b85c9b262877c3b44c3c462ba5778d579d">Edit checklist items as text</a></summary>
+
+Paste or reorder checklist lines with Markdown checkbox markers.
+Preview additions and removals before saving. Items matched by their
+titles keep their IDs and metadata, and the saved edit can be undone
+and redone from History.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ccd46937557ce32ee45ba2c11bf9207a4271b013">Replay bulk checklist edits from History</a></summary>
 
 Restore, Undo and Redo replay saved bulk checklist edits, including

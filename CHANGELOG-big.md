@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/306cee0be421425dd30524b86dc6f45df9d22af5">Preview PCX image attachments</a></summary>
+
+The thumbnail route reads packed and planar PCX images with up to 16
+header palette colors, 8-bit indexed images and 24-bit planar RGB.
+Tests cover raw and RLE scanlines, invalid palettes and oversized runs.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f405279d1cde87d1af7e1a4b41b58123003c1e4e">Preview TGA image attachments</a></summary>
 
 The thumbnail route reads raw and RLE indexed, grayscale and truecolor

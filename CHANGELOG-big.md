@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0ac95b83af6ac49e04ddc8c71af60e39c4f820c8">Verify requester and assigner History restore</a></summary>
+
+The card History HTTP test selects saved requester and assigner rows and
+checks that the corresponding card fields are restored.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2147f28056b03471d21476cd542a84292665e598">Label requester and assigner changes in History</a></summary>
 
 Card History uses the localized Requested By and Assigned By labels for

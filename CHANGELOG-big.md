@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2147f28056b03471d21476cd542a84292665e598">Label requester and assigner changes in History</a></summary>
+
+Card History uses the localized Requested By and Assigned By labels for
+changes to these roles. The details show usernames for board members and
+the saved ID when a name cannot be resolved.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/25699d97009f8288f441601708c07667554b47fd">Summarize voting and Planning Poker in History</a></summary>
 
 Card History shows the saved voting question or Planning Poker estimate,

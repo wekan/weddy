@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/cf8c2e0b41dc7f11175f8d0613df668e00841433">Match Azure DevOps Boards CSV import in WeLite</a></summary>
+
+WeLite now accepts the flat and tree-query CSV layouts that Weddy imports.
+Native HTTP tests verify parent links, lists, lanes, completed work and
+numeric custom fields. Chromium verifies pasted and uploaded CSV in WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/1b2a86df3eed3b171783ca6d29285190d0e66e3e">Match Microsoft Lists CSV import in WeLite</a></summary>
 
 Both HTML5 import pages accept uploaded or pasted Microsoft Lists CSV.

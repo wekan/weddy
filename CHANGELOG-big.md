@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c71a06949ad21dd4e0148ac8d6f154d5aeb74f8f">Show Flowtime and Pomodoro badges on minicards</a></summary>
+
+When enabled in Card Settings, the minicard's time section shows
+interruptions for active Flowtime sessions and completed intervals for
+active Pomodoro sessions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/3262a76279d2c3b756ef87d3beeadcc6b1982cac">Show Story and Task badges on minicards</a></summary>
 
 The minicard's Scrum section shows a book for Story cards or a

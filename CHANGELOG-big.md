@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b78aa9f7bfbe762366d8950457fd261177cebda7">Edit card assigners with History</a></summary>
+
+The Assigned By picker adds and removes board members and records those
+changes in card History. Linked-card edits honor the source board's
+settings and permissions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/b35470266a20677daed6ba2c8433c0f8c803a83a">Edit card requesters with History</a></summary>
 
 The card's Requested By section can add and remove board members.

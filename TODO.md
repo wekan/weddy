@@ -71,6 +71,11 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 
 ## Tests
 
+- **WBMP thumbnail HTTP verification**: the decoder and thumbnail dispatch
+  tests pass. Run `go test ./web -run '^TestAttachmentThumbnails$'` from
+  caddy-wekan-plugin to verify uploads identified by media type and by filename
+  on the authenticated attachment route. Local attempts ran out of disk space
+  before the HTTP test could start.
 - **More of WeKan's own specs against Weddy**: `tests/wekan/wekan-specs.txt`
   lists complete specs or selected tests. Add each WeKan spec or test when
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.

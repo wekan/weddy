@@ -15,6 +15,18 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+<details>
+<summary><a href="https://github.com/wekan/welite/commit/1b2a86df3eed3b171783ca6d29285190d0e66e3e">Match Microsoft Lists CSV import in WeLite</a></summary>
+
+Both HTML5 import pages accept uploaded or pasted Microsoft Lists CSV.
+They create lists from statuses and carry over dates, labels, people and
+custom columns. The import report identifies skipped metadata and invalid
+dates.
+
+Thanks to xet7 !
+
+</details>
+
 - [Update minimatch in the browser test harness](https://github.com/wekan/weddy/commit/3538361a92afe8265a69eba0e95e1a75dcd8d7e1). Thanks to dependabot and xet7.
 
 <details>

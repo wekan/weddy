@@ -56,21 +56,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   [CHANGELOG.md](CHANGELOG.md); Admin
   Panel's OAuth providers and passwordless login (they need those logins in
   Weddy first - its attachment settings and all domains are done);
-  imports from other tools (CSV/TSV, Excel, Kanboard, NextCloud Deck,
-  GitHub, Gitea, Forgejo, GitLab, Asana, Zenkit, OpenProject, Markdown,
-  todo.txt, Taskwarrior, Nullboard, Kanri, OPML, Leo, Obsidian Kanban, Org
-  mode, Todoist, MeisterTask, Linear, TickTick, ClickUp, Pivotal Tracker,
-  Redmine, Quire, Focalboard, Tasks.org, Super Productivity, Taiga, Trello JSON
-  and ZIP, and Vikunja
-  are in, from the import page and importBoard, through WeKan's import planner
-  and creator, the file's people as WeKan's placeholder users or the person
-  importing, and Wrike, Teamwork.com, monday.com, Businessmap and Microsoft
-  Planner workbooks, Notion and Plane exports too; remaining sprint and
-  release mappings for import formats beyond those in the changelog,
-  Jira's remaining creator and Scrum parity, and the API sources (the swimlane, list, card and
-  checklist menus' Export and Import are in, and the list menu's only for
-  those who may change the board, as Weddy's list menu is); what an import left out is reported, on its page and in Admin
-  Panel -> Recovery); and inbound e-mail.
+  remaining sprint and release mappings for import formats beyond those in
+  the changelog, Jira's remaining creator and Scrum parity, and imports
+  from API sources and inbound e-mail.
 - **Meteor's collection writes, the rest**: /cards/update writes a card's
   title, description, color, archived and a custom field's value by index, /integrations/update a webhook,
   /customFields/update a field's definition, /boards/update a member's
@@ -101,8 +89,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
     rewritten against the pages.
   - 58 call a method Weddy has not got, most for whole features:
     `setListSyncSource` 15 (List Sync, WeKan's server/lib/listSync*.js -
-    about 2,900 lines), Scrum 28 (its methods are in since; what is left
-    of Scrum is in its own item above), then
+    about 2,900 lines), Scrum 28 in that run (its methods have since been added), then
     `getSamlConfigSources` 3, and 13 more once each.
   - the rest wait for a page, control or text Weddy draws differently.
 - **Firefox and WebKit**: the browser tests have run in Chromium only.

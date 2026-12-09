@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c59f87275b1181a086fa6c122881d883297010d4">Edit dropdown options from the card picker</a></summary>
+
+Add, rename, and remove options in single-select and multi-select
+dropdowns. Renaming keeps existing option IDs so card selections follow
+the new names.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/93ecd25f7001dce85ae1df7f708a14e2cedbeede">Edit string template settings from the card picker</a></summary>
 
 Change a string-template field's format and separator. Existing items

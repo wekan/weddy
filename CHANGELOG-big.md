@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/f51e6e552345a7a7064905deec52a026cc703ee9">Edit custom field access from the card picker</a></summary>
+
+Board admins can set admin-only visibility and read-only values.
+Ordinary members can see read-only values, and the card picker and
+value editors enforce those settings.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2a7bdaac48ec1b5d551f7f6f7fe67371ab7dd237">Delete custom fields from the card picker</a></summary>
 
 The picker asks for confirmation before removing a field and its values.

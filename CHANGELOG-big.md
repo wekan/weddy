@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d3e8982ff95151f18ce68f2f6bc5cb6576d7909f">Expand History summaries for rules and Scrum</a></summary>
+
+Rule History lists every saved trigger and action, including those of
+deleted rules. Scrum History names removed records from their previous
+snapshots. Both summaries match WeLite's existing behavior.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a3fdd629a97d497194892429726e07e0fd06bd36">Honor JPEG EXIF orientation in attachment thumbnails</a></summary>
 
 JPEG thumbnails now follow the photo's stored EXIF orientation, including

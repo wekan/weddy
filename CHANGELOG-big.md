@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/80a3cda219fb8a73a1ab15d0678dbef6a39c4f2d">Edit custom field currency from the card picker</a></summary>
+
+Choose the currency for an existing currency field. The picker updates
+the currency code and keeps saved amounts and other field settings.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5318f5d2add5a4714a48b1726de560fe2354433a">Show custom field date ranges in list headers</a></summary>
 
 The card picker can include date fields in a list header range. The

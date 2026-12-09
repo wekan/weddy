@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/0f3d296c231637105b1278be37677feaba0b30b6">Show numeric custom field totals in list headers</a></summary>
+
+The card picker can include a number field in the list header total.
+Each swimlane row sums its own open cards, respecting the viewer's card
+and field access and each field's card kinds.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f52fd2ec06fca54ace7c441b7228245d6bdc4df">Close the card kind picker after saving</a></summary>
 
 Keep the picker open until the selected kind is saved and the card view

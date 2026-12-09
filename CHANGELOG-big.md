@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/533e924c019ab7e4e0d8afe22c0814652d485188">Preview more bitmap-backed ICO files</a></summary>
+
+ICO thumbnails now read CORE palettes, INFO color masks and V4/V5 alpha
+masks. Tests verify RGB565 pixels, legacy transparency and the rejection
+of overlapping channel masks.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a9ab93e278f9dda8c807e1be6c00e7bb5fc182b9">Preview bitmap-backed ICO attachments</a></summary>
 
 ICO thumbnails can use uncompressed Windows BITMAPINFOHEADER frames as

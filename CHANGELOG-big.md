@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d5e07b83816b7da64ac5d7c5d4907d809e4d6059">Preview Netpbm PAM attachments</a></summary>
+
+The thumbnail route reads visual PAM images with grayscale or RGB samples,
+including 16-bit samples and transparency. The original remains downloadable.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/306cee0be421425dd30524b86dc6f45df9d22af5">Preview PCX image attachments</a></summary>
 
 The thumbnail route reads packed and planar PCX images with up to 16

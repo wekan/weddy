@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Swedish and German History cases passed in macOS WebKit on both apps,
+  covering time corrections, move reasons, retained activity, and report authors.
+
 - Card and board sidebar activity show added and removed labels using
   the card badge palette. All four shared activity viewer cases passed in
   macOS WebKit. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/4112b28ec18f3d443125a2dead5df7c092a79319).

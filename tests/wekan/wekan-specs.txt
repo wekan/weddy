@@ -702,6 +702,8 @@ card-creation-activity.e2e.js: ordinary card creation records one complete activ
 time-history.e2e.js: move dialog records reason and one reversible position
 time-history.e2e.js: History replays fractional spent time and zero without rounding
 time-history.e2e.js: = REST time corrections, move reasons, retained activity and report authors in en
+time-history.e2e.js: = REST time corrections, move reasons, retained activity and report authors in sv
+time-history.e2e.js: = REST time corrections, move reasons, retained activity and report authors in de
 time-history.e2e.js: activity timestamps are exact inline text (#1673)
 time-history.e2e.js: checklist completion activity survives deleting its checklist (#1598)
 auto-archive-setting.e2e.js

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that an invalid Excel mapping on the
+  second sheet leaves both boards uncreated and allows a corrected retry.
+
 - The WeLite CSV import test checks that changing the assignee column
   clears the previous people mapping and allows a fresh preview.
 

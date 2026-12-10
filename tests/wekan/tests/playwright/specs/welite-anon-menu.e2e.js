@@ -217,7 +217,7 @@ test('Excel column import maps the same source person across sheets', async ({ p
   const workbook = new ExcelJS.Workbook();
   for (const [sheet, owner, assignee] of [
     ['Mapped Excel first', 'source-owner', 'source-assignee'],
-    ['Mapped Excel second', 'source-assignee', 'source-owner'],
+    ['Mapped Excel second', 'source-assignee', 'source-owner,second-only'],
   ]) {
     const rows = workbook.addWorksheet(sheet);
     rows.addRow(['Title', 'List', 'Owner', 'Assignees']);
@@ -239,10 +239,18 @@ test('Excel column import maps the same source person across sheets', async ({ p
   await mapping.locator('.js-csv-people-mode').selectOption('map');
   await mapping.locator('.js-csv-mapping-import').click();
   const fields = mapping.locator('.js-csv-people-fields');
-  await expect(fields.locator('input')).toHaveCount(2);
+  await expect(fields.locator('input')).toHaveCount(3);
   const username = db.findOne('users', { _id: user.id }).username;
   await fields.getByLabel('source-owner').fill(username);
   await fields.getByLabel('source-assignee').fill(username);
+  await fields.getByLabel('second-only').fill('missing-workbook-account');
+  await mapping.locator('.js-csv-mapping-import').click();
+  await expect(mapping.locator('.js-csv-mapping-error')).toBeVisible();
+  expect(db.findOne('boards', { title: 'Mapped Excel first' })).toBeFalsy();
+  expect(db.findOne('boards', { title: 'Mapped Excel second' })).toBeFalsy();
+  await fields.getByLabel('source-owner').fill(username);
+  await fields.getByLabel('source-assignee').fill(username);
+  await fields.getByLabel('second-only').fill(username);
   await mapping.locator('.js-csv-mapping-import').click();
   await expect(page.locator('.board-wrapper')).toBeVisible();
   for (const title of ['Mapped Excel first', 'Mapped Excel second']) {

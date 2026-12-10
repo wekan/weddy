@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e57793b23042e1252b9c0947ca7fdeb17384e6ba">Filter global card search by attachment name</a></summary>
+
+The localized attachment operator matches literal text in the filenames of
+live card attachments.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8753865ece9c0aaad1abdffe1e4e550d1514b417">Filter global card search by checklist and item titles</a></summary>
 
 The localized checklist operator matches literal text in checklist and item

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The upstream GitLab planned iteration and milestone round trip passed
+  in macOS WebKit on a fresh Weddy build and is now registered.
+
 - Shared WebKit tests verify Jira issue field selection and GitLab export
   of board planning as iterations and milestones.
 

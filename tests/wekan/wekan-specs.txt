@@ -706,6 +706,7 @@ import-export-format-audit.e2e.js: Import many boards: several files and a .zip 
 import-export-format-audit.e2e.js: Export all boards: one workbook with a sheet per board, or a .zip with a file per board
 import-export-format-audit.e2e.js: Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests
 import-export-format-audit.e2e.js: GitLab export maps selected board planning to iterations and milestones
+gitlab-scrum-import.e2e.js: a GitLab iteration and milestone import as a sprint and a release, and export back
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies
 
 weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions

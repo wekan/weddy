@@ -59,6 +59,7 @@ test(`a board admin rolls back a stopped Scrum undo from the recovery notice in 
     const notice = page.locator('.js-history-checkpoint-notice');
     await expect(notice).toBeVisible();
     await expect(notice.locator('p').first()).toHaveText(strings['scrum-history-checkpoint-stuck']);
+    await expect(notice.getByText(strings['scrum-history-checkpoint-hint'], { exact: true })).toBeVisible();
     await expect(notice.locator('.js-history-checkpoint-counts')).toHaveText(strings['scrum-history-checkpoint-counts']
       .replace('__applied__', '1').replace('__total__', '1').replace('__pending__', '0').replace('__conflicted__', '0'));
     await notice.locator('.js-history-checkpoint-rollback').click();

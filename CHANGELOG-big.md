@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7336cf91a78e4a50eb6930b283667b31df5a76b4">Verify sprint rollover warning visibility</a></summary>
+
+The shared browser test checks that read-only members cannot see the
+saved error or retry the rollover. It also checks WeLite’s saved card count.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ee55eff1983506137ce502d4f956d299a7ffe744">Verify sprint rollover retry after a conflict</a></summary>
 
 The shared browser test checks that recovery keeps completed chunks, preserves

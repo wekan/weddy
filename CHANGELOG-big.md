@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/8ddd388c002981fb7eb213dfe4fad7f7d2dfa1e0">Verify optional String Template literals inside fixed text</a></summary>
+
+Shared Chromium coverage verifies that the optional literal matches both
+spellings and preserves unmatched text in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c39bc769f73710b242e7e1971e68f305960066f7">Verify String Template bounded repeats followed by literal text</a></summary>
 
 Shared Chromium coverage verifies that greedy and lazy repetitions leave

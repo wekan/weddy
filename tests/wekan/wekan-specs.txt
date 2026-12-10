@@ -638,6 +638,7 @@ due-date-keyboard-shortcut.e2e.js: #6750 due date keyboard shortcut › negative
 minicard-comment-beside-assignees.e2e.js
 minicard-dates-width-6834.e2e.js
 minicard-filled-custom-fields-6811.e2e.js
+weddy-specs/minicard-checklist-fold.e2e.js
 minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › negative: nothing picked and nothing typed draws no line
 minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › Show on Minicard off hides a picked member
 viewport-matrix.e2e.js: phone-portrait › board header: icons and texts on screen, no sideways page scroll

@@ -1,0 +1,74 @@
+'use strict';
+
+const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
+
+function addChecklist(card) {
+  const id = db.uid('check');
+  db.insertOne('checklists', {
+    _id: id, cardId: card._id, boardId: card.boardId, title: 'Source tasks',
+    sort: 0, showChecklistAtMinicard: true, createdAt: new Date()
+  });
+  db.insertOne('checklistItems', {
+    _id: db.uid('item'), checklistId: id, cardId: card._id, boardId: card.boardId,
+    title: 'Source task', sort: 0, isFinished: false
+  });
+  return id;
+}
+
+test('linked minicards fold source checklists independently and retain the fold on reload', async ({ boardPage: page, board, user }) => {
+  const original = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const linkedId = db.uid('link');
+  db.insertOne('cards', {
+    ...original, _id: linkedId, listId: board.listIds[1], linkedId: original._id, type: 'cardType-linkedCard'
+  });
+  const checklistId = addChecklist(original);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { sharedListHeaders: true } });
+  db.updateOne('users', { _id: user.id }, { $set: {
+    'profile.language': 'fa', 'profile.boardView': 'board-view-swimlanes',
+    'profile.collapsedCardSections': { [original._id]: { labels: true } }
+  } });
+
+  await page.reload();
+  const group = id => page.locator(`.js-minicard[data-card-id="${id}"] .minicard-checklist[data-checklist="${checklistId}"]`);
+  const source = group(original._id);
+  const linked = group(linkedId);
+  const caret = linked.locator('.js-collapse-checklist');
+  await expect(source.locator('.js-checklist-item')).toHaveCount(1);
+  await expect(linked.locator('.js-checklist-item')).toHaveCount(1);
+  await caret.click();
+  await expect(caret).toHaveAttribute('aria-expanded', 'false');
+  await expect(linked.locator('.js-checklist-item')).toHaveCount(0);
+  await expect(source.locator('.js-checklist-item')).toHaveCount(1);
+  await expect(page.locator('.card-details')).toHaveCount(0);
+  const saved = () => db.findOne('users', { _id: user.id }).profile.collapsedCardSections;
+  expect(saved()).toMatchObject({
+    [original._id]: { labels: true }, [linkedId]: { [`checklist-${checklistId}`]: true }
+  });
+
+  await page.reload();
+  await expect(caret).toHaveAttribute('aria-expanded', 'false');
+  await expect(source.locator('.js-checklist-item')).toHaveCount(1);
+  await expect(linked.locator('.js-checklist-item')).toHaveCount(0);
+  await caret.click();
+  await expect(caret).toHaveAttribute('aria-expanded', 'true');
+  await expect(linked.locator('.js-checklist-item')).toHaveCount(1);
+  expect(saved()[linkedId][`checklist-${checklistId}`]).toBe(false);
+});
+
+test('a linked minicard hides checklists from an unreadable source board', async ({ boardPage: page, board, user2 }) => {
+  const privateBoard = db.seedBoard({ ownerId: user2.id, listCount: 1, cardTitlesPerList: [['Private source']] });
+  try {
+    const source = db.findOne('cards', { boardId: privateBoard.boardId, title: 'Private source' });
+    addChecklist(source);
+    const original = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const linkedId = db.uid('link');
+    db.insertOne('cards', { ...original, _id: linkedId, linkedId: source._id, type: 'cardType-linkedCard' });
+    await page.reload();
+    const card = page.locator(`.js-minicard[data-card-id="${linkedId}"]`);
+    await expect(card).toBeVisible();
+    await expect(card.locator('.minicard-checklist')).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [privateBoard.boardId] });
+  }
+});

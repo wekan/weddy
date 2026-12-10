@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7e515021c2b4c9742d2eb512a43a3643a3ac4a5a">Show foldable source checklists on linked minicards</a></summary>
+
+Linked minicards show checklist previews and counts for readable source
+cards. A link remembers its own checklist fold state across reloads.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d8107338da4c39c58b8fd12e54540211766ceaa0">Apply shared minicard date styling and verify badge rendering</a></summary>
 
 The shared Chromium suite checks due-date badge width with English and

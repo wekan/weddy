@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/760aa826017f9efdca31d1b2ad3ba5f45dccdfe7">Verify mixed String Template captures</a></summary>
+
+Shared Chromium coverage verifies numbered capture replacement from a literal
+repeat and a digit class in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/404d64c618d226c6dde4b69c788fd6858169d3d5">Verify mixed String Template repeat sequences</a></summary>
 
 Shared Chromium coverage verifies a String Template that combines a literal

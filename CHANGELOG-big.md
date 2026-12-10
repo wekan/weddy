@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f8ae4058d3fc14f53e018b9523cf25e007673529">Verify bounded String Template repetition in both card views</a></summary>
+
+Shared Chromium coverage checks that greedy and lazy digit ranges produce
+different global replacements in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/5ba3fdcee9521077bde91823a9fb906a2ae61184">Verify supplementary Unicode escapes in String Templates</a></summary>
 
 Shared Chromium coverage verifies global replacement of a braced Unicode

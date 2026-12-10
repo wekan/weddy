@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/058e2d9a52d958a65e3d05a1f0891465833d3e6d">Filter global card search by archival status and visibility</a></summary>
+
+The localized status operator searches archived cards, open cards, ended cards,
+or cards on public or private boards. Cards in archived lists, swimlanes and
+boards count as archived. Search still requires an active board membership.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/463312bbe3d529b162bf3005ca819d5c026057db">Filter global card search by present and missing fields</a></summary>
 
 The localized has operator searches for a description, start date, due date,

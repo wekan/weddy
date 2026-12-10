@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/68fca5967a3cdb39ff405cc5f122a000793c5db9">Verify repeated word boundary groups in String Templates</a></summary>
+
+Shared Chromium coverage verifies capture substitution after repeated
+zero-width word boundaries in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/54dbc8784a60fb55619b43aba5158049785b02d7">Substitute named captures in String Template replacements</a></summary>
 
 The Go plugin expands named capture tokens. Focused tests cover skipped

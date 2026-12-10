@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that Table move options follow the
+  selected swimlane.
+
 - The WeLite WebKit fixture verifies that moving a card from Table view
   saves the destination list and swimlane and returns to the table.
 

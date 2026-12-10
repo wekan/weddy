@@ -436,8 +436,11 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     const firstRow = table.locator('tbody tr').filter({ hasText: 'Table card 01' });
     await firstRow.locator('summary').click();
     const move = firstRow.locator('.js-table-view-move-card');
-    await move.locator('[name="listId"]').selectOption(destination);
+    const moveList = move.locator('[name="listId"]');
+    const destinationOption = moveList.locator(`option[value="${destination}"]`);
+    await expect.poll(() => destinationOption.evaluate(option => option.disabled)).toBe(true);
     await move.locator('[name="swimlaneId"]').selectOption(destinationLane);
+    await expect(moveList).toHaveValue(destination);
     await move.getByRole('button', { name: 'Move', exact: true }).click();
     await expect(page).toHaveURL(/view=table/);
     await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'Table card 01' }))

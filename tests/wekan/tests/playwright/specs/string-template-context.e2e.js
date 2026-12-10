@@ -664,6 +664,18 @@ test('String Template regex captures Unicode categories in bracket classes', asy
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex captures printable ASCII with a Unicode property', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`(\p{ASCII}+)(\p{L}+)`, flags: 'g', replace: '[$2:$1]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫ABC𐐀']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[𐐀:ABC]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex substitutes consecutive captures with hexadecimal escapes', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`(\x61\x{1F600})(\x{732b})`, flags: 'g', replace: '[$2:$1]' });
   const { card, id } = seedField(board, '$' + expression, ['a😀猫! a🙂猫']);

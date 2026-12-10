@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The [shared attachment gallery fixture](https://github.com/wekan/welite/commit/0b1e9f1dd4cb4a90e20dd37228018ccb2f392d53)
+  verifies PNG upload, opening the image from its tile, and closing the viewer
+  in WebKit on both Weddy and WeLite.
+
 - The [Multi Board Calendar browser fixture](https://github.com/wekan/welite/commit/cc37ff7c30a77049424b94e906e3ffc39ce8b31a) now runs in both spec manifests.
   WebKit verifies that both apps show dated cards from member boards,
   exclude an unrelated board's cards, and prevent dragging events.

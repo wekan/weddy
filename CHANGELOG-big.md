@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/816e937785bb19d9d3e9cbfd6df72817f295572f">Verify captures across skipped greedy String Template repeats</a></summary>
 
-Shared macOS WebKit coverage verifies that skipped iterations retain the
+Shared Chromium and macOS WebKit coverage verifies that skipped iterations retain the
 last participating capture and that each global match starts with fresh captures.
 
 Thanks to xet7 !
@@ -28,7 +28,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/8f7921dbf803af8f3fa8fc892094de859e46e2b0">Verify long nested String Template captures</a></summary>
 
-Shared macOS WebKit coverage verifies that finite greedy and unbounded lazy
+Shared Chromium and macOS WebKit coverage verifies that finite greedy and unbounded lazy
 repeats keep the outer capture when a suffix forces backtracking on long input.
 
 Thanks to xet7 !
@@ -38,7 +38,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/ce8ae0b6a2abe6afd6dbabc4ea7f7af914780030">Verify large finite String Template repeat ranges</a></summary>
 
-Shared macOS WebKit coverage verifies greedy and lazy capture substitution
+Shared Chromium and macOS WebKit coverage verifies greedy and lazy capture substitution
 with a maximum of 1,000 repeats in minicards and open card details.
 
 Thanks to xet7 !

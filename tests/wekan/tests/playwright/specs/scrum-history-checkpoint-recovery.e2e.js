@@ -418,3 +418,36 @@ test('checkpoint rollback restores Scrum board settings and preserves a later bo
     });
   } finally { clean(board.boardId); }
 });
+
+test('WeLite refuses to roll back estimate settings during an active Scrum sprint', async ({ page, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Exercises the shared SQLite active sprint guard');
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    await call(page, 'scrum.configure', board.boardId, { estimateUnit: 'points' });
+    await call(page, 'scrum.configure', board.boardId, { estimateUnit: 'hours' });
+    const row = db.find('changeHistory', { boardId: board.boardId, entityType: 'scrum' })
+      .find(entry => entry.newContent.records[0].document.scrum?.estimateUnit === 'hours');
+    const saved = db.findOne('boards', { _id: board.boardId });
+    const sprint = await call(page, 'scrum.saveSprint', board.boardId, null, { name: 'Active sprint', plannedStart: '2026-09-01', plannedEnd: '2026-09-30' }, null);
+    db.updateOne('boards', { _id: board.boardId }, { $set: {
+      scrum: row.previousContent.records[0].document.scrum, scrumRevision: saved.scrumRevision + 1,
+    } });
+    await call(page, 'scrum.startSprint', board.boardId, sprint._id, sprint.revision);
+    const key = `active-sprint-${board.boardId}`;
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'undo', userId: user.id,
+      operationId: key, content: row.previousContent, before: row.newContent, revisions: [saved.scrumRevision],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await expect(notice.locator('.js-history-checkpoint-discard')).toBeVisible();
+    await expect(notice.locator('.js-history-checkpoint-rollback')).toHaveCount(0);
+    await expect(call(page, 'scrum.resolveHistoryCheckpoint', board.boardId, key, 'rollback'))
+      .rejects.toThrow(/scrum-history-recovery/);
+    expect(db.findOne('boards', { _id: board.boardId })).toMatchObject({
+      scrumRevision: saved.scrumRevision + 1, scrum: { estimateUnit: 'points' },
+    });
+    expect(db.findOne('scrumSprints', { _id: sprint._id })).toMatchObject({ state: 'active' });
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId }).operationId).toBe(key);
+  } finally { clean(board.boardId); }
+});

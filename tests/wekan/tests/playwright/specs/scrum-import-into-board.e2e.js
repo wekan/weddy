@@ -20,6 +20,7 @@ test(`Scrum planning imports into an existing board once, matching its cards in 
   const member = db.seedUser();
   try {
     await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
     await call(page, 'setLanguage', language);
     const strings = require(`../../../imports/i18n/data/${language}.i18n.json`);
     const sprint = await call(page, 'scrum.saveSprint', board.boardId, null,
@@ -42,6 +43,7 @@ test(`Scrum planning imports into an existing board once, matching its cards in 
     try {
       const other = await context.newPage();
       await loginWithToken(other, member.id, member.token);
+      await openBoard(other, destination.boardId, destination.slug);
       await expect(call(other, 'scrum.importIntoBoard', destination.boardId, exported, {})).rejects.toThrow(/not-authorized/);
     } finally { await context.close(); }
     expect(db.find('scrumSprints', { boardId: destination.boardId })).toHaveLength(0);

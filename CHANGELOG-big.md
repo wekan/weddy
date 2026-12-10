@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/296ac5cd9a6ea0a8e73474a46325ee971177400a">Verify zero-count String Template group captures</a></summary>
+
+Shared Chromium coverage verifies that skipped capture groups substitute
+empty strings and subsequent captures keep their numbers in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/3008a105a8dd01ab0195c44f093ffc0b3c7da286">Verify exact variable-width String Template group repeats</a></summary>
 
 Shared Chromium coverage verifies capture substitution after two iterations

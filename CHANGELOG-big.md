@@ -16,6 +16,18 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ea3ea5c996b553ef064ba909b3948e32283e0b8a">Record String Template WebKit verification</a></summary>
+
+On macOS, the cached Weddy executable passed 40 of 41 shared String Template
+regex cases in WebKit. It rendered replacement-prefix and suffix tokens
+literally. The current plugin source handles both tokens, and verification
+with a fresh Weddy build remains open. Freshly built WeLite passed all 41.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/98e45e3e5de1463799fcb1a132b0fb4a79745326">Verify optional variable-width String Template captures</a></summary>
 
 Shared Chromium coverage verifies capture substitution when an optional

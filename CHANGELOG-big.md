@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Scrum planning import suite verifies undo and redo receipts
+  for transfers into an existing board. All seven language variants passed
+  in macOS WebKit on both apps.
+
 - The shared macOS WebKit sprint-close case verifies completion receipts
   for both undo and redo of the sprint and its card moves.
 

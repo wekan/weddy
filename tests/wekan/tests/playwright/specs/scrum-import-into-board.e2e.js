@@ -87,8 +87,16 @@ test(`Scrum planning imports into an existing board once, matching its cards in 
     await expect(panel.locator('.js-scrum-transfer-apply')).toHaveCount(0);
     expect(db.find('scrumSprints', { boardId: destination.boardId })).toHaveLength(1);
     expect(db.find('scrumReleases', { boardId: destination.boardId })).toHaveLength(1);
+    const history = db.findOne('changeHistory', { boardId: destination.boardId, entityType: 'scrum' });
+    expect((await call(page, 'changeHistory.undoLast', destination.boardId)).undone).toBe(true);
+    expect(db.findOne('scrumSprints', { _id: created._id })).toBe(null);
+    expect((await call(page, 'changeHistory.redoLast', destination.boardId)).redone).toBe(true);
+    expect(db.findOne('scrumSprints', { _id: created._id }).name).toBe('Imported sprint');
+    const receipts = db.find('scrumHistoryCompletions', { boardId: destination.boardId, rowId: history._id });
+    expect(receipts.map(receipt => receipt.direction).sort()).toEqual(['redo', 'undo']);
+
   } finally {
-    for (const collection of ['scrumSprints', 'scrumReleases', 'scrumEvents', 'scrumDailySnapshots', 'changeHistory']) {
+    for (const collection of ['scrumSprints', 'scrumReleases', 'scrumEvents', 'scrumDailySnapshots', 'changeHistory', 'scrumHistoryCompletions']) {
       db.deleteMany(collection, { boardId: { $in: [board.boardId, destination.boardId] } });
     }
     db.cleanup({ boardIds: [destination.boardId], userIds: [member.id] });

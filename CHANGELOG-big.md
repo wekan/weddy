@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/8b9c27f762097c1e4b79f26da7d283f5e36acb6e">Verify date preservation in Scrum event checkpoint rollback</a></summary>
+
+Shared Chromium coverage verifies that rollback restores an event's start
+time as a BSON date with millisecond precision.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c4ba64ef190828645ae14d92ff73d560ef808862">Verify stopped Scrum sprint and event edit rollback</a></summary>
 
 Shared Chromium coverage verifies restoration of a sprint name, an event

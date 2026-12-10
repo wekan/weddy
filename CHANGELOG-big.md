@@ -17,7 +17,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - Shared macOS WebKit coverage verifies dates and people field selection
   in Planner, Wrike, Teamwork.com, Businessmap, and monday.com workbooks.
-  The test checks individual exports and workbooks inside All Boards ZIPs.
+  It also checks descriptions in all five formats and labels in Planner,
+  Teamwork.com, Businessmap, and monday.com, for individual exports and
+  workbooks inside All Boards ZIPs.
 
 - The Trello import page offers current-user, placeholder, and existing
   account mapping choices. JSON and ZIP browser cases passed in macOS

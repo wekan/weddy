@@ -2421,23 +2421,25 @@ test('External workbooks include dates and people only when selected', async ({ 
   const { unzipSync } = require('fflate');
   const boardId = board.boardId;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const label = db.uid('workbook-label');
+  db.updateOne('boards', { _id: boardId }, { $push: { labels: { _id: label, name: 'Workbook label', color: 'blue' } } });
   db.updateOne('cards', { _id: card._id }, { $set: {
     description: 'Workbook field selection', dueAt: new Date('2026-12-03T12:00:00Z'),
-    members: [user.id], assignees: [user.id],
+    members: [user.id], assignees: [user.id], labelIds: [label],
   } });
-  for (const [format, title, description, date, people] of [
-    ['planner', 'Task Name', 'Description', 'Due Date', 'Assigned To'],
+  for (const [format, title, description, date, people, labels] of [
+    ['planner', 'Task Name', 'Description', 'Due Date', 'Assigned To', 'Labels'],
     ['wrike', 'Title', 'Description', 'End Date', 'Assigned To'],
-    ['teamwork', 'Task', 'Description', 'Due date', 'Assign to'],
-    ['businessmap', 'Title', 'Description', 'Deadline', 'Owner'],
-    ['monday', 'Name', 'Description', 'Date', 'Person'],
+    ['teamwork', 'Task', 'Description', 'Due date', 'Assign to', 'Tags'],
+    ['businessmap', 'Title', 'Description', 'Deadline', 'Owner', 'Tags'],
+    ['monday', 'Name', 'Description', 'Date', 'Person', 'Tags'],
   ]) {
     const endpoints = [
       { path: `/api/boards/${boardId}/export/${format}?`, zipped: false },
       { path: `/api/export-all-boards/${format}?boardIds=${boardId}&`, zipped: true },
     ];
     for (const { path, zipped } of endpoints) {
-      for (const fields of ['description,dates,people', 'description']) {
+      for (const fields of ['description,dates,people,labels', 'description', 'dates']) {
         const response = await page.request.get(`${path}fields=${fields}`);
         expect(response.status(), path).toBe(200);
         const body = await response.body();
@@ -2453,10 +2455,14 @@ test('External workbooks include dates and people only when selected', async ({ 
         const rows = book.worksheets[0].getSheetValues().filter(Boolean);
         const headings = rows.find(row => row.includes(title) && row.includes(description));
         const data = rows.find(row => row[headings.indexOf(title)] === 'Alpha Card');
-        expect(data[headings.indexOf(description)], path).toBe('Workbook field selection');
-        for (const heading of [date, people]) {
+        expect(data[headings.indexOf(description)] || '', path).toBe(fields.includes('description') ? 'Workbook field selection' : '');
+        for (const [heading, field] of [[date, 'dates'], [people, 'people'], [labels, 'labels']]) {
+          if (!heading) continue;
           expect(headings, path).toContain(heading);
-          expect(Boolean(data[headings.indexOf(heading)]), `${path} ${heading}`).toBe(fields !== 'description');
+          expect(Boolean(data[headings.indexOf(heading)]), `${path} ${heading}`).toBe(fields.includes(field));
+          if (field === 'labels' && fields.includes(field)) {
+            expect(data[headings.indexOf(heading)], path).toContain('Workbook label');
+          }
         }
       }
     }

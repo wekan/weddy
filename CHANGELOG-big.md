@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Seven shared Scrum copy and move cases passed in macOS WebKit on fresh
+  Weddy and WeLite builds. Board copies remap or omit planning metadata.
+  Card and subtask copies respect board boundaries, and list and swimlane
+  copies and moves preserve Scrum categories in the tested scopes.
+
 - Ten shared Scrum transfer cases passed in macOS WebKit on fresh Weddy
   and WeLite builds. Native exports enforce board access and field
   selection. Reimport assigns new IDs while preserving snapshot outcomes,

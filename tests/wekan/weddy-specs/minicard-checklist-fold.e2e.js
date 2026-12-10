@@ -94,3 +94,37 @@ test('minicard checklist progress counts hidden items and stays visible when fol
   await expect(bar).toBeVisible();
   await expect(bar).toHaveAttribute('aria-valuenow', '33');
 });
+
+for (const handles of [false, true]) {
+  test(`reorder minicard checklist items and keep their order on reload (handles ${handles})`, async ({ boardPage: page, board, user }) => {
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const checklistId = addChecklist(card);
+    for (const sort of [1, 2]) {
+      db.insertOne('checklistItems', {
+        _id: db.uid('item'), checklistId, cardId: card._id, boardId: card.boardId,
+        title: `Extra task ${sort}`, sort, isFinished: false
+      });
+    }
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': handles } });
+    await page.reload();
+    const group = page.locator(`.minicard-checklist[data-checklist="${checklistId}"]`);
+    await group.locator('.js-collapse-checklist').click();
+    await expect(group.locator('.js-checklist-item')).toHaveCount(0);
+    await group.locator('.js-collapse-checklist').click();
+    const items = group.locator('.js-checklist-item');
+    await expect(items).toHaveCount(3);
+    const start = await (handles ? items.first().locator('.checklistitem-handle') : items.first().locator('.item-title')).boundingBox();
+    const end = await items.last().boundingBox();
+    const x = start.x + start.width / 2;
+    await page.mouse.move(x, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, end.y + end.height - 2, { steps: 20 });
+    await page.mouse.up();
+    const order = ['Extra task 1', 'Extra task 2', 'Source task'];
+    await expect(items.locator('.item-title')).toHaveText(order);
+    await expect.poll(() => db.find('checklistItems', { checklistId }).sort((a, b) => a.sort - b.sort).map(item => item.title)).toEqual(order);
+    await expect(page.locator('.card-details')).toHaveCount(0);
+    await page.reload();
+    await expect(items.locator('.item-title')).toHaveText(order);
+  });
+}

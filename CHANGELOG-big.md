@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ae8c5256533354dbbcb7f1e35c308ea2fe8bd851">Reorder checklist items from minicards</a></summary>
+
+Drag a checklist item on the minicard by its row or by its handle, depending
+on the desktop drag-handle preference. The order survives page reloads.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/75dde20f525dea54f9b80a37db8525e79d84f7e9">Show checklist progress on minicards</a></summary>
 
 The progress bar counts hidden items and stays visible when the checklist

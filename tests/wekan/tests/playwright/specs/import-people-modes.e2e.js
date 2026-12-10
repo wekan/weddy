@@ -234,6 +234,35 @@ test('OpenProject import maps existing assignees and preserves unmapped people',
   }
 });
 
+test('Taiga import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+  const unmapped = `taiga-unmapped-${Date.now()}`;
+  const selected = `taiga-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/taiga');
+    await page.locator('#import-textarea').fill(JSON.stringify({ name: 'Taiga people', user_stories: [
+      { ref: 1, subject: 'Selected task', status: 'New', assigned_to: selected },
+      { ref: 2, subject: 'Unmapped task', status: 'New', assigned_users: [unmapped] },
+    ] }));
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+
 test('Deck import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
   const unmapped = `deck-unmapped-${Date.now()}`;
   const selected = `deck-selected-${Date.now()}`;

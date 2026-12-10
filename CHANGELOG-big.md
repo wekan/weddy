@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Taiga project imports map primary and additional assignees to existing
+  accounts or preserve them as disabled placeholders. The shared macOS
+  WebKit case passed on Weddy and WeLite.
+
 - OpenProject imports map assignees and responsible people to existing
   accounts or preserve them as disabled placeholders. The shared macOS
   WebKit case passed on Weddy and WeLite.

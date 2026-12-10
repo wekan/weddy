@@ -86,17 +86,37 @@ test('a close whose card metadata outgrows one document is recorded in bounded H
     const rows = db.find('changeHistory', { boardId: board.boardId, entityType: 'scrum', batchId: { $ne: null }, isCheckpoint: { $ne: true } });
     expect(rows.length).toBeGreaterThan(1);
     expect(new Set(rows.map(row => row.batchId)).size).toBe(1);
+    // Simulate an interrupted undo after one card in the newest History row was restored.
+    const source=rows.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
+    const revisions=source.newContent.records.map(record=>{
+      const doc=db.findOne(record.type==='card'?'cards':'scrumSprints',{_id:record.id});
+      return record.type==='card'?doc.scrumRevision:doc.revision;
+    });
+    const dates=value=>{
+      if(typeof value==='string' && /^\d{4}-\d\d-\d\dT/.test(value)) return new Date(value);
+      if(Array.isArray(value)) return value.map(dates);
+      if(value && typeof value==='object') return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,dates(item)]));
+      return value;
+    };
+    db.insertOne('scrumHistoryPending',dates({_id:board.boardId,rowId:source._id,direction:'undo',userId:user.id,
+      content:source.previousContent,before:source.newContent,revisions}));
+    const applied=source.previousContent.records.find(record=>record.type==='card');
+    db.updateOne('cards',{_id:applied.id},{$set:{scrum:applied.document.scrum},$inc:{scrumRevision:1}});
+    const appliedRevision=db.findOne('cards',{_id:applied.id}).scrumRevision;
     // One undo reverses the whole close.
     // Several rows: the rest of them are undone in the background.
-    await call(page, 'changeHistory.undoLast', board.boardId, `undo-${sprint._id}`.replace(/[^A-Za-z0-9_-]/g, '').padEnd(16, 'x'));
+    await call(page, 'changeHistory.undoLast', board.boardId);
     await expect.poll(() => db.findOne('scrumSprints', { _id: sprint._id }).state, { timeout: 120000 }).toBe('active');
     await expect.poll(() => db.findOne('scrumBatchJobs', { _id: board.boardId }), { timeout: 120000 }).toBeFalsy();
     expect(db.find('cards', { ...extra, 'scrum.sprintId': sprint._id }, { _id: 1 })).toHaveLength(800);
+    expect(db.findOne('cards',{_id:applied.id}).scrumRevision).toBe(appliedRevision);
+    expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBeNull();
   } finally {
     db.deleteMany('cards', extra);
     db.deleteMany('scrumSprints', { boardId: board.boardId });
     db.deleteMany('scrumSnapshotRows', { boardId: board.boardId });
     db.deleteMany('changeHistory', { boardId: board.boardId });
+    db.deleteOne('scrumHistoryPending',{_id:board.boardId});
   }
 });
 

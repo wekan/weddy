@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cda9cd3e7168f72ccf5224dc19cc7b154803af03">Refresh linked String Templates on readable source title changes</a></summary>
+
+The Chromium regression verifies cross-board refresh in minicards and open
+card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/61f28bc40952ecd9078b1b8027471ad01c49a4d2">Show readable linked String Templates in card details</a></summary>
 
 Shared Chromium coverage verifies source context in minicards and open card

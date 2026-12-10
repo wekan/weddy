@@ -960,7 +960,7 @@ test('linked String Templates render readable source context in both card views'
   }
 });
 
-test('linked String Templates refresh readable source titles on WeLite', async ({ loggedInPage: page, board, user }) => {
+test('linked String Templates refresh readable source titles across boards', async ({ loggedInPage: page, board, user }) => {
   const source = db.seedBoard({ ownerId: user.id, title: 'Source template board', listCount: 1, cardTitlesPerList: [['Source title']] });
   const { card, id } = seedField(source, '%{card.title} / %{board.title} / %{list.title} / %{swimlane.title}', ['x']);
   const linkedId = db.uid('linkedTemplate');

@@ -506,6 +506,20 @@ test('String Template regex repeats assertion-only groups', async ({ loggedInPag
 });
 
 
+test('String Template regex repeats groups containing zero-count atoms', async ({ loggedInPage: page, board }) => {
+  const required = JSON.stringify({ regex: String.raw`((\bz{0})){2,4}(a[0-9]+)`, flags: 'g', replace: '[$1:$2:$3]' });
+  const optional = JSON.stringify({ regex: String.raw`((\bz{0}))*(a[0-9]+)`, flags: 'g', replace: '[$1:$2:$3]' });
+  const { card, id } = seedField(board, '$' + required + ' / $' + optional, ['猫a12 xa34']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[::a12] xa34 / 猫[::a12] x[::a34]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
+
 test('String Template regex captures quoted literals beside repeats', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`(\Q(a|b)\E)([0-9]{2})`, flags: 'g', replace: '[$2:$1]' });
   const { card, id } = seedField(board, '$' + expression, ['猫(a|b)12 (a|b)3 a12']);

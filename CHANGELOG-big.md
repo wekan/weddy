@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Ten shared Scrum transfer cases passed in macOS WebKit on fresh Weddy
+  and WeLite builds. Native exports enforce board access and field
+  selection. Reimport assigns new IDs while preserving snapshot outcomes,
+  and planning imports match existing cards once in seven locales.
+
 - Six registered Scrum cases passed in macOS WebKit on fresh Weddy and
   WeLite builds. They cover Product Backlog paging in Southern Sotho,
   English, and Hawaiian, edit and undo for multiple releases, and read-only

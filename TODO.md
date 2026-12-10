@@ -71,7 +71,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   with isolated app-data directories but crashes during `browserContext.newPage()`,
   including in a standalone blank-page probe that starts neither app. Run the specs still awaiting WebKit verification on macOS.
   Completed browser coverage, including the full registered String Template
-  selection and the verified Scrum backlog, release, and read-only workflows,
+  selection and verified Scrum workflows, including native transfer,
   is recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.

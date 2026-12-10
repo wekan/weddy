@@ -19,6 +19,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <summary><a href="https://github.com/wekan/welite/commit/408add71ea26fe57510532399bc70ff0ec24a96e">Verify the Scrum rollover suite in WebKit on macOS</a></summary>
 
 All three shared Scrum rollover cases passed in WebKit on Weddy and WeLite.
+All three snapshot-limits cases also passed, including a 10,001-card
+close, an 800-card undo and live History job status.
 
 Thanks to xet7 !
 

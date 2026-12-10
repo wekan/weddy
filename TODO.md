@@ -79,8 +79,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
 - **Firefox and WebKit**: Firefox crashes when creating a page on the local
-  macOS test host. WebKit passes the shared Scrum rollover suite on macOS;
-  the rest of the WebKit suite still needs verification. The Linux sandbox
+  macOS test host. WebKit passes the shared Scrum rollover and
+  snapshot-limits suites on macOS. Other specs still need verification. The Linux sandbox
   needs Firefox namespace support and WebKit host libraries before running
   these browsers there.
 - **netbsd/arm64**: 19 of the 20 platforms build locally; this one does not,

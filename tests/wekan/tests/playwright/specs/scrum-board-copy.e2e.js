@@ -6,7 +6,7 @@ function clean(boardId){for(const collection of ['scrumSprints','scrumReleases',
 test('board duplication remaps Scrum planning and metadata and can omit Scrum entirely',async({page,user,board})=>{
  const copies=[];
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Copied sprint',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
   const release=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Copied release'},null);
   const card=db.find('cards',{boardId:board.boardId})[0];

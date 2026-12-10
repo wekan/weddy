@@ -527,6 +527,19 @@ test('String Template regex preserves nested named captures in finite nullable r
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex retains inner captures from optional fixed-width groups', async ({ loggedInPage: page, board }) => {
+  const greedy = JSON.stringify({ regex: '((ab)?){1,3}X', flags: 'g', replace: '[$1/$2/$&]' });
+  const lazy = JSON.stringify({ regex: '((ab)?){1,3}?X', flags: 'g', replace: '[$1/$2/$&]' });
+  const { card, id } = seedField(board, '$' + greedy + ' / $' + lazy, ['猫abX ababX X']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[/ab/abX] [/ab/ababX] [//X] / 猫[ab/ab/abX] [ab/ab/ababX] [//X]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex applies finite ranges to nullable atom groups', async ({ loggedInPage: page, board }) => {
   const greedy = JSON.stringify({ regex: '(a?){1,3}b', flags: 'g', replace: '[$1:$&]' });
   const lazy = JSON.stringify({ regex: '(a?){1,3}?b', flags: 'g', replace: '[$1:$&]' });

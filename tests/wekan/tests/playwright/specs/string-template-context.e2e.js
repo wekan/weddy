@@ -110,6 +110,18 @@ test('String Template regex substitutes named captures and skips missing names',
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex repeats a zero-width word boundary group', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`((\b)){2,4}(a[0-9]+)`, flags: 'g', replace: '[$1:$2:$3]' });
+  const { card, id } = seedField(board, '$' + expression, ['a12 xa34 a56']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('[::a12] xa34 [::a56]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex replaces only complete matching lines', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '^cat$', flags: 'gim', replace: '[$&]' });
   const { card, id } = seedField(board, '$' + expression, ['scat\ncat\nCAT\ncatfish']);

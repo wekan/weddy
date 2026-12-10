@@ -196,6 +196,18 @@ test('String Template regex substitutes captures from grouped literal alternativ
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex distinguishes captures from the whole match with surrounding text', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: 'pre(cat|dog)!', flags: 'gi', replace: '[$1:$&]' });
+  const { card, id } = seedField(board, '$' + expression, ['preCAT! predog! cat']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('[CAT:preCAT!] [dog:predog!] cat');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex respects anchors on individual alternatives', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '^cat|dog$', flags: 'gm', replace: '[$&]' });
   const { card, id } = seedField(board, '$' + expression, ['a cat\ncat dog\ndog a']);

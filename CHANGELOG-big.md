@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render Time view card titles with the Markdown viewer](https://github.com/wekan/caddy-wekan-plugin/commit/558b6adbcce6de78ac25533ca75f95052d6d2fa2).
+  All four upstream tests pass in WebKit on Weddy and WeLite, covering
+  headings, emoji, plain-text display, and link settings.
+
 - The [shared attachment gallery fixture](https://github.com/wekan/welite/commit/0b1e9f1dd4cb4a90e20dd37228018ccb2f392d53)
   verifies PNG upload, opening the image from its tile, and closing the viewer
   in WebKit on both Weddy and WeLite.

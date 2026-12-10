@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/88ed1e70747062a56616bf2043c8b6353a2514e6">Verify String Template literal alternative order</a></summary>
+
+Shared Chromium coverage verifies earliest match and branch order during
+global replacement in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/4868ee84f48b5c26043ebd54b87cdf63d6a0974c">Verify supplementary Unicode ranges in String Templates</a></summary>
 
 Shared Chromium coverage verifies that a bracket range replaces matching

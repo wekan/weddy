@@ -145,3 +145,36 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });
   }
 });
+
+test('Focalboard imports map creators, assignees and comment authors', async ({ page, user }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite import mapping');
+  await loginWithToken(page, user.id, user.token);
+  await page.goto('/import/focalboard');
+  await expect(page.locator('.js-import-members-mode[data-mode="map"]')).toBeVisible();
+  const archive = [
+    { type: 'board', data: { id: 'source-board', title: 'Mapped Focalboard', cardProperties: [
+      { id: 'owner', name: 'Owner', type: 'person' },
+      { id: 'team', name: 'Team', type: 'multiPerson' },
+    ] } },
+    { type: 'block', data: { id: 'source-card', parentId: 'source-board', type: 'card',
+      title: 'Assigned card', createdBy: 'creator', fields: { properties: {
+        owner: 'assignee', team: ['assignee', 'creator'],
+      } } } },
+    { type: 'block', data: { id: 'source-comment', parentId: 'source-card', type: 'comment',
+      title: 'Mapped comment', createdBy: 'commenter' } },
+  ].map(row => JSON.stringify(row)).join('\n');
+  const preview = await page.evaluate(archive => window.Meteor.callAsync(
+    'importBoard', archive, {}, 'focalboard', { membersMode: 'map', previewPeople: true },
+  ), archive);
+  expect(Object.keys(preview.people).sort()).toEqual(['assignee', 'commenter', 'creator']);
+  const username = db.findOne('users', { _id: user.id }).username;
+  const peopleMapping = Object.fromEntries(Object.values(preview.people).map(id => [id, username]));
+  await page.evaluate(({ archive, peopleMapping }) => window.Meteor.callAsync(
+    'importBoard', archive, {}, 'focalboard', { membersMode: 'map', peopleMapping },
+  ), { archive, peopleMapping });
+  const imported = db.findOne('boards', { title: 'Mapped Focalboard' });
+  const card = db.findOne('cards', { boardId: imported._id, title: 'Assigned card' });
+  expect(card.userId).toBe(user.id);
+  expect(card.assignees).toEqual([user.id]);
+  expect(db.findOne('card_comments', { cardId: card._id }).userId).toBe(user.id);
+});

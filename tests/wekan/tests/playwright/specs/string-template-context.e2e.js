@@ -1047,3 +1047,27 @@ test('linked String Templates clear source context when access is revoked', asyn
     db.cleanup({ boardIds: [source.boardId] });
   }
 });
+
+test('linked String Templates refresh readable source formats across boards', async ({ loggedInPage: page, board, user }) => {
+  const source = db.seedBoard({ ownerId: user.id, title: 'Source template board', listCount: 1, cardTitlesPerList: [['Source title']] });
+  const { card, id } = seedField(source, '%{card.title} / %{board.title} / %{list.title} / %{swimlane.title}', ['x']);
+  const linkedId = db.uid('linkedTemplate');
+  const targetCard = db.find('cards', { boardId: board.boardId })[0];
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
+  db.insertOne('cards', { ...card, _id: linkedId, linkedId: card._id, type: 'cardType-linkedCard',
+    title: 'Stale copied title', boardId: board.boardId, listId: targetCard.listId, swimlaneId: targetCard.swimlaneId });
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${linkedId}"]`);
+    const expected = `Source title / Source template board / ${db.findOne('lists', { _id: card.listId }).title} / ${db.findOne('swimlanes', { _id: card.swimlaneId }).title}`;
+    await expect(mini).toContainText(expected);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    await expect(detail).toContainText(expected);
+    db.updateOne('customFields', { _id: id }, { $set: { 'settings.stringtemplateFormat': 'Source format: %{card.title} / %{value}' } });
+    for (const view of [mini, detail]) await expect(view).toContainText('Source format: Source title / x');
+  } finally {
+    db.deleteMany('customFields', { _id: id });
+    db.cleanup({ boardIds: [source.boardId] });
+  }
+});

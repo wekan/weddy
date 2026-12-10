@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/93b1e95e4c7d726c88b4cf7ba9d0d716e6cf7bb8">Verify drops into and out of reopened lists</a></summary>
+
+The shared Chromium check drags cards into and out of a repeatedly
+collapsed list, including after reloading the board while it is collapsed.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/1156946231e7ba9603041a4dd697ff8caa948dea">Verify that card drags preserve board scroll position</a></summary>
 
 The shared Chromium check starts a drag on a horizontally scrolled board

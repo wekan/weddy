@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Password length report shows its Admin Panel / Problems path in
+  the header. The existing browser case passed in macOS WebKit on both apps.
+
 - The shared date settings browser test verifies global, board, and
   member overrides in macOS WebKit on both apps. The card closes before
   opening the board sidebar and reopens for the final date heading check.

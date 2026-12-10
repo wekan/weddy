@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/9eb5c9cc877058a5cd1b837f9a99caa1a8ad6462">Verify captures from optional fixed-width groups</a></summary>
+
+Shared Chromium coverage verifies capture substitution in both card views
+when an optional fixed-width group is repeated within a finite range.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/183af9152202fa82c77bdef9c750b1762c5ee5c4">Verify nested named captures in nullable repeat ranges</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies numbered and named substitutions from

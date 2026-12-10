@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/cc537425557e5fbafb8ae7c73bc461b4342f761b">Verify line anchors inside mixed String Template captures</a></summary>
+
+Shared Chromium coverage verifies capture substitution with line anchors
+inside mixed groups in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/fb56ec4514240b4c6fa92fed40c1a3b9cc85e4e6">Verify String Template captures after repeating an empty group</a></summary>
 
 Shared Chromium coverage verifies that captures after a repeated empty group

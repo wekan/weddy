@@ -65,6 +65,8 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['ClickUp (.csv)', 'board.csv'],
       ['TickTick (.csv)', 'board.csv'], ['Tasks.org (.json)', 'board.json'],
       ['OpenProject (.json)', 'board.json'], ['Super Productivity (.json)', 'board.json'],
+      ['MeisterTask (.csv)', 'board.csv'], ['Notion (.csv)', 'board.csv'],
+      ['Microsoft Lists (.csv)', 'board.csv'], ['Azure DevOps Boards (.csv)', 'board.csv'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

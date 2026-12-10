@@ -344,6 +344,18 @@ test('String Template regex substitutes exact literal counts in alternatives', a
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex matches optional literals inside fixed text', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: 'colou?r', flags: 'gi', replace: '[$&]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫COLOR colour colur']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[COLOR] [colour] colur');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex anchors grouped alternatives to complete lines', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '^(cat|dog)$', flags: 'gim', replace: '[$1]' });
   const { card, id } = seedField(board, '$' + expression, ['DOG\ncats\ncat']);

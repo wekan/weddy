@@ -87,17 +87,35 @@ test('a close whose card metadata outgrows one document is recorded in bounded H
     expect(rows.length).toBeGreaterThan(1);
     expect(new Set(rows.map(row => row.batchId)).size).toBe(1);
     // Simulate an interrupted undo after one card in the newest History row was restored.
-    const source=rows.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
-    const revisions=source.newContent.records.map(record=>{
-      const doc=db.findOne(record.type==='card'?'cards':'scrumSprints',{_id:record.id});
-      return record.type==='card'?doc.scrumRevision:doc.revision;
-    });
     const dates=value=>{
       if(typeof value==='string' && /^\d{4}-\d\d-\d\dT/.test(value)) return new Date(value);
       if(Array.isArray(value)) return value.map(dates);
       if(value && typeof value==='object') return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,dates(item)]));
       return value;
     };
+    const ordered=rows.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+    const completed=ordered[0];
+    const source=ordered[1];
+    const completedCards=completed.previousContent.records.filter(record=>record.type==='card');
+    db.runOps(completedCards.map(record=>({collection:'cards',method:'updateOne',filter:{_id:record.id},
+      update:{$set:{scrum:record.document.scrum},$inc:{scrumRevision:1}}})));
+    const completedSprint=completed.previousContent.records.find(record=>record.type==='scrum-sprint');
+    if(completedSprint){
+      const {_id,...fields}=completedSprint.document;
+      const live=db.findOne('scrumSprints',{_id});
+      const replacement={...fields,revision:live.revision+1};
+      const unset=Object.fromEntries(['completedAt','closedFromRevision','rolloverSprintId','closeSnapshot']
+        .filter(key=>!(key in replacement)).map(key=>[key,'']));
+      db.updateOne('scrumSprints',{_id},{$set:dates(replacement),$unset:unset});
+    }
+    const completedAt=new Date();
+    db.updateOne('changeHistory',{_id:completed._id},{$set:{undone:true,undoneAt:completedAt}});
+    const completedCard=completedCards[0];
+    const completedRevision=db.findOne('cards',{_id:completedCard.id}).scrumRevision;
+    const revisions=source.newContent.records.map(record=>{
+      const doc=db.findOne(record.type==='card'?'cards':'scrumSprints',{_id:record.id});
+      return record.type==='card'?doc.scrumRevision:doc.revision;
+    });
     db.insertOne('scrumHistoryPending',dates({_id:board.boardId,rowId:source._id,direction:'undo',userId:user.id,
       content:source.previousContent,before:source.newContent,revisions}));
     const applied=source.previousContent.records.find(record=>record.type==='card');
@@ -110,6 +128,8 @@ test('a close whose card metadata outgrows one document is recorded in bounded H
     await expect.poll(() => db.findOne('scrumBatchJobs', { _id: board.boardId }), { timeout: 120000 }).toBeFalsy();
     expect(db.find('cards', { ...extra, 'scrum.sprintId': sprint._id }, { _id: 1 })).toHaveLength(800);
     expect(db.findOne('cards',{_id:applied.id}).scrumRevision).toBe(appliedRevision);
+    expect(db.findOne('cards',{_id:completedCard.id}).scrumRevision).toBe(completedRevision);
+    expect(new Date(db.findOne('changeHistory',{_id:completed._id}).undoneAt)).toEqual(completedAt);
     expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBeNull();
 
     const redoSource = db.findOne('changeHistory', { _id: source._id });

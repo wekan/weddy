@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4868ee84f48b5c26043ebd54b87cdf63d6a0974c">Verify supplementary Unicode ranges in String Templates</a></summary>
+
+Shared Chromium coverage verifies that a bracket range replaces matching
+emoji and preserves adjacent characters in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/1c7145a1f433a2045d1aa5ec2a9feb255ee2a624">Verify hexadecimal String Template bracket ranges</a></summary>
 
 Shared Chromium coverage verifies case-insensitive replacement using

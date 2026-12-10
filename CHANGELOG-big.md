@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d93b14c7eb3a88f287527461b5e3c5cb18c79e05">Preserve referenced Scrum planning records during rollback</a></summary>
+
+Checkpoint rollback refuses to remove a sprint or release that another
+record references. Shared Chromium coverage verifies the release case.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/3656382110c93f1be330cea4a289e9ad4ee9625b">Test WeLite rollback of referenced Scrum releases</a></summary>
 
 The Chromium case checks that WeLite refuses rollback while a card references

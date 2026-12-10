@@ -281,8 +281,7 @@ test(`a board admin removes the ${kind} created by a stopped Scrum redo`, async 
 });
 }
 
-test('WeLite refuses to roll back a release now referenced by a card', async ({ page, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Exercises the shared SQLite reference guard');
+test('rollback refuses to remove a release now referenced by a card', async ({ page, user, board }) => {
   try {
     await loginWithToken(page, user.id, user.token);
     await openBoard(page, board.boardId, board.slug);

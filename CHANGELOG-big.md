@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f27266d5d141a73c8cc76d9ee766ca35263318d5">Verify Scrum recovery preserves an already-applied sprint revision</a></summary>
+
+The shared Chromium check resumes a redo after the sprint and one card were
+already updated, preserving both revisions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/e9b522de62bda994eb1fc993facecb8c7b3b4fd1">Verify concurrent retries of WeLite Scrum redo recovery</a></summary>
 
 The shared fixture checks that WeLite returns the same saved result to

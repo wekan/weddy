@@ -7,9 +7,12 @@ const { test, expect } = require('../fixtures');
 const db = require('../helpers/db');
 const { loginWithToken, openBoard } = require('../helpers/auth');
 
-const call = (page, method, ...args) => page.evaluate(async ({ method, args }) => {
-  try { return await Meteor.callAsync(method, ...args); } catch (e) { throw new Error(`${e.error}: ${e.reason || e.message}`); }
-}, { method, args });
+const call = async (page, method, ...args) => {
+  await page.waitForFunction(() => typeof window.Meteor?.callAsync === 'function');
+  return page.evaluate(async ({ method, args }) => {
+    try { return await Meteor.callAsync(method, ...args); } catch (e) { throw new Error(`${e.error}: ${e.reason || e.message}`); }
+  }, { method, args });
+};
 function dates(value) {
   if (typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return new Date(value);
   if (Array.isArray(value)) return value.map(dates);
@@ -46,6 +49,10 @@ test(`a board admin rolls back a stopped Scrum undo from the recovery notice in 
     await call(page, 'setLanguage', language);
     await openBoard(page, board.boardId, board.slug);
     const { card, revision, row } = await stoppedUndo(page, user, board, 'applied');
+    expect(await call(page, 'scrum.inspectHistoryCheckpoint', board.boardId)).toMatchObject({
+      present: true, stuck: true, canResolve: true, canRollback: true, canDiscard: true,
+      applied: 1, total: 1, pending: 0, conflicted: 0,
+    });
     // Blocked, as before.
     await expect(call(page, 'scrum.configure', board.boardId, { productGoal: 'Must wait' })).rejects.toThrow(/scrum-history-pending/);
     await page.reload({ waitUntil: 'domcontentloaded' });

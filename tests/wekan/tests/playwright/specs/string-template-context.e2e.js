@@ -172,6 +172,19 @@ test('String Template regex anchors repeated classes to complete lines', async (
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex keeps absolute anchors at the value boundaries', async ({ loggedInPage: page, board }) => {
+  const start = JSON.stringify({ regex: String.raw`\A\d+`, flags: 'gm', replace: 'Start' });
+  const end = JSON.stringify({ regex: String.raw`\d+?\z`, flags: 'gm', replace: 'End' });
+  const { card, id } = seedField(board, `$${start} / $${end}`, ['12\n34']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText(/Start\s*34\s*\/\s*12\s*End/);
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('linked String Templates use the source card context rather than the viewing board', async ({ loggedInPage: page, board, user, user2 }) => {
   const hidden = db.seedBoard({ ownerId: user2.id, title: 'Private template board', listCount: 1, cardTitlesPerList: [['Secret title']] });
   const hiddenCard = db.find('cards', { boardId: hidden.boardId })[0];

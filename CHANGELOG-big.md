@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/391f2a40a0e4e08b8e53228dfe1879dd56f1d66a">Filter global card search by organization and team</a></summary>
+
+The localized organization and team operators match active links by group
+ID, short name, or display name. Search help explains how to quote values
+and combine operators.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/058e2d9a52d958a65e3d05a1f0891465833d3e6d">Filter global card search by archival status and visibility</a></summary>
 
 The localized status operator searches archived cards, open cards, ended cards,

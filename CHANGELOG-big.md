@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared Trello and Taiga transfer cases passed in macOS WebKit on
+  fresh Weddy and WeLite builds. They cover typed custom fields, attachment
+  separation, valid Taiga project imports, and invalid input rejection.
+
 - Six shared Scrum snapshot limit and sprint-close recovery cases passed
   in Chromium on Weddy and WeLite. WeLite’s 10,001-card case passed in
   isolation after the parallel run timed out during initial navigation.

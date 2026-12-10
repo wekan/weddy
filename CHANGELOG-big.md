@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/892ac4a45e7d0cef64df8b7bf832d71f3649156b">Filter global card search by comment text</a></summary>
+
+The localized comment operator matches literal text in a card's comments.
+It also covers older comments without a board ID.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9903e3b19e1ea5148e9e9af9280af90327c42d70">Filter global card search by member, assignee and creator</a></summary>
 
 The localized people operators match usernames case-insensitively. The

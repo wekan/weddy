@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ed27245bf484fc70b9f02edf44044791c23571f4">Verify administrator Scrum History checkpoint inspection</a></summary>
+
+Shared Chromium coverage checks the recovery actions and record counts
+reported for a stopped Scrum undo.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7163e33587d28f74ade34d083b22f44f469884c8">Verify Scrum rollback preserves a sprint referenced by an event</a></summary>
 
 Shared Chromium coverage verifies that the refused rollback preserves

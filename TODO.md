@@ -48,18 +48,13 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   settings; these three need a directory server or an identity provider to test
   against, which the development sandbox does not have - build them with WeKan's
   LDAP_*, CAS_* and SAML_* settings and a test server of each.
-- **The rest of WeKan's REST API**: WeKan's own REST tests of specs 17, 23,
-  28 and 40 now run against Weddy. REST spent-time and overtime edits
-  record restorable History rows, as do list and swimlane renames. The API covers the board, card and chart exports as
-  Excel and PDF, every chart included, and supports forty-three external
-  board export formats. Remaining export work covers custom fields in
-  additional formats beyond Kanboard, OpenProject and the other mappings in the changelog, and sprint mappings beyond those in
-  [CHANGELOG.md](CHANGELOG.md); Admin
-  Panel's OAuth providers and passwordless login (they need those logins in
-  Weddy first - its attachment settings and all domains are done);
-  remaining sprint and release mappings for import formats beyond those in
-  the changelog, Jira's remaining creator and Scrum parity, and imports
-  from API sources and inbound e-mail.
+- **The rest of WeKan's REST API**: Extend custom-field and sprint mappings to
+  export formats still missing them, and sprint and release mappings to import
+  formats still missing them. Close the remaining Jira creator and Scrum gaps,
+  and support imports from API sources and inbound e-mail. Extend the Admin
+  Panel to manage OAuth providers and passwordless login as their backend
+  support becomes available. Completed REST work is recorded in
+  [CHANGELOG-big.md](CHANGELOG-big.md).
 - **Meteor's collection writes, the rest**: /cards/update writes a card's
   title, description, color, archived and a custom field's value by index, /integrations/update a webhook,
   /customFields/update a field's definition, /boards/update a member's

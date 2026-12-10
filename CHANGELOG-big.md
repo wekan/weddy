@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/68fca5967a3cdb39ff405cc5f122a000793c5db9">Verify repeated word boundary groups in String Templates</a></summary>
 
-Shared Chromium coverage verifies capture substitution after repeated
+Shared Chromium and macOS WebKit coverage verifies capture substitution after repeated
 zero-width word boundaries in minicards and open card details.
 
 Thanks to xet7 !
@@ -30,7 +30,7 @@ Thanks to xet7 !
 
 The Go plugin expands named capture tokens. Focused tests cover skipped
 and unknown names, malformed tokens and duplicate capture names.
-Shared Chromium coverage on a fresh build verifies named replacement in
+Shared Chromium and macOS WebKit coverage on a fresh build verifies named replacement in
 minicards and open card details.
 
 Thanks to xet7 !

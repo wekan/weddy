@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/ac9aa30e1e2c685565f85d25d8e6e3ce3dbfec4c">Verify large History job status on both backends</a></summary>
+
+The shared Chromium snapshot-limits suite now also runs in WeLite. Its
+status case checks progress updates and the warning for a stopped job.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a14c1d82664cec3a65d7cc9755dbcae51a934ce0">Verify a metadata-heavy sprint close and undo on both backends</a></summary>
 
 The shared Chromium test checks that a close spans several History rows

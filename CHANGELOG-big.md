@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/5eadfc3a57627f2453c949087c2ccc850d9c9ddb">Verify zero-padded hexadecimal String Template captures</a></summary>
+
+Shared Chromium coverage verifies capture substitution from a repeated
+zero-padded Unicode escape in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/dfb7423e93e607be21333f5a54f074bbe4803f07">Verify Unicode folds in case-insensitive String Template ranges</a></summary>
 
 Shared Chromium coverage verifies that ASCII bracket ranges match Kelvin sign

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/816e937785bb19d9d3e9cbfd6df72817f295572f">Verify captures across skipped greedy String Template repeats</a></summary>
+
+Shared macOS WebKit coverage verifies that skipped iterations retain the
+last participating capture and that each global match starts with fresh captures.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/8f7921dbf803af8f3fa8fc892094de859e46e2b0">Verify long nested String Template captures</a></summary>
 
 Shared macOS WebKit coverage verifies that finite greedy and unbounded lazy

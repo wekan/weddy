@@ -16,7 +16,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. Verify the upstream linked String Template
-  client-store assertions. Remaining shared coverage includes Scrum and
+  client-store assertions. The Go regex compiler rejects nested finite counts
+  above its combined limit, such as a maximum of 1,000 repeated twice. Remaining shared coverage includes Scrum and
   additional History row types, TrayBleed's refusal, and WeLite's remaining
   portable String Template regex cases, including unbounded variable-width repeats and finite ranges over groups that can match empty text.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are

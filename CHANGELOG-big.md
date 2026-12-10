@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/43fbb0c252884c6e6eebccab508ce9d864325c37">Verify consecutive fixed-text String Template captures</a></summary>
+
+Shared Chromium coverage verifies that separate captures can be reordered
+without changing their casing in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/9703061dc81153125089e3b4c3f0d28839874326">Verify nested String Template captures of different lengths</a></summary>
 
 Shared Chromium coverage verifies distinct inner and outer capture

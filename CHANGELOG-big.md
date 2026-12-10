@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The native export HTTP test verifies anonymized Scrum planning prose and
+  retention of the product owner ID. [Go plugin test](https://github.com/wekan/caddy-wekan-plugin/commit/6a6092a8661cdde623cf73d565e9876157c66a38).
+
 - Native Scrum transfer JSON rewrites mentions in planning prose when
   user anonymization is enabled. Focused Go tests verify that Scrum IDs
   and references are preserved. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/ddb0d4f8e993232586c9d434adf1a64ef8a61e75).

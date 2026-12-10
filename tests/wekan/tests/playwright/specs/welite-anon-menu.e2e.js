@@ -37,6 +37,11 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     const markdown = await markdownPending;
     expect(await markdown.failure()).toBeNull();
     expect(markdown.suggestedFilename()).toBe('board.md');
+    const excelPending = page.waitForEvent('download');
+    await formats.getByRole('link', { name: 'Excel (.xlsx)', exact: true }).click();
+    const excel = await excelPending;
+    expect(await excel.failure()).toBeNull();
+    expect(excel.suggestedFilename()).toBe('board.xlsx');
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });

@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4c8301fe2895461c3e221f7811ceb16c26c3e5fe">Filter global card search by visible custom fields</a></summary>
+
+The localized customfield operator searches text and string-template values
+and matches number and currency values exactly. It respects field visibility
+and the searcher's access to each card.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/e57793b23042e1252b9c0947ca7fdeb17384e6ba">Filter global card search by attachment name</a></summary>
 
 The localized attachment operator matches literal text in the filenames of

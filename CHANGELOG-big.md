@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ad108428c1cd139240ff3195504c8340c59654be">Verify escaped punctuation in String Template captures</a></summary>
+
+Shared Chromium coverage verifies capture substitution with repeated literal
+punctuation in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/df046a39fe47e66ebfcfe6b53e5951261b78dae4">Verify literal opening brackets beside POSIX classes</a></summary>
 
 Shared Chromium coverage verifies capture substitution with literal opening

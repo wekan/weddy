@@ -288,7 +288,8 @@ test('Ctrl+Z sends a persisted request ID, retries it after a lost reply, and fa
   const revision=db.findOne('cards',{_id:card._id}).scrumRevision;
   await page.evaluate(({boardId,requestId})=>sessionStorage.setItem('wekan-history-key-request',
     JSON.stringify({boardId,direction:'undo',requestId,at:Date.now()})),{boardId:board.boardId,requestId});
-  await page.reload();await openBoard(page,board.boardId,board.slug);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('.js-list:not(.js-list-composer)').first()).toBeVisible();
   await page.locator('body').click({position:{x:5,y:5}});
   await page.keyboard.press('Control+z');
   await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('wekan-history-key-request'))).toBeNull();

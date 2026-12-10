@@ -20,8 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 Keep the notice visible and hide rollback and discard during an active
 recovery claim. Shared Chromium coverage verifies the offline claim case. On macOS, WebKit
-passes the English rollback, discard, and member-access cases, plus legacy
-checkpoint recovery and offline claim protection on Weddy and WeLite.
+passes all 62 shared Scrum History checkpoint recovery cases on Weddy
+and WeLite, including all 15 language variants.
 
 Thanks to xet7 !
 

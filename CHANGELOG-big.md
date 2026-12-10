@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Two shared cases passed in macOS WebKit on fresh Weddy and WeLite
+  builds. Board JSON and ZIP exports preserve scoped Scrum snapshots, and
+  velocity and sprint reports export stored snapshot rows.
+
 - Shared WebKit runs passed the REST check for deadline and list History
   and the check that position restoration stays within the card’s board.
 

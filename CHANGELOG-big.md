@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c9de2c29953fe15daa0345dd22591dba006b84aa">Run card rules from minicards</a></summary>
+
+The Card Settings option Show on Minicard displays enabled card rule
+buttons. Clicking a button runs the rule on that card and keeps the board open.
+The option defaults to off.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9f9e3ddc87d88007d745719340699f0998f43108">Rename card attachments and replay names from History</a></summary>
 
 The attachment rename form preserves the file extension and file contents.

@@ -100,7 +100,7 @@ import-export-format-audit.e2e.js: excel: empty imports fail without creating a 
 import-export-format-audit.e2e.js: markdown: empty imports fail without creating a board
 invite-member-email-case.e2e.js: negative: a similar but different address is not taken for the colleague
 keyboard-nonlatin-once.e2e.js: a shortcut runs once for the d key on a Latin, a Farsi and a Cyrillic layout
-minicard-rule-button-6836.e2e.js: negative: with Show on Minicard off (the default) the minicard has no rule button
+minicard-rule-button-6836.e2e.js
 oidc-redirect-guard.e2e.js: OIDC automatic attempt stays latched across browser callback reloads
 position-history-bleed.e2e.js: a forged history entry cannot pull another board's card in
 public-csv-export-fields.e2e.js

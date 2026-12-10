@@ -403,6 +403,13 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await expect(page).toHaveURL(/tableDirection=desc/);
     await expect(page).toHaveURL(/tableGroup=1/);
     await expect(page).toHaveURL(/tablePage=1/);
+    await page.locator('.js-close-card-details').click();
+    await expect(page.locator('.js-card-details')).toHaveCount(0);
+    await expect(page).toHaveURL(/tableSearch=Table(?:%20|\+)label/);
+    await expect(page).toHaveURL(/tableSort=0/);
+    await expect(page).toHaveURL(/tableDirection=desc/);
+    await expect(page).toHaveURL(/tableGroup=1/);
+    await expect(page).toHaveURL(/tablePage=1/);
     await expect(table.locator('tbody tr:not(.table-view-swimlane-group)')).toHaveCount(1);
     const tableUrl = `/b/${board.boardId}/${board.slug}?view=table`;
     await page.goto(tableUrl);

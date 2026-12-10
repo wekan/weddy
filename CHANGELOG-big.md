@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that closing a card returns to the
+  same filtered and grouped Table view.
+
 - The WeLite WebKit fixture checks that opening a card preserves Table
   search, sort direction, page, and swimlane grouping.
 

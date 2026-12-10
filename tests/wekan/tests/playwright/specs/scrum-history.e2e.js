@@ -197,6 +197,10 @@ test('an interrupted compound Scrum redo resumes without repeating completed wri
   const first=row.newContent.records.find(entry=>entry.type==='card');
   db.updateOne('cards',{_id:first.id},{$set:{scrum:first.document.scrum},$inc:{scrumRevision:1}});
   const revision=db.findOne('cards',{_id:first.id}).scrumRevision;
+  const sprintTarget=row.newContent.records.find(entry=>entry.type==='scrum-sprint');
+  const sprintRevision=revisions[row.newContent.records.indexOf(sprintTarget)]+1;
+  const {_id,...sprintFields}=sprintTarget.document;
+  db.updateOne('scrumSprints',{_id},{$set:dates({...sprintFields,revision:sprintRevision})});
   const requestId='resume-redo-'+db.uid().replace(/[^A-Za-z0-9_-]/g,'');
   // Weddy uses a separate request journal and resumes this legacy fixture unkeyed.
   const args=process.env.WELITE_TEST_RESULTS ? [requestId] : [];
@@ -214,6 +218,7 @@ test('an interrupted compound Scrum redo resumes without repeating completed wri
   }
   expect(db.findOne('cards',{_id:first.id}).scrumRevision).toBe(revision);
   expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('closed');
+  expect(db.findOne('scrumSprints',{_id:sprint._id}).revision).toBe(sprintRevision);
   for(const card of cards)expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBeNull();
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBeNull();
  }finally{clean(board.boardId);}

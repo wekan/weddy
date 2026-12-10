@@ -113,8 +113,9 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
   // checkpoint cleanup. Leaving the receipt from the completed fixture undo
   // would test a historical completion, not unfinished undo finalization.
   db.deleteOne('scrumHistoryCompletions',{_id:checkpoint.batchId});
-  db.insertOne('scrumHistoryPending',dates({_id:board.boardId,rowId:row._id,direction:'undo',userId:user.id,
-    operationId:checkpoint.batchId,content:row.previousContent,before:row.newContent,revisions:[revision]}));
+  const pending=dates({_id:board.boardId,rowId:row._id,direction:'undo',userId:user.id,
+    operationId:checkpoint.batchId,content:row.previousContent,before:row.newContent,revisions:[revision]});
+  db.insertOne('scrumHistoryPending',pending);
   expect(checkpoint._id).toMatch(/^scrum-restore-[a-f0-9]{64}$/);
   // A matching operation ID must not acknowledge damaged timeline evidence.
   db.updateOne('changeHistory',{_id:checkpoint._id},{$set:{integrityHash:'damaged'}});
@@ -132,6 +133,17 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
   expect(db.findOne('cards',{_id:card._id}).scrumRevision).toBe(appliedRevision);
   expect(db.findOne('changeHistory',{_id:row._id}).undoneAt).toBe(undoneAt);
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
+  const receipt=db.findOne('scrumHistoryCompletions',{_id:checkpoint.batchId});
+  expect(receipt).toMatchObject({version:1,boardId:board.boardId,rowId:row._id,userId:user.id,direction:'undo'});
+  db.insertOne('scrumHistoryPending',pending);
+  db.updateOne('scrumHistoryCompletions',{_id:receipt._id},{$set:{checksum:'damaged'}});
+  await expect(call(page,'changeHistory.undoLast',board.boardId)).rejects.toThrow(/scrum-history-pending/);
+  expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).not.toBe(null);
+  db.updateOne('scrumHistoryCompletions',{_id:receipt._id},{$set:{checksum:receipt.checksum}});
+  expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
+  expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
+  expect(db.find('changeHistory',{boardId:board.boardId}).length).toBe(count);
+
  }finally{clean(board.boardId);}
 });
 test('an interrupted compound Scrum undo resumes without repeating completed writes',async({page,user,board})=>{

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit Scrum recovery case verifies that a damaged
+  completion receipt blocks retry and a repaired receipt clears the pending
+  operation without duplicating history.
+
 - All eight [registered GitLab Scrum transfer cases](https://github.com/wekan/weddy/commit/eb3ba7581e9cd3a3e3fece820b55e55000d2d7e5)
   passed in macOS WebKit on fresh Weddy and WeLite builds. The suite covers
   round-trip planning data, import warnings, and opting out of Scrum settings.

@@ -599,3 +599,43 @@ test(`Plane ${format} upload maps existing assignees and preserves unmapped peop
   }
 });
 }
+
+for (const format of ['JSON', 'ZIP']) {
+test(`Vikunja ${format} upload maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
+  const unmapped = `vikunja-unmapped-${Date.now()}`;
+  const selected = `vikunja-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/vikunja');
+    const input = page.locator('form').filter({ has: page.locator('#import-textarea') }).locator('input[type="file"]');
+    const payload = JSON.stringify([{ id: 1, title: 'Vikunja people', tasks: [
+      { id: 1, title: 'Selected task', assignees: [{ username: selected }] },
+      { id: 2, title: 'Unmapped task', assignees: [{ username: unmapped }] },
+    ] }]);
+    let buffer = Buffer.from(payload);
+    if (format === 'ZIP') {
+      const { zipSync } = require('fflate');
+      buffer = Buffer.from(zipSync({
+        'data.json': buffer, 'filters.json': Buffer.from('[]'), VERSION: Buffer.from('v1.0.0'),
+      }));
+    }
+    await input.setInputFiles({ name: 'people.' + format.toLowerCase(), mimeType: 'application/octet-stream', buffer });
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+}

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Vikunja JSON and ZIP uploads map assignees to existing accounts or
+  preserve them as disabled placeholders. Both cases passed in macOS
+  WebKit on Weddy and WeLite.
+
 - Businessmap workbook uploads preserve owners and co-owners on the
   same card, mapping selected names to accounts and retaining unmapped
   names as disabled placeholders. The macOS WebKit case passed on both apps.

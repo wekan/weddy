@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/463312bbe3d529b162bf3005ca819d5c026057db">Filter global card search by present and missing fields</a></summary>
+
+The localized has operator searches for a description, start date, due date,
+end date, attachment, checklist, member or assignee. Prefix the field with
+a minus sign to search for its absence.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/4c8301fe2895461c3e221f7811ceb16c26c3e5fe">Filter global card search by visible custom fields</a></summary>
 
 The localized customfield operator searches text and string-template values

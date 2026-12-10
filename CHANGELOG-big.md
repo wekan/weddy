@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Native Scrum transfer JSON rewrites mentions in planning prose when
+  user anonymization is enabled. Focused Go tests verify that Scrum IDs
+  and references are preserved. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/ddb0d4f8e993232586c9d434adf1a64ef8a61e75).
+
 - The Scrum team and working-day settings case passed three times on both
   apps in macOS WebKit, covering validation, undo and redo, and member access.
 

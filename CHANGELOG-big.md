@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7c9735e7a5a93929f451cef901cfda5783792436">Offer String Template in the custom field creation forms</a></summary>
+
+The field picker shows the translated placeholder help only for String
+Template fields. The English browser case passes on Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/48477cb4d39ee0a2f4479d694d75c9b7eeff1cae">Verify a finalized History row conflict in WeLite</a></summary>
 
 The shared fixture checks that WeLite reports a conflict when an already

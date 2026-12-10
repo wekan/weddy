@@ -30,7 +30,8 @@ Thanks to xet7 !
 
 The shared Chromium and macOS WebKit case verifies that templates keep list and
 swimlane placeholders after a live refresh when source placement is missing. A separate Chromium run
-verifies the placeholders when placement IDs belong to another board.
+verifies the placeholders when placement IDs belong to another board. The
+refreshed HTML also omits titles from a private placement board.
 
 Thanks to xet7 !
 

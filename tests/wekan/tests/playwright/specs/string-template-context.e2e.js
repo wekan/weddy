@@ -984,9 +984,15 @@ test('linked String Templates refresh readable source titles across boards', asy
   }
 });
 
-test('linked String Templates keep unresolved source placement tokens after refresh', async ({ loggedInPage: page, board, user }) => {
+test('linked String Templates keep unresolved source placement tokens after refresh', async ({ loggedInPage: page, board, user, user2 }) => {
   const source = db.seedBoard({ ownerId: user.id, title: 'Source template board', listCount: 1, cardTitlesPerList: [['Source title']] });
   const { card, id } = seedField(source, '%{card.title} / %{board.title} / %{list.title} / %{swimlane.title}', ['x']);
+  const hidden = db.seedBoard({ ownerId: user2.id, title: 'Private placement board', listCount: 1, cardTitlesPerList: [['Hidden card']] });
+  const hiddenCard = db.find('cards', { boardId: hidden.boardId })[0];
+  const listTitle = 'Private linked template list';
+  const laneTitle = 'Private linked template lane';
+  db.updateOne('lists', { _id: hiddenCard.listId }, { $set: { title: listTitle } });
+  db.updateOne('swimlanes', { _id: hiddenCard.swimlaneId }, { $set: { title: laneTitle } });
   const linkedId = db.uid('linkedTemplate');
   const targetCard = db.find('cards', { boardId: board.boardId })[0];
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
@@ -1002,13 +1008,18 @@ test('linked String Templates keep unresolved source placement tokens after refr
     await expect(detail).toContainText(expected);
     db.updateOne('cards', { _id: card._id }, { $set: { title: 'Updated source title' } });
     for (const view of [mini, detail]) await expect(view).toContainText(expected.replace('Source title', 'Updated source title'));
-    db.updateOne('cards', { _id: card._id }, { $set: { listId: targetCard.listId, swimlaneId: targetCard.swimlaneId } });
+    const rendered = page.waitForResponse(response => response.request().resourceType() === 'xhr' &&
+      response.url().includes('/' + linkedId) && response.ok());
+    db.updateOne('cards', { _id: card._id }, { $set: { listId: hiddenCard.listId, swimlaneId: hiddenCard.swimlaneId } });
     for (const view of [mini, detail]) {
       await expect(view).toContainText('Updated source title / Source template board / %{list.title} / %{swimlane.title}');
     }
+    const html = await (await rendered).text();
+    expect(html).not.toContain(listTitle);
+    expect(html).not.toContain(laneTitle);
   } finally {
     db.deleteMany('customFields', { _id: id });
-    db.cleanup({ boardIds: [source.boardId] });
+    db.cleanup({ boardIds: [source.boardId, hidden.boardId] });
   }
 });
 

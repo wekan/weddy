@@ -232,6 +232,18 @@ test('String Template regex substitutes nested captures of different lengths', a
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex substitutes consecutive fixed-text captures', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '(cat)-(dog)', flags: 'gi', replace: '[$2:$1]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫CAT-dog cat-DOG! cat']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[dog:CAT] [DOG:cat]! cat');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex respects word boundaries on alternatives', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`(cat\b|dog\b)`, flags: 'gi', replace: '[$1]' });
   const { card, id } = seedField(board, '$' + expression, ['猫DOG cats cat dog_😀']);

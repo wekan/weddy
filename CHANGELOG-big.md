@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ea3bb3129e541a75ee646284effdeb166b7ca3f7">Verify unassigned Unicode code point captures in String Templates</a></summary>
+
+Shared Chromium coverage verifies capture substitution with an unassigned
+Unicode code point beside assigned letters in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/dd04d1ec4b7bb7f8855b1833b00dd45c4099fa56">Verify ASCII property captures in String Templates</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies capture substitution with the ASCII

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- GitLab assignees can be imported as the current user without creating
+  placeholders. The shared regression passed on both apps in macOS WebKit.
+
 - The shared ClickUp mapping case verifies an existing account and an
   unmapped placeholder in the same import. It passed on Weddy and WeLite
   in macOS WebKit.

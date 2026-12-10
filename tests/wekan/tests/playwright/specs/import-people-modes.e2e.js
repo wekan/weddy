@@ -96,3 +96,24 @@ test('Choose existing users: the file\'s people are listed to map; one left unma
     db.deleteMany('users', { importUsernames: person });
   }
 });
+
+test('GitLab assignees can be imported as the current user', async ({ loggedInPage: page, user }) => {
+  const person = `gitlab-assignee-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/gitlab');
+    await page.locator('#import-textarea').fill(JSON.stringify([{
+      id: 1, iid: 1, title: 'Imported GitLab issue', state: 'opened',
+      assignees: [{ id: 19, username: person }],
+    }]));
+    await chooseMode(page, 'me');
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Imported GitLab issue' }))).toContain(user.id);
+    expect(db.find('users', { importUsernames: person })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: person });
+  }
+});

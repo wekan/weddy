@@ -86,6 +86,18 @@ test('String Template URLs encode parameters, retain regex formatting and leave 
 });
 
 
+test('String Template regex substitutes global matches and optional capture groups', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '(a)(b)?', flags: 'gi', replace: '[$1/$2/$&/$$]' });
+  const { card, id } = seedField(board, '$' + expression, ['A ab']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('[A//A/$] [a/b/ab/$]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('linked String Templates use the source card context rather than the viewing board', async ({ loggedInPage: page, board, user, user2 }) => {
   const hidden = db.seedBoard({ ownerId: user2.id, title: 'Private template board', listCount: 1, cardTitlesPerList: [['Secret title']] });
   const hiddenCard = db.find('cards', { boardId: hidden.boardId })[0];

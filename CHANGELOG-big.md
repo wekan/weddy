@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Eight shared History cases passed in macOS WebKit on fresh Weddy and
+  WeLite builds. They cover list and swimlane titles and colors, card
+  color and custom fields, and list WIP limits.
+
 - All 19 card History cases in the attachment, card labels and members,
   checklist, and comment suites passed in macOS WebKit on a fresh build.
 

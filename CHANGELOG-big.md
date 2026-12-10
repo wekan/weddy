@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/b7264b6e4a10f1ab829ccb097bb5f5938f9ca179">Verify Unicode category captures in String Template bracket classes</a></summary>
+
+Shared Chromium coverage verifies captures combining Unicode letters,
+decimal digits and a literal underscore in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/5eadfc3a57627f2453c949087c2ccc850d9c9ddb">Verify zero-padded hexadecimal String Template captures</a></summary>
 
 Shared Chromium coverage verifies capture substitution from a repeated

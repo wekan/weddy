@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/186f52a6471ad2f0d82d869535f22db23da231bc">Verify interrupted multi-row sprint redo recovery</a></summary>
+
+The shared Chromium check resumes the 800-card redo, clears the checkpoint
+and preserves the revision of the card already moved.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c0ef9f05df09af69bf88bbed0a7ba36c055b2827">Verify interrupted multi-row sprint undo recovery</a></summary>
 
 The shared Chromium check resumes the 800-card undo after one card was

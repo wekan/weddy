@@ -196,6 +196,18 @@ test('String Template regex substitutes captures from grouped literal alternativ
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex substitutes repeated digit captures', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`(\d{2,3})`, flags: 'gi', replace: '[$1]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫123a45b6']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[123]a[45]b6');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex anchors grouped alternatives to complete lines', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '^(cat|dog)$', flags: 'gim', replace: '[$1]' });
   const { card, id } = seedField(board, '$' + expression, ['DOG\ncats\ncat']);

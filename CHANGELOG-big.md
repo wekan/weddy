@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Scrum transfer History case passed in macOS WebKit on a fresh
+  Weddy build. It verifies undo and redo of active, closed, and cancelled
+  sprints with daily observations, including rejection of an incompatible redo.
+
 - Two shared cases passed in macOS WebKit on fresh Weddy and WeLite
   builds. Board JSON and ZIP exports preserve scoped Scrum snapshots, and
   velocity and sprint reports export stored snapshot rows.

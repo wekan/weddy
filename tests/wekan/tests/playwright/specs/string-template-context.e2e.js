@@ -418,6 +418,18 @@ test('String Template regex repeats a variable-width group an exact number of ti
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex retains optional captures across nested exact repeats', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`(((a+)?[0-9]){2}){2}`, flags: 'gi', replace: '[$1:$2:$3]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫a1AAA234 5678 a12']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[34:4:AAA] [78:8:] a12');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex preserves capture numbers after a zero-count group', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`((a+)(b?)){0}([0-9]{2})`, flags: 'gi', replace: '[$1:$2:$3:$4]' });
   const { card, id } = seedField(board, '$' + expression, ['猫AAA12 a1']);

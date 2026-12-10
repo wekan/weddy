@@ -74,6 +74,9 @@ test('String Template URLs encode parameters, retain regex formatting and leave 
       await expect(view).toContainText('REGEX=X & ö UNKNOWN=%{card.secret}');
     }
     db.updateOne('customFields', { _id: id }, { $set: { 'settings.stringtemplateFormat': '${"regex":"[","replace":"x"} %{card.title}' } });
+    // Refresh explicitly after writing directly to the fixture database.
+    await openBoard(page, board.boardId, board.slug);
+    await mini.locator('.minicard-title').click();
     // The Markdown viewer applies typographic quotes to ordinary prose.
     for (const view of [mini, detail]) {
       await expect.poll(async () => (await view.innerText()).replace(/[“”]/g, '"'))

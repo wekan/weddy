@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a0d1d046c9e06f583e55ae0b79905ec60e299f35">Render String Template links in card details</a></summary>
+
+The shared Chromium check covers encoded links, regex replacement, and
+literal fallback for invalid patterns on Weddy and WeLite with PCRE2.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7c9735e7a5a93929f451cef901cfda5783792436">Offer String Template in the custom field creation forms</a></summary>
 
 The field picker shows the translated placeholder help only for String

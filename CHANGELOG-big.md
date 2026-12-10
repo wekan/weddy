@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Wrike workbook uploads preserve multiple assignees on one task,
+  mapping selected names to accounts and retaining unmapped people as
+  disabled placeholders. The shared case passed in macOS WebKit on both apps.
+
 - monday.com and Teamwork workbook uploads map assignees to existing
   accounts or preserve them as disabled placeholders. Both cases passed
   in macOS WebKit on Weddy and WeLite.

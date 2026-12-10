@@ -336,6 +336,11 @@ for (const [source, format, rows] of [
     ['Tasklist', 'Task', 'Assign to'],
     ['New', 'Selected task', selected], ['New', 'Unmapped task', unmapped],
   ]],
+  ['wrike', 'Wrike', (selected, unmapped) => [
+    ['Key', 'Title', 'Status', 'Assigned To'],
+    ['1', 'Selected task', 'New', `${selected} <selected@example.com>, <${unmapped}>`],
+    ['2', 'Unmapped task', 'New', `<${unmapped}>`],
+  ]],
 ]) {
 test(`${format} XLSX import maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
   const unmapped = `${source}-unmapped-${Date.now()}`;
@@ -361,7 +366,9 @@ test(`${format} XLSX import maps existing assignees and preserves unmapped peopl
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const placeholder = db.findOne('users', { importUsernames: unmapped });
     expect(placeholder).toMatchObject({ loginDisabled: true });
-    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    const selectedPeople = peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }));
+    expect(selectedPeople).toContain(user.id);
+    if (source === 'wrike') expect(selectedPeople).toContain(placeholder._id);
     expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
     expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
   } finally {

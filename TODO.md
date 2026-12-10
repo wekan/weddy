@@ -78,13 +78,11 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Open gaps include List Sync, SAML and specs that depend on the Meteor
   subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
-- **Firefox and WebKit**: the browser tests have run in Chromium only.
-  Both browsers are installed under `.tools/ms-playwright`, but in the
-  development sandbox Firefox crashes at start (SIGSEGV: its own sandbox
-  cannot create a user namespace, `clone()` EPERM), and WebKit lacks host
-  libraries (libgtk-4, libicu74, libevent and more). Run
-  `WEKAN_PLAYWRIGHT_ALL=1 ./build.sh everything` on a computer or in a
-  container that has them.
+- **Firefox and WebKit**: Firefox crashes when creating a page on the local
+  macOS test host. WebKit passes the shared Scrum rollover suite on macOS;
+  the rest of the WebKit suite still needs verification. The Linux sandbox
+  needs Firefox namespace support and WebKit host libraries before running
+  these browsers there.
 - **netbsd/arm64**: 19 of the 20 platforms build locally; this one does not,
   for a reason upstream: modernc.org/libc (v1.79.0), under the pure-Go SQLite
   that FerretDB and Gitea use, has no netbsd/arm64 port.

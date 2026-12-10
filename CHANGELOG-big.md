@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/408add71ea26fe57510532399bc70ff0ec24a96e">Verify the Scrum rollover suite in WebKit on macOS</a></summary>
+
+All three shared Scrum rollover cases passed in WebKit on Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394">Record the November 11 browser coverage baseline</a></summary>
 
 The 2026-11-11 run of all candidate Chromium specs passed 134 and failed

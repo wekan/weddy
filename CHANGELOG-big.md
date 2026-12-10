@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/dfb7423e93e607be21333f5a54f074bbe4803f07">Verify Unicode folds in case-insensitive String Template ranges</a></summary>
+
+Shared Chromium coverage verifies that ASCII bracket ranges match Kelvin sign
+and long s and preserve them in captures in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/8daa5fa872fe633d61a81caefc972c8eca4ebfda">Verify Kelvin sign and long s in String Template captures</a></summary>
 
 Shared Chromium coverage verifies that case-insensitive captures preserve

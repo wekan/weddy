@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/b15136d8f0c8b7b732a6ab88039b2bd44bb6d952">Verify nested exact-count captures in String Templates</a></summary>
+
+Shared Chromium coverage verifies captures at each nesting level when an
+unbounded repeat contains an exact-count group.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/01ee3bde16a277be7f5ef9c8dbbef032b4030b13">Verify exact-count captures inside unbounded String Template repeats</a></summary>
 
 Shared Chromium coverage verifies captures from the last iteration of

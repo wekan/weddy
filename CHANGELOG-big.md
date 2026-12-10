@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/43cec59dc9af30808c3da076fe5e8bd9c5ad1562">Align card drag handles with the mobile card menu</a></summary>
+
+The minicard drag handle and actions menu align in Mobile Mode. The
+desktop drag-handle preference also exposes a swimlane handle. Live board
+refreshes preserve the focused keyboard move button.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/304453df98bb5de8f0a653e84da25477724eaa4f">Reorder minicards with keyboard controls</a></summary>
 
 The Move card up and Move card down buttons appear when focused. Focus

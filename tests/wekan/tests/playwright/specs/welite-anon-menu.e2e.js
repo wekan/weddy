@@ -51,6 +51,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Org mode (.org)', 'board.org'], ['Obsidian Kanban (.md)', 'board.md'],
       ['iCalendar (.ics)', 'board.ics'],
       ['todo.txt (.txt)', 'board.txt'], ['Taskwarrior (.json)', 'board.json'],
+      ['Todoist (.csv)', 'board.csv'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

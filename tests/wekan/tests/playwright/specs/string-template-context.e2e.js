@@ -136,6 +136,18 @@ test('String Template regex applies greedy and lazy bounded repetition', async (
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex substitutes the text before and after each match', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '[0-9]', flags: 'g', replace: "$`|$&|$'" });
+  const { card, id } = seedField(board, '$' + expression, ['猫1a2']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫猫|1|a2a猫1a|2|');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('linked String Templates use the source card context rather than the viewing board', async ({ loggedInPage: page, board, user, user2 }) => {
   const hidden = db.seedBoard({ ownerId: user2.id, title: 'Private template board', listCount: 1, cardTitlesPerList: [['Secret title']] });
   const hiddenCard = db.find('cards', { boardId: hidden.boardId })[0];

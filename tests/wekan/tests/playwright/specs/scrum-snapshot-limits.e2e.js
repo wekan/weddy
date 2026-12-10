@@ -111,6 +111,25 @@ test('a close whose card metadata outgrows one document is recorded in bounded H
     expect(db.find('cards', { ...extra, 'scrum.sprintId': sprint._id }, { _id: 1 })).toHaveLength(800);
     expect(db.findOne('cards',{_id:applied.id}).scrumRevision).toBe(appliedRevision);
     expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBeNull();
+
+    const redoSource = db.findOne('changeHistory', { _id: source._id });
+    const redoRevisions = redoSource.newContent.records.map(record => {
+      const doc = db.findOne(record.type === 'card' ? 'cards' : 'scrumSprints', { _id: record.id });
+      return record.type === 'card' ? doc.scrumRevision : doc.revision;
+    });
+    db.insertOne('scrumHistoryPending', dates({
+      _id: board.boardId, rowId: redoSource._id, direction: 'redo', userId: user.id,
+      content: redoSource.newContent, before: redoSource.previousContent, revisions: redoRevisions,
+    }));
+    const replayed = redoSource.newContent.records.find(record => record.id === applied.id);
+    db.updateOne('cards', { _id: replayed.id }, { $set: { scrum: replayed.document.scrum }, $inc: { scrumRevision: 1 } });
+    const replayedRevision = db.findOne('cards', { _id: replayed.id }).scrumRevision;
+    await call(page, 'changeHistory.redoLast', board.boardId);
+    await expect.poll(() => db.findOne('scrumBatchJobs', { _id: board.boardId }), { timeout: 120000 }).toBeFalsy();
+    expect(db.findOne('scrumSprints', { _id: sprint._id }).state).toBe('closed');
+    expect(db.countDocuments('cards', { ...extra, 'scrum.sprintId': sprint._id })).toBe(0);
+    expect(db.findOne('cards', { _id: replayed.id }).scrumRevision).toBe(replayedRevision);
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
   } finally {
     db.deleteMany('cards', extra);
     db.deleteMany('scrumSprints', { boardId: board.boardId });

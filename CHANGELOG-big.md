@@ -16,7 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - The WeLite WebKit fixture verifies that moving a card from Table view
-  saves the new list and returns to the table.
+  saves the destination list and swimlane and returns to the table.
 
 - The WeLite WebKit fixture verifies that adding a card from Table view
   saves the chosen list and swimlane and returns to the table.

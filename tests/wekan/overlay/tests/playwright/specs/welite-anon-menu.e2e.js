@@ -426,15 +426,22 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await expect(page).toHaveURL(/view=table/);
     await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'New Table card' }))
       .toMatchObject({ listId: list, swimlaneId: swimlane });
+    const destinationLane = `${board.boardId}-table-destination`;
+    db.insertOne('swimlanes', {
+      _id: destinationLane, boardId: board.boardId, title: 'Destination lane', sort: 12, archived: false,
+    });
+    const destination = board.listIds.find(id => id !== card.listId);
+    db.updateOne('lists', { _id: destination }, { $set: { swimlaneId: destinationLane } });
+    await page.reload();
     const firstRow = table.locator('tbody tr').filter({ hasText: 'Table card 01' });
     await firstRow.locator('summary').click();
     const move = firstRow.locator('.js-table-view-move-card');
-    const destination = board.listIds.find(id => id !== card.listId);
     await move.locator('[name="listId"]').selectOption(destination);
+    await move.locator('[name="swimlaneId"]').selectOption(destinationLane);
     await move.getByRole('button', { name: 'Move', exact: true }).click();
     await expect(page).toHaveURL(/view=table/);
     await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'Table card 01' }))
-      .toMatchObject({ listId: destination });
+      .toMatchObject({ listId: destination, swimlaneId: destinationLane });
   } finally {
     db.cleanup({ boardIds: [board.boardId] });
   }

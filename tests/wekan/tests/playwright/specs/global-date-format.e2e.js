@@ -34,6 +34,7 @@ test('Date settings cascade from global to board to member through their own con
     await expect(cp.root.locator('.js-date-format-selector')).toHaveCount(0);
 
     await navigateInApp(admin, '/admin/settings/appearance');
+    await expect(admin.locator('.header-page-title').first()).toHaveAttribute('title', 'Admin Panel / Settings / Appearance');
     const logoChecked = await admin.locator('#hide-logo').evaluate(el => el.classList.contains('is-checked'));
     await admin.locator('#global-date-format').selectOption('DD-MM-YYYY');
     await admin.locator('#global-date-format-enabled').click();

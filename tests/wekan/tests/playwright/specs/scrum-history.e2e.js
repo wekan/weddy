@@ -35,16 +35,16 @@ test('Scrum changes use History and undo a sprint close with all card moves as o
   expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('active');
   for(const card of cards)expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(sprint._id);
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
-  expect(db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:close._id,direction:'undo'})).toHaveLength(1);
+  expect(db.findOne('changeHistory',{_id:close._id}).undone).toBe(true);
   expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
-  expect(db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:close._id,direction:'redo'})).toHaveLength(1);
+  expect(db.findOne('changeHistory',{_id:close._id}).undone).toBe(false);
   expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('closed');
   for(const card of cards)expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(next._id);
  }finally{clean(board.boardId);}
 });
 test('Scrum metadata history preserves unrelated card edits and rejects conflicting metadata',async({page,user,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const card=db.find('cards',{boardId:board.boardId})[0];
   await call(page,'scrum.updateCard',board.boardId,card._id,{issueType:'Story',acceptanceCriteria:'Initial criteria'},0);
   db.updateOne('cards',{_id:card._id},{$set:{title:'Unrelated later title'}});
@@ -60,17 +60,17 @@ test('Scrum metadata history preserves unrelated card edits and rejects conflict
 test('ordinary board writers cannot restore administrator sprint configuration',async({page,user,user2,board})=>{
  try{
   db.addBoardMember({boardId:board.boardId,userId:user2.id});
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   await call(page,'scrum.saveSprint',board.boardId,null,{name:'Admin plan'},null);
   const row=db.findOne('changeHistory',{boardId:board.boardId,entityType:'scrum'});
-  await loginWithToken(page,user2.id,user2.token);
+  await loginWithToken(page,user2.id,user2.token);await openBoard(page,board.boardId,board.slug);
   await expect(call(page,'changeHistory.restore',[row._id])).rejects.toThrow(/not-authorized/);
   expect(db.findOne('scrumSprints',{boardId:board.boardId}).name).toBe('Admin plan');
  }finally{clean(board.boardId);}
 });
 test('planning record creation can be undone and redone without deleting referenced releases',async({page,user,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Event sprint'},null);
   for(const [method,collection,values] of [
     ['scrum.saveRelease','scrumReleases',{name:'History release',state:'planned'}],

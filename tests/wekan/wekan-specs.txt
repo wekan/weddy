@@ -687,6 +687,7 @@ global-date-format.e2e.js
 site-logo.e2e.js
 admin-pane-titles-and-help.e2e.js: Problems / Password length names itself in the title bar
 admin-pane-titles-and-help.e2e.js: Problems / Security Report names itself in the title bar
+admin-pane-titles-and-help.e2e.js: Problems / Recovery names itself in the title bar
 title-bracket-label-6810.e2e.js
 
 subtask-done-4693.e2e.js

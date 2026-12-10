@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/dd04d1ec4b7bb7f8855b1833b00dd45c4099fa56">Verify ASCII property captures in String Templates</a></summary>
+
+Shared Chromium coverage verifies capture substitution with the ASCII
+property alongside Unicode letters in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/b7264b6e4a10f1ab829ccb097bb5f5938f9ca179">Verify Unicode category captures in String Template bracket classes</a></summary>
 
 Shared Chromium coverage verifies captures combining Unicode letters,

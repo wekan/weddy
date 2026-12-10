@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All three shared Card Settings cases for left and right display passed
+  in macOS WebKit on fresh Weddy and WeLite builds.
+
 - All 14 cases in the shared Scrum History browser spec passed in macOS
   WebKit on fresh Weddy and WeLite builds.
 

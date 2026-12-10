@@ -4,6 +4,7 @@ const {loginWithToken,openBoard}=require('../helpers/auth');
 const call=(page,method,...args)=>page.evaluate(async({method,args})=>{try{return await Meteor.callAsync(method,...args);}catch(error){throw new Error(`${error.error}: ${error.reason||error.message}`);}},{method,args});
 for(const chunked of [false,true]){
 test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 'administrator resumes an interrupted close from Sprints without bypassing History recovery',async({page,browser,user,user2,board})=>{
+ const viewerContext=await browser.newContext();
  try{
   await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Interrupted close',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
@@ -46,18 +47,19 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
     db.updateOne('cards',{_id:completed._id},{$set:{scrum:finished.scrum,scrumRevision:finished.scrumRevision}});
   }
   db.updateOne('boards',{_id:board.boardId},{$push:{members:{userId:user2.id,isActive:true,isAdmin:false,isReadOnly:true}}});
-  const viewerContext=await browser.newContext();
-  try{
-    const viewer=await viewerContext.newPage();
-    await loginWithToken(viewer,user2.id,user2.token);await openBoard(viewer,board.boardId,board.slug);
-    await viewer.locator('.js-toggle-board-view').first().click();await viewer.locator('.pop-over .js-open-sprints-view').click();
-    await viewer.locator('.js-scrum-sprint').selectOption(sprint._id);
-    await expect(viewer.locator('.js-scrum-resume-close')).toHaveCount(0);
-    await expect(call(viewer,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id)).rejects.toThrow(/not-authorized/);
-  }finally{await viewerContext.close();}
+  const viewer=await viewerContext.newPage();
+  await loginWithToken(viewer,user2.id,user2.token);await openBoard(viewer,board.boardId,board.slug);
+  await viewer.locator('.js-toggle-board-view').first().click();await viewer.locator('.pop-over .js-open-sprints-view').click();
+  await viewer.locator('.js-scrum-sprint').selectOption(sprint._id);
+  await expect(viewer.locator('.js-scrum-resume-close')).toHaveCount(0);
+  await expect(viewer.locator('.js-scrum-rollover-error')).toHaveCount(0);
+  await expect(call(viewer,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id)).rejects.toThrow(/not-authorized/);
   await page.locator('.js-toggle-board-view').first().click();await page.locator('.pop-over .js-open-sprints-view').click();
   await page.locator('.js-scrum-sprint').selectOption(sprint._id);
   if(chunked) await expect(page.locator('.js-scrum-rollover-error')).toBeVisible();
+  if(chunked && process.env.WELITE_TEST_RESULTS){
+    await expect(page.locator('.js-scrum-rollover-progress')).toContainText('2000 of 2001');
+  }
   const closeRequests=[];
   page.on('request', request=>{
     if(request.method()==='POST' && request.url().includes('scrum.closeSprint')) closeRequests.push(request);
@@ -67,6 +69,7 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
   await expect(page.locator('.js-scrum-resume-close')).toHaveCount(0);
   expect(closeRequests).toHaveLength(1);
   await expect(page.locator('.js-scrum-rollover-error')).toHaveCount(0);
+  await expect(page.locator('.js-scrum-rollover-progress')).toHaveCount(0);
   const saved=db.findOne('cards',{_id:completed._id});
   expect(saved.scrum.sprintId).toBeNull();
   expect(saved.scrum.pastSprintIds).toContain(sprint._id);
@@ -76,6 +79,6 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
     const history=db.find('changeHistory',{boardId:board.boardId,batchId:`scrum-close-${sprint._id}-${active.revision}`});
     expect(history.flatMap(row=>row.newContent.records.map(record=>record.id)).sort()).toEqual([card._id,completed._id].sort());
   }
- }finally{db.deleteOne('scrumHistoryPending',{_id:board.boardId});for(const c of ['scrumSprints','scrumReleases','scrumEvents','scrumRolloverRows'])db.deleteMany(c,{boardId:board.boardId});}
+ }finally{await viewerContext.close();db.deleteOne('scrumHistoryPending',{_id:board.boardId});for(const c of ['scrumSprints','scrumReleases','scrumEvents','scrumRolloverRows'])db.deleteMany(c,{boardId:board.boardId});}
 });
 }

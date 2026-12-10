@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Three shared archive History cases passed in macOS WebKit on fresh Weddy
+  and WeLite builds. They verify restoration in both directions for card
+  archive state and replay of a template-list archive with its cards.
+
 - Eight shared History cases passed in macOS WebKit on fresh Weddy and
   WeLite builds. They cover list and swimlane titles and colors, card
   color and custom fields, and list WIP limits.

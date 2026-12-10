@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/e3e878c75e420286123dfc4aceed49aaffa28b4e">Verify leading literal brackets in String Template captures</a></summary>
+
+Shared Chromium coverage verifies that a closing bracket in the first
+class position remains literal in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/4c1032d3e36433098f9b6e95c04285d78ce821c4">Verify POSIX String Template capture classes</a></summary>
 
 Shared Chromium coverage verifies capture substitution with POSIX uppercase

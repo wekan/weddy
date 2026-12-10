@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/43e93d4136523f768ce07633fb7d7ae1cc8df389">Verify String Template captures with surrounding text</a></summary>
+
+Shared Chromium coverage checks both the captured branch and the whole
+match in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/bcc0a2df10c570f9485272e32cb5ac6a44b5a5e6">Verify String Template captures from grouped alternatives</a></summary>
 
 Shared Chromium coverage verifies capture substitution with literal

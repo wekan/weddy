@@ -17,7 +17,6 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     await page.locator('.js-export-board').click();
     const formats = page.locator('.pop-over .export-board-pane-formats');
     await expect(formats.getByRole('link', { name: 'WeKan ZIP', exact: true })).toBeVisible();
-    await expect(formats.getByRole('link', { name: 'PDF (.pdf)', exact: true })).toHaveCount(0);
     const pending = page.waitForEvent('download');
     await formats.getByRole('link', { name: 'WeKan JSON', exact: true }).click();
     const download = await pending;
@@ -42,6 +41,11 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     const excel = await excelPending;
     expect(await excel.failure()).toBeNull();
     expect(excel.suggestedFilename()).toBe('board.xlsx');
+    const pdfPending = page.waitForEvent('download');
+    await formats.getByRole('link', { name: 'PDF (.pdf)', exact: true }).click();
+    const pdf = await pdfPending;
+    expect(await pdf.failure()).toBeNull();
+    expect(pdf.suggestedFilename()).toBe('board.pdf');
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });

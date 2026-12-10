@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a14c1d82664cec3a65d7cc9755dbcae51a934ce0">Verify a metadata-heavy sprint close and undo on both backends</a></summary>
+
+The shared Chromium test checks that a close spans several History rows
+and one undo restores the active sprint and all 800 card assignments.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/277c7869a06a23122309ccbe43277d542d0c2253">Verify a 10,001-card sprint on both backends</a></summary>
 
 Shared Chromium coverage verifies the stored start snapshot, background

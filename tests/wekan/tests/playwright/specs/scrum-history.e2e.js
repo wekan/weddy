@@ -120,6 +120,7 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
   // Recreate the durable state before completion receipt persistence and
   // checkpoint cleanup. Leaving the receipt from the completed fixture undo
   // would test a historical completion, not unfinished undo finalization.
+  expect(db.findOne('scrumHistoryCompletions',{_id:checkpoint.batchId})).toMatchObject({direction:'undo',rowId:row._id});
   db.deleteOne('scrumHistoryCompletions',{_id:checkpoint.batchId});
   const pending=dates({_id:board.boardId,rowId:row._id,direction:'undo',userId:user.id,
     operationId:checkpoint.batchId,content:row.previousContent,before:row.newContent,revisions:[revision]});
@@ -157,6 +158,10 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
   expect(db.find('changeHistory',{boardId:board.boardId}).length).toBe(count);
 
+  expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
+  const redoCheckpoint=db.find('changeHistory',{boardId:board.boardId,restoredFromId:row._id,isCheckpoint:true})
+   .find(entry=>entry._id!==checkpoint._id);
+  expect(db.findOne('scrumHistoryCompletions',{_id:redoCheckpoint.batchId})).toMatchObject({direction:'redo',rowId:row._id});
  }finally{clean(board.boardId);}
 });
 test('an interrupted compound Scrum undo resumes without repeating completed writes',async({page,user,board})=>{

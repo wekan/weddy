@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit Scrum History case checks that both the initial
+  undo and redo of a card metadata edit create completion receipts.
+
 - The Scrum recovery regression checks persisted receipt plan hashes and
   checksums against the JavaScript BSON encoder on Weddy and WeLite. Both
   passed in macOS WebKit.

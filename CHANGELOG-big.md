@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card and board sidebar activity show added and removed labels using
+  the card badge palette. All four shared activity viewer cases passed in
+  macOS WebKit. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/4112b28ec18f3d443125a2dead5df7c092a79319).
+
 - The shared Card Settings test verifies the exact section order with
   every field enabled and active vote and poker sections. All 11 section
   order cases passed in macOS WebKit on both apps, including the inline

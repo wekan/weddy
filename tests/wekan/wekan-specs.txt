@@ -238,6 +238,7 @@ board-view-titles.e2e.js: opened card title honors plain-source
 activity-viewer.e2e.js: card and sidebar activities obey formatted in en
 activity-viewer.e2e.js: card and sidebar activities obey plain-links in en
 activity-viewer.e2e.js: card and sidebar activities obey formatted in st
+activity-viewer.e2e.js: card and sidebar activity labels use the card badge palette
 10-stability.e2e.js: #6654: a private-board session survives a full page refresh
 10-stability.e2e.js: comment is not lost when the page is refreshed immediately after saving
 13-swimlanes.e2e.js: swimlane action popup opens without JS errors

@@ -1,12 +1,12 @@
 'use strict';
 const {test,expect}=require('../fixtures');const db=require('../helpers/db');
-const {loginWithToken,navigateInApp}=require('../helpers/auth');
+const {loginWithToken,navigateInApp,openBoard}=require('../helpers/auth');
 const call=(page,method,...args)=>page.evaluate(async({method,args})=>{try{return await Meteor.callAsync(method,...args);}catch(error){throw new Error(`${error.error}: ${error.reason||error.message}`);}},{method,args});
 function clean(boardId){if(!boardId)return;for(const collection of ['scrumSprints','scrumReleases','scrumEvents','scrumDailySnapshots'])db.deleteMany(collection,{boardId});db.cleanup({boardIds:[boardId]});}
 test('native Scrum board export imports with new IDs and unchanged snapshot outcomes',async({page,request,user,board})=>{
  let imported;
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const estimateField=db.uid('estimate');
   db.insertOne('customFields',{_id:estimateField,boardIds:[board.boardId],name:'Estimate',type:'number',settings:{},showOnCard:false,createdAt:new Date()});
   await call(page,'scrum.configure',board.boardId,{estimateSource:'customField',estimateCustomFieldId:estimateField},0);
@@ -26,7 +26,10 @@ test('native Scrum board export imports with new IDs and unchanged snapshot outc
   await page.locator('#import-textarea').fill(JSON.stringify(exported));
   await page.locator('.js-import-without-mapping').click();
   await expect.poll(()=>db.find('boards',{title:exported.title}).length).toBe(1);
-  imported=db.findOne('boards',{title:exported.title})._id;
+  const importedBoard=db.findOne('boards',{title:exported.title});
+  imported=importedBoard._id;
+  await page.waitForURL(url=>url.pathname.startsWith(`/b/${imported}/`));
+  await page.locator('.js-toggle-board-view').first().waitFor();
   await expect.poll(()=>db.findOne('boards',{_id:imported}).scrumRevision).toBe(1);
   const restored=db.findOne('scrumSprints',{boardId:imported});expect(restored._id).not.toBe(sprint._id);expect(restored.state).toBe('closed');
   expect(restored.provenance).toEqual({system:'wekan',projectId:board.boardId,recordId:sprint._id});

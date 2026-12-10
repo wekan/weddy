@@ -26,7 +26,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   and Security Report. The other 154 are listed in caddy-wekan-plugin's
   [TEMPLATES.md](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md):
   the remaining card details, the board header and its menus, the board views, Admin Panel,
-  Member Settings, search, templates, rules, import and export. The card
+  Member Settings, templates, rules, import and export. Global search still
+  needs query operators, translated search help and changing a card’s list
+  from its search result. The card
   description is edited in place, and a list ends with WeKan's "+ Add card".
 - **Attachments, the rest**: the Office documents' preview (docx, xlsx and
   pptx - WeKan's @wekan/office-open-xml-viewer is 12 MB, three WebAssembly

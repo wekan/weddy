@@ -16,6 +16,18 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c7f0dbe3f61d7a8e746c4df20adb068e6977824a">Search cards across the boards a member has joined</a></summary>
+
+Search All Boards finds cards by plain text across active memberships.
+Results link to their cards and paginate across boards. Public boards the
+searcher has not joined are excluded, and assignment and custom-field
+visibility still apply.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c9de2c29953fe15daa0345dd22591dba006b84aa">Run card rules from minicards</a></summary>
 
 The Card Settings option Show on Minicard displays enabled card rule

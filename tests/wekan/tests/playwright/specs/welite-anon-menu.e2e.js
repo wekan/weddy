@@ -1,0 +1,34 @@
+'use strict';
+const { test, expect } = require('../fixtures');
+const db = require('../helpers/db');
+const { targetsWeLite } = require('../helpers/welite-auth');
+const { loginWithToken, openBoard } = require('../helpers/auth');
+
+test('board menu downloads anonymized native JSON', async ({ page, user, board }) => {
+  test.skip(!targetsWeLite, 'WeLite native-format menu');
+  const settings = db.findOne('settings', {});
+  const original = settings.anonymizeExportUsers;
+  try {
+    db.updateOne('settings', { _id: settings._id }, { $set: { anonymizeExportUsers: true } });
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const menu = page.locator('.board-sidebar .js-open-board-menu');
+    if (!(await menu.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
+    await menu.click();
+    await page.locator('.js-export-board').click();
+    const formats = page.locator('.pop-over .export-board-pane-formats');
+    await expect(formats.getByRole('link', { name: 'WeKan ZIP', exact: true })).toBeVisible();
+    await expect(formats.getByRole('link', { name: 'PDF (.pdf)', exact: true })).toHaveCount(0);
+    const pending = page.waitForEvent('download');
+    await formats.getByRole('link', { name: 'WeKan JSON', exact: true }).click();
+    const download = await pending;
+    expect(await download.failure()).toBeNull();
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    const exported = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    expect(exported.users.find(entry => entry._id === user.id).username).toMatch(/^user\d+$/);
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, original === undefined
+      ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });
+  }
+});

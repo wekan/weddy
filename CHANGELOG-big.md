@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Eleven shared rules and checklist-text History cases passed in macOS
+  WebKit on fresh Weddy and WeLite builds. They cover permissions,
+  stale edits, grouped changes, and undo and redo across the browser
+  and REST workflows.
+
 - Six shared date and time History cases passed in macOS WebKit on fresh
   Weddy and WeLite builds. They cover BSON date restoration, fractional
   spent time, move reasons, exact activity timestamps, and checklist

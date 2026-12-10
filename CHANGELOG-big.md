@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/585a782dba31dc864629f4fa8c30a3e277b76d18">Filter global card search by label name and color</a></summary>
+
+The localized label operator and its # shorthand match the name or color
+of labels on each board. Repeated label filters match any listed value.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/273554c6f7c65e4879eb0bda9cff8dbcbfe64296">Sort global search results by card dates across boards</a></summary>
 
 The localized sort operator orders matches by due date, creation date or

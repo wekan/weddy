@@ -2501,6 +2501,40 @@ test('External workbooks include dates and people only when selected', async ({ 
   }
 });
 
+test('Wrike workbook round trip restores selected blocking dependencies', async ({ boardPage: page, board }) => {
+  const boardId = board.boardId;
+  const predecessor = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const successor = db.findOne('cards', { boardId, title: 'Beta Card' });
+  db.updateOne('cards', { _id: predecessor._id }, { $set: {
+    cardDependencies: [{ cardId: successor._id, type: 'blocks' }],
+  } });
+  const imported = [];
+  try {
+    for (const fields of ['description,dependencies', 'description']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/wrike?fields=${fields}`);
+      expect(response.status()).toBe(200);
+      await navigateInApp(page, '/import/wrike');
+      await page.locator('.js-import-file').setInputFiles({
+        name: 'board.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        buffer: await response.body(),
+      });
+      await page.locator('.js-import-without-mapping').click();
+      await waitForImportedBoard(page);
+      const importedId = page.url().match(/\/b\/([^/]+)/)[1];
+      imported.push(importedId);
+      const alpha = db.findOne('cards', { boardId: importedId, title: 'Alpha Card' });
+      const beta = db.findOne('cards', { boardId: importedId, title: 'Beta Card' });
+      expect(alpha).toBeTruthy();
+      expect(beta).toBeTruthy();
+      expect(alpha.cardDependencies || []).toEqual([]);
+      expect((beta.cardDependencies || []).map(({ cardId, type }) => [cardId, type]))
+        .toEqual(fields.includes('dependencies') ? [[alpha._id, 'is-blocked-by']] : []);
+    }
+  } finally {
+    if (imported.length) db.cleanup({ boardIds: imported });
+  }
+});
+
 // A real Planner export (tests/fixtures/planner/, from the plannr package):
 // buckets, tasks, the owner, dates, the checklist and the custom fields.
 test('Microsoft Planner: an exported plan imports through the page', async ({ loggedInPage: page }) => {

@@ -294,3 +294,34 @@ test('Plane import maps existing assignees and preserves unmapped people', async
     db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
   }
 });
+
+test('Plane CSV upload maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+  const unmapped = `plane-unmapped-${Date.now()}`;
+  const selected = `plane-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/plane');
+    const input = page.locator('form').filter({ has: page.locator('#import-textarea') }).locator('input[type="file"]');
+    await input.setInputFiles({
+      name: 'people.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`identifier,name,state_name,assignees\nTEST-1,Selected task,Todo,"[""${selected}""]"\nTEST-2,Unmapped task,Todo,"[""${unmapped}""]"\n`),
+    });
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});

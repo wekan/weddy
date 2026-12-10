@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies Table page counts and that an
+  out-of-range page link still displays the last page.
+
 - The WeLite WebKit fixture verifies that Table move options follow the
   selected swimlane.
 

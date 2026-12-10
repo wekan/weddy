@@ -368,8 +368,13 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     const table = page.locator('.table-view');
     const rows = table.locator('tbody tr');
     await expect(rows).toHaveCount(25);
+    await expect(table.locator('.table-view-page-info')).toHaveText('1 / 2');
     await table.getByRole('link', { name: 'Next', exact: true }).click();
     await expect(rows).toHaveCount(3);
+    await expect(table.locator('.table-view-page-info')).toHaveText('2 / 2');
+    await page.goto(`/b/${board.boardId}/${board.slug}?view=table&tablePage=99999`);
+    await expect(rows).toHaveCount(3);
+    await expect(table.locator('.table-view-page-info')).toHaveText('2 / 2');
     await table.getByRole('link', { name: 'Previous', exact: true }).click();
     await expect(rows).toHaveCount(25);
     const sort = table.getByRole('columnheader', { name: 'Title' }).getByRole('link');

@@ -12,7 +12,7 @@ for(const operation of ['list','swimlane'])for(const reuse of [false,true]){
    // Make the create/reuse cases explicit, independent of fixture titles.
    db.updateOne('lists',{_id:list._id},{$set:{title:'Scrum source list',scrum:{category:'doing'},scrumRevision:8}});
    if(reuse)db.updateOne('lists',{_id:destinationList._id},{$set:{title:'Scrum source list',scrum:{category:'done'},scrumRevision:6}});
-   await loginWithToken(page,user.id,user.token);
+   await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
    if(operation==='list')await call(page,'moveList',list._id,destination.boardId,destination.swimlaneId,null,'right','Scrum source list');
    else await call(page,'moveSwimlane',board.swimlaneId,destination.boardId,null,'below','Moved team');
    const target=db.findOne('lists',{boardId:destination.boardId,title:'Scrum source list',archived:false});

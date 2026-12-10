@@ -91,6 +91,32 @@ test('a closed GitLab iteration is reported on the import page and not invented'
   }
 });
 
+test('a current GitLab iteration without a snapshot imports as planned with a warning', async ({ loggedInPage: page }) => {
+  const issues = JSON.parse(fixture);
+  issues[0].iteration.state = 2;
+  let id;
+  try {
+    await navigateInApp(page, '/import/gitlab');
+    await page.locator('#import-textarea').fill(JSON.stringify(issues));
+    await page.locator('.js-import-without-mapping').click();
+    const report = await waitForImportedBoard(page);
+    id = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(report.join('\n')).toContain('current iteration imported as planned because the export lacks a commitment snapshot');
+    const sprints = db.find('scrumSprints', { boardId: id });
+    expect(sprints).toHaveLength(1);
+    expect(sprints[0]).toMatchObject({ name: 'Sprint 12', state: 'planned' });
+    expect(sprints[0].startSnapshot).toBeUndefined();
+    expect(db.findOne('cards', { boardId: id, title: 'Pump controller' }).scrum.sprintId).toBe(sprints[0]._id);
+  } finally {
+    if (id) {
+      for (const collection of ['scrumSprints', 'scrumReleases', 'recoveryEvents']) {
+        db.deleteMany(collection, collection === 'recoveryEvents' ? { boardIds: id } : { boardId: id });
+      }
+      db.cleanup({ boardIds: [id] });
+    }
+  }
+});
+
 test('without the Scrum settings part, a GitLab import makes no sprints or releases', async ({ loggedInPage: page }) => {
   let id;
   const issues = JSON.parse(fixture);

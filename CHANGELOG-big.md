@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit test verifies that current GitLab iterations
+  without a commitment snapshot import as planned, retain their card
+  assignments, and show a warning.
+
 - GitLab issue labels that match generated milestone or iteration labels
   appear once on the imported card. The shared macOS WebKit import suite
   passed on both apps.

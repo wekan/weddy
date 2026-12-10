@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared date settings browser test verifies global, board, and
+  member overrides in macOS WebKit on both apps. The card closes before
+  opening the board sidebar and reopens for the final date heading check.
+
 - Render configured sign-in and board-header logos. The shared macOS
   WebKit test verifies that custom raster logos appear without requesting
   the stock assets. The configured sign-in logo remains visible after a

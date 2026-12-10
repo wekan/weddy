@@ -77,6 +77,7 @@ test('Date settings cascade from global to board to member through their own con
 
     // Board Settings / Date: checked overrides the global default, including guests.
     await page.evaluate(() => Popup.close());
+    await cp.close();
     await bp.openSidebar();
     await page.locator('.js-open-board-menu').click();
     await page.locator('.js-pop-over .content:not(.no-height) .js-open-board-date-settings').click();
@@ -165,7 +166,9 @@ test('Date settings cascade from global to board to member through their own con
     await admin.locator('#global-date-format-enabled').click();
     await admin.locator('.js-visibility-date-save').click();
     await expect(miniDate).toContainText('2026-03-21');
+    await bp.clickCard(board.listIds[0], 'Alpha Card');
     await expect(heading).toHaveText('Date');
+    await cp.close();
     await page.locator('.js-open-header-member-menu').first().click();
     await page.locator('.js-pop-over .content:not(.no-height) .js-member-date-settings').click();
     await expect(page.locator('.js-pop-over .content:not(.no-height) .js-global-date-format-status')).toContainText(/Disabled\s*:\s*DD-MM-YYYY/);

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/0087b1922b5180d7bc2499cda771b93eddb8ce4e">Verify optional captures across nested exact String Template repeats</a></summary>
+
+Shared Chromium coverage verifies that both card views retain the last
+participating capture and reset capture state between global matches.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/cc537425557e5fbafb8ae7c73bc461b4342f761b">Verify line anchors inside mixed String Template captures</a></summary>
 
 Shared Chromium coverage verifies capture substitution with line anchors

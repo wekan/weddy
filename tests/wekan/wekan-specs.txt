@@ -479,6 +479,7 @@ weddy-specs/history-list-wip.e2e.js
 weddy-specs/history-container-fields.e2e.js
 weddy-specs/28-template-list-archive-history.e2e.js
 weddy-specs/20-checklist-export.e2e.js
+weddy-specs/21-card-custom-fields.e2e.js
 weddy-specs/29-checklist-item-cross-drag.e2e.js
 weddy-specs/30-checklist-text-selection.e2e.js
 weddy-specs/history-comment-text.e2e.js

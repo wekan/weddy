@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify shared card custom-field editors](https://github.com/wekan/welite/commit/d2e10b492b7c8c7003653a22370540cc597833ab).
+  WebKit checks field creation, adding a field to the card, and saving text,
+  dropdown, multi-select, and String Template values.
+
 - [Verify shared checklist menu workflows](https://github.com/wekan/welite/commit/b37bc52a41e53441c9d58979806e71140cccc5f7).
   The full WebKit fixture covers scoped JSON, Excel and PDF exports, checklist
   and item editing, checklist moves and copies, item assignment, and deadlines.

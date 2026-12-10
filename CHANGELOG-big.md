@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ea160d1c76cd5e7d5e2caf81ec6725967758816d">Respect minicard control settings on open boards</a></summary>
+
+Use the keyboard to toggle minicard controls in Board Settings. Hiding
+the menu frees room for labels and fields. Open boards also apply changes
+to site-wide settings for the minicard menu and collapse caret.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/020aa9f7169450f0fe5cfafe616e84a96ff25cd0">Keep desktop minicards compact</a></summary>
 
 The menu and drag handle sit alongside the title. Description badges stay

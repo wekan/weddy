@@ -8,14 +8,22 @@ const { test, expect } = require('../fixtures');
 const db = require('../helpers/db');
 const BoardPage = require('../pages/BoardPage');
 
-async function toggleMinicardRow(page, key) {
+async function toggleMinicardRow(page, key, activationKey) {
   if (!await page.locator('.board-sidebar.is-open').isVisible()) await page.locator('.js-toggle-page-sidebar').click();
   await page.locator('.board-sidebar .js-open-board-menu').click();
   await page.locator('.js-pop-over .js-open-board-card-settings').click();
   const popup = page.locator('.js-pop-over');
-  const toggle = popup.locator(`.js-card-settings-pane[data-side="minicard"] .js-card-settings-section[data-section="card"] .js-card-field-order-row[data-key="${key}"][data-side="minicard"] a.card-field-order-toggle`);
+  const toggle = popup.locator(`.js-card-settings-pane[data-side="minicard"] .js-card-settings-section[data-section="card"] .js-card-field-order-row[data-key="${key}"][data-side="minicard"] button.card-field-order-toggle`);
   await toggle.scrollIntoViewIfNeeded();
-  await toggle.click();
+  if (activationKey) {
+    await expect(toggle).toHaveJSProperty('tabIndex', 0);
+    await expect(toggle).toBeEnabled();
+    await toggle.focus();
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press(activationKey);
+  } else {
+    await toggle.click();
+  }
   await popup.locator('.js-close-pop-over').click();
 }
 
@@ -24,6 +32,7 @@ test('Board Settings / Card hides the minicard caret and menu, and the content w
   const labelId = db.uid('label');
   db.updateOne('boards', { _id: board.boardId }, { $set: { labels: [{ _id: labelId, name: 'Wide label', color: 'green' }], allowsLabelsOnMinicard: true } });
   db.updateOne('cards', { _id: card._id }, { $set: { labelIds: [labelId] } });
+  await page.reload();
   const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
 
   // Negative: never chosen, both are there.
@@ -41,7 +50,7 @@ test('Board Settings / Card hides the minicard caret and menu, and the content w
     expect(box.height).toBeGreaterThanOrEqual(24);
   }
 
-  await toggleMinicardRow(page, 'minicardMenu');
+  await toggleMinicardRow(page, 'minicardMenu', 'Space');
   await expect.poll(() => db.findOne('boards', { _id: board.boardId }).allowsMinicardMenu).toBe(false);
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(0);
   await expect(mini.locator('.minicard')).toHaveClass(/minicard-no-menu/);
@@ -61,14 +70,15 @@ test('Board Settings / Card hides the minicard caret and menu, and the content w
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(0);
 
   // Ticked again, the menu is back.
-  await toggleMinicardRow(page, 'minicardMenu');
+  await toggleMinicardRow(page, 'minicardMenu', 'Enter');
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
 });
 
-test('the Admin Panel hides both on every board', async ({ boardPage: page, board }) => {
+test('the Admin Panel hides both on every board', { tag: '@site-wide' }, async ({ boardPage: page, board }) => {
   const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
-  db.updateOne('settings', {}, { $set: { 'cardFieldStates.minicardMenu': false, 'cardFieldStates.collapse': false } });
+  const settings = db.findOne('settings', {}, { cardFieldStates: 1 });
+  db.updateOne('settings', { _id: settings._id }, { $set: { 'cardFieldStates.minicardMenu': false, 'cardFieldStates.collapse': false } });
   try {
     await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(0);
     await expect(mini.locator('.js-collapse-minicard')).toHaveCount(0);
@@ -76,7 +86,9 @@ test('the Admin Panel hides both on every board', async ({ boardPage: page, boar
     const stored = db.findOne('boards', { _id: board.boardId });
     expect(stored.allowsMinicardMenu).not.toBe(false);
   } finally {
-    db.updateOne('settings', {}, { $unset: { 'cardFieldStates.minicardMenu': 1, 'cardFieldStates.collapse': 1 } });
+    db.updateOne('settings', { _id: settings._id }, settings.cardFieldStates === undefined
+      ? { $unset: { cardFieldStates: '' } }
+      : { $set: { cardFieldStates: settings.cardFieldStates } });
   }
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
 });

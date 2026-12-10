@@ -181,6 +181,7 @@ due-date-keyboard-shortcut.e2e.js: negative: d over a minicard does nothing when
 issue-6793-comments-follow-card-move.e2e.js
 minicard-requested-by-6872.e2e.js
 minicard-spacing-6943.e2e.js
+minicard-controls-6943.e2e.js
 viewport-matrix.e2e.js: board header: icons and texts on screen, no sideways page scroll
 viewport-matrix.e2e.js: board header: icons and texts on screen, no sideways page scroll
 viewport-matrix.e2e.js: board header: icons and texts on screen, no sideways page scroll

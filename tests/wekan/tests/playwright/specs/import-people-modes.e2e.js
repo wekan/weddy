@@ -145,3 +145,31 @@ test('GitLab import maps an existing account and keeps an unmapped placeholder',
     db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
   }
 });
+
+test('GitHub import maps an existing account and keeps an unmapped placeholder', async ({ loggedInPage: page, user }) => {
+  const unmapped = `github-unmapped-${Date.now()}`;
+  const selected = `github-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/github');
+    await page.locator('#import-textarea').fill(JSON.stringify([{
+      id: 1, iid: 1, title: 'Mapped GitHub issue', state: 'open',
+      assignees: [{ id: 19, login: unmapped }, { id: 20, login: selected }],
+    }]));
+    await chooseMode(page, 'map');
+    await page.locator('form').filter({ has: page.locator('#import-textarea') }).locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    const card = db.findOne('cards', { boardId, title: 'Mapped GitHub issue' });
+    expect(peopleOf(card)).toEqual(expect.arrayContaining([user.id, placeholder._id]));
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});

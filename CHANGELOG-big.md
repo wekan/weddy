@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ca8f79151c05402ab0ca7c530d7e958d397adbba">Verify fixed-width String Template group repeats</a></summary>
+
+Shared Chromium coverage verifies that a repeated letter and digit pair
+substitutes both nested captures from its last iteration in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ba68179f5db333e2d23bc1c1bc9c0899c26a6707">Verify last-iteration String Template capture substitution</a></summary>
 
 Shared Chromium coverage verifies that a repeated character-class capture

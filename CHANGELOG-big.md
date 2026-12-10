@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Three shared Scrum import recovery cases passed in macOS WebKit on fresh
+  Weddy and WeLite builds. Board admins can resume a pending import.
+  Pending checkpoints show a warning and block Scrum writes, History, and
+  exports, including before the first sprint exists.
+
 - Seven shared Scrum copy and move cases passed in macOS WebKit on fresh
   Weddy and WeLite builds. Board copies remap or omit planning metadata.
   Card and subtask copies respect board boundaries, and list and swimlane

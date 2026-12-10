@@ -184,6 +184,18 @@ test('String Template regex prefers the first matching literal alternative', asy
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex respects anchors on individual alternatives', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '^cat|dog$', flags: 'gm', replace: '[$&]' });
+  const { card, id } = seedField(board, '$' + expression, ['a cat\ncat dog\ndog a']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText(/a cat\s*\[cat\] \[dog\]\s*dog a/);
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex matches supplementary Unicode bracket ranges', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`[\x{1F600}-\x{1F601}]+`, flags: 'g', replace: 'X' });
   const { card, id } = seedField(board, '$' + expression, ['猫😀😁🙂😀']);

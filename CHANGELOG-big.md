@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/da83a82109c61884aca2a9927a45c6954d930005">Read card date and list history through REST</a></summary>
+
+The card History endpoint returns paginated due-date, start-date, end-date
+and list changes. It skips unchanged rows and cross-board list moves.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9203e65c6e0f3d99b93a2f7405f00247b6d794fd">Set site-wide visibility for list titles and forecasts</a></summary>
 
 Admin Appearance can show or hide per-card list titles on minicards and

@@ -73,19 +73,24 @@ test('Placeholder users keep the original person, inactive and unable to log in'
   }
 });
 
-test('Choose existing users: the file\'s people are listed to map; one left unmapped becomes a placeholder', async ({ loggedInPage: page }) => {
+test('Choose existing users: the file\'s people are listed to map; one left unmapped becomes a placeholder', async ({ loggedInPage: page, user }) => {
   const person = `mapped-${Date.now()}`;
+  const selected = `selected-${Date.now()}`;
   let boardId;
   try {
-    await fillClickUp(page, person);
+    await navigateInApp(page, '/import/clickup');
+    await page.locator('#import-textarea').fill(`Task Name,Status,Assignees\nPeople card,to do,"[${person}, ${selected}]"\n`);
     await chooseMode(page, 'map');
     await page.locator('form input[type="submit"]').first().click();
     // The map-members step lists the person the server's parser found.
     await expect(page.locator('.mapping-item .username', { hasText: person })).toBeVisible({ timeout: 15_000 });
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
     await page.locator('.map-members form input[type="submit"]').click();
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     expect(db.find('users', { importUsernames: person })).toHaveLength(1);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+    expect(peopleOf(db.findOne('cards', { boardId }))).toContain(user.id);
   } finally {
     if (boardId) db.cleanup({ boardIds: [boardId] });
     db.deleteMany('users', { importUsernames: person });

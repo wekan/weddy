@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared ClickUp mapping case verifies an existing account and an
+  unmapped placeholder in the same import. It passed on Weddy and WeLite
+  in macOS WebKit.
+
 - The board menu downloads complete JSON in both attachment modes. The
   shared regression passed on fresh Weddy and WeLite builds in macOS WebKit.
 

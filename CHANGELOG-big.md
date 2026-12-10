@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/bcc0a2df10c570f9485272e32cb5ac6a44b5a5e6">Verify String Template captures from grouped alternatives</a></summary>
+
+Shared Chromium coverage verifies capture substitution with literal
+alternatives in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/27add36112cd1e562b8fb7f72275e14859734c2d">Verify String Template anchors on individual alternatives</a></summary>
 
 Shared Chromium coverage verifies that separate branches match the start

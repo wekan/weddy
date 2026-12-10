@@ -54,6 +54,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Todoist (.csv)', 'board.csv'],
       ['Nullboard (.nbx)', 'board.nbx'], ['Kanri (.json)', 'board.json'],
       ['Kanboard (.json)', 'board.json'],
+      ['Trello (.json)', 'board.json'], ['Trello (.zip)', 'trello.zip'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

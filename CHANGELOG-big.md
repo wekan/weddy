@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9697e25273c1aa2b1a92bf329377fd538fa7fb0b">Filter global card search by board, list and swimlane</a></summary>
+
+The board, list and swimlane operators accept quoted names and localized
+syntax. Repeated filters of one kind match either value. Filters of
+different kinds must all match the same card.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/dd0bcc92a787334462363d46be8d43b41b0281c0">Support localized title and date operators in global search</a></summary>
 
 Search by title, due date, creation date or modification date using the English

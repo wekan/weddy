@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/748cdbf7868d2a8381f200694c8890f3d570d8fa">Verify String Template quantifiers across empty quotes</a></summary>
+
+Shared Chromium coverage verifies that a quantifier binds to the preceding
+capture group across empty quoted text in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/1fecd632aa1c231a504a82ffdff254f331e65573">Verify quoted String Template captures beside repeats</a></summary>
 
 Shared Chromium coverage verifies that quoted parentheses and pipes remain

@@ -2427,6 +2427,16 @@ test('External workbooks include dates and people only when selected', async ({ 
     description: 'Workbook field selection', dueAt: new Date('2026-12-03T12:00:00Z'),
     members: [user.id], assignees: [user.id], labelIds: [label],
   } });
+  const checklistId = db.uid('workbook-check');
+  db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Review', sort: 0 });
+  db.insertOne('checklistItems', {
+    _id: db.uid('workbook-item'), boardId, cardId: card._id, checklistId,
+    title: 'Workbook checklist item', isFinished: true, sort: 0,
+  });
+  db.insertOne('card_comments', {
+    _id: db.uid('workbook-comment'), boardId, cardId: card._id, userId: user.id,
+    text: 'Workbook comment', createdAt: new Date('2026-12-01T12:00:00Z'),
+  });
   for (const [format, title, description, date, people, labels] of [
     ['planner', 'Task Name', 'Description', 'Due Date', 'Assigned To', 'Labels'],
     ['wrike', 'Title', 'Description', 'End Date', 'Assigned To'],
@@ -2439,7 +2449,7 @@ test('External workbooks include dates and people only when selected', async ({ 
       { path: `/api/export-all-boards/${format}?boardIds=${boardId}&`, zipped: true },
     ];
     for (const { path, zipped } of endpoints) {
-      for (const fields of ['description,dates,people,labels', 'description', 'dates']) {
+      for (const fields of ['description,dates,people,labels,checklists,comments', 'description', 'dates']) {
         const response = await page.request.get(`${path}fields=${fields}`);
         expect(response.status(), path).toBe(200);
         const body = await response.body();
@@ -2456,6 +2466,21 @@ test('External workbooks include dates and people only when selected', async ({ 
         const headings = rows.find(row => row.includes(title) && row.includes(description));
         const data = rows.find(row => row[headings.indexOf(title)] === 'Alpha Card');
         expect(data[headings.indexOf(description)] || '', path).toBe(fields.includes('description') ? 'Workbook field selection' : '');
+        if (format === 'planner') {
+          expect(data[headings.indexOf('Checklist Items')] || '', path)
+            .toBe(fields.includes('checklists') ? 'Workbook checklist item' : '');
+          expect(data[headings.indexOf('Completed Checklist Items')] || '', path)
+            .toBe(fields.includes('checklists') ? '1/1' : '');
+        }
+        if (format === 'businessmap') {
+          const commentColumn = headings.indexOf('Comment');
+          if (fields.includes('comments')) {
+            expect(commentColumn, path).toBeGreaterThan(-1);
+            expect(data[commentColumn], path).toContain('Workbook comment');
+          } else {
+            expect(commentColumn, path).toBe(-1);
+          }
+        }
         for (const [heading, field] of [[date, 'dates'], [people, 'people'], [labels, 'labels']]) {
           if (!heading) continue;
           expect(headings, path).toContain(heading);

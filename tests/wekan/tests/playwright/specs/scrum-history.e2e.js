@@ -105,6 +105,7 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
   const revision=db.findOne('cards',{_id:card._id}).scrumRevision;
   await call(page,'changeHistory.undoLast',board.boardId);
   const checkpoint=db.findOne('changeHistory',{boardId:board.boardId,restoredFromId:row._id,isCheckpoint:true});
+  expect(checkpoint, 'completed Scrum undo must persist a timeline checkpoint').not.toBeNull();
   const count=db.find('changeHistory',{boardId:board.boardId}).length;
   const undoneAt=db.findOne('changeHistory',{_id:row._id}).undoneAt;
   const appliedRevision=db.findOne('cards',{_id:card._id}).scrumRevision;

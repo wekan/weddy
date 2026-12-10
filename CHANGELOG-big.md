@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Scrum undo-finalization retry passed in macOS WebKit, including
+  checkpoint validation and prevention of duplicate timeline rows.
+
 - Five shared Scrum reporting cases passed in macOS WebKit on fresh Weddy
   and WeLite builds. They cover assigned-card chart and export scope,
   measured gaps, stale daily responses, truncated history windows, and

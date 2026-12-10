@@ -81,6 +81,13 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       expect(await outline.failure()).toBeNull();
       expect(outline.suggestedFilename()).toBe(filename);
     }
+    await page.goto(`/b/${board.boardId}/${board.slug}?view=time`);
+    await page.locator('.time-view [data-local-popup="time-export"]').click();
+    const timePending = page.waitForEvent('download');
+    await page.locator('.pop-over').getByRole('link', { name: 'Excel', exact: true }).click();
+    const time = await timePending;
+    expect(await time.failure()).toBeNull();
+    expect(time.suggestedFilename()).toBe('time.xlsx');
     await page.goto('/allboards');
     const bulkMenu = page.locator('.js-export-all-boards');
     await bulkMenu.locator('summary').click();

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Ordinary card creation records one complete activity in card History.
+  The English, Corsican, and Latin cases passed in macOS WebKit and are now
+  registered in both Weddy and WeLite.
+
 - [Open filtered History from the Rules menu](https://github.com/wekan/caddy-wekan-plugin/commit/b0f5496).
   The shared rule lifecycle and snapshot restore case passed in macOS WebKit.
 

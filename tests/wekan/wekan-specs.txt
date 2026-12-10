@@ -480,6 +480,7 @@ weddy-specs/scrum-transfer-stored.e2e.js
 weddy-specs/scrum-configure.e2e.js
 weddy-specs/scrum-daily-replay.e2e.js
 weddy-specs/jira-import-fidelity.e2e.js
+rules-history.e2e.js: rule create, compound edit, enable and delete use existing history and reversible snapshots
 rules-history.e2e.js: ordinary board members cannot restore rule configuration through History
 rules-history.e2e.js: undo refuses to overwrite another administrator’s newer rule edit
 rules-history.e2e.js: Rules REST writes create one attributed History entry per compound operation

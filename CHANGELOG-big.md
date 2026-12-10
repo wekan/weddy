@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open filtered History from the Rules menu](https://github.com/wekan/caddy-wekan-plugin/commit/b0f5496).
+  The shared rule lifecycle and snapshot restore case passed in macOS WebKit.
+
 - The shared-store WebKit test verifies Scrum receipt handoff in both
   directions for a release and a review event with a millisecond timestamp.
 

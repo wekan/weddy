@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record the Calendar Mode Pug template](https://github.com/wekan/caddy-wekan-plugin/commit/9429b689caacf80aacca99cfc2e7075cc34e87c5).
+  The board template renders the Calendar Mode grid and navigation.
+  Both Weddy and WeLite register the upstream Calendar Mode browser spec.
+
 - The WeLite WebKit fixture verifies that a Table move retains search and
   sorting and displays the card under the destination swimlane heading.
 

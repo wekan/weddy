@@ -766,3 +766,39 @@ Unmapped task,New,${unmapped}
   }
 });
 }
+
+test('Trello JSON API honors current-user and placeholder people modes', async ({ request, user, user2 }) => {
+  const account = db.findOne('users', { _id: user2.id });
+  const title = 'Trello people ' + db.uniqueSuffix();
+  const board = {
+    name: title,
+    members: [{ id: 'person', username: account.username, fullName: title }],
+    lists: [{ id: 'list', name: 'New' }],
+    cards: [{ id: 'card', idList: 'list', name: 'Task', idMembers: ['person'] }],
+  };
+  const boardIds = [], placeholders = [];
+  try {
+    for (const membersMode of ['me', 'placeholder']) {
+      const response = await request.post('/import-trello', {
+        headers: { Authorization: `Bearer ${user.token}` },
+        data: { board, membersMode },
+      });
+      expect(response.status()).toBe(200);
+      const { boardIds: imported } = await response.json();
+      boardIds.push(...imported);
+      const [person] = peopleOf(db.findOne('cards', { boardId: imported[0], title: 'Task' }));
+      if (membersMode === 'me') {
+        expect(person).toBe(user.id);
+      } else {
+        expect(person).toBeTruthy();
+        expect(person).not.toBe(account._id);
+        expect(person).not.toBe(user.id);
+        placeholders.push(person);
+        expect(db.findOne('users', { _id: person })).toMatchObject({ loginDisabled: true });
+      }
+    }
+  } finally {
+    if (boardIds.length) db.cleanup({ boardIds });
+    if (placeholders.length) db.deleteMany('users', { _id: { $in: placeholders } });
+  }
+});

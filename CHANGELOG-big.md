@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Jira imports return `invalid-jira-scrum` for invalid issue types or
+  conflicting categories before board creation. The shared macOS WebKit
+  regression passed on both apps.
+
 <details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2ec27b94fd10cd8973bfc5ee0f24640aeef3c542">Choose whether to import GitLab Scrum planning</a></summary>
 

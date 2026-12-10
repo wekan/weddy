@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/be94102f6c920513d8ea6a76fa145b7d16ee5b08">Verify recovery of a multi-chunk sprint rollover</a></summary>
+
+Shared Chromium coverage resumes two pending chunks and verifies their
+card moves appear in the same sprint-close History batch.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c44710391df2c9c3c0073887d24cee079d7ac104">Verify one recovery request per sprint resume click</a></summary>
 
 The shared browser test checks that clicking Resume sends a single close request.

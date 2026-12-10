@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/578276730c24b8ad968a27630bfb741216de5600">Verify ten Scrum History cases in WebKit</a></summary>
+
+Both backends pass the shared cases for undo, redo, conflict handling and
+retrying a lost reply. The keyboard test reloads the board once.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/408add71ea26fe57510532399bc70ff0ec24a96e">Verify the Scrum rollover suite in WebKit on macOS</a></summary>
 
 All three shared Scrum rollover cases passed in WebKit on Weddy and WeLite.

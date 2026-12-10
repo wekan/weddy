@@ -106,9 +106,10 @@ test('planning record creation can be undone and redone without deleting referen
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Event sprint'},null);
   for(const [method,collection,values] of [
     ['scrum.saveRelease','scrumReleases',{name:'History release',state:'planned'}],
-    ['scrum.saveEvent','scrumEvents',{sprintId:sprint._id,kind:'review',startsAt:'2026-09-30T12:00:00Z'}],
+    ['scrum.saveEvent','scrumEvents',{sprintId:sprint._id,kind:'review',startsAt:'2026-09-30T12:00:00.123Z'}],
   ]){
     const record=await call(page,method,board.boardId,null,values,null);
+    const original=db.findOne(collection,{_id:record._id});
     expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
     expect(db.findOne(collection,{_id:record._id})).toBe(null);
     expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
@@ -116,6 +117,13 @@ test('planning record creation can be undone and redone without deleting referen
     const history=db.findOne('changeHistory',{boardId:board.boardId,entityType:'scrum',entityId:record._id,changeType:'added'});
     const receipts=db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:history._id});
     expect(receipts.map(receipt=>receipt.direction).sort()).toEqual(['redo','undo']);
+    const undo=receipts.find(receipt=>receipt.direction==='undo');
+    expect(undo.planHash).toBe(completionDigest({
+     _id:board.boardId,rowId:history._id,userId:user.id,direction:'undo',operationId:undo._id,
+     before:{$eq:dates(history.newContent)},content:{$eq:dates(history.previousContent)},
+     revisions:{$eq:[original.revision]},incarnations:{$eq:[{before:original.incarnation??null,after:null}]},
+    }));
+
 
   }
   const release=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Referenced release'},null);

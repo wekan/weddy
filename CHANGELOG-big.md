@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Scrum planning History case checks undo receipt hashes against
+  JavaScript BSON for a review event with a millisecond timestamp. Both apps
+  passed in macOS WebKit.
+
 - The shared Scrum planning import suite verifies undo and redo receipts
   for transfers into an existing board. All seven language variants passed
   in macOS WebKit on both apps.

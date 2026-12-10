@@ -36,9 +36,14 @@ test('administrator resumes an interrupted close from Sprints without bypassing 
   await openBoard(page,board.boardId,board.slug);
   await page.locator('.js-toggle-board-view').first().click();await page.locator('.pop-over .js-open-sprints-view').click();
   await page.locator('.js-scrum-sprint').selectOption(sprint._id);
+  const closeRequests=[];
+  page.on('request', request=>{
+    if(request.method()==='POST' && request.url().includes('scrum.closeSprint')) closeRequests.push(request);
+  });
   await page.locator('.js-scrum-resume-close').click();
   await expect.poll(()=>db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(next._id);
   await expect(page.locator('.js-scrum-resume-close')).toHaveCount(0);
+  expect(closeRequests).toHaveLength(1);
   const saved=db.findOne('cards',{_id:completed._id});
   expect(saved.scrum.sprintId).toBeNull();
   expect(saved.scrum.pastSprintIds).toContain(sprint._id);

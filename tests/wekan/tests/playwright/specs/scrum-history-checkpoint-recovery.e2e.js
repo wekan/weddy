@@ -166,3 +166,29 @@ test('a board admin rolls back a stopped Scrum swimlane metadata undo', async ({
     expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
   } finally { clean(board.boardId); }
 });
+
+test('a board admin rolls back a stopped Scrum release edit', async ({ page, user, board }) => {
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const release = await call(page, 'scrum.saveRelease', board.boardId, null, { name: 'Before edit' }, null);
+    await call(page, 'scrum.saveRelease', board.boardId, release._id, { name: 'After edit' }, release.revision);
+    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'edited' });
+    const updated = db.findOne('scrumReleases', { _id: release._id });
+    db.updateOne('scrumReleases', { _id: release._id }, { $set: { name: 'Before edit', revision: updated.revision + 1 } });
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'undo', userId: user.id,
+      operationId: `release-${board.boardId}`, content: row.previousContent, before: row.newContent, revisions: [updated.revision],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await notice.locator('.js-history-checkpoint-rollback').click();
+    await expect(notice).toHaveCount(0);
+    expect(db.findOne('scrumReleases', { _id: release._id })).toMatchObject({
+      name: 'After edit', revision: updated.revision,
+    });
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
+  } finally {
+    db.deleteMany('scrumReleases', { boardId: board.boardId });
+    clean(board.boardId);
+  }
+});

@@ -430,6 +430,18 @@ test('String Template regex anchors repeated classes to complete lines', async (
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex anchors literal repeat sequences to complete lines', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`^prea+!$`, flags: 'gm', replace: 'X' });
+  const { card, id } = seedField(board, '$' + expression, ['猫preaa!\nprea!\npreaaa!x\npreaaa!']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText(/猫preaa!\s*X\s*preaaa!x\s*X/);
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex keeps absolute anchors at the value boundaries', async ({ loggedInPage: page, board }) => {
   const start = JSON.stringify({ regex: String.raw`\A\d+`, flags: 'gm', replace: 'Start' });
   const end = JSON.stringify({ regex: String.raw`\d+?\z`, flags: 'gm', replace: 'End' });

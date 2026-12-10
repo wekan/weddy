@@ -256,6 +256,18 @@ test('String Template regex substitutes consecutive captures with escaped punctu
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex substitutes consecutive captures with hexadecimal escapes', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`(\x61\x{1F600})(\x{732b})`, flags: 'g', replace: '[$2:$1]' });
+  const { card, id } = seedField(board, '$' + expression, ['a😀猫! a🙂猫']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('[猫:a😀]! a🙂猫');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex respects word boundaries on alternatives', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`(cat\b|dog\b)`, flags: 'gi', replace: '[$1]' });
   const { card, id } = seedField(board, '$' + expression, ['猫DOG cats cat dog_😀']);

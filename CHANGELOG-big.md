@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 33 Scrum configuration and release assignment cases passed in
+  macOS WebKit on a fresh Weddy build. They cover setup, sprint lifecycle,
+  backlog ordering, release edits, and planning transfer.
+
 - Six shared History access tests passed in macOS WebKit on Weddy and
   WeLite. They verify assigned-card filtering before search and paging,
   restoration permissions, and current access after revocation or a card move.

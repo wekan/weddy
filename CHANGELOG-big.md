@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Six shared Scrum snapshot limit and sprint-close recovery cases passed
+  in Chromium on Weddy and WeLite. WeLite’s 10,001-card case passed in
+  isolation after the parallel run timed out during initial navigation.
+
 - Four shared Scrum board cases passed in macOS WebKit on fresh Weddy
   and WeLite builds. They cover planning menus, closed sprint snapshots,
   Excel and PDF exports, minicard settings, and release and event editing.

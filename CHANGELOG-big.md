@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9903e3b19e1ea5148e9e9af9280af90327c42d70">Filter global card search by member, assignee and creator</a></summary>
+
+The localized people operators match usernames case-insensitively. The
+user operator and its @ shorthand match either a member or an assignee.
+Use me to search for your own cards in the selected role.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/585a782dba31dc864629f4fa8c30a3e277b76d18">Filter global card search by label name and color</a></summary>
 
 The localized label operator and its # shorthand match the name or color

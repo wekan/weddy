@@ -196,6 +196,13 @@ test('CSV column import maps source people to existing accounts', async ({ page,
   await expect(fields.locator('input')).toHaveCount(2);
   const username = db.findOne('users', { _id: user.id }).username;
   await fields.getByLabel('source-owner').fill(username);
+  await mapping.locator('#csv-map-assignees').selectOption('');
+  await expect(fields.locator('input')).toHaveCount(0);
+  await mapping.locator('#csv-map-assignees').selectOption('3');
+  await mapping.locator('.js-csv-mapping-import').click();
+  await expect(fields.locator('input')).toHaveCount(2);
+  await expect(fields.getByLabel('source-owner')).toHaveValue('');
+  await fields.getByLabel('source-owner').fill(username);
   await fields.getByLabel('source-assignee').fill(username);
   await mapping.locator('.js-csv-mapping-import').click();
   await expect(page.locator('.board-wrapper')).toBeVisible();

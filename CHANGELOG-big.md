@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite CSV import test checks that changing the assignee column
+  clears the previous people mapping and allows a fresh preview.
+
 - The WeLite WebKit fixture verifies that “Make them all me” assigns
   Excel card owners and assignees to the signed-in user across two sheets.
 

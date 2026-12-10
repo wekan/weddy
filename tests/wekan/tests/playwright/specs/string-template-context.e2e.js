@@ -1002,7 +1002,7 @@ test('linked String Templates keep unresolved source placement tokens after refr
     await expect(detail).toContainText(expected);
     db.updateOne('cards', { _id: card._id }, { $set: { title: 'Updated source title' } });
     for (const view of [mini, detail]) await expect(view).toContainText(expected.replace('Source title', 'Updated source title'));
-    db.updateOne('cards', { _id: card._id }, { $unset: { listId: '', swimlaneId: '' } });
+    db.updateOne('cards', { _id: card._id }, { $set: { listId: targetCard.listId, swimlaneId: targetCard.swimlaneId } });
     for (const view of [mini, detail]) {
       await expect(view).toContainText('Updated source title / Source template board / %{list.title} / %{swimlane.title}');
     }

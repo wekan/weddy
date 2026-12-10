@@ -290,6 +290,43 @@ test('Linear CSV import maps existing assignees and preserves unmapped people', 
   }
 });
 
+test('Microsoft Planner XLSX import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+  const unmapped = `planner-unmapped-${Date.now()}`;
+  const selected = `planner-selected-${Date.now()}`;
+  let boardId;
+  try {
+    const Excel = require('@wekanteam/exceljs');
+    const workbook = new Excel.Workbook();
+    workbook.addWorksheet('Tasks').addRows([
+      ['Task Name', 'Bucket Name', 'Assigned To'],
+      ['Selected task', 'New', selected],
+      ['Unmapped task', 'New', unmapped],
+    ]);
+    await navigateInApp(page, '/import/planner');
+    await page.locator('form').filter({ has: page.locator('#import-textarea') }).locator('input[type="file"]').setInputFiles({
+      name: 'people.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: Buffer.from(await workbook.xlsx.writeBuffer()),
+    });
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+
 for (const [source, format, csvText] of [
   ['todoist', 'Todoist', (selected, unmapped) =>
     `TYPE,CONTENT,RESPONSIBLE

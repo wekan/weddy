@@ -150,6 +150,20 @@ test('String Template regex applies greedy and lazy literal repetition', async (
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex leaves room for literal text after a bounded repeat', async ({ loggedInPage: page, board }) => {
+  const pattern = String.raw`a{2,4}`;
+  const greedy = JSON.stringify({ regex: pattern + 'a', flags: 'g', replace: 'X' });
+  const lazy = JSON.stringify({ regex: pattern + '?a', flags: 'g', replace: 'X' });
+  const { card, id } = seedField(board, `Greedy: $${greedy} / Lazy: $${lazy}`, ['猫aaaaa']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('Greedy: 猫X / Lazy: 猫Xaa');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex substitutes the text before and after each match', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '[0-9]', flags: 'g', replace: "$`|$&|$'" });
   const { card, id } = seedField(board, '$' + expression, ['猫1a2']);

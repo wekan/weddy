@@ -50,7 +50,10 @@ test('a GitLab iteration and milestone import as a sprint and a release, and exp
     const issue = exported.find(i => i.title === 'Pump controller');
     expect(issue.iteration).toMatchObject({ title: 'Sprint 12', state: 1, start_date: '2026-10-05', due_date: '2026-10-16' });
     expect(issue.milestone).toMatchObject({ title: 'v3.0', state: 'active', due_date: '2026-10-30' });
-    const copied = await page.evaluate(doc => Meteor.callAsync('importBoard', doc, {}, 'gitlab'), exported); ids.push(copied);
+    const imported = await page.evaluate(doc => Meteor.callAsync('importBoard', doc, {}, 'gitlab'), exported);
+    const copied = typeof imported === 'string' ? imported : imported.boardId;
+    expect(copied).toBeTruthy();
+    ids.push(copied);
     expect(db.find('scrumSprints', { boardId: copied }).map(s => s.name)).toEqual(['Sprint 12']);
     expect(db.find('scrumReleases', { boardId: copied }).map(r => r.name)).toEqual(['v3.0']);
     expect(db.findOne('cards', { boardId: copied, title: 'Pump controller' }).scrum.sprintId).toBeTruthy();

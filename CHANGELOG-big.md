@@ -221,7 +221,9 @@ Thanks to xet7 !
 <summary><a href="https://github.com/wekan/weddy/commit/1c71b2f48e9826c28efcf2fcb7dc70c9599a7cd5">Verify absolute String Template anchors</a></summary>
 
 Shared Chromium coverage checks value boundaries in multiline
-String Template replacements in minicards and open card details.
+String Template replacements in minicards and open card details. On macOS,
+WebKit passes all eight shared String Template regex cases on Weddy and
+WeLite.
 
 Thanks to xet7 !
 

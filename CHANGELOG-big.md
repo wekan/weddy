@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/273554c6f7c65e4879eb0bda9cff8dbcbfe64296">Sort global search results by card dates across boards</a></summary>
+
+The localized sort operator orders matches by due date, creation date or
+modification date. A minus sign reverses the order. Results are ordered
+across boards before applying the page limit.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1a3ea85d460cd3b9f1f245912078e8705f9aec50">Set global search page size with the limit operator</a></summary>
 
 The localized limit operator controls how many cards appear per search

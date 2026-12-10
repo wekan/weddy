@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/3656382110c93f1be330cea4a289e9ad4ee9625b">Test WeLite rollback of referenced Scrum releases</a></summary>
+
+The Chromium case checks that WeLite refuses rollback while a card references
+the release, preserving the release, the card's reference, and the checkpoint.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/3177c96382718e8240c2760eb5ae08b030f8bd9b">Verify removal of Scrum sprints and events created by stopped redo</a></summary>
 
 Shared Chromium coverage verifies that rollback removes the planning

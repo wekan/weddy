@@ -349,3 +349,31 @@ test('Board View order is saved by drag and keyboard and appears in navigation',
     db.updateOne('users', { _id: user.id }, { $unset: { 'profile.showDesktopDragHandles': '' } });
   }
 });
+
+test('Table view searches, sorts, and pages through active cards', async ({ page, user }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite board views');
+  const titles = Array.from({ length: 28 }, (_, i) => `Table card ${String(i + 1).padStart(2, '0')}`);
+  const board = db.seedBoard({ ownerId: user.id, title: 'Searchable Table', listCount: 1, cardTitlesPerList: [titles] });
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${board.boardId}/${board.slug}?view=table`);
+    const table = page.locator('.table-view');
+    const rows = table.locator('tbody tr');
+    await expect(rows).toHaveCount(25);
+    await table.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(rows).toHaveCount(3);
+    await table.getByRole('link', { name: 'Previous', exact: true }).click();
+    await expect(rows).toHaveCount(25);
+    const sort = table.getByRole('columnheader', { name: 'Title' }).getByRole('link');
+    await sort.click();
+    await expect(rows.first()).toContainText('Table card 01');
+    await sort.click();
+    await expect(rows.first()).toContainText('Table card 28');
+    await table.getByRole('searchbox').fill('TABLE card 17');
+    await table.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Table card 17');
+  } finally {
+    db.cleanup({ boardIds: [board.boardId] });
+  }
+});

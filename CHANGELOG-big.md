@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies Table view search, title sorting,
+  and paging through a board with more than 25 cards.
+
 - The WeLite WebKit fixture verifies that Table navigation displays the
   board’s cards and supplies card links that preserve the Table view.
 

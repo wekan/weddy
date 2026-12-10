@@ -184,6 +184,18 @@ test('String Template regex prefers the first matching literal alternative', asy
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex advances by character after an empty alternative', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '|a', flags: 'g', replace: 'X' });
+  const { card, id } = seedField(board, '$' + expression, ['猫😀a']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('X猫X😀XaX');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex substitutes captures from grouped literal alternatives', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '(cat|dog)', flags: 'gi', replace: '[$1]' });
   const { card, id } = seedField(board, '$' + expression, ['DOG cats cat']);

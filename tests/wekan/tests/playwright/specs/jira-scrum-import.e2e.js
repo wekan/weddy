@@ -73,7 +73,10 @@ test('Jira Scrum metadata imports hidden, exports and survives native import', a
     expect(excluded.issues.every(issue => !issue.fields.issuetype && !issue.fields.status.statusCategory)).toBe(true);
     const native = await exportBoard('');
     for (const [document, format] of [[native, 'wekan'], [jira, 'jira']]) {
-      const copied = await page.evaluate(({ document, format }) => Meteor.callAsync('importBoard', document, {}, format), { document, format }); ids.push(copied);
+      const imported = await page.evaluate(({ document, format }) => Meteor.callAsync('importBoard', document, {}, format), { document, format });
+      const copied = typeof imported === 'string' ? imported : imported.boardId;
+      expect(copied).toBeTruthy();
+      ids.push(copied);
       expect(db.findOne('cards', { boardId: copied, 'scrum.issueType': 'Story' })).toBeTruthy();
       expect(db.findOne('lists', { boardId: copied, title: 'Finished' }).scrum.category).toBe('done');
     }

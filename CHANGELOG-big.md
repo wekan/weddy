@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared macOS WebKit tests passed for the minicard completion toggle
+  and the Admin Panel setting that blocks avatar uploads.
+
 - All three shared Card Settings cases for left and right display passed
   in macOS WebKit on fresh Weddy and WeLite builds.
 

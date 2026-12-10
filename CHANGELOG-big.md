@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/5ba3fdcee9521077bde91823a9fb906a2ae61184">Verify supplementary Unicode escapes in String Templates</a></summary>
+
+Shared Chromium coverage verifies global replacement of a braced Unicode
+escape in both minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/04fe7d64151b9c1a653d93e44deb319ef3baa9c1">Verify multiline String Template anchors</a></summary>
 
 Shared Chromium coverage checks that replacement affects only complete

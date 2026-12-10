@@ -177,6 +177,33 @@ test('an interrupted compound Scrum undo resumes without repeating completed wri
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
  }finally{clean(board.boardId);}
 });
+test('an interrupted compound Scrum redo resumes without repeating completed writes',async({page,user,board})=>{
+ try{
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
+  const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Recoverable redo',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
+  const cards=db.find('cards',{boardId:board.boardId});
+  for(const card of cards)await call(page,'scrum.updateCard',board.boardId,card._id,{sprintId:sprint._id},0);
+  const active=await call(page,'scrum.startSprint',board.boardId,sprint._id,sprint.revision);
+  await call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,null);
+  await call(page,'changeHistory.undoLast',board.boardId);
+  const row=db.find('changeHistory',{boardId:board.boardId,entityType:'scrum',undone:true})
+    .find(row=>row.newContent.records.some(r=>r.type==='scrum-sprint'&&r.document?.state==='closed'));
+  const revisions=row.newContent.records.map(entry=>{
+    const doc=db.findOne(entry.type==='card'?'cards':'scrumSprints',{_id:entry.id});
+    return entry.type==='card'?doc.scrumRevision:doc.revision;
+  });
+  db.insertOne('scrumHistoryPending',dates({_id:board.boardId,rowId:row._id,direction:'redo',userId:user.id,
+    content:row.newContent,before:row.previousContent,revisions}));
+  const first=row.newContent.records.find(entry=>entry.type==='card');
+  db.updateOne('cards',{_id:first.id},{$set:{scrum:first.document.scrum},$inc:{scrumRevision:1}});
+  const revision=db.findOne('cards',{_id:first.id}).scrumRevision;
+  expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
+  expect(db.findOne('cards',{_id:first.id}).scrumRevision).toBe(revision);
+  expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('closed');
+  for(const card of cards)expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBeNull();
+  expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBeNull();
+ }finally{clean(board.boardId);}
+});
 test('pending Scrum redo cannot revive a source invalidated by a newer ordinary edit',async({page,user,board})=>{
  try{
   await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);

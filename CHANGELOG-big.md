@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Five shared Scrum reporting cases passed in macOS WebKit on fresh Weddy
+  and WeLite builds. They cover assigned-card chart and export scope,
+  measured gaps, stale daily responses, truncated history windows, and
+  Sprint Report replay when History is incomplete.
+
 - Three shared Scrum import recovery cases passed in macOS WebKit on fresh
   Weddy and WeLite builds. Board admins can resume a pending import.
   Pending checkpoints show a warning and block Scrum writes, History, and

@@ -438,7 +438,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/98e45e3e5de1463799fcb1a132b0fb4a79745326">Verify optional variable-width String Template captures</a></summary>
 
-Shared Chromium coverage verifies capture substitution when an optional
+Shared Chromium and macOS WebKit coverage verifies capture substitution when an optional
 group matches or is skipped in minicards and open card details.
 
 Thanks to xet7 !

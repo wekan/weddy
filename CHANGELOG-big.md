@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/39f5ef5492660278e7581d81aa134be015da8d0f">Filter global card search by description and card number</a></summary>
+
+The description operator searches only card descriptions and treats punctuation
+literally. The number operator matches the exact card number. Both accept
+English and localized operator names.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9697e25273c1aa2b1a92bf329377fd538fa7fb0b">Filter global card search by board, list and swimlane</a></summary>
 
 The board, list and swimlane operators accept quoted names and localized

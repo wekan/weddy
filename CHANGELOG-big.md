@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Trello import page offers current-user, placeholder, and existing
+  account mapping choices. JSON and ZIP browser cases passed in macOS
+  WebKit on both apps, including the existing explicit-mapping cases.
+
 - The Trello JSON import API honors current-user and placeholder people
   modes, including when a source username matches an existing account.
   The shared API case passed on Weddy and WeLite.

@@ -802,3 +802,45 @@ test('Trello JSON API honors current-user and placeholder people modes', async (
     if (placeholders.length) db.deleteMany('users', { _id: { $in: placeholders } });
   }
 });
+
+for (const [format, mode] of [['JSON', 'me'], ['ZIP', 'placeholder']]) {
+  test(`Trello ${format} browser import honors ${mode} people mode`, async ({ loggedInPage: page, user, user2 }) => {
+    const title = 'Trello person ' + db.uniqueSuffix();
+    const board = JSON.stringify({
+      name: title,
+      members: [{ id: 'person', username: db.findOne('users', { _id: user2.id }).username, fullName: title }],
+      lists: [{ id: 'list', name: 'New' }],
+      cards: [{ id: 'card', idList: 'list', name: 'Task', idMembers: ['person'] }],
+    });
+    let boardId, placeholder;
+    try {
+      await navigateInApp(page, '/import/trello');
+      if (format === 'ZIP') {
+        const { zipSync } = require('fflate');
+        await page.locator('.js-import-zip-file').setInputFiles({
+          name: 'board.zip', mimeType: 'application/zip',
+          buffer: Buffer.from(zipSync({ 'board.json': Buffer.from(board) })),
+        });
+      } else {
+        await page.locator('#import-textarea').fill(board);
+      }
+      await chooseMode(page, mode);
+      await page.locator('.js-import-without-mapping').click();
+      await waitForImportedBoard(page);
+      boardId = page.url().match(/\/b\/([^/]+)/)[1];
+      const [person] = peopleOf(db.findOne('cards', { boardId, title: 'Task' }));
+      if (mode === 'me') {
+        expect(person).toBe(user.id);
+      } else {
+        expect(person).toBeTruthy();
+        expect(person).not.toBe(user2.id);
+        expect(person).not.toBe(user.id);
+        placeholder = person;
+        expect(db.findOne('users', { _id: placeholder })).toMatchObject({ loginDisabled: true });
+      }
+    } finally {
+      if (boardId) db.cleanup({ boardIds: [boardId] });
+      if (placeholder) db.deleteMany('users', { _id: placeholder });
+    }
+  });
+}

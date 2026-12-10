@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f3335aacbcfba8aaa828c2cd0e68160366671288">Verify repeated assertion-only String Template groups</a></summary>
+
+Shared Chromium coverage verifies capture substitution with repeated required
+and optional word boundaries in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/4cc816999c73fa545a13bbb1bada8755c555a93d">Verify greedy and lazy variable-width String Template ranges</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies capture substitution for both repeat orders

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f9ef9bf60812a8d82ab62cb200a5c4e71dfab7d0">Verify zero-count captures inside unbounded String Template repeats</a></summary>
+
+Shared Chromium coverage verifies that skipped captures expand to empty text
+and consuming captures remain available in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f23c8fc2605c04bc793242351335d9b3bf9a9802">Verify exact-one captures inside unbounded String Template repeats</a></summary>
 
 Shared Chromium coverage verifies capture substitution with exact-one

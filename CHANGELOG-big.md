@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared WebKit runs passed the REST check for deadline and list History
+  and the check that position restoration stays within the card’s board.
+
 - All 33 Scrum configuration and release assignment cases passed in
   macOS WebKit on a fresh Weddy build. They cover setup, sprint lifecycle,
   backlog ordering, release edits, and planning transfer.

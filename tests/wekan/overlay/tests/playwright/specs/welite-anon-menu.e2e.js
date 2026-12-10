@@ -26,6 +26,12 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     for await (const chunk of await download.createReadStream()) chunks.push(chunk);
     const exported = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     expect(exported.users.find(entry => entry._id === user.id).username).toMatch(/^user\d+$/);
+    await expect(formats.getByRole('link', { name: 'CSV (,)', exact: true })).toBeVisible();
+    const tsvPending = page.waitForEvent('download');
+    await formats.getByRole('link', { name: 'TSV', exact: true }).click();
+    const tsv = await tsvPending;
+    expect(await tsv.failure()).toBeNull();
+    expect(tsv.suggestedFilename()).toBe('board.tsv');
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });

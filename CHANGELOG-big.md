@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7163e33587d28f74ade34d083b22f44f469884c8">Verify Scrum rollback preserves a sprint referenced by an event</a></summary>
+
+Shared Chromium coverage verifies that the refused rollback preserves
+the sprint, the event's reference, and the checkpoint.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d93b14c7eb3a88f287527461b5e3c5cb18c79e05">Preserve referenced Scrum planning records during rollback</a></summary>
 
 Checkpoint rollback refuses to remove a sprint or release that another

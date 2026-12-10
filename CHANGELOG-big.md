@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Jira status-name case passed in macOS WebKit. It verifies
+  that names such as `constructor` and `__proto__` retain their lists,
+  Scrum categories, and valid card dependencies.
+
 - Jira imports return `invalid-jira-scrum` for invalid issue types or
   conflicting categories before board creation. The shared macOS WebKit
   regression passed on both apps.

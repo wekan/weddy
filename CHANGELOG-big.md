@@ -28,7 +28,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/9eb5c9cc877058a5cd1b837f9a99caa1a8ad6462">Verify captures from optional fixed-width groups</a></summary>
 
-Shared Chromium coverage verifies capture substitution in both card views
+Shared Chromium and macOS WebKit coverage verifies capture substitution in both card views
 when an optional fixed-width group is repeated within a finite range.
 
 Thanks to xet7 !
@@ -130,7 +130,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/b15136d8f0c8b7b732a6ab88039b2bd44bb6d952">Verify nested exact-count captures in String Templates</a></summary>
 
-Shared Chromium coverage verifies captures at each nesting level when an
+Shared Chromium and macOS WebKit coverage verifies captures at each nesting level when an
 unbounded repeat contains an exact-count group.
 
 Thanks to xet7 !
@@ -140,7 +140,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/01ee3bde16a277be7f5ef9c8dbbef032b4030b13">Verify exact-count captures inside unbounded String Template repeats</a></summary>
 
-Shared Chromium coverage verifies captures from the last iteration of
+Shared Chromium and macOS WebKit coverage verifies captures from the last iteration of
 fixed-width groups containing exact-count atoms in both card views.
 
 Thanks to xet7 !
@@ -150,7 +150,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/f9ef9bf60812a8d82ab62cb200a5c4e71dfab7d0">Verify zero-count captures inside unbounded String Template repeats</a></summary>
 
-Shared Chromium coverage verifies that skipped captures expand to empty text
+Shared Chromium and macOS WebKit coverage verifies that skipped captures expand to empty text
 and consuming captures remain available in minicards and open card details.
 
 Thanks to xet7 !
@@ -160,7 +160,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/f23c8fc2605c04bc793242351335d9b3bf9a9802">Verify exact-one captures inside unbounded String Template repeats</a></summary>
 
-Shared Chromium coverage verifies capture substitution with exact-one
+Shared Chromium and macOS WebKit coverage verifies capture substitution with exact-one
 atoms and nested groups in minicards and open card details.
 
 Thanks to xet7 !

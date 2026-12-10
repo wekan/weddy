@@ -424,7 +424,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/3008a105a8dd01ab0195c44f093ffc0b3c7da286">Verify exact variable-width String Template group repeats</a></summary>
 
-Shared Chromium coverage verifies capture substitution after two iterations
+Shared Chromium and macOS WebKit coverage verifies capture substitution after two iterations
 of different lengths in minicards and open card details.
 
 Thanks to xet7 !
@@ -434,7 +434,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/4eacf6cc3e00883476495dce1c8a69373af95031">Verify word boundaries in mixed String Template sequences</a></summary>
 
-Shared Chromium coverage verifies that a mixed repeat sequence matches at
+Shared Chromium and macOS WebKit coverage verifies that a mixed repeat sequence matches at
 word boundaries in minicards and open card details.
 
 Thanks to xet7 !
@@ -444,7 +444,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/ca8f79151c05402ab0ca7c530d7e958d397adbba">Verify fixed-width String Template group repeats</a></summary>
 
-Shared Chromium coverage verifies that a repeated letter and digit pair
+Shared Chromium and macOS WebKit coverage verifies that a repeated letter and digit pair
 substitutes both nested captures from its last iteration in both card views.
 
 Thanks to xet7 !
@@ -454,7 +454,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/ba68179f5db333e2d23bc1c1bc9c0899c26a6707">Verify last-iteration String Template capture substitution</a></summary>
 
-Shared Chromium coverage verifies that a repeated character-class capture
+Shared Chromium and macOS WebKit coverage verifies that a repeated character-class capture
 substitutes its last matched character in minicards and open card details.
 
 Thanks to xet7 !
@@ -464,7 +464,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/f7ac25fd541c31a9e8709e5c1c1cad35eaa8e1ed">Verify quantified hexadecimal String Template escapes</a></summary>
 
-Shared Chromium coverage verifies capture substitution from a repeated
+Shared Chromium and macOS WebKit coverage verifies capture substitution from a repeated
 supplementary Unicode escape in minicards and open card details.
 
 Thanks to xet7 !
@@ -474,7 +474,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/760aa826017f9efdca31d1b2ad3ba5f45dccdfe7">Verify mixed String Template captures</a></summary>
 
-Shared Chromium coverage verifies numbered capture replacement from a literal
+Shared Chromium and macOS WebKit coverage verifies numbered capture replacement from a literal
 repeat and a digit class in minicards and open card details.
 
 Thanks to xet7 !

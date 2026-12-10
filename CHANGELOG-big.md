@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/06be5140a3cf01837570b6dda8a0a2b9016b5df3">Show parsed global search filters and page settings</a></summary>
+
+The localized debug operator displays how search interpreted the query.
+Selector mode shows the text, filters, archive setting and sort.
+Projection mode shows the returned fields, page and limit. All mode shows both.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/391f2a40a0e4e08b8e53228dfe1879dd56f1d66a">Filter global card search by organization and team</a></summary>
 
 The localized organization and team operators match active links by group

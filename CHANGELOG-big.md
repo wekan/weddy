@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/564f2fee7edca2d47633f6265642f0df6fafa354">Verify String Template replacement of repeated digit captures</a></summary>
+
+Shared Chromium coverage verifies capture substitution with bounded digit
+repetition in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a3369ce5ba04a92f045ece1c6a030a656dc6d4c9">Verify String Template anchors surrounding a capture group</a></summary>
 
 Shared Chromium coverage verifies capture substitution on complete matching

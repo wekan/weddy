@@ -150,6 +150,17 @@ test('an interrupted compound Scrum undo resumes without repeating completed wri
   const first=row.previousContent.records.find(entry=>entry.type==='card');
   db.updateOne('cards',{_id:first.id},{$set:{scrum:first.document.scrum},$inc:{scrumRevision:1}});
   const alreadyAppliedRevision=db.findOne('cards',{_id:first.id}).scrumRevision;
+  const remaining=cards.find(card=>card._id!==first.id);
+  const closedCard=db.findOne('cards',{_id:remaining._id});
+  const changed={...closedCard.scrum,issueType:'Bug'};
+  db.updateOne('cards',{_id:remaining._id},{$set:{scrum:changed},$inc:{scrumRevision:2}});
+  await expect(call(page,'changeHistory.undoLast',board.boardId)).rejects.toThrow(/scrum-conflict/);
+  expect(db.findOne('cards',{_id:remaining._id}).scrum).toEqual(changed);
+  expect(db.findOne('cards',{_id:first.id}).scrumRevision).toBe(alreadyAppliedRevision);
+  expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('closed');
+  expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).not.toBeNull();
+  db.updateOne('cards',{_id:remaining._id},{$set:{scrum:closedCard.scrum,scrumRevision:closedCard.scrumRevision}});
+
   await expect(call(page,'scrum.configure',board.boardId,{productGoal:'Must wait'})).rejects.toThrow(/scrum-history-pending/);
   expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
   expect(db.findOne('cards',{_id:first.id}).scrumRevision).toBe(alreadyAppliedRevision);

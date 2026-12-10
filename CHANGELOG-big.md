@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/9a408de04ccc461c94efd7533b0a02f0a310ea6d">Verify a keyed retry after WeLite redo recovery</a></summary>
+
+The shared fixture checks legacy redo recovery on both backends and also
+checks that WeLite returns the saved result when the request ID repeats.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/33d7e93e873ccdfea320530c5e7ef0804a78b0b6">Verify interrupted Scrum redo recovery</a></summary>
 
 The shared Chromium test checks that recovery closes the sprint and applies

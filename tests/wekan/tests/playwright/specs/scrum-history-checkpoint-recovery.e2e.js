@@ -365,3 +365,30 @@ test('a board admin can recover a legacy Scrum checkpoint by its History row ID'
     expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
   } finally { clean(board.boardId); }
 });
+
+test('WeLite hides recovery actions for a claimed Scrum checkpoint', async ({ page, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Exercises the shared SQLite recovery claim');
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const { card, key } = await stoppedUndo(page, user, board, 'applied');
+    const cardBefore = db.findOne('cards', { _id: card._id });
+    db.updateOne('scrumHistoryPending', { _id: board.boardId }, {
+      $set: { resolving: { action: 'rollback', offline: true, at: new Date() } },
+    });
+    const checkpoint = db.findOne('scrumHistoryPending', { _id: board.boardId });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await expect(notice).toBeVisible();
+    await expect(notice.locator('button')).toHaveCount(0);
+    expect(await call(page, 'scrum.inspectHistoryCheckpoint', board.boardId)).toMatchObject({
+      present: true, canRollback: false, canDiscard: false,
+    });
+    for (const action of ['rollback', 'discard']) {
+      await expect(call(page, 'scrum.resolveHistoryCheckpoint', board.boardId, key, action))
+        .rejects.toThrow(/scrum-history-recovery/);
+    }
+    expect(db.findOne('cards', { _id: card._id })).toEqual(cardBefore);
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toEqual(checkpoint);
+  } finally { clean(board.boardId); }
+});

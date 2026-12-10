@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/013fc16f58ccce2840ee9089d023fcace2a9e943">Preserve unresolved String Template placement tokens</a></summary>
+
+The shared Chromium case verifies that linked-card templates keep list and
+swimlane placeholders after a live refresh when source placement is missing.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cda9cd3e7168f72ccf5224dc19cc7b154803af03">Refresh linked String Templates on readable source title changes</a></summary>
 
 The Chromium regression verifies cross-board refresh in minicards and open

@@ -160,6 +160,7 @@ weddy-specs/global-search-help.e2e.js
 24-feature-issues.e2e.js: #4266 deleting a board removes its rules, triggers and actions
 37-card-drag-sort.e2e.js: #3826 cards that have a parent can be reordered and the new order persists
 37-card-drag-sort.e2e.js: #5421 a fast touch drag moves the card without opening it
+weddy-specs/minicard-keyboard-move.e2e.js
 38-fixed-list-width.e2e.js: anonymous/public-board: fixed width lives in localStorage and does not leak across boards
 38-fixed-list-width.e2e.js: logged-in: enabling fixed width makes all lists share one width; resize updates all
 38-fixed-list-width.e2e.js: logged-in NEGATIVE: width < 200 rejected; OFF means per-list widths are independent

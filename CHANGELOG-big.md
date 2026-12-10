@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/304453df98bb5de8f0a653e84da25477724eaa4f">Reorder minicards with keyboard controls</a></summary>
+
+The Move card up and Move card down buttons appear when focused. Focus
+returns to the same control after the move, so a card can be moved again
+without opening its details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/952267b0e3f31e8cece37bca7a498bfd4e80b979">Render translated global search operators and notes</a></summary>
 
 Search help groups operator syntax and notes under localized headings. It

@@ -639,3 +639,41 @@ test(`Vikunja ${format} upload maps existing assignees and preserves unmapped pe
   }
 });
 }
+
+for (const format of ['CSV', 'ZIP']) {
+test(`Notion ${format} upload maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
+  const unmapped = `notion-unmapped-${Date.now()}`;
+  const selected = `notion-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/notion');
+    const input = page.locator('form').filter({ has: page.locator('#import-textarea') }).locator('input[type="file"]');
+    const payload = `Name,Status,Assigned to
+Selected task,New,${selected}
+Unmapped task,New,${unmapped}
+`;
+    let buffer = Buffer.from(payload);
+    if (format === 'ZIP') {
+      const { zipSync } = require('fflate');
+      buffer = Buffer.from(zipSync({ 'People 1a2b3c4d5e6f47a8b9c0d1e2f3a4b5c6_all.csv': buffer }));
+    }
+    await input.setInputFiles({ name: 'people.' + format.toLowerCase(), mimeType: 'application/octet-stream', buffer });
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+}

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Notion CSV and ZIP uploads map assignees to existing accounts or
+  preserve them as disabled placeholders. Both cases passed in macOS
+  WebKit on Weddy and WeLite.
+
 - Vikunja JSON and ZIP uploads map assignees to existing accounts or
   preserve them as disabled placeholders. Both cases passed in macOS
   WebKit on Weddy and WeLite.

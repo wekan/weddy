@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8753865ece9c0aaad1abdffe1e4e550d1514b417">Filter global card search by checklist and item titles</a></summary>
+
+The localized checklist operator matches literal text in checklist and item
+titles. An item must belong to a checklist on the result card.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/892ac4a45e7d0cef64df8b7bf832d71f3649156b">Filter global card search by comment text</a></summary>
 
 The localized comment operator matches literal text in a card's comments.

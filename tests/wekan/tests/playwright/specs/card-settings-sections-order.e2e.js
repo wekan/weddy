@@ -306,6 +306,7 @@ test('a hamburger opens its content under its line inside the pane, not in a pop
   await page.setViewportSize({ width: 1400, height: 900 });
   await openCardSettings(page);
   const pane = paneOf(page, 'card');
+  await foldSections(pane);
   const head = sectionIn(pane, 'card').locator('.card-settings-inline-section-head');
   const burger = head.locator('.js-open-card-settings-section-menu');
   await expect(burger).toHaveAttribute('aria-expanded', 'false');

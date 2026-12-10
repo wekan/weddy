@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/e97b4c008f1c295f041b705ceb545a93631db3c7">Verify card drag autoscroll and saved order</a></summary>
+
+The shared Chromium check drags a card to the viewport edge, observes
+scrolling, and verifies that the drop saves a new position.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/42adfd82f85a2f1cdcc8b2fc8d70f98c4bb54ea2">Verify that dropped cards remain visible while saving</a></summary>
 
 The shared Chromium tests hold the move request open and check that the

@@ -20,8 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 On macOS, the cached Weddy executable passed 40 of 41 shared String Template
 regex cases in WebKit. It rendered replacement-prefix and suffix tokens
-literally. The current plugin source handles both tokens, and verification
-with a fresh Weddy build remains open. Freshly built WeLite passed all 41.
+literally. Fresh native builds of Weddy and WeLite passed all 41, including
+replacement-prefix and suffix substitution in minicards and open card details.
 
 Thanks to xet7 !
 

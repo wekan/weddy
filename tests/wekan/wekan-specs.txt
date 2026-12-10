@@ -168,6 +168,7 @@ weddy-specs/minicard-drop-pending.e2e.js
 weddy-specs/minicard-drag-scroll.e2e.js
 weddy-specs/minicard-drop-reopened-list.e2e.js
 weddy-specs/open-card-window-drag.e2e.js
+weddy-specs/open-card-over-header.e2e.js
 38-fixed-list-width.e2e.js: anonymous/public-board: fixed width lives in localStorage and does not leak across boards
 38-fixed-list-width.e2e.js: logged-in: enabling fixed width makes all lists share one width; resize updates all
 38-fixed-list-width.e2e.js: logged-in NEGATIVE: width < 200 rejected; OFF means per-list widths are independent

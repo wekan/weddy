@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cc31788f61df01ecaa787f2861d79fb4b5dfb349">Keep opened desktop cards above the board header</a></summary>
+
+Opened cards dock above the header, including from global search.
+The collapsed title bar stays reachable when scrolling containers form
+stacking contexts, as on iOS WebKit.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2e72a08e020f51e19e61e3b3a5c79442ecbb720c">Show the card number in opened card headers</a></summary>
 
 When card numbers are enabled on the board, the opened card shows its number.

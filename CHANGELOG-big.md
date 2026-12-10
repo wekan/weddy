@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/277c7869a06a23122309ccbe43277d542d0c2253">Verify a 10,001-card sprint on both backends</a></summary>
+
+Shared Chromium coverage verifies the stored start snapshot, background
+rollover and final Scrum report in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f8ec614f7140a32382f66a2cd0b29b69c24c4606">Stop active builds before dispatching a release</a>. Thanks to xet7.</summary>
 
 Release All and Release All Missing wait for active builds to stop before

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ef70df828c8d067d113042d751ef374374076982">Verify Scrum list checkpoint rollback</a></summary>
+
+Shared Chromium coverage verifies that restoring a list's Scrum metadata
+preserves a title edit made after the checkpoint.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/1c71b2f48e9826c28efcf2fcb7dc70c9599a7cd5">Verify absolute String Template anchors</a></summary>
 
 Shared Chromium coverage checks value boundaries in multiline

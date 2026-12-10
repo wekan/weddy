@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/54dbc8784a60fb55619b43aba5158049785b02d7">Substitute named captures in String Template replacements</a></summary>
+
+The Go plugin expands named capture tokens. Focused tests cover skipped
+and unknown names, malformed tokens and duplicate capture names.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ea3bb3129e541a75ee646284effdeb166b7ca3f7">Verify unassigned Unicode code point captures in String Templates</a></summary>
 
 Shared Chromium coverage verifies capture substitution with an unassigned

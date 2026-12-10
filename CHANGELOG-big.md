@@ -15,6 +15,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+<details>
+<summary><a href="https://github.com/wekan/weddy/commit/ce8ae0b6a2abe6afd6dbabc4ea7f7af914780030">Verify large finite String Template repeat ranges</a></summary>
+
+Shared macOS WebKit coverage verifies greedy and lazy capture substitution
+with a maximum of 1,000 repeats in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
 - All 145 registered String Template browser cases passed in macOS WebKit
   against fresh Weddy and WeLite builds. The 79 identical manifest selections
   include localized help, regex substitutions, and linked-card refreshes.

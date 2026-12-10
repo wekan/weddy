@@ -160,6 +160,14 @@ test('an interrupted compound Scrum undo resumes without repeating completed wri
   expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('closed');
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).not.toBeNull();
   db.updateOne('cards',{_id:remaining._id},{$set:{scrum:closedCard.scrum,scrumRevision:closedCard.scrumRevision}});
+  const closedSprint=db.findOne('scrumSprints',{_id:sprint._id});
+  db.updateOne('scrumSprints',{_id:sprint._id},{$inc:{revision:2}});
+  await expect(call(page,'changeHistory.undoLast',board.boardId)).rejects.toThrow(/scrum-conflict/);
+  expect(db.findOne('scrumSprints',{_id:sprint._id}).revision).toBe(closedSprint.revision+2);
+  expect(db.findOne('cards',{_id:remaining._id}).scrumRevision).toBe(closedCard.scrumRevision);
+  expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).not.toBeNull();
+  db.updateOne('scrumSprints',{_id:sprint._id},{$set:{revision:closedSprint.revision}});
+
 
   await expect(call(page,'scrum.configure',board.boardId,{productGoal:'Must wait'})).rejects.toThrow(/scrum-history-pending/);
   expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);

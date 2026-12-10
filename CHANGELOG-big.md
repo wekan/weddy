@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Linked String Template tests verify that board and card-detail HTML
+  omit private placement names and IDs while leaving the source tokens
+  unresolved after refresh. The case passed in macOS WebKit on both apps.
+
 - Wrike workbooks export blocking relationships as finish-to-start
   dependencies using the workbook task keys. The shared macOS WebKit test
   verifies deduplication and field selection in single-board and ZIP exports.

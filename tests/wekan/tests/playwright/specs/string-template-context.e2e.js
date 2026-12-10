@@ -1105,9 +1105,15 @@ test('linked String Templates keep unresolved source placement tokens after refr
     for (const view of [mini, detail]) {
       await expect(view).toContainText('Updated source title / Source template board / %{list.title} / %{swimlane.title}');
     }
-    const html = await (await rendered).text();
-    expect(html).not.toContain(listTitle);
-    expect(html).not.toContain(laneTitle);
+    const detailHtml = await (await rendered).text();
+    const boardResponse = await page.request.get(`/b/${board.boardId}/${board.slug}`);
+    expect(boardResponse.ok()).toBe(true);
+    for (const html of [detailHtml, await boardResponse.text()]) {
+      expect(html).toContain('%{list.title} / %{swimlane.title}');
+      for (const privateValue of [listTitle, laneTitle, hiddenCard.listId, hiddenCard.swimlaneId]) {
+        expect(html).not.toContain(privateValue);
+      }
+    }
   } finally {
     db.deleteMany('customFields', { _id: id });
     db.cleanup({ boardIds: [source.boardId, hidden.boardId] });

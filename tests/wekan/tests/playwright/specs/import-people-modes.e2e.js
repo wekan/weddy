@@ -295,18 +295,33 @@ test('Plane import maps existing assignees and preserves unmapped people', async
   }
 });
 
-test('Plane CSV upload maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+for (const format of ['CSV', 'ZIP', 'XLSX']) {
+test(`Plane ${format} upload maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
   const unmapped = `plane-unmapped-${Date.now()}`;
   const selected = `plane-selected-${Date.now()}`;
   let boardId;
   try {
     await navigateInApp(page, '/import/plane');
     const input = page.locator('form').filter({ has: page.locator('#import-textarea') }).locator('input[type="file"]');
-    await input.setInputFiles({
-      name: 'people.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from(`identifier,name,state_name,assignees\nTEST-1,Selected task,Todo,"[""${selected}""]"\nTEST-2,Unmapped task,Todo,"[""${unmapped}""]"\n`),
-    });
+    const rows = [
+      ['identifier', 'name', 'state_name', 'assignees'],
+      ['TEST-1', 'Selected task', 'Todo', JSON.stringify([selected])],
+      ['TEST-2', 'Unmapped task', 'Todo', JSON.stringify([unmapped])],
+    ];
+    const csv = Buffer.from(rows.map(row => row.map(cell => '"' + cell.replaceAll('"', '""') + '"').join(',')).join('\n'));
+    let buffer = csv;
+    if (format === 'ZIP') {
+      const { zipSync } = require('fflate');
+      buffer = Buffer.from(zipSync({ 'people.csv': csv }));
+    } else if (format === 'XLSX') {
+      const Excel = require('@wekanteam/exceljs');
+      const workbook = new Excel.Workbook();
+      workbook.addWorksheet('Issues').addRows([
+        rows[0], [...rows[1].slice(0, 3), selected], [...rows[2].slice(0, 3), unmapped],
+      ]);
+      buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+    }
+    await input.setInputFiles({ name: 'people.' + format.toLowerCase(), mimeType: 'application/octet-stream', buffer });
     await chooseMode(page, 'map');
     const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
     await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
@@ -325,3 +340,4 @@ test('Plane CSV upload maps existing assignees and preserves unmapped people', a
     db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
   }
 });
+}

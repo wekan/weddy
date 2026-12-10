@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Plane CSV, ZIP, and Excel upload cases passed in macOS WebKit on both
+  apps. Excel reads the export’s comma-separated assignee names, and all
+  three cases verify existing accounts and disabled placeholders.
+
 - The Plane CSV upload case verifies people mapping from JSON-list cells:
   one assignee maps to an existing account and the other becomes a disabled
   placeholder. It passed on both apps in macOS WebKit.

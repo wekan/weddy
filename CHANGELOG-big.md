@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Plane JSON imports map assignees to existing accounts or preserve them
+  as disabled placeholders. The shared case passed in macOS WebKit on
+  Weddy and WeLite.
+
 - Jira issue import maps assignees to existing accounts or disabled
   placeholders while respecting the Scrum settings selection. The shared
   macOS WebKit case passed on both apps.

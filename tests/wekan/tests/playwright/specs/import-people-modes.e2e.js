@@ -239,19 +239,21 @@ test('Kanboard import maps owners and preserves unmapped comment authors', async
   const selected = `kanboard-selected-${Date.now()}`;
   let boardId;
   try {
+    const numericOwner = '362831';
     await navigateInApp(page, '/import/kanboard');
     await page.locator('#import-textarea').fill(JSON.stringify({
       board: { name: 'Kanboard people' },
       columns: [{ id: 1, title: 'New' }],
       tasks: [{ id: 1, title: 'Selected task', column_id: 1, owner_username: selected,
         comments: [{ name: unmapped, comment: 'Imported comment' }],
-      }],
+      }, { id: 2, title: 'Numeric owner task', column_id: 1, owner_id: Number(numericOwner) }],
     }));
     await chooseMode(page, 'map');
     const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
     await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
     await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
     await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.mapping-item').filter({ hasText: numericOwner }).locator('input[type="text"]').fill(user.username);
     await page.locator('.map-members form input[type="submit"]').click();
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
@@ -259,6 +261,7 @@ test('Kanboard import maps owners and preserves unmapped comment authors', async
     expect(placeholder).toMatchObject({ loginDisabled: true });
     const card = db.findOne('cards', { boardId, title: 'Selected task' });
     expect(peopleOf(card)).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Numeric owner task' }))).toContain(user.id);
     expect(db.findOne('card_comments', { cardId: card._id, text: 'Imported comment' }))
       .toMatchObject({ userId: placeholder._id });
     expect(db.find('users', { importUsernames: selected })).toHaveLength(0);

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 145 registered String Template browser cases passed in macOS WebKit
+  against fresh Weddy and WeLite builds. The 79 identical manifest selections
+  include localized help, regex substitutions, and linked-card refreshes.
+
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/4fec167d5520d1f84af5e8ef6c49d5bee728b617">Verify unbounded repeats of consuming variable-width groups</a></summary>
 

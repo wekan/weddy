@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9203e65c6e0f3d99b93a2f7405f00247b6d794fd">Set site-wide visibility for list titles and forecasts</a></summary>
+
+Admin Appearance can show or hide per-card list titles on minicards and
+forecasts on cards. Open boards apply changes when the switches save.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/e85f70755bd339e6abad23480533ae5ad11a4382">Replace duplicate release builds and stop active builds</a>. Thanks to xet7.</summary>
 
 Release runs replace older runs for the same release. The build menu

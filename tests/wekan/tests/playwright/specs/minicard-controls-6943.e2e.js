@@ -75,9 +75,17 @@ test('Board Settings / Card hides the minicard caret and menu, and the content w
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
 });
 
-test('the Admin Panel hides both on open boards', { tag: '@site-wide' }, async ({ boardPage: page, board, browser }) => {
+test('the Admin Panel updates minicard fields and forecast on open boards', { tag: '@site-wide' }, async ({ boardPage: page, board, browser }) => {
   const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('cards', { _id: card._id }, { $set: { showListOnMinicard: true } });
+  await page.reload();
+  await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
+  const listTitle = mini.locator('.minicard-list-name');
+  const forecast = page.locator('.card-details .js-card-forecast');
+  await expect(listTitle).toBeVisible();
+  await expect(forecast).toBeVisible();
   const settings = db.findOne('settings', {}, { cardFieldStates: 1 });
   const adminUser = db.seedUser({ isAdmin: true });
   const admin = await browser.newPage({ baseURL: new URL(page.url()).origin });
@@ -86,6 +94,8 @@ test('the Admin Panel hides both on open boards', { tag: '@site-wide' }, async (
     await admin.goto('/admin/settings/appearance');
     const menu = admin.locator('.js-admin-minicard-control[data-field="minicardMenu"]');
     const collapse = admin.locator('.js-admin-minicard-control[data-field="collapse"]');
+    const listSwitch = admin.locator('.js-admin-minicard-control[data-field="listTitle"]');
+    const forecastSwitch = admin.locator('.js-admin-minicard-control[data-field="forecast"]');
     await expect(menu).toHaveAttribute('aria-checked', 'true');
     await expect(collapse).toHaveAttribute('aria-checked', 'true');
     await menu.press('Space');
@@ -94,8 +104,15 @@ test('the Admin Panel hides both on open boards', { tag: '@site-wide' }, async (
     await expect(collapse).toHaveAttribute('aria-checked', 'false');
     await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(0);
     await expect(mini.locator('.js-collapse-minicard')).toHaveCount(0);
+    await listSwitch.click();
+    await forecastSwitch.press('Space');
+    await expect(listSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(forecastSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(listTitle).toHaveCount(0);
+    await expect(forecast).toHaveCount(0);
+    await expect(page.locator('.card-details')).toBeVisible();
     const stored = db.findOne('settings', { _id: settings._id }).cardFieldStates;
-    expect(stored).toEqual({ ...settings.cardFieldStates, minicardMenu: false, collapse: false });
+    expect(stored).toEqual({ ...settings.cardFieldStates, minicardMenu: false, collapse: false, listTitle: false, forecast: false });
     expect(db.findOne('boards', { _id: board.boardId }).allowsMinicardMenu).not.toBe(false);
 
     await admin.reload();
@@ -105,6 +122,12 @@ test('the Admin Panel hides both on open boards', { tag: '@site-wide' }, async (
     await collapse.press('Enter');
     await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
     await expect(mini.locator('.js-collapse-minicard')).toHaveCount(1);
+    await expect(listSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(forecastSwitch).toHaveAttribute('aria-checked', 'false');
+    await listSwitch.press('Enter');
+    await forecastSwitch.click();
+    await expect(listTitle).toBeVisible();
+    await expect(forecast).toBeVisible();
   } finally {
     await admin.close();
     db.cleanup({ userIds: [adminUser.id] });

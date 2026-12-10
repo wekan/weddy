@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that “Make them all me” assigns
+  Excel card owners and assignees to the signed-in user across two sheets.
+
 - The WeLite WebKit fixture verifies that repeated Excel participants
   retain their display name on disabled accounts with distinct usernames.
 

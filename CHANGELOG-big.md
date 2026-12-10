@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/ad108428c1cd139240ff3195504c8340c59654be">Verify escaped punctuation in String Template captures</a></summary>
 
-Shared Chromium coverage verifies capture substitution with repeated literal
+Shared Chromium and macOS WebKit coverage verifies capture substitution with repeated literal
 punctuation in minicards and open card details.
 
 Thanks to xet7 !
@@ -28,7 +28,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/df046a39fe47e66ebfcfe6b53e5951261b78dae4">Verify literal opening brackets beside POSIX classes</a></summary>
 
-Shared Chromium coverage verifies capture substitution with literal opening
+Shared Chromium and macOS WebKit coverage verifies capture substitution with literal opening
 brackets beside a POSIX uppercase class in both card views.
 
 Thanks to xet7 !
@@ -38,7 +38,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/e3e878c75e420286123dfc4aceed49aaffa28b4e">Verify leading literal brackets in String Template captures</a></summary>
 
-Shared Chromium coverage verifies that a closing bracket in the first
+Shared Chromium and macOS WebKit coverage verifies that a closing bracket in the first
 class position remains literal in minicards and open card details.
 
 Thanks to xet7 !
@@ -48,7 +48,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/4c1032d3e36433098f9b6e95c04285d78ce821c4">Verify POSIX String Template capture classes</a></summary>
 
-Shared Chromium coverage verifies capture substitution with POSIX uppercase
+Shared Chromium and macOS WebKit coverage verifies capture substitution with POSIX uppercase
 and digit classes in minicards and open card details.
 
 Thanks to xet7 !

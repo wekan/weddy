@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/90ae28884724310bf509cffee55429c2ffbc7c11">Verify Scrum swimlane checkpoint rollback</a></summary>
+
+Shared Chromium coverage verifies that restoring a swimlane's Scrum
+purpose preserves its later title edit.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ef70df828c8d067d113042d751ef374374076982">Verify Scrum list checkpoint rollback</a></summary>
 
 Shared Chromium coverage verifies that restoring a list's Scrum metadata

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d1ffa6bb67ebada50ebc390f207dc3e8da8d0548">Refresh linked cards after source template format edits</a></summary>
+
+The shared Chromium case verifies that readable format edits refresh linked
+minicards and open details across boards.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7b5e7f6ae3e80dae4470d7861db105a6f9b93f84">Verify linked String Template access revocation</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies that both card views clear

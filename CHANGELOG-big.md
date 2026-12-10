@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Wrike workbooks export blocking relationships as finish-to-start
+  dependencies using the workbook task keys. The shared macOS WebKit test
+  verifies deduplication and field selection in single-board and ZIP exports.
+
 - Shared macOS WebKit coverage verifies dates and people field selection
   in Planner, Wrike, Teamwork.com, Businessmap, and monday.com workbooks.
   It also checks descriptions in all five formats and labels in Planner,

@@ -2421,11 +2421,13 @@ test('External workbooks include dates and people only when selected', async ({ 
   const { unzipSync } = require('fflate');
   const boardId = board.boardId;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId, title: 'Beta Card' });
+  db.updateOne('cards', { _id: beta._id }, { $set: { cardDependencies: [{ cardId: card._id, type: 'blocks' }] } });
   const label = db.uid('workbook-label');
   db.updateOne('boards', { _id: boardId }, { $push: { labels: { _id: label, name: 'Workbook label', color: 'blue' } } });
   db.updateOne('cards', { _id: card._id }, { $set: {
     description: 'Workbook field selection', dueAt: new Date('2026-12-03T12:00:00Z'),
-    members: [user.id], assignees: [user.id], labelIds: [label],
+    members: [user.id], assignees: [user.id], labelIds: [label], cardDependencies: [{ cardId: beta._id, type: 'is-blocked-by' }],
   } });
   const checklistId = db.uid('workbook-check');
   db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Review', sort: 0 });
@@ -2449,7 +2451,7 @@ test('External workbooks include dates and people only when selected', async ({ 
       { path: `/api/export-all-boards/${format}?boardIds=${boardId}&`, zipped: true },
     ];
     for (const { path, zipped } of endpoints) {
-      for (const fields of ['description,dates,people,labels,checklists,comments', 'description', 'dates']) {
+      for (const fields of ['description,dates,people,labels,checklists,comments,dependencies', 'description', 'dates']) {
         const response = await page.request.get(`${path}fields=${fields}`);
         expect(response.status(), path).toBe(200);
         const body = await response.body();
@@ -2466,6 +2468,11 @@ test('External workbooks include dates and people only when selected', async ({ 
         const headings = rows.find(row => row.includes(title) && row.includes(description));
         const data = rows.find(row => row[headings.indexOf(title)] === 'Alpha Card');
         expect(data[headings.indexOf(description)] || '', path).toBe(fields.includes('description') ? 'Workbook field selection' : '');
+        if (format === 'wrike') {
+          const blocker = rows.find(row => row[headings.indexOf(title)] === 'Beta Card');
+          expect(data[headings.indexOf('Depends On')] || '', path)
+            .toBe(fields.includes('dependencies') ? `${blocker[headings.indexOf('Key')]}FS` : '');
+        }
         if (format === 'planner') {
           expect(data[headings.indexOf('Checklist Items')] || '', path)
             .toBe(fields.includes('checklists') ? 'Workbook checklist item' : '');

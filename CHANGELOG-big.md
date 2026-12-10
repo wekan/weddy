@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board administrators can save a Definition of Ready and team members can
+  read it in Scrum views. The shared case passed in macOS WebKit on both
+  apps. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/cbd7a8733ce2099592f0c8691283c8500b2a4ae9).
+
 - Shared String Template browser coverage includes greedy and lazy unbounded
   repeats of consuming variable-width groups, and finite ranges over the
   supported nullable groups. WeLite’s checked normal and portable fixtures

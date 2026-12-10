@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared checkbox activity case passed on Weddy and WeLite in macOS
+  WebKit. It checks that an explicit false is recorded once and removing a
+  valued field records an unset. [WeLite fix and shared registration](https://github.com/wekan/welite/commit/bc91c4c2).
+
 - The remaining 140 localized History cases passed on Weddy and WeLite
   in macOS WebKit. Both manifests now include every locale in the spec.
 

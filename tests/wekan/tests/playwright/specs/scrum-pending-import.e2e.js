@@ -10,6 +10,7 @@ const call = (page, method, ...args) => page.evaluate(async ({ method, args }) =
 test('unfinished imports block Scrum writes, History and exports while showing a clear warning', async ({ page, request, user, board }) => {
   try {
     await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
     const sprint = await call(page, 'scrum.saveSprint', board.boardId, null,
       { name: 'Pending import', plannedStart: '2026-09-01', plannedEnd: '2026-09-30' }, null);
     const active = await call(page, 'scrum.startSprint', board.boardId, sprint._id, sprint.revision);
@@ -71,6 +72,7 @@ test('a private import checkpoint blocks Scrum before the first sprint exists', 
     state: 'preparing', userId: user.id, next: 0, total: 1 });
   try {
     await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
     const data = await call(page, 'scrum.getBoardData', board.boardId);
     expect(data.importPending).toBe(true);
     expect(data.sprints).toHaveLength(0);

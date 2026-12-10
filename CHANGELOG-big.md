@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/48477cb4d39ee0a2f4479d694d75c9b7eeff1cae">Verify a finalized History row conflict in WeLite</a></summary>
+
+The shared fixture checks that WeLite reports a conflict when an already
+restored card changes, preserving that edit and the pending checkpoint.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/16cd7fe2f0353764b524747f46af95baeb412c35">Verify undo recovery after a History row already finished</a></summary>
 
 The shared Chromium check resumes the 800-card undo while preserving the

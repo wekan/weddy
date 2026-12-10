@@ -19,7 +19,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/616ab51aa5f99b1e56fc45bd1a413320defdfc9e">Hide competing actions for claimed Scrum recovery checkpoints</a></summary>
 
 Keep the notice visible and hide rollback and discard during an active
-recovery claim. Shared Chromium coverage verifies the offline claim case.
+recovery claim. Shared Chromium coverage verifies the offline claim case. On macOS, WebKit
+passes the English rollback, discard, and member-access cases, plus legacy
+checkpoint recovery and offline claim protection on Weddy and WeLite.
 
 Thanks to xet7 !
 

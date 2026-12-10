@@ -340,7 +340,7 @@ test('Board View order is saved by drag and keyboard and appears in navigation',
     const card = db.find('cards', { boardId: board.boardId })[0];
     const cardLink = table.getByRole('link', { name: card.title, exact: true });
     await expect(cardLink).toBeVisible();
-    await expect(cardLink).toHaveAttribute('href', new RegExp(card._id + '\\?view=table$'));
+    await expect(cardLink).toHaveAttribute('href', new RegExp(card._id + '\\?view=table(?:&|$)'));
     db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': true } });
     await page.reload();
     await open('boardViewSettings');
@@ -396,6 +396,13 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     const group = table.locator('.js-table-view-toggle-swimlane-groups');
     await group.click();
     await expect(table.locator('.table-view-swimlane-group th')).toHaveCount(1);
+    await expect(table.locator('tbody tr:not(.table-view-swimlane-group)')).toHaveCount(1);
+    await table.getByRole('link', { name: 'Table card 17', exact: true }).click();
+    await expect(page).toHaveURL(/tableSearch=Table(?:%20|\+)label/);
+    await expect(page).toHaveURL(/tableSort=0/);
+    await expect(page).toHaveURL(/tableDirection=desc/);
+    await expect(page).toHaveURL(/tableGroup=1/);
+    await expect(page).toHaveURL(/tablePage=1/);
     await expect(table.locator('tbody tr:not(.table-view-swimlane-group)')).toHaveCount(1);
     const tableUrl = `/b/${board.boardId}/${board.slug}?view=table`;
     await page.goto(tableUrl);

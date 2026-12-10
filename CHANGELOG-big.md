@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Jira issue import maps assignees to existing accounts or disabled
+  placeholders while respecting the Scrum settings selection. The shared
+  macOS WebKit case passed on both apps.
+
 - Nextcloud Deck imports can map assignees to existing users or preserve
   them as disabled placeholders. The shared case passed in macOS WebKit
   on both apps.

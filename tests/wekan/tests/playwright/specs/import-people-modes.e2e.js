@@ -233,3 +233,35 @@ test('Deck import maps existing assignees and preserves unmapped people', async 
     db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
   }
 });
+
+test('Jira import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+  const unmapped = `jira-unmapped-${Date.now()}`;
+  const selected = `jira-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/jira');
+    await page.locator('#import-textarea').fill(JSON.stringify({ issues: [
+      { id: '1', key: 'TEST-1', fields: { summary: 'Selected task', assignee: { accountId: selected } } },
+      { id: '2', key: 'TEST-2', fields: { summary: 'Unmapped task', assignee: { accountId: unmapped } } },
+    ] }));
+    await chooseMode(page, 'map');
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').uncheck();
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    const cards = db.find('cards', { boardId });
+    expect(peopleOf(cards.find(card => card.title.endsWith('Selected task')))).toContain(user.id);
+    expect(peopleOf(cards.find(card => card.title.endsWith('Unmapped task')))).toContain(placeholder._id);
+    expect(cards.every(card => !card.scrum)).toBe(true);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});

@@ -213,7 +213,7 @@ test('matching restored Scrum values at a newer revision cannot complete an old 
 
 test('keyed Scrum undo and redo return their original result without moving the stack again',async({page,user,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const card=db.find('cards',{boardId:board.boardId})[0];
   await call(page,'scrum.updateCard',board.boardId,card._id,{issueType:'Story'},0);
   await call(page,'scrum.updateCard',board.boardId,card._id,{issueType:'Bug'},1);
@@ -224,7 +224,7 @@ test('keyed Scrum undo and redo return their original result without moving the 
   const count=db.find('changeHistory',{boardId:board.boardId}).length;
   // Reload the actual browser to discard in-memory method state and then retry.
   await page.reload();
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   expect(await call(page,'changeHistory.undoLast',board.boardId,undoId)).toEqual(first);
   expect(db.findOne('cards',{_id:card._id}).scrum.issueType).toBe('Story');
   expect(db.findOne('cards',{_id:card._id}).scrumRevision).toBe(revision);
@@ -246,7 +246,7 @@ test('keyed Scrum undo and redo return their original result without moving the 
 
 test('keyed empty and unsupported History requests never reselect later Scrum work',async({page,user,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const card=db.find('cards',{boardId:board.boardId})[0];
   db.deleteMany('changeHistory',{boardId:board.boardId});
   const emptyId='empty-request-'+db.uid();

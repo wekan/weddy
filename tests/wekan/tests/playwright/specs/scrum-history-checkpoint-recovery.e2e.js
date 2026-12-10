@@ -280,3 +280,33 @@ test(`a board admin removes the ${kind} created by a stopped Scrum redo`, async 
   }
 });
 }
+
+test('WeLite refuses to roll back a release now referenced by a card', async ({ page, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Exercises the shared SQLite reference guard');
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const release = await call(page, 'scrum.saveRelease', board.boardId, null, { name: 'Referenced release' }, null);
+    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'added', entityId: release._id });
+    const saved = db.findOne('scrumReleases', { _id: release._id });
+    const card = db.findOne('cards', { boardId: board.boardId });
+    await call(page, 'scrum.updateCard', board.boardId, card._id, { releaseIds: [release._id] }, 0);
+    const key = `referenced-release-${board.boardId}`;
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'redo', userId: user.id,
+      operationId: key, content: row.newContent, before: row.previousContent, revisions: [null],
+      incarnations: [{ before: null, after: saved.incarnation || null }],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await expect(notice.locator('.js-history-checkpoint-discard')).toBeVisible();
+    await expect(notice.locator('.js-history-checkpoint-rollback')).toHaveCount(0);
+    await expect(call(page, 'scrum.resolveHistoryCheckpoint', board.boardId, key, 'rollback'))
+      .rejects.toThrow(/scrum-history-recovery/);
+    expect(db.findOne('scrumReleases', { _id: release._id })).toEqual(saved);
+    expect(db.findOne('cards', { _id: card._id }).scrum.releaseIds).toEqual([release._id]);
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId }).operationId).toBe(key);
+  } finally {
+    db.deleteMany('scrumReleases', { boardId: board.boardId });
+    clean(board.boardId);
+  }
+});

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board Settings now includes the WIP limit group editor. All five shared
+  macOS WebKit cases passed, covering mouse and keyboard selection, saved
+  edits, validation, and Southern Sotho, Haitian Creole, and Malagasy labels.
+
 - The shared macOS WebKit case verifies creating, editing, and removing
   WIP groups, alongside validation and administrator access checks.
 

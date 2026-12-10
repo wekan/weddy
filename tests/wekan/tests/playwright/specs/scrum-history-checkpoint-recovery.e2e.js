@@ -208,28 +208,41 @@ test(`a board admin rolls back a stopped Scrum ${kind} edit`, async ({ page, use
 });
 }
 
-test('a board admin recreates a release deleted by a stopped Scrum undo', async ({ page, user, board }) => {
+for (const [kind, method, collection] of [
+  ['release', 'scrum.saveRelease', 'scrumReleases'],
+  ['sprint', 'scrum.saveSprint', 'scrumSprints'],
+  ['event', 'scrum.saveEvent', 'scrumEvents'],
+]) {
+test(`a board admin recreates the ${kind} deleted by a stopped Scrum undo`, async ({ page, user, board }) => {
   try {
     await loginWithToken(page, user.id, user.token);
     await openBoard(page, board.boardId, board.slug);
-    const release = await call(page, 'scrum.saveRelease', board.boardId, null, { name: 'Deleted release' }, null);
-    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'added' });
-    const saved = db.findOne('scrumReleases', { _id: release._id });
-    db.deleteOne('scrumReleases', { _id: release._id });
+    const values = { name: `Deleted ${kind}` };
+    if (kind === 'event') {
+      const sprint = await call(page, 'scrum.saveSprint', board.boardId, null, { name: 'Event sprint' }, null);
+      Object.assign(values, { sprintId: sprint._id, kind: 'review', startsAt: '2026-09-30T12:00:12.123Z' });
+    }
+    const record = await call(page, method, board.boardId, null, values, null);
+    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'added', entityId: record._id });
+    const saved = db.findOne(collection, { _id: record._id });
+    db.deleteOne(collection, { _id: record._id });
     db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'undo', userId: user.id,
-      operationId: `delete-release-${board.boardId}`, content: row.previousContent, before: row.newContent, revisions: [saved.revision],
+      operationId: `delete-${kind}-${board.boardId}`, content: row.previousContent, before: row.newContent, revisions: [saved.revision],
       incarnations: [{ before: saved.incarnation || null, after: null }],
       worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
     await page.reload({ waitUntil: 'domcontentloaded' });
     const notice = page.locator('.js-history-checkpoint-notice');
     await notice.locator('.js-history-checkpoint-rollback').click();
     await expect(notice).toHaveCount(0);
-    expect(db.findOne('scrumReleases', { _id: release._id, createdAt: new Date(saved.createdAt) })).toMatchObject({
+    const filter = { _id: record._id, createdAt: new Date(saved.createdAt) };
+    if (kind === 'event') filter.startsAt = new Date(saved.startsAt);
+    expect(db.findOne(collection, filter)).toMatchObject({
       name: saved.name, revision: saved.revision, ...(saved.incarnation ? { incarnation: saved.incarnation } : {}),
     });
     expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
   } finally {
-    db.deleteMany('scrumReleases', { boardId: board.boardId });
+    db.deleteMany(collection, { boardId: board.boardId });
     clean(board.boardId);
   }
 });
+}

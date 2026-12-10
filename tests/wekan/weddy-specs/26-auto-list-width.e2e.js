@@ -74,3 +74,17 @@ test('personal automatic width persists for only the member who toggles it', asy
   await expect(page.locator('.js-list.list-auto-width')).toHaveCount(0);
   await expect(page.locator('.js-list-resize-handle').first()).toBeAttached();
 });
+
+test('Set width saves the entered width on the selected list', async ({ boardPage: page, board }) => {
+  const [listId, otherListId] = board.listIds;
+  const list = page.locator(`.js-list[data-list="${listId}"]`).first();
+  const otherWidth = db.findOne('lists', { _id: otherListId }).width;
+  await list.locator('.js-open-list-menu').click();
+  await page.locator('.js-pop-over .js-set-list-width').click();
+  await page.locator('.js-pop-over .list-width-value').fill('320');
+  await page.locator('.js-pop-over .list-width-apply').click();
+  await expect.poll(() => db.findOne('lists', { _id: listId }).width).toBe(320);
+  await page.reload();
+  await expect(list).toHaveAttribute('style', /--list-width:\s*320px/);
+  expect(db.findOne('lists', { _id: otherListId }).width).toBe(otherWidth);
+});

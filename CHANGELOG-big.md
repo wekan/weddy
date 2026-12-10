@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The macOS WebKit regression for undoing a deleted list and restoring
+  its cards passed on a fresh Weddy build.
+
 - Three shared macOS WebKit cases verify that all-board exports report skipped
   multiline board titles on one line, give colliding ZIP filenames distinct
   names, and use valid Excel sheet names for reserved or truncated titles.

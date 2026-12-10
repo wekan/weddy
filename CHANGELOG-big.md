@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Six shared date and time History cases passed in macOS WebKit on fresh
+  Weddy and WeLite builds. They cover BSON date restoration, fractional
+  spent time, move reasons, exact activity timestamps, and checklist
+  completion activity retained after deletion.
+
 - Three shared archive History cases passed in macOS WebKit on fresh Weddy
   and WeLite builds. They verify restoration in both directions for card
   archive state and replay of a template-list archive with its cards.

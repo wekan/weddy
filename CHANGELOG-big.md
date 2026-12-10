@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/952267b0e3f31e8cece37bca7a498bfd4e80b979">Render translated global search operators and notes</a></summary>
+
+Search help groups operator syntax and notes under localized headings. It
+keeps the catalog's examples as written and explains negation, combined
+operators, sorting and the default search scope.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/06be5140a3cf01837570b6dda8a0a2b9016b5df3">Show parsed global search filters and page settings</a></summary>
 
 The localized debug operator displays how search interpreted the query.

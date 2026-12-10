@@ -33,6 +33,18 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
   await expect(call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id)).rejects.toThrow(/scrum-history-pending/);
   expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(sprint._id);
   db.deleteOne('scrumHistoryPending',{_id:board.boardId});
+  if(chunked){
+    const changed={...finished.scrum,issueType:'Bug'};
+    db.updateOne('cards',{_id:completed._id},{$set:{scrum:changed,scrumRevision:finished.scrumRevision+1}});
+    // Weddy runs the retry asynchronously. WeLite returns a conflict from the request.
+    await call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id).catch(error=>{
+      if(!error.message.includes('scrum-conflict')) throw error;
+    });
+    await expect.poll(()=>db.findOne('scrumSprints',{_id:sprint._id}).rolloverError || '').toMatch(/^(?!Interrupted$).+/);
+    await expect.poll(()=>db.find('scrumRolloverRows',{sprintId:sprint._id}).map(row=>row.chunk)).toEqual([2]);
+    expect(db.findOne('cards',{_id:completed._id}).scrum).toEqual(changed);
+    db.updateOne('cards',{_id:completed._id},{$set:{scrum:finished.scrum,scrumRevision:finished.scrumRevision}});
+  }
   db.updateOne('boards',{_id:board.boardId},{$push:{members:{userId:user2.id,isActive:true,isAdmin:false,isReadOnly:true}}});
   const viewerContext=await browser.newContext();
   try{
@@ -45,6 +57,7 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
   }finally{await viewerContext.close();}
   await page.locator('.js-toggle-board-view').first().click();await page.locator('.pop-over .js-open-sprints-view').click();
   await page.locator('.js-scrum-sprint').selectOption(sprint._id);
+  if(chunked) await expect(page.locator('.js-scrum-rollover-error')).toBeVisible();
   const closeRequests=[];
   page.on('request', request=>{
     if(request.method()==='POST' && request.url().includes('scrum.closeSprint')) closeRequests.push(request);
@@ -53,6 +66,7 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
   await expect.poll(()=>db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(next._id);
   await expect(page.locator('.js-scrum-resume-close')).toHaveCount(0);
   expect(closeRequests).toHaveLength(1);
+  await expect(page.locator('.js-scrum-rollover-error')).toHaveCount(0);
   const saved=db.findOne('cards',{_id:completed._id});
   expect(saved.scrum.sprintId).toBeNull();
   expect(saved.scrum.pastSprintIds).toContain(sprint._id);

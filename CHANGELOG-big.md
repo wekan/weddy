@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The remaining 140 localized History cases passed on Weddy and WeLite
+  in macOS WebKit. Both manifests now include every locale in the spec.
+
 - Swedish and German History cases passed in macOS WebKit on both apps,
   covering time corrections, move reasons, retained activity, and report authors.
 

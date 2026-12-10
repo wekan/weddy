@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify shared checklist menu workflows](https://github.com/wekan/welite/commit/b37bc52a41e53441c9d58979806e71140cccc5f7).
+  The full WebKit fixture covers scoped JSON, Excel and PDF exports, checklist
+  and item editing, checklist moves and copies, item assignment, and deadlines.
+
 - [Verify live Scrum metadata refreshes](https://github.com/wekan/welite/commit/b04f62b744eed57b2cfa871f8973aed4d825478d).
   WebKit checks that the editor stays open or closed while cards created
   through the REST API appear on the board.

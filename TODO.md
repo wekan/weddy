@@ -71,7 +71,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Firefox and WebKit**: On the local macOS host, Playwright Firefox launches
   with isolated app-data directories but crashes during `browserContext.newPage()`,
   including in a standalone blank-page probe that starts neither app. Run the remaining specs awaiting WebKit verification on macOS.
-  Completed browser coverage, including live Scrum metadata editor refreshes, Multi Board Calendar, the attachment gallery, Time view titles, manual and automatic list width,
+  Completed browser coverage, including checklist menu workflows, live Scrum metadata editor refreshes, Multi Board Calendar, the attachment gallery, Time view titles, manual and automatic list width,
   the full registered String Template
   selection and verified Scrum workflows, including native transfer,
   is recorded in [CHANGELOG-big.md](CHANGELOG-big.md).

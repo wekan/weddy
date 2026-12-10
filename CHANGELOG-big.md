@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ad1de7a71ac30e7b76201f08689d96669f2b3da2">Verify finite nullable String Template repeat ranges</a></summary>
+
+Shared Chromium coverage verifies capture substitution in both card views
+for greedy and lazy finite repeats of a group containing one nullable atom.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1be0edfb89a54983f3b1003be0de5224e1bbba9a">Refresh linked String Template field labels after rename</a></summary>
 
 Chromium and macOS WebKit verify that source field renames refresh linked

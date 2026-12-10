@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that Excel people mapping applies
+  to both sheets when the same names occur in different column roles.
+
 - The WeLite WebKit fixture verifies CSV people mapping through the column
   import form and checks the saved owner and assignee.
 

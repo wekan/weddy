@@ -203,3 +203,44 @@ test('CSV column import maps source people to existing accounts', async ({ page,
   expect(card.userId).toBe(user.id);
   expect(card.assignees).toEqual([user.id]);
 });
+
+test('Excel column import maps the same source person across sheets', async ({ page, user }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite import mapping');
+  const ExcelJS = require('../../../node_modules/@wekanteam/exceljs');
+  const workbook = new ExcelJS.Workbook();
+  for (const [sheet, owner, assignee] of [
+    ['Mapped Excel first', 'source-owner', 'source-assignee'],
+    ['Mapped Excel second', 'source-assignee', 'source-owner'],
+  ]) {
+    const rows = workbook.addWorksheet(sheet);
+    rows.addRow(['Title', 'List', 'Owner', 'Assignees']);
+    rows.addRow([sheet, 'Doing', owner, assignee]);
+  }
+  await loginWithToken(page, user.id, user.token);
+  await page.goto('/import/excel');
+  await page.locator('.js-import-file').setInputFiles({
+    name: 'people.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(await workbook.xlsx.writeBuffer()),
+  });
+  await page.locator('.js-external-board-import [type="submit"]').first().click();
+  const mapping = page.locator('.js-csv-mapping');
+  await mapping.locator('#csv-map-title').selectOption('0');
+  await mapping.locator('#csv-map-list').selectOption('1');
+  await mapping.locator('#csv-map-owner').selectOption('2');
+  await mapping.locator('#csv-map-assignees').selectOption('3');
+  await mapping.locator('.js-csv-people-mode').selectOption('map');
+  await mapping.locator('.js-csv-mapping-import').click();
+  const fields = mapping.locator('.js-csv-people-fields');
+  await expect(fields.locator('input')).toHaveCount(2);
+  const username = db.findOne('users', { _id: user.id }).username;
+  await fields.getByLabel('source-owner').fill(username);
+  await fields.getByLabel('source-assignee').fill(username);
+  await mapping.locator('.js-csv-mapping-import').click();
+  await expect(page.locator('.board-wrapper')).toBeVisible();
+  for (const title of ['Mapped Excel first', 'Mapped Excel second']) {
+    const card = db.findOne('cards', { title });
+    expect(card.userId).toBe(user.id);
+    expect(card.assignees).toEqual([user.id]);
+  }
+});

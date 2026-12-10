@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/16cd7fe2f0353764b524747f46af95baeb412c35">Verify undo recovery after a History row already finished</a></summary>
+
+The shared Chromium check resumes the 800-card undo while preserving the
+finished row’s undo timestamp and its cards’ completed writes.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/186f52a6471ad2f0d82d869535f22db23da231bc">Verify interrupted multi-row sprint redo recovery</a></summary>
 
 The shared Chromium check resumes the 800-card redo, clears the checkpoint

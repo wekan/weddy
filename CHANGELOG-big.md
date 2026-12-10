@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/61f28bc40952ecd9078b1b8027471ad01c49a4d2">Show readable linked String Templates in card details</a></summary>
+
+Shared Chromium coverage verifies source context in minicards and open card
+details. Linked details display source templates without editing controls.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/db2675e81778218220f2b42a4c720b9e24c8571f">Refresh String Templates after direct board context edits</a></summary>
 
 The upstream case passes in Chromium and macOS WebKit on both apps. It verifies live

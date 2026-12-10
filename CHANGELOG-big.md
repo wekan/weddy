@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/e9b522de62bda994eb1fc993facecb8c7b3b4fd1">Verify concurrent retries of WeLite Scrum redo recovery</a></summary>
+
+The shared fixture checks that WeLite returns the same saved result to
+concurrent requests with the same ID. Weddy’s legacy recovery check also passes.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/9a408de04ccc461c94efd7533b0a02f0a310ea6d">Verify a keyed retry after WeLite redo recovery</a></summary>
 
 The shared fixture checks legacy redo recovery on both backends and also

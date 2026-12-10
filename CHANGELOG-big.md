@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ced6ab7e3154a302ffb3b47872609bbb40460089">Verify anchored String Template repetition</a></summary>
+
+Shared Chromium coverage checks that a repeated digit class replaces
+only complete matching lines in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/270726a2c175f0bca679d041130d6bd707957666">Verify mixed String Template bracket classes</a></summary>
 
 Shared Chromium coverage checks global replacement with a digit shorthand

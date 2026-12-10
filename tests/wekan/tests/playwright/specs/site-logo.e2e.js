@@ -35,6 +35,11 @@ test('custom login and board logos load without requesting stock logos', async (
   await page.goto(`${BASE_URL}/sign-in`, {waitUntil:'domcontentloaded'});
   await expect(page.locator('.auth-layout img[src^="data:image/png"]')).toBeVisible();
   await expect(page.locator('.auth-layout img[src*="wekan-logo.svg"]')).toHaveCount(0);
+  await page.locator('#at-field-username_and_email').fill('missing-logo-user');
+  await page.locator('#at-field-password').fill('wrong-password');
+  await page.locator('#at-btn').click();
+  await expect(page.locator('.js-login-error')).toBeVisible();
+  await expect(page.locator('.auth-layout img[src^="data:image/png"]')).toBeVisible();
   await loginWithToken(page, user.id, user.token);
   await openBoard(page, board.boardId, board.slug);
   await expect(page.locator('.header-logo img[src^="data:image/png"], img.header-logo[src^="data:image/png"]')).toBeVisible();

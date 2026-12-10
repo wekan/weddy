@@ -17,7 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - Render configured sign-in and board-header logos. The shared macOS
   WebKit test verifies that custom raster logos appear without requesting
-  the stock assets.
+  the stock assets. The configured sign-in logo remains visible after a
+  failed login.
 
 - Linked String Template tests verify that board and card-detail HTML
   omit private placement names and IDs while leaving the source tokens

@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared String Template browser coverage includes greedy and lazy unbounded
+  repeats of consuming variable-width groups, and finite ranges over the
+  supported nullable groups. WeLite’s checked normal and portable fixtures
+  passed again with the current source.
+
 - The shared checkbox activity case passed on Weddy and WeLite in macOS
   WebKit. It checks that an explicit false is recorded once and removing a
   valued field records an unset. [WeLite fix and shared registration](https://github.com/wekan/welite/commit/bc91c4c2).

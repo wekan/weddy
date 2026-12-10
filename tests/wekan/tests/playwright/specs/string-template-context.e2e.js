@@ -370,6 +370,18 @@ test('String Template regex substitutes captures from quantified hexadecimal esc
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex captures zero-padded hexadecimal escapes', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`(\x{00000001F600}{2})-([0-9]{2})`, flags: 'g', replace: '[$2:$1]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫😀😀-12 😀-34 😀😀-5']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[12:😀😀] 😀-34 😀😀-5');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex substitutes the last iteration of a repeated capture', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`([a-z]){2,3}-([0-9]{2})`, flags: 'gi', replace: '[$2:$1]' });
   const { card, id } = seedField(board, '$' + expression, ['猫ABC-12 de-34 a-56']);

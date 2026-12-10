@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/c0ef9f05df09af69bf88bbed0a7ba36c055b2827">Verify interrupted multi-row sprint undo recovery</a></summary>
+
+The shared Chromium check resumes the 800-card undo after one card was
+already restored, and verifies its revision and the full batch result.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f27266d5d141a73c8cc76d9ee766ca35263318d5">Verify Scrum recovery preserves an already-applied sprint revision</a></summary>
 
 The shared Chromium check resumes a redo after the sprint and one card were

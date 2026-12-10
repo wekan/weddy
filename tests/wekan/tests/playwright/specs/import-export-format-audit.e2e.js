@@ -2416,6 +2416,39 @@ test('External workbook links download one board as Wrike, Teamwork.com, Busines
   }
 });
 
+test('External workbooks include dates and people only when selected', async ({ request, user, board }) => {
+  const ExcelJS = require('@wekanteam/exceljs');
+  const boardId = board.boardId;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  db.updateOne('cards', { _id: card._id }, { $set: {
+    description: 'Workbook field selection', dueAt: new Date('2026-12-03T12:00:00Z'),
+    members: [user.id], assignees: [user.id],
+  } });
+  for (const [format, title, description, date, people] of [
+    ['wrike', 'Title', 'Description', 'End Date', 'Assigned To'],
+    ['teamwork', 'Task', 'Description', 'Due date', 'Assign to'],
+    ['businessmap', 'Title', 'Description', 'Deadline', 'Owner'],
+    ['monday', 'Name', 'Description', 'Date', 'Person'],
+  ]) {
+    for (const fields of ['description,dates,people', 'description']) {
+      const response = await request.get(`/api/boards/${boardId}/export/${format}?fields=${fields}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status(), format).toBe(200);
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(await response.body());
+      const rows = book.worksheets[0].getSheetValues().filter(Boolean);
+      const headings = rows.find(row => row.includes(title) && row.includes(description));
+      const data = rows.find(row => row[headings.indexOf(title)] === 'Alpha Card');
+      expect(data[headings.indexOf(description)], format).toBe('Workbook field selection');
+      for (const heading of [date, people]) {
+        expect(headings, format).toContain(heading);
+        expect(Boolean(data[headings.indexOf(heading)]), `${format}: ${heading}`).toBe(fields !== 'description');
+      }
+    }
+  }
+});
+
 // A real Planner export (tests/fixtures/planner/, from the plannr package):
 // buckets, tasks, the owner, dates, the checklist and the custom fields.
 test('Microsoft Planner: an exported plan imports through the page', async ({ loggedInPage: page }) => {

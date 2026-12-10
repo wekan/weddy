@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that Wrike, Teamwork.com,
+  Businessmap, and monday.com workbook exports include dates and people
+  only when those groups are selected. Description remains in both exports.
+
 - The Trello import page offers current-user, placeholder, and existing
   account mapping choices. JSON and ZIP browser cases passed in macOS
   WebKit on both apps, including the existing explicit-mapping cases.

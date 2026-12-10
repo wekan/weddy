@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394">Verify Scrum release and event editing</a></summary>
+
+The shared browser test edits existing releases and events, preserves the
+event timestamp and linked follow-up cards, and undoes the event edit.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/664d019cb95f95c69239894f3fb0a0d868042da7">Keep checklist completion activity readable after deletion</a></summary>
 
 The card feed retains the saved checklist and item names. The shared browser

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/6d8153115e04a223861a24a10d5860a5e8bd703f">Verify escaped punctuation in consecutive String Template captures</a></summary>
+
+Shared Chromium coverage verifies capture substitution with a literal dot
+and dollar sign in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/43fbb0c252884c6e6eebccab508ce9d864325c37">Verify consecutive fixed-text String Template captures</a></summary>
 
 Shared Chromium coverage verifies that separate captures can be reordered

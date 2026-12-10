@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Linear CSV imports map the Assignee column to existing accounts or
+  preserve unmapped names as disabled placeholders. The shared macOS
+  WebKit case passed on Weddy and WeLite.
+
 - Taiga project imports map primary and additional assignees to existing
   accounts or preserve them as disabled placeholders. The shared macOS
   WebKit case passed on Weddy and WeLite.

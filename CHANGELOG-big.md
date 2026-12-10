@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cb910a43f975d6f1ef8ece29af6df189487accd1">Toggle checklist items directly on minicards</a></summary>
+
+Check or uncheck items on editable minicards with a mouse or keyboard.
+The board updates its checklist progress without opening the card.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d73933920fc63ac90a378454a2c8e927815a86e8">Move checklist items between minicards</a></summary>
 
 Drop checklist items onto another minicard in a different list or swimlane

@@ -128,3 +128,26 @@ for (const handles of [false, true]) {
     await expect(items.locator('.item-title')).toHaveText(order);
   });
 }
+
+test('check and uncheck a minicard checklist item without opening its card', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const checklistId = addChecklist(card);
+  const item = db.findOne('checklistItems', { checklistId });
+  await page.reload();
+  const group = page.locator(`.minicard-checklist[data-checklist="${checklistId}"]`);
+  const checkbox = group.getByRole('checkbox', { name: 'Source task', exact: true }).filter({ visible: true });
+  const progress = group.getByRole('progressbar', { name: 'Source tasks' });
+  await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+  await checkbox.press('Space');
+  await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+  await expect(progress).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.locator('.card-details')).toHaveCount(0);
+  expect(db.findOne('checklistItems', { _id: item._id }).isFinished).toBe(true);
+  await page.reload();
+  await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+  await checkbox.click();
+  await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+  await expect(progress).toHaveCount(0);
+  await expect(page.locator('.card-details')).toHaveCount(0);
+  expect(db.findOne('checklistItems', { _id: item._id }).isFinished).toBe(false);
+});

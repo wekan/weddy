@@ -59,6 +59,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Focalboard (.boardarchive)', 'board.boardarchive'],
       ['GitHub (.json)', 'board.json'], ['Gitea (.json)', 'board.json'],
       ['Forgejo (.json)', 'board.json'], ['GitLab (.json)', 'board.json'],
+      ['Asana (.json)', 'board.json'], ['Zenkit (.json)', 'board.json'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

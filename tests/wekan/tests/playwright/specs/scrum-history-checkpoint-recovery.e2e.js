@@ -171,7 +171,7 @@ for (const [kind, method, collection, initial, edit] of [
   ['release', 'scrum.saveRelease', 'scrumReleases', { name: 'Before edit' }, { name: 'After edit' }],
   ['sprint', 'scrum.saveSprint', 'scrumSprints', { name: 'Before edit' }, { name: 'After edit' }],
   ['event', 'scrum.saveEvent', 'scrumEvents', { kind: 'review', startsAt: '2026-09-30T12:00:00Z' },
-    { kind: 'planning' }],
+    { kind: 'planning', startsAt: '2026-09-30T13:00:12.123Z' }],
 ]) {
 test(`a board admin rolls back a stopped Scrum ${kind} edit`, async ({ page, user, board }) => {
   try {
@@ -187,7 +187,7 @@ test(`a board admin rolls back a stopped Scrum ${kind} edit`, async ({ page, use
     await call(page, method, board.boardId, record._id, edit, record.revision);
     const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'edited' });
     const updated = db.findOne(collection, { _id: record._id });
-    db.updateOne(collection, { _id: record._id }, { $set: { ...Object.fromEntries(Object.keys(edit).map(key => [key, before[key]])), revision: updated.revision + 1 } });
+    db.updateOne(collection, { _id: record._id }, { $set: { ...Object.fromEntries(Object.keys(edit).map(key => [key, dates(before[key])])), revision: updated.revision + 1 } });
     db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'undo', userId: user.id,
       operationId: `${kind}-${board.boardId}`, content: row.previousContent, before: row.newContent, revisions: [updated.revision],
       worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
@@ -195,7 +195,9 @@ test(`a board admin rolls back a stopped Scrum ${kind} edit`, async ({ page, use
     const notice = page.locator('.js-history-checkpoint-notice');
     await notice.locator('.js-history-checkpoint-rollback').click();
     await expect(notice).toHaveCount(0);
-    expect(db.findOne(collection, { _id: record._id })).toMatchObject({
+    const filter = { _id: record._id };
+    if (kind === 'event') filter.startsAt = new Date(edit.startsAt);
+    expect(db.findOne(collection, filter)).toMatchObject({
       ...Object.fromEntries(Object.keys(edit).map(key => [key, updated[key]])), revision: updated.revision,
     });
     expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();

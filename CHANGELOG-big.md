@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d8107338da4c39c58b8fd12e54540211766ceaa0">Apply shared minicard date styling and verify badge rendering</a></summary>
+
+The shared Chromium suite checks due-date badge width with English and
+Persian profile settings. It also checks that filled fields, including zero
+and unchecked checkboxes, appear on minicards and that empty fields stay hidden.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cc31788f61df01ecaa787f2861d79fb4b5dfb349">Keep opened desktop cards above the board header</a></summary>
 
 Opened cards dock above the header, including from global search.

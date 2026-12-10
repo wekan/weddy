@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 14 cases in the shared Scrum History browser spec passed in macOS
+  WebKit on fresh Weddy and WeLite builds.
+
 - The macOS WebKit regression for undoing a deleted list and restoring
   its cards passed on a fresh Weddy build.
 

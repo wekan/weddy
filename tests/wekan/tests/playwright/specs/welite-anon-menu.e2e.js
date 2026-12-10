@@ -56,6 +56,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Kanboard (.json)', 'board.json'],
       ['Trello (.json)', 'board.json'], ['Trello (.zip)', 'trello.zip'],
       ['Nextcloud Deck (.json)', 'board.json'],
+      ['Focalboard (.boardarchive)', 'board.boardarchive'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

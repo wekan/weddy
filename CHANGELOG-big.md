@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/183af9152202fa82c77bdef9c750b1762c5ee5c4">Verify nested named captures in nullable repeat ranges</a></summary>
+
+Shared Chromium coverage verifies numbered and named substitutions from
+greedy and lazy finite repeats in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ad1de7a71ac30e7b76201f08689d96669f2b3da2">Verify finite nullable String Template repeat ranges</a></summary>
 
 Shared Chromium coverage verifies capture substitution in both card views

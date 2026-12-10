@@ -478,6 +478,18 @@ test('String Template regex skips zero-count captures inside unbounded repeats',
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex keeps exact-count captures inside unbounded repeats', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '((a{2})([b-c]{2}))+', flags: 'g', replace: '[$1:$2:$3:$&]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫aabbaacc aabb']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[aacc:aa:cc:aabbaacc] [aabb:aa:bb:aabb]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex keeps exact-one captures inside unbounded repeats', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: '(a{1}([b-d]){1,1}?)+', flags: 'g', replace: '[$1:$2:$&]' });
   const { card, id } = seedField(board, '$' + expression, ['猫abac ad']);

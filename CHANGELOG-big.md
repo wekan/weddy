@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The import-switch browser test verifies the Admin Panel / Settings /
+  Security header and import enforcement in macOS WebKit on both apps.
+
 - Password length, Security Report, and Recovery show their Admin Panel /
   Problems paths in the header. All three browser cases passed in macOS
   WebKit on both apps.

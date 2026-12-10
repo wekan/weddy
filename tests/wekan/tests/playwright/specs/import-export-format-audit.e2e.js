@@ -3257,6 +3257,7 @@ test('Trello HTTP import enforces the Admin Panel import switch and rejects inva
   const { loginWithToken } = require('../helpers/auth');
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/settings/security');
+  await expect(page.locator('.header-page-title').first()).toHaveAttribute('title', 'Admin Panel / Settings / Security');
   const selector = page.locator('.js-toggle-disable-all-import');
   const settings = db.findOne('settings', {});
   const original = !!settings.disableAllImport;

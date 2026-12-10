@@ -20,6 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 Regex replacements can insert the text before or after a match. Expanded
 regex output is limited to 1 MiB per value.
+Shared Chromium coverage verifies the replacement in minicards and
+open card details on both backends. [Browser test](https://github.com/wekan/weddy/commit/9898cf19482302a252d746dd329b6bd3dda23040).
 
 Thanks to xet7 !
 

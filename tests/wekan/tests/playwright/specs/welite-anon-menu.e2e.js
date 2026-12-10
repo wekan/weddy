@@ -373,6 +373,17 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await table.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Table card 17');
+    const wrap = table.locator('.js-table-view-toggle-card-title-wrap');
+    await wrap.click();
+    await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+    const group = table.locator('.js-table-view-toggle-swimlane-groups');
+    await group.click();
+    await expect(table.locator('.table-view-swimlane-group th')).toHaveCount(1);
+    await expect(table.locator('tbody tr:not(.table-view-swimlane-group)')).toHaveCount(1);
+    await group.click();
+    await expect(table.locator('.table-view-swimlane-group')).toHaveCount(0);
   } finally {
     db.cleanup({ boardIds: [board.boardId] });
   }

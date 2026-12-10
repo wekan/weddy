@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture checks persistent Table title wrapping and
+  swimlane grouping with search results.
+
 - The WeLite WebKit fixture verifies Table view search, title sorting,
   and paging through a board with more than 25 cards.
 

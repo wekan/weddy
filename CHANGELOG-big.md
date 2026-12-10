@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/75dde20f525dea54f9b80a37db8525e79d84f7e9">Show checklist progress on minicards</a></summary>
+
+The progress bar counts hidden items and stays visible when the checklist
+is folded.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7e515021c2b4c9742d2eb512a43a3643a3ac4a5a">Show foldable source checklists on linked minicards</a></summary>
 
 Linked minicards show checklist previews and counts for readable source

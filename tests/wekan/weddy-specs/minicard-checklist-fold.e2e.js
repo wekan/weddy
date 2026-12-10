@@ -72,3 +72,25 @@ test('a linked minicard hides checklists from an unreadable source board', async
     db.cleanup({ boardIds: [privateBoard.boardId] });
   }
 });
+
+test('minicard checklist progress counts hidden items and stays visible when folded', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const checklistId = addChecklist(card);
+  db.updateOne('checklists', { _id: checklistId }, { $set: { hideCheckedChecklistItems: true } });
+  for (const sort of [1, 2]) {
+    db.insertOne('checklistItems', {
+      _id: db.uid('item'), checklistId, cardId: card._id, boardId: card.boardId,
+      title: `Extra task ${sort}`, sort, isFinished: sort === 1
+    });
+  }
+  await page.reload();
+  const group = page.locator(`.minicard-checklist[data-checklist="${checklistId}"]`);
+  const bar = group.getByRole('progressbar', { name: 'Source tasks' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '33');
+  await expect(group.locator('.checklist-progress-text')).toHaveText('33%');
+  await expect(group.locator('.js-checklist-item')).toHaveCount(2);
+  await group.locator('.js-collapse-checklist').click();
+  await expect(group.locator('.js-checklist-item')).toHaveCount(0);
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-valuenow', '33');
+});

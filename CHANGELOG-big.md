@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/2a30b8fe8875643f74a36c53a682592e1d8e9c0f">Verify String Template word boundaries on alternatives</a></summary>
+
+Shared Chromium coverage verifies capture substitution at word boundaries
+in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/025f6358ee55ff2c8025211b4d7ef7df596f68bc">Verify empty String Template alternatives in both card views</a></summary>
 
 Shared Chromium coverage verifies that global replacement inserts text at

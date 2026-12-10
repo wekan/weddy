@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/d7a6e631eb29678dad7b4005cac7d768104c8f2b">Verify global and optional regex captures in String Templates</a></summary>
+
+Shared Chromium coverage checks global case-insensitive matches, optional
+captures, whole-match substitution and literal dollars in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/a0d1d046c9e06f583e55ae0b79905ec60e299f35">Render String Template links in card details</a></summary>
 
 The shared Chromium check covers encoded links, regex replacement, and

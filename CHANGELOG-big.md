@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/0abf6deae0e477bb44168f31df1fb3a584f6d9f3">Verify compound Scrum undo preserves conflicting card edits</a></summary>
+
+Shared Chromium coverage checks that a retry leaves a newer card edit, the
+closed sprint and its saved checkpoint intact when their revisions conflict.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/4ffd8ba5339fd22cbcfa5d7fcd62951e24342e0e">Verify compound Scrum undo recovery on both backends</a></summary>
 
 The shared Chromium case confirms the retry restores the sprint and its

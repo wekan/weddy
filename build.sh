@@ -26,13 +26,14 @@ if [ -z "$command" ]; then
 7) Copy WeKan'"'"'s tests into tests/wekan
 8) Release All (GitHub Actions)
 9) Release All Missing (GitHub Actions)
+10) Stop all builds in GitHub Actions
 0) Exit
 Selection: '
   read -r choice
   case "$choice" in
     1) command=source;; 2) command=build;; 3) command=local;; 4) command=local; set -- local all;;
     5) command=test;; 6) command=everything;; 7) command=sync-wekan-tests;;
-    8) command=release-all;; 9) command=release-all-missing;; 0) exit 0;;
+    8) command=release-all;; 9) command=release-all-missing;; 10) command=stop-builds;; 0) exit 0;;
     *) echo 'Invalid selection' >&2; exit 2;;
   esac
   [ "$command" = local ] && [ "${1:-}" = local ] && shift || true
@@ -60,9 +61,10 @@ case "$command" in
     exec bash tests/everything.sh ;;
   sync-wekan-tests)
     python3 -I tests/wekan/sync-from-wekan.py "${1:-$root/../../..}" ;;
+  stop-builds) exec bash releases/stop-builds.sh ;;
   release-all)
     exec gh workflow run release-all.yml -R wekan/weddy ${1:+-f ref="$1"} ;;
   release-all-missing)
     exec gh workflow run release-all-missing.yml -R wekan/weddy ${1:+-f tag="$1"} ;;
-  *) echo "Usage: $0 [source [ref]|build|local [all]|test|everything|sync-wekan-tests [wekan-dir]|release-all [ref]|release-all-missing [tag]]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [source [ref]|build|local [all]|test|everything|sync-wekan-tests [wekan-dir]|release-all [ref]|release-all-missing [tag]|stop-builds]" >&2; exit 2 ;;
 esac

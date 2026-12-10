@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: weddy-release-${{ inputs.tag || 'newest' }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   release:

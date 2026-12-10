@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Jira imports retain the reporter in Requested By, including reporters
+  identified only by account ID. The importer remains the card author,
+  matching WeKan. The three shared Jira cases passed in macOS WebKit.
+
 - The shared Jira download case passed in macOS WebKit. It verifies
   that selecting Scrum includes mapped issue metadata and releases.
 

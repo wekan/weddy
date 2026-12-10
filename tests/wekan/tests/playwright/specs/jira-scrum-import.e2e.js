@@ -45,7 +45,7 @@ test('Jira status names that match object properties retain lists and Scrum cate
 test('Jira Scrum metadata imports hidden, exports and survives native import', async ({ loggedInPage: page, request, user }) => {
   const ids = [];
   const source = { board: { name: `Jira Scrum ${db.uniqueSuffix()}` }, issues: [
-    { key: 'SCRUM-1', fields: { summary: 'Story card', issuetype: { name: 'Story' }, status: { name: 'Finished', statusCategory: { key: 'done' } } } },
+    { key: 'SCRUM-1', fields: { summary: 'Story card', reporter: { accountId: 'jira-reporter-42' }, issuetype: { name: 'Story' }, status: { name: 'Finished', statusCategory: { key: 'done' } } } },
     { key: 'SCRUM-2', fields: { summary: 'Task card', issuetype: { name: 'Task' }, status: { name: 'Working', statusCategory: { key: 'indeterminate' } } } },
   ] };
   try {
@@ -54,7 +54,9 @@ test('Jira Scrum metadata imports hidden, exports and survives native import', a
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     const id = page.url().match(/\/b\/([^/]+)/)[1]; ids.push(id);
-    expect(db.findOne('cards', { boardId: id, 'scrum.issueType': 'Story' })).toBeTruthy();
+    expect(db.findOne('cards', { boardId: id, 'scrum.issueType': 'Story' })).toMatchObject({
+      requestedBy: 'jira-reporter-42', userId: user.id,
+    });
     expect(db.findOne('lists', { boardId: id, title: 'Finished' }).scrum.category).toBe('done');
     expect(db.findOne('lists', { boardId: id, title: 'Working' }).scrum.category).toBe('doing');
     const board = db.findOne('boards', { _id: id });

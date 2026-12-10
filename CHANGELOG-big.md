@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The synced subtask landing-list fixture checks the returned card ID against
+  the saved subtask. It passed against WeLite in macOS WebKit.
+
 - The WeLite WebKit fixture verifies that an invalid Excel mapping on the
   second sheet leaves both boards uncreated and allows a corrected retry.
 

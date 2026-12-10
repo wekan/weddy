@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/e85f70755bd339e6abad23480533ae5ad11a4382">Replace duplicate release builds and stop active builds</a>. Thanks to xet7.</summary>
+
+Release runs replace older runs for the same release. The build menu
+can cancel active build workflows in this repository.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2a36efa105330f2d6b2eaeb553655fa78dc10f9f">Set site-wide minicard controls from Admin Appearance</a></summary>
 
 Site administrators can show or hide the minicard menu and collapse caret.

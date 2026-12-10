@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/fb56ec4514240b4c6fa92fed40c1a3b9cc85e4e6">Verify String Template captures after repeating an empty group</a></summary>
+
+Shared Chromium coverage verifies that captures after a repeated empty group
+retain their original numbers in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ea3ea5c996b553ef064ba909b3948e32283e0b8a">Record String Template WebKit verification</a></summary>
 
 On macOS, the cached Weddy executable passed 40 of 41 shared String Template

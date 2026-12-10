@@ -347,3 +347,21 @@ test('rollback refuses to remove a sprint now referenced by an event', async ({ 
     clean(board.boardId);
   }
 });
+
+test('a board admin can recover a legacy Scrum checkpoint by its History row ID', async ({ page, user, board }) => {
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const { card, revision, row } = await stoppedUndo(page, user, board, 'applied');
+    db.updateOne('scrumHistoryPending', { _id: board.boardId }, { $unset: { operationId: '' } });
+    const key = `row:${row._id}`;
+    expect(await call(page, 'scrum.inspectHistoryCheckpoint', board.boardId)).toMatchObject({ key, canRollback: true });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await expect(notice).toHaveAttribute('data-key', key);
+    await notice.locator('.js-history-checkpoint-rollback').click();
+    await expect(notice).toHaveCount(0);
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject({ scrumRevision: revision, scrum: { issueType: 'Story' } });
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
+  } finally { clean(board.boardId); }
+});

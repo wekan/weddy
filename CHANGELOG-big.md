@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/608080bcef0ddd18ee5f453a91a6bfc18af6a65d">Verify empty String Template capture groups at character boundaries</a></summary>
+
+Shared Chromium coverage verifies global replacement with two empty captures
+around multibyte characters in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/e7e7e3583fb57b5f82a830ddd85549bb313265f2">Verify hexadecimal escapes in consecutive String Template captures</a></summary>
 
 Shared Chromium coverage verifies that capture replacement preserves

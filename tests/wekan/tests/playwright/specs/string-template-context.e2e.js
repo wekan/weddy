@@ -160,6 +160,18 @@ test('String Template regex mixes shorthand and escaped bracket members', async 
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex matches hexadecimal bracket range endpoints', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`[\x41-\x{43}]+`, flags: 'gi', replace: 'X' });
+  const { card, id } = seedField(board, '$' + expression, ['猫ABC-abc!D']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫X-X!D');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex anchors repeated classes to complete lines', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`^\d{2}$`, flags: 'gm', replace: 'X' });
   const { card, id } = seedField(board, '$' + expression, ['猫12\n123\n45\n67']);

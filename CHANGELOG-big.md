@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that repeated Excel participants
+  retain their display name on disabled accounts with distinct usernames.
+
 - The WeLite WebKit fixture verifies that Excel people mapping applies
   to both sheets when the same names occur in different column roles.
 

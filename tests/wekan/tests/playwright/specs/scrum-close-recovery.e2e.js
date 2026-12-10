@@ -31,6 +31,7 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
     }
   }
   db.insertOne('scrumHistoryPending',{_id:board.boardId,rowId:'pending-history',userId:user.id,direction:'undo'});
+  await expect(call(page,'scrum.configure',board.boardId,{productGoal:'Must wait'})).rejects.toThrow(/scrum-history-pending/);
   await expect(call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id)).rejects.toThrow(/scrum-history-pending/);
   expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(sprint._id);
   db.deleteOne('scrumHistoryPending',{_id:board.boardId});

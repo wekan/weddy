@@ -548,6 +548,7 @@ issue-calendar-filter.e2e.js
 calendar-mode.e2e.js
 time-view-title.e2e.js
 weddy-specs/27-multiboard-calendar.e2e.js
+weddy-specs/26-auto-list-width.e2e.js
 board-announcement.e2e.js
 password-min-length-signup-login.e2e.js
 password-length-report.e2e.js

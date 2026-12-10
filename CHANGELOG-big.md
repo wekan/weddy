@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify automatic list width in Weddy and WeLite](https://github.com/wekan/welite/commit/a65673b433ebd2de27b12eab486d4327111b9936).
+  The shared WebKit fixture turns automatic width on and off from Set width,
+  checks resize handles, and verifies that read-only members cannot toggle it.
+
 - [Render Time view card titles with the Markdown viewer](https://github.com/wekan/caddy-wekan-plugin/commit/558b6adbcce6de78ac25533ca75f95052d6d2fa2).
   All four upstream tests pass in WebKit on Weddy and WeLite, covering
   headings, emoji, plain-text display, and link settings.

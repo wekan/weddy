@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/94cebf2f8aafe60425d5b4e35b6f97fa7096917c">Verify case-insensitive String Template captures in mixed Unicode text</a></summary>
+
+Shared Chromium coverage verifies that capture replacement preserves the
+original spelling and surrounding Unicode in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/2a30b8fe8875643f74a36c53a682592e1d8e9c0f">Verify String Template word boundaries on alternatives</a></summary>
 
 Shared Chromium coverage verifies capture substitution at word boundaries

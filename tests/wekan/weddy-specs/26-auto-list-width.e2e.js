@@ -44,3 +44,33 @@ test('negative: a read-only member may not switch the board\'s automatic width',
   await expect(page.locator('template[data-pop="list-width"]')).toHaveCount(0);
   await expect(page.locator('.js-list').first()).toBeVisible();
 });
+
+test('personal automatic width persists for only the member who toggles it', async ({ boardPage: page, board, user, user2 }) => {
+  db.addBoardMember({ boardId: board.boardId, userId: user2.id });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsPersonalListWidth: true, autoWidth: false } });
+  await page.reload();
+  await expect(page.locator('.board-wrapper')).toHaveAttribute('data-personal-width', 'true');
+  await toggleAutoWidth(page);
+  const preference = id => db.findOne('users', { _id: id }).profile?.autoWidthBoards?.[board.boardId];
+  await expect.poll(() => preference(user.id)).toBe(true);
+  await expect(page.locator('.js-list.list-auto-width')).toHaveCount(board.listIds.length);
+  await page.reload();
+  await expect(page.locator('.js-list.list-auto-width')).toHaveCount(board.listIds.length);
+  expect(db.findOne('boards', { _id: board.boardId }).autoWidth).toBe(false);
+
+  const other = await page.context().browser().newPage();
+  try {
+    await loginWithToken(other, user2.id, user2.token);
+    await openBoard(other, board.boardId, board.slug);
+    await expect(other.locator('.js-list').first()).toBeVisible();
+    await expect(other.locator('.js-list.list-auto-width')).toHaveCount(0);
+    expect(preference(user2.id)).toBeUndefined();
+  } finally {
+    await other.close();
+  }
+
+  await toggleAutoWidth(page);
+  await expect.poll(() => preference(user.id)).toBe(false);
+  await expect(page.locator('.js-list.list-auto-width')).toHaveCount(0);
+  await expect(page.locator('.js-list-resize-handle').first()).toBeAttached();
+});

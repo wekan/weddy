@@ -18,8 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/4fec167d5520d1f84af5e8ef6c49d5bee728b617">Verify unbounded repeats of consuming variable-width groups</a></summary>
 
-Shared Chromium coverage verifies capture substitution from greedy and lazy
-unbounded repeats in minicards and open card details.
+Shared Chromium and macOS WebKit coverage verifies capture substitution from
+greedy and lazy unbounded repeats in minicards and open card details.
 
 Thanks to xet7 !
 

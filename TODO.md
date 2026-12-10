@@ -75,24 +75,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **More of WeKan's own specs against Weddy**: `tests/wekan/wekan-specs.txt`
   lists complete specs or selected tests. Add each WeKan spec or test when
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
-  The run of every candidate spec on 2026-11-11 passed 134 and failed 659, in
-  these areas (a test can be in two): card details 90, translations and help
-  texts of the Latin, Sesotho, Corsican, Haitian and Malagasy pages 84, the
-  board views (calendar, map, whiteboard, table, time, e-mail and chat) 59,
-  Admin Panel's settings panes 55, Scrum 49, search and filters 42, security
-  specs 36 (most need Meteor's client in the page - `Meteor.subscribe`,
-  `Meteor.status`, the DDP stream - which Weddy's pages do not load), imports
-  35, history 34, list sync 27, subtasks 22, rules 20, templates 19 and Assist
-  16. Run log: `log/2026-11-11_03-18-42/`. By what they wait for:
-  - 113 drive WeKan's Blaze client itself - `Popup`, `Package`, `Blaze`,
-    `Meteor.loggingIn`, `Meteor.subscribe`, the DDP stream - which Weddy's Go
-    pages do not load; they pass only with a client shim of those objects, or
-    rewritten against the pages.
-  - 58 call a method Weddy has not got, most for whole features:
-    `setListSyncSource` 15 (List Sync, WeKan's server/lib/listSync*.js -
-    about 2,900 lines), Scrum 28 in that run (its methods have since been added), then
-    `getSamlConfigSources` 3, and 13 more once each.
-  - the rest wait for a page, control or text Weddy draws differently.
+  Open gaps include List Sync, SAML and specs that depend on the Meteor
+  subscription stream. Some remaining specs also expect controls or content
+  the Go pages render differently.
 - **Firefox and WebKit**: the browser tests have run in Chromium only.
   Both browsers are installed under `.tools/ms-playwright`, but in the
   development sandbox Firefox crashes at start (SIGSEGV: its own sandbox

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394">Record the November 11 browser coverage baseline</a></summary>
+
+The 2026-11-11 run of all candidate Chromium specs passed 134 and failed
+659. The largest areas were card details (90), translated pages (84),
+board views (59), Admin Panel (55) and Scrum (49). A test could count in
+more than one area. The run log was saved as `log/2026-11-11_03-18-42/`.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7efaffa913f3eee05d49a0889ea9e427d7175d75">Verify sprint rollover lease handoff</a></summary>
 
 The shared browser test checks that recovery leaves cards and chunks intact

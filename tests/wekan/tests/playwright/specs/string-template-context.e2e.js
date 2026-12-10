@@ -514,6 +514,19 @@ test('String Template regex keeps exact-one captures inside unbounded repeats', 
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex preserves nested named captures in finite nullable ranges', async ({ loggedInPage: page, board }) => {
+  const greedy = JSON.stringify({ regex: '((?<letter>a?)){1,3}b', flags: 'g', replace: '[$1/$<letter>/$&]' });
+  const lazy = JSON.stringify({ regex: '((?<letter>a?)){1,3}?b', flags: 'g', replace: '[$1/$<letter>/$&]' });
+  const { card, id } = seedField(board, '$' + greedy + ' / $' + lazy, ['猫ab aab aaab b']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[//ab] [//aab] [a/a/aaab] [//b] / 猫[a/a/ab] [a/a/aab] [a/a/aaab] [//b]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex applies finite ranges to nullable atom groups', async ({ loggedInPage: page, board }) => {
   const greedy = JSON.stringify({ regex: '(a?){1,3}b', flags: 'g', replace: '[$1:$&]' });
   const lazy = JSON.stringify({ regex: '(a?){1,3}?b', flags: 'g', replace: '[$1:$&]' });

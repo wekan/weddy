@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify personal automatic list width](https://github.com/wekan/weddy/commit/c2152f078fb4ce96bd8b0b620173b19b2d177837).
+  The shared WebKit fixture verifies that the preference survives reload,
+  leaves the board setting unchanged, and stays isolated from another member.
+
 - [Verify automatic list width in Weddy and WeLite](https://github.com/wekan/welite/commit/a65673b433ebd2de27b12eab486d4327111b9936).
   The shared WebKit fixture turns automatic width on and off from Set width,
   checks resize handles, and verifies that read-only members cannot toggle it.

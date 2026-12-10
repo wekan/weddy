@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Zenkit flat and API JSON imports map assignees to existing accounts or
+  preserve them as disabled placeholders. Both cases passed in macOS
+  WebKit on Weddy and WeLite.
+
 - Pivotal Tracker, Redmine, and Quire CSV imports map owners and assignees
   to existing accounts or preserve them as disabled placeholders. All
   three cases passed in macOS WebKit on Weddy and WeLite.

@@ -234,6 +234,46 @@ test('OpenProject import maps existing assignees and preserves unmapped people',
   }
 });
 
+for (const [format, payload] of [
+  ['flat JSON', (selected, unmapped) => ({ title: 'Zenkit people', items: [
+    { id: '1', title: 'Selected task', assignee: { email: selected } },
+    { id: '2', title: 'Unmapped task', assignees: [{ name: unmapped }] },
+  ] })],
+  ['API JSON', (selected, unmapped) => ({ list: { name: 'Zenkit people' }, elements: [
+    { uuid: 'title', elementcategory: 1, isPrimary: true },
+    { uuid: 'people', elementcategory: 14, name: 'Assignees' },
+  ], entries: [
+    { uuid: '1', displayString: 'Selected task', title_text: 'Selected task', people_persons_sort: [{ displayname: selected }] },
+    { uuid: '2', displayString: 'Unmapped task', title_text: 'Unmapped task', people_persons_sort: [{ displayname: unmapped }] },
+  ] })],
+]) {
+test(`Zenkit ${format} import maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
+  const unmapped = `zenkit-unmapped-${Date.now()}`;
+  const selected = `zenkit-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/zenkit');
+    await page.locator('#import-textarea').fill(JSON.stringify(payload(selected, unmapped)));
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+}
+
 test('Taiga import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
   const unmapped = `taiga-unmapped-${Date.now()}`;
   const selected = `taiga-selected-${Date.now()}`;

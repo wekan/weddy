@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/04fe7d64151b9c1a653d93e44deb319ef3baa9c1">Verify multiline String Template anchors</a></summary>
+
+Shared Chromium coverage checks that replacement affects only complete
+matching lines in minicards and open card details on both backends.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/d7a6e631eb29678dad7b4005cac7d768104c8f2b">Verify global and optional regex captures in String Templates</a></summary>
 
 Shared Chromium coverage checks global case-insensitive matches, optional

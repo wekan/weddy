@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1893daa7da06d2520960af9bc6a2dcb1383ac809">Expand String Template replacement prefixes and suffixes</a></summary>
+
+Regex replacements can insert the text before or after a match. Expanded
+regex output is limited to 1 MiB per value.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f8ae4058d3fc14f53e018b9523cf25e007673529">Verify bounded String Template repetition in both card views</a></summary>
 
 Shared Chromium coverage checks that greedy and lazy digit ranges produce

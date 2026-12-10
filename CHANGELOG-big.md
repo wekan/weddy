@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The [Multi Board Calendar browser fixture](https://github.com/wekan/welite/commit/cc37ff7c30a77049424b94e906e3ffc39ce8b31a) now runs in both spec manifests.
+  WebKit verifies that both apps show dated cards from member boards,
+  exclude an unrelated board's cards, and prevent dragging events.
+
 - [Record the Calendar Mode Pug template](https://github.com/wekan/caddy-wekan-plugin/commit/9429b689caacf80aacca99cfc2e7075cc34e87c5).
   The board template renders the Calendar Mode grid and navigation.
   Both Weddy and WeLite register the upstream Calendar Mode browser spec.

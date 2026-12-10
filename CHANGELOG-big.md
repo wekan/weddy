@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/33d7e93e873ccdfea320530c5e7ef0804a78b0b6">Verify interrupted Scrum redo recovery</a></summary>
+
+The shared Chromium test checks that recovery closes the sprint and applies
+the remaining card moves without incrementing an already-applied revision.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/e486a3b0ff7e26b6d0be2779c322b1569471ad3c">Verify compound Scrum undo rejects a changed sprint revision</a></summary>
 
 The shared Chromium check preserves the sprint revision, card revisions and

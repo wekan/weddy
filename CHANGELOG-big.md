@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/6377ffde1ef36e8bdd5465831a8f52e98e1dfb02">Verify multiple String Template repeats in both card views</a></summary>
+
+Shared Chromium coverage verifies combined lazy and greedy repeats in
+minicards and open card details on Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/0434ec5bfafcd7f356cdcf99a2ff50511aea02b1">Verify escaped punctuation surrounding String Template repeats</a></summary>
 
 Shared Chromium coverage verifies that a repeat matches inside literal

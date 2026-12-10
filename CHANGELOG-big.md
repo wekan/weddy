@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/c4ba64ef190828645ae14d92ff73d560ef808862">Verify stopped Scrum sprint and event edit rollback</a></summary>
+
+Shared Chromium coverage verifies restoration of a sprint name, an event
+kind, and their recorded revisions.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a3bf6de41109eacdbaab4139d9f1c8f7e6ddea79">Verify stopped Scrum release edit rollback</a></summary>
 
 Shared Chromium coverage verifies that rolling back a stopped undo restores

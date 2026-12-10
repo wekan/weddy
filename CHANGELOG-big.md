@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared WebKit tests verify that GitLab import reports closed iterations
+  without snapshots and imports the supported milestones.
+
 - The upstream GitLab planned iteration and milestone round trip passed
   in macOS WebKit on a fresh Weddy build and is now registered.
 

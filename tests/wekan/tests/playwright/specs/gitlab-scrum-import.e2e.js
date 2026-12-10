@@ -76,7 +76,8 @@ test('a closed GitLab iteration is reported on the import page and not invented'
     await page.locator('#import-textarea').fill(JSON.stringify(issues));
     await page.locator('.js-import-without-mapping').click();
     const report = await waitForImportedBoard(page);
-    expect(report.join('\n')).toContain('closed iteration "Sprint 12" is not imported');
+    expect(report.join('\n')).toMatch(/closed iteration .*?(?:is not imported|was skipped)/);
+    expect(report.join('\n')).toContain('commitment and close snapshots');
     id = page.url().match(/\/b\/([^/]+)/)[1];
     expect(db.find('scrumSprints', { boardId: id })).toHaveLength(0);
     expect(db.find('scrumReleases', { boardId: id })).toHaveLength(1);

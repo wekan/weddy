@@ -304,3 +304,41 @@ for (const mode of ['placeholder', 'me']) {
     expect(usernames.size).toBe(mode === 'me' ? 1 : 2);
   });
 }
+
+test('Board View order is saved by drag and keyboard and appears in navigation', async ({ boardPage: page, board, user }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite board views');
+  const open = name => page.evaluate(popup => {
+    Popup.close();
+    Popup.open(popup)({ currentTarget: document.body, target: document.body, preventDefault() {}, stopPropagation() {} });
+  }, name);
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': false } });
+  try {
+    await page.reload();
+    await open('boardViewSettings');
+    const rows = page.locator('.js-board-view-sortable .js-board-view-row');
+    const label = rows.locator('.board-view-drag-label').getByText('Calendar', { exact: true });
+    const from = await label.boundingBox();
+    const to = await rows.first().boundingBox();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + 2, { steps: 12 });
+    await page.mouse.up();
+    const order = () => db.findOne('boards', { _id: board.boardId }).boardViewOrder || [];
+    await expect.poll(() => order()[0]).toBe('board-view-cal');
+    await page.reload();
+    await open('boardViewSettings');
+    await expect(rows.first()).toHaveAttribute('data-view', 'board-view-cal');
+    await label.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => order()[1]).toBe('board-view-cal');
+    await page.reload();
+    await page.locator('.js-toggle-board-view').click();
+    await expect(page.locator('.pop-over .js-board-view-entry').nth(1)).toHaveClass(/js-open-cal-view/);
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': true } });
+    await page.reload();
+    await open('boardViewSettings');
+    await expect(rows.locator('a.board-view-order-handle')).toHaveCount(await rows.count());
+  } finally {
+    db.updateOne('users', { _id: user.id }, { $unset: { 'profile.showDesktopDragHandles': '' } });
+  }
+});

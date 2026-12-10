@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies Board View ordering using Calendar
+  and Swimlanes, including persisted order in the navigation menu.
+
 - The synced subtask landing-list fixture checks the returned card ID against
   the saved subtask. It passed against WeLite in macOS WebKit.
 

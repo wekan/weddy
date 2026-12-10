@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that a Table move retains search and
+  sorting and displays the card under the destination swimlane heading.
+
 - The WeLite WebKit fixture verifies Table page counts and that an
   out-of-range page link still displays the last page.
 

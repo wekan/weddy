@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies GitLab milestone warnings. Closed
+  milestones become released without an invented release date, and milestones
+  with missing state become planned.
+
 - Shared macOS WebKit coverage verifies that GitLab imports report invalid
   and reversed planning dates while preserving the affected records.
 

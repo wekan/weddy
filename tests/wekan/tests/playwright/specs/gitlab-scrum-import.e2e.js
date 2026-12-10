@@ -171,6 +171,36 @@ test('GitLab import reports invalid and reversed planning dates', async ({ logge
   }
 });
 
+test('GitLab import reports milestones with incomplete release state information', async ({ loggedInPage: page }) => {
+  const issues = JSON.parse(fixture);
+  issues[0].milestone.state = 'closed';
+  issues[1].milestone.id = 12;
+  issues[1].milestone.title = 'Next release';
+  delete issues[1].milestone.state;
+  let id;
+  try {
+    await navigateInApp(page, '/import/gitlab');
+    await page.locator('#import-textarea').fill(JSON.stringify(issues));
+    await page.locator('.js-import-without-mapping').click();
+    const report = await waitForImportedBoard(page);
+    id = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(report.join('\n')).toContain('closed milestone imported as released without a release date');
+    expect(report.join('\n')).toContain('missing or unknown milestone state; imported as planned');
+    const closed = db.findOne('scrumReleases', { boardId: id, name: 'v3.0' });
+    const planned = db.findOne('scrumReleases', { boardId: id, name: 'Next release' });
+    expect(closed.state).toBe('released');
+    expect(closed.releasedAt ?? null).toBeNull();
+    expect(planned.state).toBe('planned');
+  } finally {
+    if (id) {
+      db.deleteMany('scrumSprints', { boardId: id });
+      db.deleteMany('scrumReleases', { boardId: id });
+      db.deleteMany('recoveryEvents', { boardIds: id });
+      db.cleanup({ boardIds: [id] });
+    }
+  }
+});
+
 test('without the Scrum settings part, a GitLab import makes no sprints or releases', async ({ loggedInPage: page }) => {
   let id;
   const issues = JSON.parse(fixture);

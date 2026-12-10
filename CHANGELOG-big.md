@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4eacf6cc3e00883476495dce1c8a69373af95031">Verify word boundaries in mixed String Template sequences</a></summary>
+
+Shared Chromium coverage verifies that a mixed repeat sequence matches at
+word boundaries in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ca8f79151c05402ab0ca7c530d7e958d397adbba">Verify fixed-width String Template group repeats</a></summary>
 
 Shared Chromium coverage verifies that a repeated letter and digit pair

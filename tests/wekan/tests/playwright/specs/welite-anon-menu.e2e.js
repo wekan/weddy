@@ -81,6 +81,14 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       expect(await outline.failure()).toBeNull();
       expect(outline.suggestedFilename()).toBe(filename);
     }
+    await page.goto('/allboards');
+    const bulkMenu = page.locator('.js-export-all-boards');
+    await bulkMenu.locator('summary').click();
+    const bulkPending = page.waitForEvent('download');
+    await bulkMenu.getByRole('link', { name: 'WeKan JSON (.zip)', exact: true }).click();
+    const bulk = await bulkPending;
+    expect(await bulk.failure()).toBeNull();
+    expect(bulk.suggestedFilename()).toBe('wekan-boards-wekan.zip');
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });

@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/f4b6b8779898dd340fa9ce3ad1c4c4f92c4be138">Verify String Template group repeats with zero-count atoms</a></summary>
 
-Shared Chromium coverage verifies that zero-count atoms consume no text
+Shared Chromium and macOS WebKit coverage verifies that zero-count atoms consume no text
 and repeated groups still enforce required word boundaries in both card views.
 
 Thanks to xet7 !
@@ -28,7 +28,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/eef18aafcd754320323efabeb7e0fb335e765cfb">Verify nonzero octal String Template capture ranges</a></summary>
 
-Shared Chromium coverage verifies captures from bracket ranges with nonzero
+Shared Chromium and macOS WebKit coverage verifies captures from bracket ranges with nonzero
 octal endpoints in minicards and open card details.
 
 Thanks to xet7 !
@@ -38,7 +38,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/f13ca238363b5e7e676bb3df90bcdcccc8196453">Verify octal String Template capture ranges</a></summary>
 
-Shared Chromium coverage verifies captures from zero-prefixed octal
+Shared Chromium and macOS WebKit coverage verifies captures from zero-prefixed octal
 character ranges in minicards and open card details.
 
 Thanks to xet7 !
@@ -48,7 +48,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/748cdbf7868d2a8381f200694c8890f3d570d8fa">Verify String Template quantifiers across empty quotes</a></summary>
 
-Shared Chromium coverage verifies that a quantifier binds to the preceding
+Shared Chromium and macOS WebKit coverage verifies that a quantifier binds to the preceding
 capture group across empty quoted text in minicards and open card details.
 
 Thanks to xet7 !
@@ -58,7 +58,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/1fecd632aa1c231a504a82ffdff254f331e65573">Verify quoted String Template captures beside repeats</a></summary>
 
-Shared Chromium coverage verifies that quoted parentheses and pipes remain
+Shared Chromium and macOS WebKit coverage verifies that quoted parentheses and pipes remain
 literal during capture substitution in minicards and open card details.
 
 Thanks to xet7 !
@@ -68,7 +68,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/f3335aacbcfba8aaa828c2cd0e68160366671288">Verify repeated assertion-only String Template groups</a></summary>
 
-Shared Chromium coverage verifies capture substitution with repeated required
+Shared Chromium and macOS WebKit coverage verifies capture substitution with repeated required
 and optional word boundaries in minicards and open card details.
 
 Thanks to xet7 !

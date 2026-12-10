@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/03ffc1c6a73e42b858d125c8c9973f49946f1448">Verify sprint rollover recovery from the board</a></summary>
+
+The shared Chromium check resumes pending card moves from the Sprints view
+after reloading the board.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394">Run the full Scrum release assignment browser spec</a></summary>
 
 The shared suite covers stable ordering for equal ranks, release assignment

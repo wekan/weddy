@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Six registered Scrum cases passed in macOS WebKit on fresh Weddy and
+  WeLite builds. They cover Product Backlog paging in Southern Sotho,
+  English, and Hawaiian, edit and undo for multiple releases, and read-only
+  Scrum access.
+
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/816e937785bb19d9d3e9cbfd6df72817f295572f">Verify captures across skipped greedy String Template repeats</a></summary>
 

@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7ddb808603dddb1e88d71ee8a2257160b887a744">Show At Risk reasons on opened cards</a></summary>
+
+The At Risk row follows the Card pane's date order and visibility settings.
+It explains the reasons that contributed to the score, including repeated
+moves to an earlier list.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5d594fc55e06d1457a4c56e6ccda1d2cb9d2025f">Show Forecast dates on opened cards</a></summary>
 
 The Forecast row shows the 50th- and 85th-percentile dates beside the card's

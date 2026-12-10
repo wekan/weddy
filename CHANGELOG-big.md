@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Clicking the board canvas preserves selected checklist text and closes
+  the open card when there is no selection. The macOS WebKit regression
+  passed and is now registered in both Weddy and WeLite.
+
 - Dragging an item into an empty checklist saves its new checklist and
   displays it there. The macOS WebKit regression passed and is now
   registered in both Weddy and WeLite.

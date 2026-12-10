@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/c89b6474637c7e0c00a126f5459446c151ec6c30">Verify a 2,001-card sprint close</a></summary>
+
+The shared browser test checks that close returns a pending plan, the worker
+finishes the rollover, and every card move joins the close’s History batch.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7336cf91a78e4a50eb6930b283667b31df5a76b4">Verify sprint rollover warning visibility</a></summary>
 
 The shared browser test checks that read-only members cannot see the

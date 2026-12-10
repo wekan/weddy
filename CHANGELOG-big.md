@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/dd0bcc92a787334462363d46be8d43b41b0281c0">Support localized title and date operators in global search</a></summary>
+
+Search by title, due date, creation date or modification date using the English
+or translated operators. Due dates recognize the overdue predicate, and the
+search page shows localized syntax for these operators.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9694eaae6246f9980e0ae2b73a19dc3dfa12daa7">Move cards between lists from global search results</a></summary>
 
 The list selector moves a card and returns to the same search query and page.

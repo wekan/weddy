@@ -32,6 +32,11 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     const tsv = await tsvPending;
     expect(await tsv.failure()).toBeNull();
     expect(tsv.suggestedFilename()).toBe('board.tsv');
+    const markdownPending = page.waitForEvent('download');
+    await formats.getByRole('link', { name: 'Markdown (.md)', exact: true }).click();
+    const markdown = await markdownPending;
+    expect(await markdown.failure()).toBeNull();
+    expect(markdown.suggestedFilename()).toBe('board.md');
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });

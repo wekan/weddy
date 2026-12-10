@@ -17,8 +17,12 @@ test('a sprint past the old 10,000-card limit starts and closes, with its rows o
   const extra = { boardId: board.boardId, snapshotLimitFixture: true };
   try {
     await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
     const sprint = await call(page, 'scrum.saveSprint', board.boardId, null,
       { name: 'Large sprint', plannedStart: '2026-09-01', plannedEnd: '2026-09-30' }, null);
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.pop-over .js-open-sprints-view').click();
+    await page.locator('.js-scrum-sprint').selectOption(sprint._id);
     const card = db.find('cards', { boardId: board.boardId })[0];
     db.insertMany('cards', Array.from({ length: 10001 }, (_, i) => ({ ...extra,
       _id: `${sprint._id}-extra-${i}`, listId: card.listId, swimlaneId: card.swimlaneId, archived: false,
@@ -33,12 +37,15 @@ test('a sprint past the old 10,000-card limit starts and closes, with its rows o
     // Scrum view shows how far (decision of 2026-10-03).
     const returned = await call(page, 'scrum.closeSprint', board.boardId, sprint._id, active.revision, null);
     expect([returned.state, returned.rolloverPending, returned.rolloverTotal]).toEqual(['closed', true, 10001]);
-    await openBoard(page, board.boardId, board.slug);
-    await page.locator('.js-toggle-board-view').first().click();
-    await page.locator('.pop-over .js-open-sprints-view').click();
-    await page.locator('.js-scrum-sprint').selectOption(sprint._id);
-    await expect(page.locator('.js-scrum-rollover-progress')).toContainText('of 10001');
-    await expect(page.locator('.js-scrum-rollover-progress')).toHaveCount(0, { timeout: 120000 });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const progress = page.locator('.js-scrum-rollover-progress');
+    // A fast worker can finish while the Sprints page is being rendered.
+    if (await progress.count()) {
+      await expect(progress).toContainText('of 10001');
+      await expect(progress).toHaveCount(0, { timeout: 120000 });
+    }
+    await expect.poll(() => db.findOne('scrumSprints', { _id: sprint._id }).rolloverPending,
+      { timeout: 120000 }).toBeUndefined();
     const closed = db.findOne('scrumSprints', { _id: sprint._id });
     expect(closed.state).toBe('closed');
     expect(closed.rolloverPending).toBeUndefined();

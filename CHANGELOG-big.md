@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f7ac25fd541c31a9e8709e5c1c1cad35eaa8e1ed">Verify quantified hexadecimal String Template escapes</a></summary>
+
+Shared Chromium coverage verifies capture substitution from a repeated
+supplementary Unicode escape in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/760aa826017f9efdca31d1b2ad3ba5f45dccdfe7">Verify mixed String Template captures</a></summary>
 
 Shared Chromium coverage verifies numbered capture replacement from a literal

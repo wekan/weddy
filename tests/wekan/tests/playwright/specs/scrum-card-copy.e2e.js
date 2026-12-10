@@ -35,6 +35,7 @@ test('list and swimlane copies retain Scrum categories and respect planning scop
  const destination=db.seedBoard({ownerId:user.id,title:'Container copy destination'});
  try{
   await loginWithToken(page,user.id,user.token);
+  await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Container sprint'},null);
   const release=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Container release'},null);
   const list=db.find('lists',{boardId:board.boardId})[0];

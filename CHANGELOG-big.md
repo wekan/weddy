@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4dbc4483a3806afe3c01a6b6dfdc9b9f39f1e898">Verify anchored String Template repeats within literal sequences</a></summary>
+
+Shared Chromium coverage verifies that a literal sequence with a repeat
+matches complete lines in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/72058e71c9fe9cc7a88f57e8b396be4ecea86839">Verify open-ended String Template repeats followed by a literal</a></summary>
 
 Shared Chromium coverage verifies greedy and lazy open-ended repetition

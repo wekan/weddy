@@ -20,6 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 Drop checklist items onto another minicard in a different list or swimlane
 on the same board. The new checklist and item position are saved.
+The full upstream browser spec also covers creating and checking items
+in the card editor before reordering them on the minicard.
 
 Thanks to xet7 !
 

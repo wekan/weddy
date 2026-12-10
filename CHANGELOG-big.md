@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Weddy acknowledged a completed WeLite Scrum release redo from the same
+  SQLite store in the shared macOS WebKit regression.
+
 - Shared macOS WebKit coverage verifies that retrying a completed Scrum
   release or dated event redo clears the pending operation without changing
   the restored record or adding another history row.

@@ -59,6 +59,33 @@ test('Scrum metadata history preserves unrelated card edits and rejects conflict
   expect(db.findOne('cards',{_id:card._id}).scrum.issueType).toBe('Newer edit');
  }finally{clean(board.boardId);}
 });
+test('Scrum settings undo and redo save completion receipts',async({page,user,board})=>{
+ try{
+  await loginWithToken(page,user.id,user.token);
+  const original=db.findOne('boards',{_id:board.boardId});
+  await call(page,'scrum.configure',board.boardId,{workingDays:[1,3,5]},original.scrumRevision??0);
+  const row=db.findOne('changeHistory',{boardId:board.boardId,entityType:'scrum',entityId:board.boardId});
+  expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
+  expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
+  const receipts=db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:row._id});
+  expect(receipts.map(receipt=>receipt.direction).sort()).toEqual(['redo','undo']);
+  expect(db.findOne('boards',{_id:board.boardId}).scrum.workingDays).toEqual([1,3,5]);
+  for(const [collection,method,metadata] of [
+   ['lists','scrum.updateList',{category:'todo'}],
+   ['swimlanes','scrum.updateSwimlane',{purpose:'Review work'}],
+  ]){
+   const container=db.findOne(collection,{boardId:board.boardId});
+   await call(page,method,board.boardId,container._id,metadata,container.scrumRevision??0);
+   const history=db.findOne('changeHistory',{boardId:board.boardId,entityType:'scrum',entityId:container._id});
+   expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
+   expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
+   const receipts=db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:history._id});
+   expect(receipts.map(receipt=>receipt.direction).sort()).toEqual(['redo','undo']);
+   expect(db.findOne(collection,{_id:container._id}).scrum).toMatchObject(metadata);
+  }
+
+ }finally{clean(board.boardId);}
+});
 test('ordinary board writers cannot restore administrator sprint configuration',async({page,user,user2,board})=>{
  try{
   db.addBoardMember({boardId:board.boardId,userId:user2.id});

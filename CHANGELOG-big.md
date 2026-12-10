@@ -19,7 +19,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7c9735e7a5a93929f451cef901cfda5783792436">Offer String Template in the custom field creation forms</a></summary>
 
 The field picker shows the translated placeholder help only for String
-Template fields. The English browser case passes on Weddy and WeLite.
+Template fields. The English, Kurdish, Central Kurdish, Tatar and Yiddish
+Chromium cases pass on Weddy and WeLite.
 
 Thanks to xet7 !
 

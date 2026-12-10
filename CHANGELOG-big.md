@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/1fecd632aa1c231a504a82ffdff254f331e65573">Verify quoted String Template captures beside repeats</a></summary>
+
+Shared Chromium coverage verifies that quoted parentheses and pipes remain
+literal during capture substitution in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f3335aacbcfba8aaa828c2cd0e68160366671288">Verify repeated assertion-only String Template groups</a></summary>
 
 Shared Chromium coverage verifies capture substitution with repeated required

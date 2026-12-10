@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7efaffa913f3eee05d49a0889ea9e427d7175d75">Verify sprint rollover lease handoff</a></summary>
+
+The shared browser test checks that recovery leaves cards and chunks intact
+while another worker holds the lease and continues after it expires.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/ac9aa30e1e2c685565f85d25d8e6e3ce3dbfec4c">Verify large History job status on both backends</a></summary>
 
 The shared Chromium snapshot-limits suite now also runs in WeLite. Its

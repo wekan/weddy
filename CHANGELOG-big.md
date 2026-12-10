@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d1ffa6bb67ebada50ebc390f207dc3e8da8d0548">Refresh linked cards after source template format edits</a></summary>
 
-The shared Chromium case verifies that readable format edits refresh linked
+The shared Chromium case verifies that readable format and value edits refresh linked
 minicards and open details across boards.
 
 Thanks to xet7 !

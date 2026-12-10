@@ -1048,7 +1048,7 @@ test('linked String Templates clear source context when access is revoked', asyn
   }
 });
 
-test('linked String Templates refresh readable source formats across boards', async ({ loggedInPage: page, board, user }) => {
+test('linked String Templates refresh readable source formats and values across boards', async ({ loggedInPage: page, board, user }) => {
   const source = db.seedBoard({ ownerId: user.id, title: 'Source template board', listCount: 1, cardTitlesPerList: [['Source title']] });
   const { card, id } = seedField(source, '%{card.title} / %{board.title} / %{list.title} / %{swimlane.title}', ['x']);
   const linkedId = db.uid('linkedTemplate');
@@ -1066,6 +1066,8 @@ test('linked String Templates refresh readable source formats across boards', as
     await expect(detail).toContainText(expected);
     db.updateOne('customFields', { _id: id }, { $set: { 'settings.stringtemplateFormat': 'Source format: %{card.title} / %{value}' } });
     for (const view of [mini, detail]) await expect(view).toContainText('Source format: Source title / x');
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: id, value: ['updated value'] }] } });
+    for (const view of [mini, detail]) await expect(view).toContainText('Source format: Source title / updated value');
   } finally {
     db.deleteMany('customFields', { _id: id });
     db.cleanup({ boardIds: [source.boardId] });

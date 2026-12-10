@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared WebKit tests verify Jira issue field selection and GitLab export
+  of board planning as iterations and milestones.
+
 - Four shared Trello and Taiga transfer cases passed in macOS WebKit on
   fresh Weddy and WeLite builds. They cover typed custom fields, attachment
   separation, valid Taiga project imports, and invalid input rejection.

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7b5e7f6ae3e80dae4470d7861db105a6f9b93f84">Verify linked String Template access revocation</a></summary>
+
+Shared Chromium coverage verifies that minicards and open card details clear
+previously readable String Template context when source access is revoked.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/013fc16f58ccce2840ee9089d023fcace2a9e943">Preserve unresolved String Template placement tokens</a></summary>
 
 The shared Chromium case verifies that linked-card templates keep list and

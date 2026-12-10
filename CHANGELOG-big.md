@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared Scrum board cases passed in macOS WebKit on fresh Weddy
+  and WeLite builds. They cover planning menus, closed sprint snapshots,
+  Excel and PDF exports, minicard settings, and release and event editing.
+
 - Four shared Scrum import recovery and daily replay cases also passed
   in Chromium on Weddy and WeLite.
 

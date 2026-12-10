@@ -4,7 +4,7 @@ const {loginWithToken,openBoard}=require('../helpers/auth');
 const call=(page,method,...args)=>page.evaluate(async({method,args})=>{try{return await Meteor.callAsync(method,...args);}catch(error){throw new Error(`${error.error}: ${error.reason||error.message}`);}},{method,args});
 test('administrator resumes an interrupted close from Sprints without bypassing History recovery',async({page,browser,user,user2,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Interrupted close',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
   const next=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Recovery destination'},null);
   const card=db.find('cards',{boardId:board.boardId})[0];

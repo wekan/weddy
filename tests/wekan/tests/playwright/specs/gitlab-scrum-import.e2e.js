@@ -93,10 +93,12 @@ test('a closed GitLab iteration is reported on the import page and not invented'
 
 test('without the Scrum settings part, a GitLab import makes no sprints or releases', async ({ loggedInPage: page }) => {
   let id;
+  const issues = JSON.parse(fixture);
+  issues[0].labels = [...(issues[0].labels || []), 'milestone:v3.0'];
   try {
     await navigateInApp(page, '/import/gitlab');
     await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
-    await page.locator('#import-textarea').fill(fixture);
+    await page.locator('#import-textarea').fill(JSON.stringify(issues));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     id = page.url().match(/\/b\/([^/]+)/)[1];
@@ -106,6 +108,9 @@ test('without the Scrum settings part, a GitLab import makes no sprints or relea
     // The milestone and iteration tags stay, as before.
     const board = db.findOne('boards', { _id: id });
     expect(board.labels.map(l => l.name)).toEqual(expect.arrayContaining(['milestone:v3.0', 'iteration:Sprint 12']));
+    const label = board.labels.find(l => l.name === 'milestone:v3.0');
+    const card = db.findOne('cards', { boardId: id, title: 'Pump controller' });
+    expect(card.labelIds.filter(labelId => labelId === label._id)).toHaveLength(1);
   } finally {
     if (id) db.cleanup({ boardIds: [id] });
   }

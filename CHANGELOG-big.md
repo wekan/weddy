@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8e76761f9df9921408a321bc4cc0eee15a1b7368">Keep active sprint estimate settings during checkpoint rollback</a></summary>
+
+Shared Chromium coverage verifies that rollback refuses estimate-setting
+changes during an active sprint and preserves the checkpoint.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/93a38305456037168d60e9a899cc22d2dd43d32e">Test WeLite checkpoint rollback during an active sprint</a></summary>
 
 The Chromium case verifies that rollback cannot change estimate settings

@@ -419,8 +419,7 @@ test('checkpoint rollback restores Scrum board settings and preserves a later bo
   } finally { clean(board.boardId); }
 });
 
-test('WeLite refuses to roll back estimate settings during an active Scrum sprint', async ({ page, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Exercises the shared SQLite active sprint guard');
+test('rollback refuses to change estimate settings during an active Scrum sprint', async ({ page, user, board }) => {
   try {
     await loginWithToken(page, user.id, user.token);
     await openBoard(page, board.boardId, board.slug);

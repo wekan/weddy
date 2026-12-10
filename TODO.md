@@ -37,11 +37,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   but by default it first dlopens a system libwebp through purego, so every
   build would need its nodynamic tag: the maintainer's choice), and the cloud stores (S3 and the others) that Node.js WeKan can
   use.
-- **Users, the rest**: outgoing e-mail, invitations, e-mail verification
-  (sent at sign-up too), forgot password, avatars, and organizations' and
-  teams' feature flags and group sync, and Admin Panel / People's users,
-  organizations and teams are done; the rest of Admin Panel (its settings
-  panes) is not.
+- **Admin Panel settings**: Implement the remaining settings panes. Completed
+  user and People features are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and payment methods beyond links, PayPal.Me, bank transfer, cash, cheque and custom manual instructions still need editing controls.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*

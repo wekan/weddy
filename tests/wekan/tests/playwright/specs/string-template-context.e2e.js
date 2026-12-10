@@ -593,6 +593,18 @@ test('String Template regex preserves captures in long nested repeats', async ({
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex retains captures across skipped greedy repeats', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '((a+){0,500}[0-9]{2}){2}', flags: 'g', replace: '[$1:$2]' });
+  const { card, id } = seedField(board, '$' + expression, ['a1234 5678']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('[34:a] [78:]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex caps large finite repeats to the available text', async ({ loggedInPage: page, board }) => {
   const greedy = JSON.stringify({ regex: '(a+[0-9]){1,1000}', flags: 'i', replace: '[$1:$&]' });
   const lazy = JSON.stringify({ regex: '(a+[0-9]){1,1000}?', flags: 'i', replace: '[$1:$&]' });

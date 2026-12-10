@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit sprint-close case verifies completion receipts
+  for both undo and redo of the sprint and its card moves.
+
 - Shared macOS WebKit coverage verifies undo and redo completion receipts
   for Scrum release and event creation.
 

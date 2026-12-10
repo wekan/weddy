@@ -42,6 +42,9 @@ test('Scrum changes use History and undo a sprint close with all card moves as o
   expect(db.findOne('changeHistory',{_id:close._id}).undone).toBe(false);
   expect(db.findOne('scrumSprints',{_id:sprint._id}).state).toBe('closed');
   for(const card of cards)expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(next._id);
+  const receipts=db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:close._id});
+  expect(receipts.map(receipt=>receipt.direction).sort()).toEqual(['redo','undo']);
+
  }finally{clean(board.boardId);}
 });
 test('Scrum metadata history preserves unrelated card edits and rejects conflicting metadata',async({page,user,board})=>{

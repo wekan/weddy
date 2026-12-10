@@ -61,6 +61,8 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Forgejo (.json)', 'board.json'], ['GitLab (.json)', 'board.json'],
       ['Asana (.json)', 'board.json'], ['Zenkit (.json)', 'board.json'],
       ['Linear (.csv)', 'board.csv'], ['Quire (.csv)', 'board.csv'],
+      ['Pivotal Tracker (.csv)', 'board.csv'], ['Redmine (.csv)', 'board.csv'],
+      ['ClickUp (.csv)', 'board.csv'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

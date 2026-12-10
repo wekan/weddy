@@ -16,6 +16,14 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f8ec614f7140a32382f66a2cd0b29b69c24c4606">Stop active builds before dispatching a release</a>. Thanks to xet7.</summary>
+
+Release All and Release All Missing wait for active builds to stop before
+dispatching the new run.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c89b6474637c7e0c00a126f5459446c151ec6c30">Verify a 2,001-card sprint close</a></summary>
 
 The shared browser test checks that close returns a pending plan, the worker

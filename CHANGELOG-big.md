@@ -20,7 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - Password length, Security Report, and Recovery show their Admin Panel /
   Problems paths in the header. All three browser cases passed in macOS
-  WebKit on both apps.
+  WebKit on both apps, including HTTP 404 responses without those headers
+  for signed-in non-administrators.
 
 - The shared date settings browser test verifies global, board, and
   member overrides in macOS WebKit on both apps. It also verifies the

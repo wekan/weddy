@@ -18,28 +18,40 @@ const { loginWithToken, navigateInApp } = require('../helpers/auth');
 const setLanguage = (userId, language) =>
   db.updateOne('users', { _id: userId }, { $set: { 'profile.language': language } });
 
-test('Problems / Password length names itself in the title bar', async ({ page, adminUser }) => {
+test('Problems / Password length names itself in the title bar', async ({ page, adminUser, user }) => {
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/problems/password-length');
   await expect(page.locator('.js-password-min-length')).toBeVisible({ timeout: 20_000 });
   const title = page.locator('#header-quick-access .header-page-title, .header-page-title').first();
   await expect(title).toHaveAttribute('title', /\/ Problems \/ Password length$/, { timeout: 10_000 });
+  await loginWithToken(page, user.id, user.token);
+  const denied = await page.request.get('/admin/problems/password-length');
+  expect(denied.status()).toBe(404);
+  expect(await denied.text()).not.toContain('Admin Panel / Problems / Password length');
 });
 
-test('Problems / Security Report names itself in the title bar', async ({ page, adminUser }) => {
+test('Problems / Security Report names itself in the title bar', async ({ page, adminUser, user }) => {
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/problems/security-report');
   await expect(page.locator('.js-security-report')).toBeVisible();
   const title = page.locator('#header-quick-access .header-page-title, .header-page-title').first();
   await expect(title).toHaveAttribute('title', /\/ Problems \/ Security Report$/);
+  await loginWithToken(page, user.id, user.token);
+  const denied = await page.request.get('/admin/problems/security-report');
+  expect(denied.status()).toBe(404);
+  expect(await denied.text()).not.toContain('Admin Panel / Problems / Security Report');
 });
 
-test('Problems / Recovery names itself in the title bar', async ({ page, adminUser }) => {
+test('Problems / Recovery names itself in the title bar', async ({ page, adminUser, user }) => {
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/problems/recovery');
   await expect(page.locator('main h1, .pane-title').filter({ hasText: /^Recovery$/ })).toBeVisible();
   const title = page.locator('#header-quick-access .header-page-title, .header-page-title').first();
   await expect(title).toHaveAttribute('title', /\/ Problems \/ Recovery$/);
+  await loginWithToken(page, user.id, user.token);
+  const denied = await page.request.get('/admin/problems/recovery');
+  expect(denied.status()).toBe(404);
+  expect(await denied.text()).not.toContain('Admin Panel / Problems / Recovery');
 });
 
 test('People / Audit log has its own URL and title, and reads right to left', async ({ page, adminUser }) => {

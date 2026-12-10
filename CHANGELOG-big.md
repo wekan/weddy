@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit case verifies creating, editing, and removing
+  WIP groups, alongside validation and administrator access checks.
+
 - The shared macOS WebKit test confirms that a minicard comment wraps at
   full width below seven assignee avatars on Weddy and WeLite.
 

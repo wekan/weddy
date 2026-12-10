@@ -41,6 +41,21 @@ test('#6699 rejects invalid lists and unauthorized group edits', async ({ boardP
   expect(await invoke({ listIds: [board.listIds[0], 'foreign-list'] })).toBe('invalid-lists');
   expect(await invoke({ limit: 0 })).toBe('invalid-limit');
   expect(await invoke({ unexpected: true })).not.toBe('accepted');
+  await page.evaluate(({ boardId, listIds }) =>
+    Meteor.callAsync('addWipLimitGroup', boardId, '', { listIds, limit: 3 }), {
+    boardId: board.boardId, listIds: board.listIds.slice(0, 2),
+  });
+  const added = db.findOne('boards', { _id: board.boardId }).wipLimitGroups
+    .find(entry => entry._id !== group._id);
+  expect(added).toMatchObject({ limit: 3, enabled: true });
+  await page.evaluate(({ boardId, id }) =>
+    Meteor.callAsync('updateWipLimitGroup', boardId, id, { name: 'Updated', limit: 4 }), {
+    boardId: board.boardId, id: added._id,
+  });
+  expect(db.findOne('boards', { _id: board.boardId }).wipLimitGroups)
+    .toContainEqual({ ...added, name: 'Updated', limit: 4 });
+  await page.evaluate(({ boardId, id }) =>
+    Meteor.callAsync('removeWipLimitGroup', boardId, id), { boardId: board.boardId, id: added._id });
   await loginWithToken(page, user2.id, user2.token);
   expect(await invoke({ enabled: false })).toBe('not-authorized');
   expect(db.findOne('boards', { _id: board.boardId }).wipLimitGroups).toEqual([group]);

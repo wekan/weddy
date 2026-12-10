@@ -39,7 +39,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   but by default it first dlopens a system libwebp through purego, so every
   build would need its nodynamic tag: the maintainer's choice), and the cloud stores (S3 and the others) that Node.js WeKan can
   use.
-- **WIP limit groups**: Add the Board Settings editor and group methods.
+- **WIP limit groups**: Add the Board Settings editor.
   Verify list selection, save and edit, validation, and the localized
   dialog with the shared `wip-limit-group-selection.e2e.js` spec.
 - **Admin Panel settings**: Implement the remaining settings panes. Completed

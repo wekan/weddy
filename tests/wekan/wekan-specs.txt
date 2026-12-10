@@ -463,6 +463,7 @@ invite-member-email-case.e2e.js
 # Change history: a list deleted, undone and redone.
 list-delete-undo.e2e.js
 history-read-scope.e2e.js
+wip-limit-group-selection.e2e.js: #6699 rejects invalid lists and unauthorized group edits
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
 checklist-text-history.e2e.js

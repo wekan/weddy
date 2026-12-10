@@ -356,6 +356,14 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
   const board = db.seedBoard({ ownerId: user.id, title: 'Searchable Table', listCount: 1, cardTitlesPerList: [titles] });
   try {
     await loginWithToken(page, user.id, user.token);
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Table card 17' });
+    const username = db.findOne('users', { _id: user.id }).username;
+    db.updateOne('boards', { _id: board.boardId }, { $set: { labels: [
+      { _id: 'tbltag', name: 'Table label', color: 'blue' },
+    ] } });
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      members: [user.id], assignees: [user.id], labelIds: ['tbltag'],
+    } });
     await page.goto(`/b/${board.boardId}/${board.slug}?view=table`);
     const table = page.locator('.table-view');
     const rows = table.locator('tbody tr');
@@ -370,6 +378,13 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await sort.click();
     await expect(rows.first()).toContainText('Table card 28');
     await table.getByRole('searchbox').fill('TABLE card 17');
+    await table.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Table card 17');
+    await expect(rows.first().locator('td').nth(5)).toHaveText(username);
+    await expect(rows.first().locator('td').nth(6)).toHaveText(username);
+    await expect(rows.first().locator('td').nth(7)).toHaveText('Table label');
+    await table.getByRole('searchbox').fill('Table label');
     await table.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Table card 17');

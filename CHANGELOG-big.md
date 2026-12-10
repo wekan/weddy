@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies Table member, assignee, and label
+  cells, and finds the tagged card by searching for its label.
+
 - The WeLite WebKit fixture checks persistent Table title wrapping and
   swimlane grouping with search results.
 

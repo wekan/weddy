@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that retrying a completed Scrum
+  release or dated event redo clears the pending operation without changing
+  the restored record or adding another history row.
+
 - The shared Scrum planning History case checks undo receipt hashes against
   JavaScript BSON for a review event with a millisecond timestamp. Both apps
   passed in macOS WebKit.

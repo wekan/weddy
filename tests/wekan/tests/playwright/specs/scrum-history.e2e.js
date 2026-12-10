@@ -123,7 +123,17 @@ test('planning record creation can be undone and redone without deleting referen
      before:{$eq:dates(history.newContent)},content:{$eq:dates(history.previousContent)},
      revisions:{$eq:[original.revision]},incarnations:{$eq:[{before:original.incarnation??null,after:null}]},
     }));
-
+    const redo=receipts.find(receipt=>receipt.direction==='redo');
+    const recreated=db.findOne(collection,{_id:record._id});
+    const pending=dates({_id:board.boardId,rowId:history._id,userId:user.id,direction:'redo',
+     operationId:redo._id,before:history.previousContent,content:history.newContent,
+     revisions:[null],incarnations:[{before:null,after:recreated.incarnation}]});
+    const count=db.find('changeHistory',{boardId:board.boardId}).length;
+    db.insertOne('scrumHistoryPending',pending);
+    expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
+    expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
+    expect(db.findOne(collection,{_id:record._id})).toEqual(recreated);
+    expect(db.find('changeHistory',{boardId:board.boardId})).toHaveLength(count);
 
   }
   const release=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Referenced release'},null);

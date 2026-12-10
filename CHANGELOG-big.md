@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5a9a65b72e58c2ba3cab3decd5381104eb378b37">Move opened desktop cards with a mouse or touch</a></summary>
+
+Drag the opened card by its header. A tap on the caret still collapses the
+card and a tap on the title opens its editor. The shared Chromium test
+covers mouse and touch movement in Weddy and WeLite.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/93b1e95e4c7d726c88b4cf7ba9d0d716e6cf7bb8">Verify drops into and out of reopened lists</a></summary>
 
 The shared Chromium check drags cards into and out of a repeatedly

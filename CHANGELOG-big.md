@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Scrum recovery regression checks persisted receipt plan hashes and
+  checksums against the JavaScript BSON encoder on Weddy and WeLite. Both
+  passed in macOS WebKit.
+
 - The shared macOS WebKit Scrum recovery case verifies that a damaged
   completion receipt blocks retry and a repaired receipt clears the pending
   operation without duplicating history.

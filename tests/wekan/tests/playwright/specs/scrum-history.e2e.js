@@ -1,4 +1,6 @@
 'use strict';
+const {createHash}=require('node:crypto');
+const {EJSON}=require('bson');
 const {test,expect}=require('../fixtures');const db=require('../helpers/db');
 const {loginWithToken,openBoard}=require('../helpers/auth');
 const call=(page,method,...args)=>page.evaluate(async({method,args})=>{try{return await Meteor.callAsync(method,...args);}catch(e){throw new Error(`${e.error}: ${e.reason||e.message}`);}},{method,args});
@@ -96,6 +98,12 @@ function dates(value){
  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,dates(v)]));
  return value;
 }
+function completionDigest(value){
+ const canonical=value=>Array.isArray(value)?'['+value.map(canonical).join(',')+']':
+  value!==null&&typeof value==='object'?'{'+Object.keys(value).sort()
+   .map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}':JSON.stringify(value);
+ return createHash('sha256').update(canonical(EJSON.serialize(value,{relaxed:false}))).digest('hex');
+}
 test('retry after Scrum undo finalization does not undo an older row or duplicate its timeline',async({page,user,board})=>{
  try{
   await loginWithToken(page,user.id,user.token);
@@ -135,11 +143,16 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
   const receipt=db.findOne('scrumHistoryCompletions',{_id:checkpoint.batchId});
   expect(receipt).toMatchObject({version:1,boardId:board.boardId,rowId:row._id,userId:user.id,direction:'undo'});
+  const selector={...pending};
+  for(const key of ['content','before','revisions'])selector[key]={$eq:selector[key]};
+  expect(receipt.planHash).toBe(completionDigest(selector));
+  const {checksum,...receiptBody}=dates(receipt);
+  expect(checksum).toBe(completionDigest(receiptBody));
   db.insertOne('scrumHistoryPending',pending);
   db.updateOne('scrumHistoryCompletions',{_id:receipt._id},{$set:{checksum:'damaged'}});
   await expect(call(page,'changeHistory.undoLast',board.boardId)).rejects.toThrow(/scrum-history-pending/);
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).not.toBe(null);
-  db.updateOne('scrumHistoryCompletions',{_id:receipt._id},{$set:{checksum:receipt.checksum}});
+  db.updateOne('scrumHistoryCompletions',{_id:receipt._id},{$set:{checksum:completionDigest(receiptBody)}});
   expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
   expect(db.find('changeHistory',{boardId:board.boardId}).length).toBe(count);

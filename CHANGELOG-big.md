@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Scrum team and working-day settings case passed three times on both
+  apps in macOS WebKit, covering validation, undo and redo, and member access.
+
 - Board administrators can save a Definition of Ready and team members can
   read it in Scrum views. The shared case passed in macOS WebKit on both
   apps. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/cbd7a8733ce2099592f0c8691283c8500b2a4ae9).

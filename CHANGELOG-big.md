@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify manual list width](https://github.com/wekan/weddy/commit/afbab26eb1e47aafa2e662defa9af93ac67cd465).
+  WebKit checks that Set width saves the selected list's width after reload
+  without changing another list's width.
+
 - [Verify personal automatic list width](https://github.com/wekan/weddy/commit/c2152f078fb4ce96bd8b0b620173b19b2d177837).
   The shared WebKit fixture verifies that the preference survives reload,
   leaves the board setting unchanged, and stays isolated from another member.

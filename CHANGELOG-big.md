@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/c02eb2df7acd73870d7647e73db8da67609a7b2d">Verify the localized Scrum History recovery hint</a></summary>
+
+Shared Chromium coverage checks the administrator hint in English and
+Malagasy.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ed27245bf484fc70b9f02edf44044791c23571f4">Verify administrator Scrum History checkpoint inspection</a></summary>
 
 Shared Chromium coverage checks the recovery actions and record counts

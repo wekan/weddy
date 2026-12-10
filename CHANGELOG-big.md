@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9f9e3ddc87d88007d745719340699f0998f43108">Rename card attachments and replay names from History</a></summary>
+
+The attachment rename form preserves the file extension and file contents.
+Its History entry supports restoring, undoing, and redoing the filename.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/7ddb808603dddb1e88d71ee8a2257160b887a744">Show At Risk reasons on opened cards</a></summary>
 
 The At Risk row follows the Card pane's date order and visibility settings.

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that adding a card from Table view
+  saves the chosen list and swimlane and returns to the table.
+
 - The WeLite WebKit fixture verifies that closing a card returns to the
   same filtered and grouped Table view.
 

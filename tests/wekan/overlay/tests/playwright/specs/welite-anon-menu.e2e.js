@@ -418,6 +418,14 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await expect(table.locator('.table-view-swimlane-group')).toHaveCount(0);
     await page.goto(tableUrl);
     await expect(table.locator('.table-view-swimlane-group')).toHaveCount(0);
+    const addCard = table.locator('.js-table-view-add-card');
+    await addCard.locator('[name="title"]').fill('New Table card');
+    const list = await addCard.locator('[name="listId"]').inputValue();
+    const swimlane = await addCard.locator('[name="swimlaneId"]').inputValue();
+    await addCard.getByRole('button', { name: 'Add Card', exact: false }).click();
+    await expect(page).toHaveURL(/view=table/);
+    await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'New Table card' }))
+      .toMatchObject({ listId: list, swimlaneId: swimlane });
   } finally {
     db.cleanup({ boardIds: [board.boardId] });
   }

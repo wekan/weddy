@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/eef18aafcd754320323efabeb7e0fb335e765cfb">Verify nonzero octal String Template capture ranges</a></summary>
+
+Shared Chromium coverage verifies captures from bracket ranges with nonzero
+octal endpoints in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f13ca238363b5e7e676bb3df90bcdcccc8196453">Verify octal String Template capture ranges</a></summary>
 
 Shared Chromium coverage verifies captures from zero-prefixed octal

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4a61c15762f24432da105fc525306c57ffacaf0f">Verify recovery of Scrum releases deleted by stopped undo</a></summary>
+
+Shared Chromium coverage verifies that rollback recreates the release
+with its original ID, revision and BSON creation date.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/8b9c27f762097c1e4b79f26da7d283f5e36acb6e">Verify date preservation in Scrum event checkpoint rollback</a></summary>
 
 Shared Chromium coverage verifies that rollback restores an event's start

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f13ca238363b5e7e676bb3df90bcdcccc8196453">Verify octal String Template capture ranges</a></summary>
+
+Shared Chromium coverage verifies captures from zero-prefixed octal
+character ranges in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/748cdbf7868d2a8381f200694c8890f3d570d8fa">Verify String Template quantifiers across empty quotes</a></summary>
 
 Shared Chromium coverage verifies that a quantifier binds to the preceding

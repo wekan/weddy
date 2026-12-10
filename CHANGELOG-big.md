@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared Scrum import recovery and daily replay cases also passed
+  in Chromium on Weddy and WeLite.
+
 - The Scrum transfer History case passed in macOS WebKit on a fresh
   Weddy build. It verifies undo and redo of active, closed, and cancelled
   sprints with daily observations, including rejection of an incompatible redo.

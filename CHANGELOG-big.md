@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/8daa5fa872fe633d61a81caefc972c8eca4ebfda">Verify Kelvin sign and long s in String Template captures</a></summary>
+
+Shared Chromium coverage verifies that case-insensitive captures preserve
+the original Kelvin sign and long s in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/ad108428c1cd139240ff3195504c8340c59654be">Verify escaped punctuation in String Template captures</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies capture substitution with repeated literal

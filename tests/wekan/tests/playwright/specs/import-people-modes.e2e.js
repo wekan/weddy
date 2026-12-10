@@ -175,3 +175,32 @@ test(`${source} import maps an existing account and keeps an unmapped placeholde
   }
 });
 }
+
+test('Asana import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+  const unmapped = `asana-unmapped-${Date.now()}`;
+  const selected = `asana-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/asana');
+    await page.locator('#import-textarea').fill(JSON.stringify({ data: [
+      { gid: '1', name: 'Selected task', assignee: { gid: '20', name: selected } },
+      { gid: '2', name: 'Unmapped task', assignee: { gid: '19', name: unmapped } },
+    ] }));
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});

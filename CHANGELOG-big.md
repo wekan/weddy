@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Asana imports retain task assignees. The shared macOS WebKit case passed
+  on both apps, mapping one assignee to an existing account and keeping
+  another as a disabled placeholder.
+
 - Gitea and Forgejo issue imports support existing-user mapping and disabled
   placeholders. The GitHub, Gitea, and Forgejo cases passed in macOS WebKit
   on both apps.

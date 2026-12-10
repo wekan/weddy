@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Businessmap workbook uploads preserve owners and co-owners on the
+  same card, mapping selected names to accounts and retaining unmapped
+  names as disabled placeholders. The macOS WebKit case passed on both apps.
+
 - Wrike workbook uploads preserve multiple assignees on one task,
   mapping selected names to accounts and retaining unmapped people as
   disabled placeholders. The shared case passed in macOS WebKit on both apps.

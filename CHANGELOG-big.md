@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/514eaf3c4bfdb2463f365727a02344adccfe418e">Verify nested String Template captures of the same text</a></summary>
+
+Shared Chromium coverage verifies that both numbered captures substitute
+the matched branch in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/94cebf2f8aafe60425d5b4e35b6f97fa7096917c">Verify case-insensitive String Template captures in mixed Unicode text</a></summary>
 
 Shared Chromium coverage verifies that capture replacement preserves the

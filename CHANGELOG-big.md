@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/3177c96382718e8240c2760eb5ae08b030f8bd9b">Verify removal of Scrum sprints and events created by stopped redo</a></summary>
+
+Shared Chromium coverage verifies that rollback removes the planning
+record and clears the checkpoint.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/1d897ab27df7da5e96b730b0659dec9a8195be14">Verify removal of a release created by stopped Scrum redo</a></summary>
 
 Shared Chromium coverage verifies that rollback deletes the release

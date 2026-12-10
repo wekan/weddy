@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/404d64c618d226c6dde4b69c788fd6858169d3d5">Verify mixed String Template repeat sequences</a></summary>
+
+Shared Chromium coverage verifies a String Template that combines a literal
+repeat and a digit class in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/6377ffde1ef36e8bdd5465831a8f52e98e1dfb02">Verify multiple String Template repeats in both card views</a></summary>
 
 Shared Chromium coverage verifies combined lazy and greedy repeats in

@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/db2675e81778218220f2b42a4c720b9e24c8571f">Refresh String Templates after direct board context edits</a></summary>
 
-The upstream Chromium case passes on Weddy and WeLite. It verifies live
+The upstream case passes in Chromium and macOS WebKit on both apps. It verifies live
 title, placement and template format changes in both card views.
 
 Thanks to xet7 !

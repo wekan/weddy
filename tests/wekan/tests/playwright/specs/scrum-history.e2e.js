@@ -200,9 +200,12 @@ test('an interrupted compound Scrum redo resumes without repeating completed wri
   const requestId='resume-redo-'+db.uid().replace(/[^A-Za-z0-9_-]/g,'');
   // Weddy uses a separate request journal and resumes this legacy fixture unkeyed.
   const args=process.env.WELITE_TEST_RESULTS ? [requestId] : [];
-  const result=await call(page,'changeHistory.redoLast',board.boardId,...args);
+  const retry=()=>call(page,'changeHistory.redoLast',board.boardId,...args);
+  const responses=await Promise.all(args.length ? [retry(),retry()] : [retry()]);
+  const [result]=responses;
   expect(result.redone).toBe(true);
   if(args.length){
+    expect(responses[1]).toEqual(result);
     const completedRevision=db.findOne('scrumSprints',{_id:sprint._id}).revision;
     const historyCount=db.countDocuments('changeHistory',{boardId:board.boardId});
     expect(await call(page,'changeHistory.redoLast',board.boardId,requestId)).toEqual(result);

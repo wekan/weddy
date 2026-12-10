@@ -63,8 +63,10 @@ case "$command" in
     python3 -I tests/wekan/sync-from-wekan.py "${1:-$root/../../..}" ;;
   stop-builds) exec bash releases/stop-builds.sh ;;
   release-all)
+    bash releases/stop-builds.sh --wait
     exec gh workflow run release-all.yml -R wekan/weddy ${1:+-f ref="$1"} ;;
   release-all-missing)
+    bash releases/stop-builds.sh --wait
     exec gh workflow run release-all-missing.yml -R wekan/weddy ${1:+-f tag="$1"} ;;
   *) echo "Usage: $0 [source [ref]|build|local [all]|test|everything|sync-wekan-tests [wekan-dir]|release-all [ref]|release-all-missing [tag]|stop-builds]" >&2; exit 2 ;;
 esac

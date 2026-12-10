@@ -397,7 +397,12 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await group.click();
     await expect(table.locator('.table-view-swimlane-group th')).toHaveCount(1);
     await expect(table.locator('tbody tr:not(.table-view-swimlane-group)')).toHaveCount(1);
+    const tableUrl = `/b/${board.boardId}/${board.slug}?view=table`;
+    await page.goto(tableUrl);
+    await expect(table.locator('.table-view-swimlane-group')).toHaveCount(1);
     await group.click();
+    await expect(table.locator('.table-view-swimlane-group')).toHaveCount(0);
+    await page.goto(tableUrl);
     await expect(table.locator('.table-view-swimlane-group')).toHaveCount(0);
   } finally {
     db.cleanup({ boardIds: [board.boardId] });

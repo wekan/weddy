@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that Table swimlane grouping remembers
+  both enabled and disabled states when the board is reopened.
+
 - The WeLite WebKit fixture verifies Table member, assignee, and label
   cells, and finds the tagged card by searching for its label.
 

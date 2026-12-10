@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1be0edfb89a54983f3b1003be0de5224e1bbba9a">Refresh linked String Template field labels after rename</a></summary>
 
-The shared Chromium case verifies that source field renames refresh linked
+Chromium and macOS WebKit verify that source field renames refresh linked
 minicards and open details across boards.
 
 Thanks to xet7 !

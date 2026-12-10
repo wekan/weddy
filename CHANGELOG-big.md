@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/025f6358ee55ff2c8025211b4d7ef7df596f68bc">Verify empty String Template alternatives in both card views</a></summary>
+
+Shared Chromium coverage verifies that global replacement inserts text at
+character boundaries and preserves multibyte text.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/564f2fee7edca2d47633f6265642f0df6fafa354">Verify String Template replacement of repeated digit captures</a></summary>
 
 Shared Chromium coverage verifies capture substitution with bounded digit

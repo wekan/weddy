@@ -171,6 +171,31 @@ test('GitLab import reports invalid and reversed planning dates', async ({ logge
   }
 });
 
+test('GitLab import preserves unnamed iterations and reports unnamed milestones', async ({ loggedInPage: page }) => {
+  const issues = JSON.parse(fixture);
+  delete issues[0].iteration.title;
+  for (const issue of issues) delete issue.milestone.title;
+  let id;
+  try {
+    await navigateInApp(page, '/import/gitlab');
+    await page.locator('#import-textarea').fill(JSON.stringify(issues));
+    await page.locator('.js-import-without-mapping').click();
+    const report = await waitForImportedBoard(page);
+    id = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(report.join('\n')).toContain('unnamed milestone was not imported');
+    const sprint = db.findOne('scrumSprints', { boardId: id });
+    expect(sprint.name).toBe('2026-10-05 – 2026-10-16');
+    expect(db.findOne('scrumReleases', { boardId: id })).toBeFalsy();
+  } finally {
+    if (id) {
+      db.deleteMany('scrumSprints', { boardId: id });
+      db.deleteMany('scrumReleases', { boardId: id });
+      db.deleteMany('recoveryEvents', { boardIds: id });
+      db.cleanup({ boardIds: [id] });
+    }
+  }
+});
+
 test('GitLab import reports milestones with incomplete release state information', async ({ loggedInPage: page }) => {
   const issues = JSON.parse(fixture);
   issues[0].milestone.state = 'closed';

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/bbf7994f9bff5f37accd6dce06eb943e22efdefd">Verify Scrum settings report a pending History operation</a></summary>
+
+The shared browser test checks the error before resuming the interrupted
+sprint close.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/578276730c24b8ad968a27630bfb741216de5600">Verify ten Scrum History cases in WebKit</a></summary>
 
 Both backends pass the shared cases for undo, redo, conflict handling and

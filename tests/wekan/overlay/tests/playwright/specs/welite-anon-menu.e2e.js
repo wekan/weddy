@@ -353,7 +353,7 @@ test('Board View order is saved by drag and keyboard and appears in navigation',
 test('Table view searches, sorts, and pages through active cards', async ({ page, user }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite board views');
   const titles = Array.from({ length: 28 }, (_, i) => `Table card ${String(i + 1).padStart(2, '0')}`);
-  const board = db.seedBoard({ ownerId: user.id, title: 'Searchable Table', listCount: 1, cardTitlesPerList: [titles] });
+  const board = db.seedBoard({ ownerId: user.id, title: 'Searchable Table', listCount: 2, cardTitlesPerList: [titles] });
   try {
     await loginWithToken(page, user.id, user.token);
     const card = db.findOne('cards', { boardId: board.boardId, title: 'Table card 17' });
@@ -426,6 +426,15 @@ test('Table view searches, sorts, and pages through active cards', async ({ page
     await expect(page).toHaveURL(/view=table/);
     await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'New Table card' }))
       .toMatchObject({ listId: list, swimlaneId: swimlane });
+    const firstRow = table.locator('tbody tr').filter({ hasText: 'Table card 01' });
+    await firstRow.locator('summary').click();
+    const move = firstRow.locator('.js-table-view-move-card');
+    const destination = board.listIds.find(id => id !== card.listId);
+    await move.locator('[name="listId"]').selectOption(destination);
+    await move.getByRole('button', { name: 'Move', exact: true }).click();
+    await expect(page).toHaveURL(/view=table/);
+    await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'Table card 01' }))
+      .toMatchObject({ listId: destination });
   } finally {
     db.cleanup({ boardIds: [board.boardId] });
   }

@@ -72,6 +72,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Teamwork.com (.xlsx)', 'teamwork.xlsx'],
       ['Businessmap (.xlsx)', 'businessmap.xlsx'],
       ['monday.com (.xlsx)', 'monday.xlsx'],
+      ['Wrike (.xlsx)', 'wrike.xlsx'], ['Wrike workflow (.json)', 'board.json'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

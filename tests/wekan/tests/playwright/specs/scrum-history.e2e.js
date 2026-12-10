@@ -110,6 +110,10 @@ test('planning record creation can be undone and redone without deleting referen
     expect(db.findOne(collection,{_id:record._id})).toBe(null);
     expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
     expect(db.findOne(collection,{_id:record._id})).not.toBe(null);
+    const history=db.findOne('changeHistory',{boardId:board.boardId,entityType:'scrum',entityId:record._id,changeType:'added'});
+    const receipts=db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:history._id});
+    expect(receipts.map(receipt=>receipt.direction).sort()).toEqual(['redo','undo']);
+
   }
   const release=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Referenced release'},null);
   const card=db.find('cards',{boardId:board.boardId})[0];

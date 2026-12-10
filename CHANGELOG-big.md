@@ -16,6 +16,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - Shared macOS WebKit coverage verifies undo and redo completion receipts
+  for Scrum release and event creation.
+
+- Shared macOS WebKit coverage verifies undo and redo completion receipts
   for Scrum board settings, list metadata, and swimlane metadata.
 
 - The shared macOS WebKit Scrum History case checks that both the initial

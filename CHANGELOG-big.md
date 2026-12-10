@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify live Scrum metadata refreshes](https://github.com/wekan/welite/commit/b04f62b744eed57b2cfa871f8973aed4d825478d).
+  WebKit checks that the editor stays open or closed while cards created
+  through the REST API appear on the board.
+
 - [Verify manual list width](https://github.com/wekan/weddy/commit/afbab26eb1e47aafa2e662defa9af93ac67cd465).
   WebKit checks that Set width saves the selected list's width after reload
   without changing another list's width.

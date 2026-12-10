@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1be0edfb89a54983f3b1003be0de5224e1bbba9a">Refresh linked String Template field labels after rename</a></summary>
+
+The shared Chromium case verifies that source field renames refresh linked
+minicards and open details across boards.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d1ffa6bb67ebada50ebc390f207dc3e8da8d0548">Refresh linked cards after source template format edits</a></summary>
 
 The shared Chromium case verifies that readable format and value edits refresh linked

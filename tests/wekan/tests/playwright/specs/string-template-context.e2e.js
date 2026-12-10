@@ -1068,6 +1068,10 @@ test('linked String Templates refresh readable source formats and values across 
     for (const view of [mini, detail]) await expect(view).toContainText('Source format: Source title / x');
     db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: id, value: ['updated value'] }] } });
     for (const view of [mini, detail]) await expect(view).toContainText('Source format: Source title / updated value');
+    db.updateOne('customFields', { _id: id }, { $set: { name: 'Updated template label' } });
+    await expect(mini).toContainText('Updated template label');
+    await expect(page.locator('.js-card-details .card-details-item-customfield')
+      .filter({ hasText: 'Updated template label' })).toContainText('Source format: Source title / updated value');
   } finally {
     db.deleteMany('customFields', { _id: id });
     db.cleanup({ boardIds: [source.boardId] });

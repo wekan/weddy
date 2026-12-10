@@ -334,6 +334,13 @@ test('Board View order is saved by drag and keyboard and appears in navigation',
     await page.reload();
     await page.locator('.js-toggle-board-view').click();
     await expect(page.locator('.pop-over .js-board-view-entry').nth(1)).toHaveClass(/js-open-cal-view/);
+    await page.locator('.pop-over .js-open-table-view').click();
+    const table = page.locator('.table-view-table');
+    await expect(table).toBeVisible();
+    const card = db.find('cards', { boardId: board.boardId })[0];
+    const cardLink = table.getByRole('link', { name: card.title, exact: true });
+    await expect(cardLink).toBeVisible();
+    await expect(cardLink).toHaveAttribute('href', new RegExp(card._id + '\\?view=table$'));
     db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': true } });
     await page.reload();
     await open('boardViewSettings');

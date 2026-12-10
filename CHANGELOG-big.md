@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that Table navigation displays the
+  board’s cards and supplies card links that preserve the Table view.
+
 - The WeLite WebKit fixture verifies Board View ordering using Calendar
   and Swimlanes, including persisted order in the navigation menu.
 

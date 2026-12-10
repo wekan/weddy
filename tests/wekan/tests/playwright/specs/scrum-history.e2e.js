@@ -160,7 +160,7 @@ test('an interrupted compound Scrum undo resumes without repeating completed wri
 });
 test('pending Scrum redo cannot revive a source invalidated by a newer ordinary edit',async({page,user,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const card=db.find('cards',{boardId:board.boardId})[0];
   await call(page,'scrum.updateCard',board.boardId,card._id,{issueType:'Story'},0);
   const row=db.findOne('changeHistory',{boardId:board.boardId,entityType:'scrum'});

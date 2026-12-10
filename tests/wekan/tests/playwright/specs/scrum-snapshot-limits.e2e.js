@@ -121,6 +121,19 @@ test('a close whose card metadata outgrows one document is recorded in bounded H
     const applied=source.previousContent.records.find(record=>record.type==='card');
     db.updateOne('cards',{_id:applied.id},{$set:{scrum:applied.document.scrum},$inc:{scrumRevision:1}});
     const appliedRevision=db.findOne('cards',{_id:applied.id}).scrumRevision;
+    if (process.env.WELITE_TEST_RESULTS) {
+      const current = db.findOne('cards', { _id: completedCard.id });
+      const edited = { ...current.scrum, issueType: 'Bug' };
+      db.updateOne('cards', { _id: completedCard.id }, { $set: { scrum: edited }, $inc: { scrumRevision: 1 } });
+      await expect(call(page, 'changeHistory.undoLast', board.boardId)).rejects.toThrow(/scrum-conflict/);
+      expect(db.findOne('cards', { _id: completedCard.id }).scrum).toEqual(edited);
+      expect(db.findOne('cards', { _id: applied.id }).scrumRevision).toBe(appliedRevision);
+      expect(db.findOne('scrumHistoryPending', { _id: board.boardId }).rowId).toBe(source._id);
+      expect(db.findOne('changeHistory', { _id: source._id }).undone).toBe(false);
+      db.updateOne('cards', { _id: completedCard.id }, {
+        $set: { scrum: current.scrum, scrumRevision: current.scrumRevision },
+      });
+    }
     // One undo reverses the whole close.
     // Several rows: the rest of them are undone in the background.
     await call(page, 'changeHistory.undoLast', board.boardId);

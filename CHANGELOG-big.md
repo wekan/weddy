@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The board menu downloads complete JSON in both attachment modes. The
+  shared regression passed on fresh Weddy and WeLite builds in macOS WebKit.
+
 - Enabled WIP group badges show the total active cards across member lists
   and highlight counts above the limit. The shared archive and disabled-group
   case passed in macOS WebKit on both apps.

@@ -15,6 +15,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+<details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2ec27b94fd10cd8973bfc5ee0f24640aeef3c542">Choose whether to import GitLab Scrum planning</a></summary>
+
+The Scrum settings checkbox controls whether GitLab iterations and milestones
+become sprints and releases. Their labels remain available either way.
+All three shared GitLab import cases passed in macOS WebKit.
+
+Thanks to xet7 !
+
+</details>
+
 - Shared WebKit tests verify that GitLab import reports closed iterations
   without snapshots and imports the supported milestones.
 

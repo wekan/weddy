@@ -392,3 +392,29 @@ test('WeLite hides recovery actions for a claimed Scrum checkpoint', async ({ pa
     expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toEqual(checkpoint);
   } finally { clean(board.boardId); }
 });
+
+test('checkpoint rollback restores Scrum board settings and preserves a later board title', async ({ page, user, board }) => {
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    await call(page, 'scrum.configure', board.boardId, { productGoal: 'Initial goal' });
+    await call(page, 'scrum.configure', board.boardId, { productGoal: 'Updated goal' });
+    const row = db.find('changeHistory', { boardId: board.boardId, entityType: 'scrum' })
+      .find(entry => entry.newContent.records[0].document.scrum.productGoal === 'Updated goal');
+    const saved = db.findOne('boards', { _id: board.boardId });
+    db.updateOne('boards', { _id: board.boardId }, { $set: {
+      scrum: row.previousContent.records[0].document.scrum, scrumRevision: saved.scrumRevision + 1,
+      title: 'Later board title',
+    } });
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'undo', userId: user.id,
+      operationId: `board-${board.boardId}`, content: row.previousContent, before: row.newContent, revisions: [saved.scrumRevision],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await notice.locator('.js-history-checkpoint-rollback').click();
+    await expect(notice).toHaveCount(0);
+    expect(db.findOne('boards', { _id: board.boardId })).toMatchObject({
+      title: 'Later board title', scrumRevision: saved.scrumRevision, scrum: { productGoal: 'Updated goal' },
+    });
+  } finally { clean(board.boardId); }
+});

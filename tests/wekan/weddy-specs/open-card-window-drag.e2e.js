@@ -2,9 +2,11 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const BoardPage = require('../tests/playwright/pages/BoardPage');
+const db = require('../tests/playwright/helpers/db');
 
 test('mouse and touch move the open card while a caret tap still collapses it', async ({ boardPage: page, board, browserName }) => {
   test.skip(browserName !== 'chromium', 'touch uses the Chromium DevTools protocol');
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardNumber: true, key: 'DESK' } });
   await page.evaluate(() => localStorage.setItem('wekan-mobile-mode', 'false'));
   await page.reload();
   await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
@@ -35,7 +37,14 @@ test('mouse and touch move the open card while a caret tap still collapses it', 
   await expect.poll(() => card.boundingBox()).toMatchObject({ x: start.x - 160, y: start.y + 100 });
   await expect(card).not.toHaveClass(/card-details-collapsed/);
 
-  await point('touchStart', x - 160, y + 100);
+  const number = card.locator('.card-number');
+  await expect(number).toHaveText('DESK-1');
+  const numberBox = await number.boundingBox();
+  const from = { x: Math.round(numberBox.x + numberBox.width / 2), y: Math.round(numberBox.y + numberBox.height / 2) };
+  await touchDrag(cdp, from, { x: from.x + 45, y: from.y + 30 });
+  await expect.poll(() => card.boundingBox()).toMatchObject({ x: start.x - 115, y: start.y + 130 });
+
+  await point('touchStart', x - 115, y + 130);
   await point('touchEnd');
   await expect(card).toHaveClass(/card-details-collapsed/);
   await card.locator('.card-details-title-edit-zone').click();
@@ -44,6 +53,7 @@ test('mouse and touch move the open card while a caret tap still collapses it', 
 
 test('the desktop drag preference restricts window dragging to the handle', async ({ boardPage: page, board, browserName }) => {
   test.skip(browserName !== 'chromium', 'touch uses the Chromium DevTools protocol');
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardNumber: true } });
   await page.evaluate(async () => {
     localStorage.setItem('wekan-mobile-mode', 'false');
     await Meteor.callAsync('toggleDesktopDragHandles', true);
@@ -70,6 +80,8 @@ test('the desktop drag preference restricts window dragging to the handle', asyn
     await point('touchEnd');
   };
   await drag(card.locator('.card-collapse-toggle'));
+  expect(await card.boundingBox()).toEqual(before);
+  await drag(card.locator('.card-number'));
   expect(await card.boundingBox()).toEqual(before);
   await drag(handle);
   await expect.poll(() => card.boundingBox()).toMatchObject({ x: before.x - 90, y: before.y + 65 });

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2e72a08e020f51e19e61e3b3a5c79442ecbb720c">Show the card number in opened card headers</a></summary>
+
+When card numbers are enabled on the board, the opened card shows its number.
+Touch and drag the number to move the window when desktop drag handles are off.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fe07ffb02c324b0316290341b35f9076007d7866">Drag popups by their title bar with mouse or touch</a></summary>
 
 Drag popup title bars with a mouse or a finger. Member Settings now has a

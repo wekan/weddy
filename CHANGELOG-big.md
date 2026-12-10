@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/2a36efa105330f2d6b2eaeb553655fa78dc10f9f">Set site-wide minicard controls from Admin Appearance</a></summary>
+
+Site administrators can show or hide the minicard menu and collapse caret.
+The switches save independently and open boards apply the changes live.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ea160d1c76cd5e7d5e2caf81ec6725967758816d">Respect minicard control settings on open boards</a></summary>
 
 Use the keyboard to toggle minicard controls in Board Settings. Hiding

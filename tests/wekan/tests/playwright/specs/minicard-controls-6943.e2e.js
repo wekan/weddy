@@ -7,6 +7,7 @@
 const { test, expect } = require('../fixtures');
 const db = require('../helpers/db');
 const BoardPage = require('../pages/BoardPage');
+const { loginWithToken } = require('../helpers/auth');
 
 async function toggleMinicardRow(page, key, activationKey) {
   if (!await page.locator('.board-sidebar.is-open').isVisible()) await page.locator('.js-toggle-page-sidebar').click();
@@ -74,21 +75,41 @@ test('Board Settings / Card hides the minicard caret and menu, and the content w
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
 });
 
-test('the Admin Panel hides both on every board', { tag: '@site-wide' }, async ({ boardPage: page, board }) => {
+test('the Admin Panel hides both on open boards', { tag: '@site-wide' }, async ({ boardPage: page, board, browser }) => {
   const mini = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card');
   await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
   const settings = db.findOne('settings', {}, { cardFieldStates: 1 });
-  db.updateOne('settings', { _id: settings._id }, { $set: { 'cardFieldStates.minicardMenu': false, 'cardFieldStates.collapse': false } });
+  const adminUser = db.seedUser({ isAdmin: true });
+  const admin = await browser.newPage({ baseURL: new URL(page.url()).origin });
   try {
+    await loginWithToken(admin, adminUser.id, adminUser.token);
+    await admin.goto('/admin/settings/appearance');
+    const menu = admin.locator('.js-admin-minicard-control[data-field="minicardMenu"]');
+    const collapse = admin.locator('.js-admin-minicard-control[data-field="collapse"]');
+    await expect(menu).toHaveAttribute('aria-checked', 'true');
+    await expect(collapse).toHaveAttribute('aria-checked', 'true');
+    await menu.press('Space');
+    await collapse.click();
+    await expect(menu).toHaveAttribute('aria-checked', 'false');
+    await expect(collapse).toHaveAttribute('aria-checked', 'false');
     await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(0);
     await expect(mini.locator('.js-collapse-minicard')).toHaveCount(0);
-    // Visibility only: the board's own choice is not changed.
-    const stored = db.findOne('boards', { _id: board.boardId });
-    expect(stored.allowsMinicardMenu).not.toBe(false);
+    const stored = db.findOne('settings', { _id: settings._id }).cardFieldStates;
+    expect(stored).toEqual({ ...settings.cardFieldStates, minicardMenu: false, collapse: false });
+    expect(db.findOne('boards', { _id: board.boardId }).allowsMinicardMenu).not.toBe(false);
+
+    await admin.reload();
+    await expect(menu).toHaveAttribute('aria-checked', 'false');
+    await expect(collapse).toHaveAttribute('aria-checked', 'false');
+    await menu.click();
+    await collapse.press('Enter');
+    await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
+    await expect(mini.locator('.js-collapse-minicard')).toHaveCount(1);
   } finally {
+    await admin.close();
+    db.cleanup({ userIds: [adminUser.id] });
     db.updateOne('settings', { _id: settings._id }, settings.cardFieldStates === undefined
       ? { $unset: { cardFieldStates: '' } }
       : { $set: { cardFieldStates: settings.cardFieldStates } });
   }
-  await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(1);
 });

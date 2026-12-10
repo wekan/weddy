@@ -117,6 +117,30 @@ test('a current GitLab iteration without a snapshot imports as planned with a wa
   }
 });
 
+test('GitLab import reports missing and unknown iteration states', async ({ loggedInPage: page }) => {
+  const issues = JSON.parse(fixture);
+  delete issues[0].iteration.state;
+  issues[1].iteration = { id: 91, title: 'Unknown iteration', state: 'unrecognized' };
+  let id;
+  try {
+    await navigateInApp(page, '/import/gitlab');
+    await page.locator('#import-textarea').fill(JSON.stringify(issues));
+    await page.locator('.js-import-without-mapping').click();
+    const report = await waitForImportedBoard(page);
+    id = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(report.join('\n')).toContain('iteration has no state; imported as planned');
+    expect(report.join('\n')).toContain('unknown iteration state; iteration was not imported');
+    expect(db.find('scrumSprints', { boardId: id }).map(sprint => [sprint.name, sprint.state])).toEqual([['Sprint 12', 'planned']]);
+  } finally {
+    if (id) {
+      db.deleteMany('scrumSprints', { boardId: id });
+      db.deleteMany('scrumReleases', { boardId: id });
+      db.deleteMany('recoveryEvents', { boardIds: id });
+      db.cleanup({ boardIds: [id] });
+    }
+  }
+});
+
 test('without the Scrum settings part, a GitLab import makes no sprints or releases', async ({ loggedInPage: page }) => {
   let id;
   const issues = JSON.parse(fixture);

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- GitLab imports report missing and unknown iteration states. An iteration
+  with no state becomes planned, and an unrecognized state is skipped.
+  The shared case passed in macOS WebKit on both apps.
+
 - A shared macOS WebKit test verifies that current GitLab iterations
   without a commitment snapshot import as planned, retain their card
   assignments, and show a warning.

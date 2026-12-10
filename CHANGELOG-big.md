@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/5d594fc55e06d1457a4c56e6ccda1d2cb9d2025f">Show Forecast dates on opened cards</a></summary>
+
+The Forecast row shows the 50th- and 85th-percentile dates beside the card's
+dates. It explains when there are too few eligible completed cards to forecast
+and follows the card's date order and visibility settings.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/754ed3b85c9b262877c3b44c3c462ba5778d579d">Edit checklist items as text</a></summary>
 
 Open **Edit as text** from [Checklist Actions](https://github.com/wekan/caddy-wekan-plugin/commit/cf685d865a5ee95eb8d438bbd275faab2e1381d3)

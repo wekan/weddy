@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Microsoft Lists and Azure DevOps Boards CSV uploads map assignees to
+  existing accounts or preserve them as disabled placeholders. Both cases
+  passed in macOS WebKit on Weddy and WeLite.
+
 - Todoist and MeisterTask CSV imports map responsible people and
   assignees to existing accounts or preserve them as disabled
   placeholders. Both cases passed in macOS WebKit on Weddy and WeLite.

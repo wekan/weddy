@@ -329,6 +329,47 @@ test(`${format} CSV import maps existing assignees and preserves unmapped people
 });
 }
 
+for (const [source, format, csvText] of [
+  ['mslists', 'Microsoft Lists', (selected, unmapped) =>
+    `Title,Progress,Assigned to
+Selected task,New,1;#${selected}
+Unmapped task,New,2;#${unmapped}
+`],
+  ['azuredevops', 'Azure DevOps Boards', (selected, unmapped) =>
+    `ID,Title,State,Assigned To
+1,Selected task,New,${selected} <selected@example.com>
+2,Unmapped task,New,${unmapped} <unmapped@example.com>
+`],
+]) {
+test(`${format} CSV import maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
+  const unmapped = `${source}-unmapped-${Date.now()}`;
+  const selected = `${source}-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/' + source);
+    await page.locator('form').filter({ has: page.locator('#import-textarea') }).locator('input[type="file"]').setInputFiles({
+      name: 'people.csv', mimeType: 'text/csv', buffer: Buffer.from(csvText(selected, unmapped)),
+    });
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+}
+
 test('Deck import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
   const unmapped = `deck-unmapped-${Date.now()}`;
   const selected = `deck-selected-${Date.now()}`;

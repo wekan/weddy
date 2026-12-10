@@ -120,3 +120,26 @@ test(`an ordinary member sees the board is blocked but cannot resolve it in ${la
 });
 
 }
+
+test('a board admin rolls back a stopped Scrum list metadata undo', async ({ page, user, board }) => {
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const list = db.findOne('lists', { boardId: board.boardId });
+    await call(page, 'scrum.updateList', board.boardId, list._id, { category: 'todo' }, 0);
+    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum' });
+    const updated = db.findOne('lists', { _id: list._id });
+    db.updateOne('lists', { _id: list._id }, { $set: { scrum: {}, scrumRevision: updated.scrumRevision + 1, title: 'Edited list title' } });
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'undo', userId: user.id,
+      operationId: `list-${board.boardId}`, content: row.previousContent, before: row.newContent, revisions: [updated.scrumRevision],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await notice.locator('.js-history-checkpoint-rollback').click();
+    await expect(notice).toHaveCount(0);
+    expect(db.findOne('lists', { _id: list._id })).toMatchObject({
+      title: 'Edited list title', scrum: { category: 'todo' }, scrumRevision: updated.scrumRevision,
+    });
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
+  } finally { clean(board.boardId); }
+});

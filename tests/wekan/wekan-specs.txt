@@ -688,6 +688,8 @@ export-without-archive-6946.e2e.js
 time-history.e2e.js: move dialog records reason and one reversible position
 time-history.e2e.js: History replays fractional spent time and zero without rounding
 time-history.e2e.js: = REST time corrections, move reasons, retained activity and report authors in en
+time-history.e2e.js: activity timestamps are exact inline text (#1673)
+time-history.e2e.js: checklist completion activity survives deleting its checklist (#1598)
 auto-archive-setting.e2e.js
 import-export-format-audit.e2e.js: kanboard: task links import as a parent card and one dependency per link
 import-export-format-audit.e2e.js: csv: multiline Unicode text survives real file or text import

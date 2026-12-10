@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/664d019cb95f95c69239894f3fb0a0d868042da7">Keep checklist completion activity readable after deletion</a></summary>
+
+The card feed retains the saved checklist and item names. The shared browser
+suite verifies retained activity and exact inline timestamps.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ccd46937557ce32ee45ba2c11bf9207a4271b013">Verify bulk checklist text editing and History replay</a></summary>
 
 The shared browser suite verifies preview and cancel, stale confirmation,

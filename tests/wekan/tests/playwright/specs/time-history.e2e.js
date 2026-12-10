@@ -104,10 +104,11 @@ test('activity timestamps are exact inline text (#1673)', async ({ boardPage: pa
     listId: source.listId, userId: user.id, activityType: 'createCard', cardTitle: 'Timestamp sample', createdAt: at });
   // Existing feed timestamps use the shared date-format preference helper.
   await new BoardPage(page).clickCard(source.listId, source.title);
-  const toggle = page.locator('[data-section=activities]');
+  const toggle = page.locator('.js-toggle-card-section[data-section=activities]');
   if (await toggle.count()) await toggle.click();
-  const stamp = page.locator('.js-activity-permalink').filter({ hasText: '2026' }).first();
+  const stamp = page.locator(`.activity[data-id="time-exact-${board.boardId}"] .activity-time`);
   await expect(stamp).toBeVisible();
+  expect(new Date(await stamp.getAttribute('datetime')).toISOString()).toBe(at.toISOString());
   expect(await stamp.textContent()).toMatch(/\d{1,2}:\d{2}/);
 });
 
@@ -132,4 +133,13 @@ test('checklist completion activity survives deleting its checklist (#1598)', as
   expect(response.status()).toBe(200);
   for (const row of activity) expect(db.findOne('activities', { _id: row._id })).toBeTruthy();
   expect(db.findOne('checklists', { _id: checklist._id })).toBeNull();
+  await page.reload();
+  if (!await card.root.isVisible()) await new BoardPage(page).clickCard(source.listId, source.title);
+  await card.root.locator('.js-toggle-card-section[data-section=activities]').click();
+  const checked = activity.find(row => row.activityType === 'checkedItem');
+  const completed = activity.find(row => row.activityType === 'completeChecklist');
+  await expect(page.locator(`.activity[data-id="${checked._id}"]`).locator('.activity-desc'))
+    .toContainText('checked Completed step in checklist Retained work');
+  await expect(page.locator(`.activity[data-id="${completed._id}"]`).locator('.activity-desc'))
+    .toContainText('completed checklist Retained work');
 });

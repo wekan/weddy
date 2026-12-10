@@ -246,3 +246,26 @@ test(`a board admin recreates the ${kind} deleted by a stopped Scrum undo`, asyn
   }
 });
 }
+
+test('a board admin removes a release created by a stopped Scrum redo', async ({ page, user, board }) => {
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const release = await call(page, 'scrum.saveRelease', board.boardId, null, { name: 'Interrupted release' }, null);
+    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'added' });
+    const saved = db.findOne('scrumReleases', { _id: release._id });
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'redo', userId: user.id,
+      operationId: `create-release-${board.boardId}`, content: row.newContent, before: row.previousContent, revisions: [null],
+      incarnations: [{ before: null, after: saved.incarnation || null }],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await notice.locator('.js-history-checkpoint-rollback').click();
+    await expect(notice).toHaveCount(0);
+    expect(db.findOne('scrumReleases', { _id: release._id })).toBeNull();
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId })).toBeNull();
+  } finally {
+    db.deleteMany('scrumReleases', { boardId: board.boardId });
+    clean(board.boardId);
+  }
+});

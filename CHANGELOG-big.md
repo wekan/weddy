@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4fec167d5520d1f84af5e8ef6c49d5bee728b617">Verify unbounded repeats of consuming variable-width groups</a></summary>
+
+Shared Chromium coverage verifies capture substitution from greedy and lazy
+unbounded repeats in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/9eb5c9cc877058a5cd1b837f9a99caa1a8ad6462">Verify captures from optional fixed-width groups</a></summary>
 
 Shared Chromium coverage verifies capture substitution in both card views

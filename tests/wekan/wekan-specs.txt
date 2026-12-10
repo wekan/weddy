@@ -499,7 +499,6 @@ scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PD
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility
 scrum.e2e.js: Scrum fields default hidden and non-admin members cannot configure or start sprints
 scrum.e2e.js: release and event editors update existing records and retain linked follow-up cards
-scrum.e2e.js: release and event editors update existing records and retain linked follow-up cards
 scrum-backlog-paging.e2e.js
 scrum-chart-scope.e2e.js
 scrum-release-assignment.e2e.js: equal backlog ranks stay ordered by card ID after refresh and metadata edits

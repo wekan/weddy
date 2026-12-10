@@ -501,8 +501,7 @@ scrum.e2e.js: Scrum fields default hidden and non-admin members cannot configure
 scrum.e2e.js: release and event editors update existing records and retain linked follow-up cards
 scrum-backlog-paging.e2e.js
 scrum-chart-scope.e2e.js
-scrum-release-assignment.e2e.js: equal backlog ranks stay ordered by card ID after refresh and metadata edits
-scrum-release-assignment.e2e.js: backlog release assignment saves, clears and restores through History
+scrum-release-assignment.e2e.js
 scrum-daily-history.e2e.js
 scrum-scope-history.e2e.js
 scrum-native-export.e2e.js

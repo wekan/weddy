@@ -64,6 +64,7 @@ test('negative board sort does not become a Scrum rank and explicit ranks can be
  expect(db.findOne('cards',{_id:card._id}).scrum.backlogRank).toBeNull();
  await rank.fill('0');await form.locator('button[type="submit"]').click();
  await expect.poll(()=>db.findOne('cards',{_id:card._id}).scrum?.backlogRank).toBe(0);
+ await expect(page.locator(`tr[data-card-id="${card._id}"] > td`).nth(3)).toHaveText('0');
  await expect(rank).toHaveValue('0');
  await rank.fill('');await form.locator('button[type="submit"]').click();
  await expect.poll(()=>db.findOne('cards',{_id:card._id}).scrum?.backlogRank).toBeNull();

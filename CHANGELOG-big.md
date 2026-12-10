@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394">Run the full Scrum release assignment browser spec</a></summary>
+
+The shared suite covers stable ordering for equal ranks, release assignment
+undo and redo, and clearing an explicit zero backlog rank.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394">Verify Scrum release and event editing</a></summary>
 
 The shared browser test edits existing releases and events, preserves the

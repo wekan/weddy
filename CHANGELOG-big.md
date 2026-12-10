@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Taiga export case passed in macOS WebKit on fresh builds.
+  It verifies that typed custom attributes appear only when selected.
+
 - Jira imports can omit Scrum planning using the Scrum settings checkbox.
   With planning included, issue types and list categories survive native
   and Jira round trips. All six shared Jira and GitLab Scrum import cases

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Six shared History access tests passed in macOS WebKit on Weddy and
+  WeLite. They verify assigned-card filtering before search and paging,
+  restoration permissions, and current access after revocation or a card move.
+
 - Eleven shared rules and checklist-text History cases passed in macOS
   WebKit on fresh Weddy and WeLite builds. They cover permissions,
   stale edits, grouped changes, and undo and redo across the browser

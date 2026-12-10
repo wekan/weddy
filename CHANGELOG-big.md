@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/7fd188b98df38634007d5c96d1608389294433d8">Verify exact String Template literal counts in alternatives</a></summary>
+
+Shared Chromium coverage verifies capture substitution with different
+literal repetition counts in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/608080bcef0ddd18ee5f453a91a6bfc18af6a65d">Verify empty String Template capture groups at character boundaries</a></summary>
 
 Shared Chromium coverage verifies global replacement with two empty captures

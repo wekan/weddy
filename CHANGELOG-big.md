@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/a3bf6de41109eacdbaab4139d9f1c8f7e6ddea79">Verify stopped Scrum release edit rollback</a></summary>
+
+Shared Chromium coverage verifies that rolling back a stopped undo restores
+the release name and its recorded revision.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/90ae28884724310bf509cffee55429c2ffbc7c11">Verify Scrum swimlane checkpoint rollback</a></summary>
 
 Shared Chromium coverage verifies that restoring a swimlane's Scrum

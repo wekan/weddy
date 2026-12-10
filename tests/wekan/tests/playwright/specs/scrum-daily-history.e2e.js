@@ -51,7 +51,7 @@ test('daily Scrum observations retain measured estimates and obey assigned-card 
   }
 });
 
-test('daily report renders measured gaps, exports scoped observations and ignores stale responses', async ({ page, request, user2, board }) => {
+test('daily report renders measured gaps, exports scoped observations and ignores stale responses', async ({ page, user2, board }) => {
   const card = db.find('cards', { boardId: board.boardId })[0];
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: {
     userId: user2.id, isActive: true, isAdmin: false, isReadAssignedOnly: true,
@@ -88,7 +88,7 @@ test('daily report renders measured gaps, exports scoped observations and ignore
     await expect(link).toHaveAttribute('href', /charts\/scrumDaily\/exportExcel/);
     const href = await link.getAttribute('href');
     expect(new URL(href, 'http://localhost').searchParams.get('sprintId')).toBe(ids[0]);
-    const excelResponse = await request.get(href);
+    const excelResponse = await page.request.get(href);
     expect(excelResponse.status()).toBe(200);
     const Excel = require('../../../node_modules/@wekanteam/exceljs');
     const workbook = new Excel.Workbook();
@@ -99,7 +99,7 @@ test('daily report renders measured gaps, exports scoped observations and ignore
     expect(workbook.worksheets[0].getRow(4).getCell(7).value).toBe(1);
     expect(JSON.stringify(workbook.model)).not.toContain('999');
     expect(JSON.stringify(workbook.getWorksheet('Notes').model)).toContain('assigned');
-    const pdfResponse = await request.get(href.replace('exportExcel', 'exportPDF'));
+    const pdfResponse = await page.request.get(href.replace('exportExcel', 'exportPDF'));
     expect(pdfResponse.status()).toBe(200);
     const { getDocument } = await import('../../../node_modules/pdfjs-dist/legacy/build/pdf.mjs');
     const pdfTask = getDocument({ data: new Uint8Array(await pdfResponse.body()), useSystemFonts: true });
@@ -114,7 +114,7 @@ test('daily report renders measured gaps, exports scoped observations and ignore
       expect(text.join(' ')).not.toContain('999');
     } finally { await pdfTask.destroy(); }
     const wrongSprint = new URL(href, 'http://localhost'); wrongSprint.searchParams.set('sprintId', 'foreign-sprint');
-    expect((await request.get(wrongSprint.pathname + wrongSprint.search)).status()).not.toBe(200);
+    expect((await page.request.get(wrongSprint.pathname + wrongSprint.search)).status()).not.toBe(200);
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await report.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);

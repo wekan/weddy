@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies CSV people mapping through the column
+  import form and checks the saved owner and assignee.
+
 - The WeLite WebKit fixture verifies Focalboard people previews and saved
   card creators, assignees, and comment authors.
 

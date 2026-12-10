@@ -178,3 +178,28 @@ test('Focalboard imports map creators, assignees and comment authors', async ({ 
   expect(card.assignees).toEqual([user.id]);
   expect(db.findOne('card_comments', { cardId: card._id }).userId).toBe(user.id);
 });
+
+test('CSV column import maps source people to existing accounts', async ({ page, user }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite import mapping');
+  await loginWithToken(page, user.id, user.token);
+  await page.goto('/import/csv');
+  await page.locator('#import-textarea').fill('Title,List,Owner,Assignees\nMapped CSV card,Doing,source-owner,source-assignee');
+  await page.locator('.js-external-board-import [type="submit"]').first().click();
+  const mapping = page.locator('.js-csv-mapping');
+  await mapping.locator('#csv-map-title').selectOption('0');
+  await mapping.locator('#csv-map-list').selectOption('1');
+  await mapping.locator('#csv-map-owner').selectOption('2');
+  await mapping.locator('#csv-map-assignees').selectOption('3');
+  await mapping.locator('.js-csv-people-mode').selectOption('map');
+  await mapping.locator('.js-csv-mapping-import').click();
+  const fields = mapping.locator('.js-csv-people-fields');
+  await expect(fields.locator('input')).toHaveCount(2);
+  const username = db.findOne('users', { _id: user.id }).username;
+  await fields.getByLabel('source-owner').fill(username);
+  await fields.getByLabel('source-assignee').fill(username);
+  await mapping.locator('.js-csv-mapping-import').click();
+  await expect(page.locator('.board-wrapper')).toBeVisible();
+  const card = db.findOne('cards', { title: 'Mapped CSV card' });
+  expect(card.userId).toBe(user.id);
+  expect(card.assignees).toEqual([user.id]);
+});

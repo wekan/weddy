@@ -82,3 +82,28 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
  }finally{await viewerContext.close();db.deleteOne('scrumHistoryPending',{_id:board.boardId});for(const c of ['scrumSprints','scrumReleases','scrumEvents','scrumRolloverRows'])db.deleteMany(c,{boardId:board.boardId});}
 });
 }
+
+test('a large sprint close saves a rollover and moves cards in the background', async ({page,user,board})=>{
+  test.setTimeout(120000);
+  const marker={boardId:board.boardId,largeCloseFixture:true};
+  try{
+    await loginWithToken(page,user.id,user.token);
+    await openBoard(page,board.boardId,board.slug);
+    const sprint=await call(page,'scrum.saveSprint',board.boardId,null,
+      {name:'Large close',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
+    const seed=db.find('cards',{boardId:board.boardId})[0];
+    db.insertMany('cards',Array.from({length:2001},(_,i)=>({...marker,_id:sprint._id+'-card-'+i,
+      title:'Sprint card',listId:seed.listId,swimlaneId:seed.swimlaneId,archived:false,scrum:{sprintId:sprint._id}})));
+    const active=await call(page,'scrum.startSprint',board.boardId,sprint._id,sprint.revision);
+    const closed=await call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,null);
+    expect([closed.state,closed.rolloverPending,closed.rolloverTotal]).toEqual(['closed',true,2001]);
+    await expect.poll(()=>db.findOne('scrumSprints',{_id:sprint._id}).rolloverPending,{timeout:90000}).toBeUndefined();
+    expect(db.find('cards',{...marker,'scrum.sprintId':sprint._id},{_id:1})).toHaveLength(0);
+    expect(db.find('scrumRolloverRows',{sprintId:sprint._id},{_id:1})).toHaveLength(0);
+    const history=db.find('changeHistory',{boardId:board.boardId,batchId:`scrum-close-${sprint._id}-${active.revision}`});
+    expect(history.flatMap(row=>row.newContent.records)).toHaveLength(2002);
+  }finally{
+    db.deleteMany('cards',marker);
+    for(const collection of ['scrumSprints','scrumSnapshotRows','scrumRolloverRows']) db.deleteMany(collection,{boardId:board.boardId});
+  }
+});

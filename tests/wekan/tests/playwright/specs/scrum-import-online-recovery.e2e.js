@@ -28,6 +28,14 @@ test('a board admin finishes an interrupted Scrum import from the Scrum view', a
     await page.locator('.js-toggle-board-view').first().click();
     await page.locator('.pop-over .js-open-product-backlog-view').click();
     await expect(page.locator('.scrum-import-pending')).toBeVisible();
+    // A changed target must leave both the saved plan and the rest of the board intact.
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { issueType: 'Newer edit' }, scrumRevision: 2 } });
+    await page.locator('.js-scrum-resume-import').click();
+    await expect(page.locator('.js-scrum-error')).toBeVisible();
+    expect(db.findOne('cards', { _id: card._id }).scrum).toEqual({ issueType: 'Newer edit' });
+    expect(db.findOne('scrumImportPending', { _id: board.boardId })).not.toBeNull();
+    expect(db.findOne('scrumSprints', { _id: sprintId }).scrumImportPending).toBe(true);
+    db.updateOne('cards', { _id: card._id }, { $unset: { scrum: '', scrumRevision: '' } });
     await page.locator('.js-scrum-resume-import').click();
     await expect(page.locator('.scrum-import-pending')).toHaveCount(0);
     await expect.poll(() => db.findOne('scrumImportPending', { _id: board.boardId })).toBeNull();

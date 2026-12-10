@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The browser fixture used by WeLite verifies the signed-in Rules-page
+  Wrike workflow download in WebKit.
+
 - Native board exports preserve Scrum metadata and anonymize its prose
   when requested. The shared case passed in macOS WebKit on Weddy and
   WeLite. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/db8f821fb8e6999a7f8f14e04b813256e2482cae).

@@ -88,6 +88,11 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     const time = await timePending;
     expect(await time.failure()).toBeNull();
     expect(time.suggestedFilename()).toBe('time.xlsx');
+    const rulesUrl = `/b/${board.boardId}/${board.slug}/rules/export?format=wrike`;
+    const workflow = await page.request.get(rulesUrl);
+    expect(workflow.ok()).toBe(true);
+    expect(workflow.headers()['content-disposition']).toContain('wrike-workflow.json');
+    expect((await workflow.json()).data[0]).toHaveProperty('customStatuses');
     await page.goto('/allboards');
     const bulkMenu = page.locator('.js-export-all-boards');
     await bulkMenu.locator('summary').click();

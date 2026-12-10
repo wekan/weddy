@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/dd04d1ec4b7bb7f8855b1833b00dd45c4099fa56">Verify ASCII property captures in String Templates</a></summary>
 
-Shared Chromium coverage verifies capture substitution with the ASCII
+Shared Chromium and macOS WebKit coverage verifies capture substitution with the ASCII
 property alongside Unicode letters in minicards and open card details.
 
 Thanks to xet7 !
@@ -28,7 +28,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/b7264b6e4a10f1ab829ccb097bb5f5938f9ca179">Verify Unicode category captures in String Template bracket classes</a></summary>
 
-Shared Chromium coverage verifies captures combining Unicode letters,
+Shared Chromium and macOS WebKit coverage verifies captures combining Unicode letters,
 decimal digits and a literal underscore in both card views.
 
 Thanks to xet7 !
@@ -38,7 +38,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/5eadfc3a57627f2453c949087c2ccc850d9c9ddb">Verify zero-padded hexadecimal String Template captures</a></summary>
 
-Shared Chromium coverage verifies capture substitution from a repeated
+Shared Chromium and macOS WebKit coverage verifies capture substitution from a repeated
 zero-padded Unicode escape in minicards and open card details.
 
 Thanks to xet7 !
@@ -48,7 +48,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/dfb7423e93e607be21333f5a54f074bbe4803f07">Verify Unicode folds in case-insensitive String Template ranges</a></summary>
 
-Shared Chromium coverage verifies that ASCII bracket ranges match Kelvin sign
+Shared Chromium and macOS WebKit coverage verifies that ASCII bracket ranges match Kelvin sign
 and long s and preserve them in captures in both card views.
 
 Thanks to xet7 !
@@ -58,7 +58,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/8daa5fa872fe633d61a81caefc972c8eca4ebfda">Verify Kelvin sign and long s in String Template captures</a></summary>
 
-Shared Chromium coverage verifies that case-insensitive captures preserve
+Shared Chromium and macOS WebKit coverage verifies that case-insensitive captures preserve
 the original Kelvin sign and long s in minicards and open card details.
 
 Thanks to xet7 !

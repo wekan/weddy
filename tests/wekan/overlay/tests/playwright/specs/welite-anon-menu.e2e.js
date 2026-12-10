@@ -63,6 +63,8 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Linear (.csv)', 'board.csv'], ['Quire (.csv)', 'board.csv'],
       ['Pivotal Tracker (.csv)', 'board.csv'], ['Redmine (.csv)', 'board.csv'],
       ['ClickUp (.csv)', 'board.csv'],
+      ['TickTick (.csv)', 'board.csv'], ['Tasks.org (.json)', 'board.json'],
+      ['OpenProject (.json)', 'board.json'], ['Super Productivity (.json)', 'board.json'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

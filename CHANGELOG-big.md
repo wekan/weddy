@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1a3ea85d460cd3b9f1f245912078e8705f9aec50">Set global search page size with the limit operator</a></summary>
+
+The localized limit operator controls how many cards appear per search
+page, up to 500. The selected size carries forward as users page through
+matches from multiple boards.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/39f5ef5492660278e7581d81aa134be015da8d0f">Filter global card search by description and card number</a></summary>
 
 The description operator searches only card descriptions and treats punctuation

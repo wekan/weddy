@@ -28,7 +28,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   the remaining card details, the board header and its menus, the board views, Admin Panel,
   Member Settings, templates, rules, import and export. Global search still
   needs the remaining operators, including labels, people, archival status,
-  sorting and page size, plus their translated search help. The card
+  and sorting, plus their translated search help. The card
   description is edited in place, and a list ends with WeKan's "+ Add card".
 - **Attachments, the rest**: the Office documents' preview (docx, xlsx and
   pptx - WeKan's @wekan/office-open-xml-viewer is 12 MB, three WebAssembly

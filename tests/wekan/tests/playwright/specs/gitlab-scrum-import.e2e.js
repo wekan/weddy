@@ -141,6 +141,36 @@ test('GitLab import reports missing and unknown iteration states', async ({ logg
   }
 });
 
+test('GitLab import reports invalid and reversed planning dates', async ({ loggedInPage: page }) => {
+  const issues = JSON.parse(fixture);
+  issues[0].iteration.start_date = '2026-10-20';
+  for (const issue of issues) issue.milestone.due_date = 'invalid-date';
+  let id;
+  try {
+    await navigateInApp(page, '/import/gitlab');
+    await page.locator('#import-textarea').fill(JSON.stringify(issues));
+    await page.locator('.js-import-without-mapping').click();
+    const report = await waitForImportedBoard(page);
+    id = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(report.join('\n')).toContain('invalid planned dates were omitted');
+    expect(report.join('\n')).toContain('reversed planned dates were omitted');
+    const sprint = db.findOne('scrumSprints', { boardId: id });
+    const release = db.findOne('scrumReleases', { boardId: id });
+    expect(sprint.name).toBe('Sprint 12');
+    expect(release.name).toBe('v3.0');
+    expect(sprint.plannedStart ?? null).toBeNull();
+    expect(sprint.plannedEnd ?? null).toBeNull();
+    expect(release.plannedEnd ?? null).toBeNull();
+  } finally {
+    if (id) {
+      db.deleteMany('scrumSprints', { boardId: id });
+      db.deleteMany('scrumReleases', { boardId: id });
+      db.deleteMany('recoveryEvents', { boardIds: id });
+      db.cleanup({ boardIds: [id] });
+    }
+  }
+});
+
 test('without the Scrum settings part, a GitLab import makes no sprints or releases', async ({ loggedInPage: page }) => {
   let id;
   const issues = JSON.parse(fixture);

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/2f1ae592a9e9e30d9c18b0283b8a2d66dfd37b06">Verify completed cards during sprint rollover recovery</a></summary>
+
+The shared browser test checks that recovery moves unfinished work to the
+next sprint, clears the completed card’s assignment and preserves its sprint history.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/03ffc1c6a73e42b858d125c8c9973f49946f1448">Verify sprint rollover recovery from the board</a></summary>
 
 The shared Chromium check resumes pending card moves from the Sprints view

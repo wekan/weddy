@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies anonymized Rules JSON and CSV
+  downloads and checks consistent aliases across rule fields.
+
 - The WeLite WebKit fixture verifies that the swimlane menu downloads
   anonymized JSON scoped to one swimlane.
 

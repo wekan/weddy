@@ -105,6 +105,33 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     expect(workflow.ok()).toBe(true);
     expect(workflow.headers()['content-disposition']).toContain('wrike-workflow.json');
     expect((await workflow.json()).data[0]).toHaveProperty('customStatuses');
+    const username = db.findOne('users', { _id: user.id }).username;
+    const ruleId = `${board.boardId}-export-rule`;
+    const triggerId = `${ruleId}-trigger`;
+    const actionId = `${ruleId}-action`;
+    try {
+      db.insertOne('triggers', { _id: triggerId, boardId: board.boardId, activityType: 'createCard', userId: user.id });
+      db.insertOne('actions', { _id: actionId, boardId: board.boardId, actionType: 'addAssignee', username });
+      db.insertOne('rules', {
+        _id: ruleId, boardId: board.boardId, title: `Assign @${username}`, triggerId, actionId,
+      });
+      const json = await page.request.get(rulesUrl.replace('format=wrike', 'format=json'));
+      expect(json.ok()).toBe(true);
+      expect(json.headers()['content-disposition']).toContain('wekan-rules.json');
+      const [rule] = (await json.json()).rules;
+      const alias = rule.action.username;
+      expect(alias).toMatch(/^user\d+$/);
+      expect(rule.title).toBe(`Assign @${alias}`);
+      expect(rule.trigger.userId).toBe(alias);
+      const csv = await page.request.get(rulesUrl.replace('format=wrike', 'format=csv'));
+      expect(csv.ok()).toBe(true);
+      expect(csv.headers()['content-disposition']).toContain('wekan-rules.csv');
+      expect(await csv.text()).toContain(rule.title);
+    } finally {
+      db.deleteOne('rules', { _id: ruleId });
+      db.deleteOne('actions', { _id: actionId });
+      db.deleteOne('triggers', { _id: triggerId });
+    }
     await page.goto('/allboards');
     const bulkMenu = page.locator('.js-export-all-boards');
     await bulkMenu.locator('summary').click();

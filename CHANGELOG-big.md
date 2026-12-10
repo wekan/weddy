@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4ffd8ba5339fd22cbcfa5d7fcd62951e24342e0e">Verify compound Scrum undo recovery on both backends</a></summary>
+
+The shared Chromium case confirms the retry restores the sprint and its
+cards while preserving the revision of an already-restored card.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/bbf7994f9bff5f37accd6dce06eb943e22efdefd">Verify Scrum settings report a pending History operation</a></summary>
 
 The shared browser test checks the error before resuming the interrupted

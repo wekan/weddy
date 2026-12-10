@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/020aa9f7169450f0fe5cfafe616e84a96ff25cd0">Keep desktop minicards compact</a></summary>
+
+The menu and drag handle sit alongside the title. Description badges stay
+below the title, and hiding the controls frees space for the title.
+The shared suite also runs all requester and assigner badge checks.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/cb910a43f975d6f1ef8ece29af6df189487accd1">Toggle checklist items directly on minicards</a></summary>
 
 Check or uncheck items on editable minicards with a mouse or keyboard.

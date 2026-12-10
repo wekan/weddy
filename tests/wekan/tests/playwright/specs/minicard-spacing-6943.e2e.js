@@ -107,6 +107,7 @@ async function checkLayout(page, board, { controls }) {
 
 test('#6943: minicards are compact with the collapse caret and the menu shown', async ({ boardPage: page, board }) => {
   addCards(board);
+  await page.reload();
   await checkLayout(page, board, { controls: true });
   // Negative: out of the flow is not out of reach - the move buttons still
   // show while focused (#6521) and still move the card (#459).
@@ -122,6 +123,7 @@ test('#6943: minicards are compact with the collapse caret and the menu shown', 
 test('#6943: minicards are compact with the caret and the menu hidden, and the content widens', async ({ boardPage: page, board }) => {
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsMinicardCollapse: false, allowsMinicardMenu: false } });
   addCards(board);
+  await page.reload();
   const bp = new BoardPage(page);
   await expect(bp.minicard(board.listIds[0], 'Alpha Card').locator('.js-open-minicard-details-menu')).toHaveCount(0);
   await expect(bp.minicard(board.listIds[0], 'Alpha Card').locator('.js-collapse-minicard')).toHaveCount(0);
@@ -145,6 +147,7 @@ test('#6943: the desktop drag handle stays inside a compact minicard', async ({ 
     await expect(mini.locator('.handle')).toBeVisible();
     await expect.poll(inside, 'with the menu').toBe(true);
     db.updateOne('boards', { _id: board.boardId }, { $set: { allowsMinicardMenu: false } });
+    await page.reload();
     await expect(mini.locator('.js-open-minicard-details-menu')).toHaveCount(0);
     await expect.poll(inside, 'without the menu').toBe(true);
     // Without the menu the card stays one line high: the handle is in the corner.

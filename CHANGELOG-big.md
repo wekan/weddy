@@ -20,6 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 The Go plugin expands named capture tokens. Focused tests cover skipped
 and unknown names, malformed tokens and duplicate capture names.
+Shared Chromium coverage on a fresh build verifies named replacement in
+minicards and open card details.
 
 Thanks to xet7 !
 

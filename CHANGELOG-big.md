@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- OpenProject imports map assignees and responsible people to existing
+  accounts or preserve them as disabled placeholders. The shared macOS
+  WebKit case passed on Weddy and WeLite.
+
 - Plane CSV, ZIP, and Excel upload cases passed in macOS WebKit on both
   apps. Excel reads the export’s comma-separated assignee names, and all
   three cases verify existing accounts and disabled placeholders.

@@ -205,6 +205,35 @@ test('Asana import maps existing assignees and preserves unmapped people', async
   }
 });
 
+test('OpenProject import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
+  const unmapped = `openproject-unmapped-${Date.now()}`;
+  const selected = `openproject-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/openproject');
+    await page.locator('#import-textarea').fill(JSON.stringify({ _embedded: { elements: [
+      { id: 1, subject: 'Selected task', _links: { assignee: { href: '/api/v3/users/20', title: selected } } },
+      { id: 2, subject: 'Unmapped task', _links: { responsible: { href: '/api/v3/users/19', title: unmapped } } },
+    ] } }));
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Selected task' }))).toContain(user.id);
+    expect(peopleOf(db.findOne('cards', { boardId, title: 'Unmapped task' }))).toContain(placeholder._id);
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+
 test('Deck import maps existing assignees and preserves unmapped people', async ({ loggedInPage: page, user }) => {
   const unmapped = `deck-unmapped-${Date.now()}`;
   const selected = `deck-selected-${Date.now()}`;

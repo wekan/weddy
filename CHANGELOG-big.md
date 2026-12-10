@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/28883a6f3529235fc4f1ebbf5735364907d36293">Verify greedy and lazy String Template literal repetition</a></summary>
+
+Shared Chromium coverage verifies that greedy and lazy literal ranges
+produce different replacements in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/7fd188b98df38634007d5c96d1608389294433d8">Verify exact String Template literal counts in alternatives</a></summary>
 
 Shared Chromium coverage verifies capture substitution with different

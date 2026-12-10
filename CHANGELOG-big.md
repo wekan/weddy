@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f23c8fc2605c04bc793242351335d9b3bf9a9802">Verify exact-one captures inside unbounded String Template repeats</a></summary>
+
+Shared Chromium coverage verifies capture substitution with exact-one
+atoms and nested groups in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/68fca5967a3cdb39ff405cc5f122a000793c5db9">Verify repeated word boundary groups in String Templates</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies capture substitution after repeated

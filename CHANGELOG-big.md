@@ -16,6 +16,15 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/c44710391df2c9c3c0073887d24cee079d7ac104">Verify one recovery request per sprint resume click</a></summary>
+
+The shared browser test checks that clicking Resume sends a single close request.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/2f1ae592a9e9e30d9c18b0283b8a2d66dfd37b06">Verify completed cards during sprint rollover recovery</a></summary>
 
 The shared browser test checks that recovery moves unfinished work to the

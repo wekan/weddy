@@ -346,6 +346,18 @@ test('String Template regex combines character classes with literal repeats', as
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex substitutes captures from mixed repeat sequences', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`(a+)-([0-9]{2})`, flags: 'gi', replace: '[$2:$1]' });
+  const { card, id } = seedField(board, '$' + expression, ['猫AAA-12 a-34 a-5 a-b']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[12:AAA] [34:a] a-5 a-b');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex substitutes consecutive captures with hexadecimal escapes', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`(\x61\x{1F600})(\x{732b})`, flags: 'g', replace: '[$2:$1]' });
   const { card, id } = seedField(board, '$' + expression, ['a😀猫! a🙂猫']);

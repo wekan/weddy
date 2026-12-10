@@ -18,7 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/4cc816999c73fa545a13bbb1bada8755c555a93d">Verify greedy and lazy variable-width String Template ranges</a></summary>
 
-Shared Chromium coverage verifies capture substitution for both repeat orders
+Shared Chromium and macOS WebKit coverage verifies capture substitution for both repeat orders
 in minicards and open card details.
 
 Thanks to xet7 !
@@ -28,7 +28,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/0087b1922b5180d7bc2499cda771b93eddb8ce4e">Verify optional captures across nested exact String Template repeats</a></summary>
 
-Shared Chromium coverage verifies that both card views retain the last
+Shared Chromium and macOS WebKit coverage verifies that both card views retain the last
 participating capture and reset capture state between global matches.
 
 Thanks to xet7 !
@@ -38,7 +38,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/cc537425557e5fbafb8ae7c73bc461b4342f761b">Verify line anchors inside mixed String Template captures</a></summary>
 
-Shared Chromium coverage verifies capture substitution with line anchors
+Shared Chromium and macOS WebKit coverage verifies capture substitution with line anchors
 inside mixed groups in minicards and open card details.
 
 Thanks to xet7 !
@@ -48,7 +48,7 @@ Thanks to xet7 !
 <details>
 <summary><a href="https://github.com/wekan/weddy/commit/fb56ec4514240b4c6fa92fed40c1a3b9cc85e4e6">Verify String Template captures after repeating an empty group</a></summary>
 
-Shared Chromium coverage verifies that captures after a repeated empty group
+Shared Chromium and macOS WebKit coverage verifies that captures after a repeated empty group
 retain their original numbers in minicards and open card details.
 
 Thanks to xet7 !

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/01ee3bde16a277be7f5ef9c8dbbef032b4030b13">Verify exact-count captures inside unbounded String Template repeats</a></summary>
+
+Shared Chromium coverage verifies captures from the last iteration of
+fixed-width groups containing exact-count atoms in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f9ef9bf60812a8d82ab62cb200a5c4e71dfab7d0">Verify zero-count captures inside unbounded String Template repeats</a></summary>
 
 Shared Chromium coverage verifies that skipped captures expand to empty text

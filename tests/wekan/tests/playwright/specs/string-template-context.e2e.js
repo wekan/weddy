@@ -160,6 +160,18 @@ test('String Template regex mixes shorthand and escaped bracket members', async 
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex anchors repeated classes to complete lines', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: String.raw`^\d{2}$`, flags: 'gm', replace: 'X' });
+  const { card, id } = seedField(board, '$' + expression, ['猫12\n123\n45\n67']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText(/猫12\s*123\s*X\s*X/);
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('linked String Templates use the source card context rather than the viewing board', async ({ loggedInPage: page, board, user, user2 }) => {
   const hidden = db.seedBoard({ ownerId: user2.id, title: 'Private template board', listCount: 1, cardTitlesPerList: [['Secret title']] });
   const hiddenCard = db.find('cards', { boardId: hidden.boardId })[0];

@@ -146,14 +146,15 @@ test('GitLab import maps an existing account and keeps an unmapped placeholder',
   }
 });
 
-test('GitHub import maps an existing account and keeps an unmapped placeholder', async ({ loggedInPage: page, user }) => {
-  const unmapped = `github-unmapped-${Date.now()}`;
-  const selected = `github-selected-${Date.now()}`;
+for (const source of ['github', 'gitea', 'forgejo']) {
+test(`${source} import maps an existing account and keeps an unmapped placeholder`, async ({ loggedInPage: page, user }) => {
+  const unmapped = `${source}-unmapped-${Date.now()}`;
+  const selected = `${source}-selected-${Date.now()}`;
   let boardId;
   try {
-    await navigateInApp(page, '/import/github');
+    await navigateInApp(page, `/import/${source}`);
     await page.locator('#import-textarea').fill(JSON.stringify([{
-      id: 1, iid: 1, title: 'Mapped GitHub issue', state: 'open',
+      id: 1, iid: 1, title: `Mapped ${source} issue`, state: 'open',
       assignees: [{ id: 19, login: unmapped }, { id: 20, login: selected }],
     }]));
     await chooseMode(page, 'map');
@@ -165,7 +166,7 @@ test('GitHub import maps an existing account and keeps an unmapped placeholder',
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const placeholder = db.findOne('users', { importUsernames: unmapped });
     expect(placeholder).toMatchObject({ loginDisabled: true });
-    const card = db.findOne('cards', { boardId, title: 'Mapped GitHub issue' });
+    const card = db.findOne('cards', { boardId, title: `Mapped ${source} issue` });
     expect(peopleOf(card)).toEqual(expect.arrayContaining([user.id, placeholder._id]));
     expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
   } finally {
@@ -173,3 +174,4 @@ test('GitHub import maps an existing account and keeps an unmapped placeholder',
     db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
   }
 });
+}

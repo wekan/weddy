@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Gitea and Forgejo issue imports support existing-user mapping and disabled
+  placeholders. The GitHub, Gitea, and Forgejo cases passed in macOS WebKit
+  on both apps.
+
 - GitHub issue import preserves assignees and offers people mapping. The
   shared existing-account and placeholder case passed in macOS WebKit on
   Weddy and WeLite.

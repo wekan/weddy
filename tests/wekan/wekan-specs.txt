@@ -823,4 +823,6 @@ weddy-specs/17-export-tools.e2e.js: All-board export gives colliding board title
 weddy-specs/17-export-tools.e2e.js: All-board Excel uses valid names for reserved and truncated titles
 import-people-modes.e2e.js: GitLab assignees can be imported as the current user
 import-people-modes.e2e.js: GitLab import maps an existing account and keeps an unmapped placeholder
-import-people-modes.e2e.js: GitHub import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: github import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: gitea import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: forgejo import maps an existing account and keeps an unmapped placeholder

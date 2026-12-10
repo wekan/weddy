@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/d73933920fc63ac90a378454a2c8e927815a86e8">Move checklist items between minicards</a></summary>
+
+Drop checklist items onto another minicard in a different list or swimlane
+on the same board. The new checklist and item position are saved.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/ae8c5256533354dbbcb7f1e35c308ea2fe8bd851">Reorder checklist items from minicards</a></summary>
 
 Drag a checklist item on the minicard by its row or by its handle, depending

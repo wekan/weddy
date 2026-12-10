@@ -46,6 +46,13 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     const pdf = await pdfPending;
     expect(await pdf.failure()).toBeNull();
     expect(pdf.suggestedFilename()).toBe('board.pdf');
+    for (const [label, filename] of [['OPML (.opml)', 'board.opml'], ['Leo (.leo)', 'board.leo']]) {
+      const outlinePending = page.waitForEvent('download');
+      await formats.getByRole('link', { name: label, exact: true }).click();
+      const outline = await outlinePending;
+      expect(await outline.failure()).toBeNull();
+      expect(outline.suggestedFilename()).toBe(filename);
+    }
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } } : { $set: { anonymizeExportUsers: original } });

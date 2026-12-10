@@ -26,6 +26,14 @@ test('Problems / Password length names itself in the title bar', async ({ page, 
   await expect(title).toHaveAttribute('title', /\/ Problems \/ Password length$/, { timeout: 10_000 });
 });
 
+test('Problems / Security Report names itself in the title bar', async ({ page, adminUser }) => {
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  await navigateInApp(page, '/admin/problems/security-report');
+  await expect(page.locator('.js-security-report')).toBeVisible();
+  const title = page.locator('#header-quick-access .header-page-title, .header-page-title').first();
+  await expect(title).toHaveAttribute('title', /\/ Problems \/ Security Report$/);
+});
+
 test('People / Audit log has its own URL and title, and reads right to left', async ({ page, adminUser }) => {
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/people/audit-log');

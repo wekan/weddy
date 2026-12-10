@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The WeLite WebKit fixture verifies that the swimlane menu downloads
+  anonymized JSON scoped to one swimlane.
+
 - The browser fixture used by WeLite verifies the signed-in Rules-page
   Wrike workflow download in WebKit.
 

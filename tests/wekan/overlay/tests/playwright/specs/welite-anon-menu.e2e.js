@@ -81,6 +81,18 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       expect(await outline.failure()).toBeNull();
       expect(outline.suggestedFilename()).toBe(filename);
     }
+    await page.locator('.pop-over').getByRole('link', { name: 'WeKan JSON', exact: true }).press('Escape');
+    await page.locator('.js-open-swimlane-menu').first().click();
+    await page.locator('.pop-over .js-export-swimlane').click();
+    const scopedPending = page.waitForEvent('download');
+    await page.locator('.pop-over').getByRole('link', { name: 'WeKan JSON', exact: true }).click();
+    const scoped = await scopedPending;
+    expect(await scoped.failure()).toBeNull();
+    const scopedChunks = [];
+    for await (const chunk of await scoped.createReadStream()) scopedChunks.push(chunk);
+    const scopedBoard = JSON.parse(Buffer.concat(scopedChunks).toString('utf8'));
+    expect(scopedBoard.swimlanes).toHaveLength(1);
+    expect(scopedBoard.users.find(entry => entry._id === user.id).username).toMatch(/^user\d+$/);
     await page.goto(`/b/${board.boardId}/${board.slug}?view=time`);
     await page.locator('.time-view [data-local-popup="time-export"]').click();
     const timePending = page.waitForEvent('download');

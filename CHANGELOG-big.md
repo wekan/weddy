@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/1c7145a1f433a2045d1aa5ec2a9feb255ee2a624">Verify hexadecimal String Template bracket ranges</a></summary>
+
+Shared Chromium coverage verifies case-insensitive replacement using
+hexadecimal range endpoints in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/616ab51aa5f99b1e56fc45bd1a413320defdfc9e">Hide competing actions for claimed Scrum recovery checkpoints</a></summary>
 
 Keep the notice visible and hide rollback and discard during an active

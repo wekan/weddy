@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4c1032d3e36433098f9b6e95c04285d78ce821c4">Verify POSIX String Template capture classes</a></summary>
+
+Shared Chromium coverage verifies capture substitution with POSIX uppercase
+and digit classes in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/f4b6b8779898dd340fa9ce3ad1c4c4f92c4be138">Verify String Template group repeats with zero-count atoms</a></summary>
 
 Shared Chromium and macOS WebKit coverage verifies that zero-count atoms consume no text

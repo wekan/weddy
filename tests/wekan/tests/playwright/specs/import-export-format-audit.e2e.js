@@ -2416,8 +2416,9 @@ test('External workbook links download one board as Wrike, Teamwork.com, Busines
   }
 });
 
-test('External workbooks include dates and people only when selected', async ({ request, user, board }) => {
+test('External workbooks include dates and people only when selected', async ({ boardPage: page, user, board }) => {
   const ExcelJS = require('@wekanteam/exceljs');
+  const { unzipSync } = require('fflate');
   const boardId = board.boardId;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   db.updateOne('cards', { _id: card._id }, { $set: {
@@ -2425,25 +2426,38 @@ test('External workbooks include dates and people only when selected', async ({ 
     members: [user.id], assignees: [user.id],
   } });
   for (const [format, title, description, date, people] of [
+    ['planner', 'Task Name', 'Description', 'Due Date', 'Assigned To'],
     ['wrike', 'Title', 'Description', 'End Date', 'Assigned To'],
     ['teamwork', 'Task', 'Description', 'Due date', 'Assign to'],
     ['businessmap', 'Title', 'Description', 'Deadline', 'Owner'],
     ['monday', 'Name', 'Description', 'Date', 'Person'],
   ]) {
-    for (const fields of ['description,dates,people', 'description']) {
-      const response = await request.get(`/api/boards/${boardId}/export/${format}?fields=${fields}`, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      expect(response.status(), format).toBe(200);
-      const book = new ExcelJS.Workbook();
-      await book.xlsx.load(await response.body());
-      const rows = book.worksheets[0].getSheetValues().filter(Boolean);
-      const headings = rows.find(row => row.includes(title) && row.includes(description));
-      const data = rows.find(row => row[headings.indexOf(title)] === 'Alpha Card');
-      expect(data[headings.indexOf(description)], format).toBe('Workbook field selection');
-      for (const heading of [date, people]) {
-        expect(headings, format).toContain(heading);
-        expect(Boolean(data[headings.indexOf(heading)]), `${format}: ${heading}`).toBe(fields !== 'description');
+    const endpoints = [
+      { path: `/api/boards/${boardId}/export/${format}?`, zipped: false },
+      { path: `/api/export-all-boards/${format}?boardIds=${boardId}&`, zipped: true },
+    ];
+    for (const { path, zipped } of endpoints) {
+      for (const fields of ['description,dates,people', 'description']) {
+        const response = await page.request.get(`${path}fields=${fields}`);
+        expect(response.status(), path).toBe(200);
+        const body = await response.body();
+        let workbook = body;
+        if (zipped) {
+          const entries = Object.entries(unzipSync(body));
+          expect(entries).toHaveLength(1);
+          expect(entries[0][0]).toMatch(/\.xlsx$/);
+          workbook = Buffer.from(entries[0][1]);
+        }
+        const book = new ExcelJS.Workbook();
+        await book.xlsx.load(workbook);
+        const rows = book.worksheets[0].getSheetValues().filter(Boolean);
+        const headings = rows.find(row => row.includes(title) && row.includes(description));
+        const data = rows.find(row => row[headings.indexOf(title)] === 'Alpha Card');
+        expect(data[headings.indexOf(description)], path).toBe('Workbook field selection');
+        for (const heading of [date, people]) {
+          expect(headings, path).toContain(heading);
+          expect(Boolean(data[headings.indexOf(heading)]), `${path} ${heading}`).toBe(fields !== 'description');
+        }
       }
     }
   }

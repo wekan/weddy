@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Kanboard imports map named owners to existing accounts and preserve
+  unmapped comment authors as disabled placeholders. The shared macOS
+  WebKit case passed on Weddy and WeLite.
+
 - Zenkit flat and API JSON imports map assignees to existing accounts or
   preserve them as disabled placeholders. Both cases passed in macOS
   WebKit on Weddy and WeLite.

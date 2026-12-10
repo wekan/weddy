@@ -234,6 +234,40 @@ test('OpenProject import maps existing assignees and preserves unmapped people',
   }
 });
 
+test('Kanboard import maps owners and preserves unmapped comment authors', async ({ loggedInPage: page, user }) => {
+  const unmapped = `kanboard-unmapped-${Date.now()}`;
+  const selected = `kanboard-selected-${Date.now()}`;
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/kanboard');
+    await page.locator('#import-textarea').fill(JSON.stringify({
+      board: { name: 'Kanboard people' },
+      columns: [{ id: 1, title: 'New' }],
+      tasks: [{ id: 1, title: 'Selected task', column_id: 1, owner_username: selected,
+        comments: [{ name: unmapped, comment: 'Imported comment' }],
+      }],
+    }));
+    await chooseMode(page, 'map');
+    const form = page.locator('form').filter({ has: page.locator('#import-textarea') });
+    await form.locator(':is(input, button)[type="submit"]:not([name="skipMapping"])').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: unmapped })).toBeVisible();
+    await page.locator('.mapping-item').filter({ hasText: selected }).locator('input[type="text"]').fill(user.username);
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const placeholder = db.findOne('users', { importUsernames: unmapped });
+    expect(placeholder).toMatchObject({ loginDisabled: true });
+    const card = db.findOne('cards', { boardId, title: 'Selected task' });
+    expect(peopleOf(card)).toContain(user.id);
+    expect(db.findOne('card_comments', { cardId: card._id, text: 'Imported comment' }))
+      .toMatchObject({ userId: placeholder._id });
+    expect(db.find('users', { importUsernames: selected })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: { $in: [unmapped, selected] } });
+  }
+});
+
 for (const [format, payload] of [
   ['flat JSON', (selected, unmapped) => ({ title: 'Zenkit people', items: [
     { id: '1', title: 'Selected task', assignee: { email: selected } },

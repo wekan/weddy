@@ -68,6 +68,10 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['MeisterTask (.csv)', 'board.csv'], ['Notion (.csv)', 'board.csv'],
       ['Microsoft Lists (.csv)', 'board.csv'], ['Azure DevOps Boards (.csv)', 'board.csv'],
       ['Jira (.json)', 'board.json'], ['Taiga (.json)', 'board.json'],
+      ['Microsoft Planner (.xlsx)', 'planner.xlsx'],
+      ['Teamwork.com (.xlsx)', 'teamwork.xlsx'],
+      ['Businessmap (.xlsx)', 'businessmap.xlsx'],
+      ['monday.com (.xlsx)', 'monday.xlsx'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

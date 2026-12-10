@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/f4b6b8779898dd340fa9ce3ad1c4c4f92c4be138">Verify String Template group repeats with zero-count atoms</a></summary>
+
+Shared Chromium coverage verifies that zero-count atoms consume no text
+and repeated groups still enforce required word boundaries in both card views.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/eef18aafcd754320323efabeb7e0fb335e765cfb">Verify nonzero octal String Template capture ranges</a></summary>
 
 Shared Chromium coverage verifies captures from bracket ranges with nonzero

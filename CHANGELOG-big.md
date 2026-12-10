@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Dragging an item into an empty checklist saves its new checklist and
+  displays it there. The macOS WebKit regression passed and is now
+  registered in both Weddy and WeLite.
+
 - Template-list archive and unarchive replay the list and its cards in
   one History action. The macOS WebKit regression passed and is now
   registered in both Weddy and WeLite.

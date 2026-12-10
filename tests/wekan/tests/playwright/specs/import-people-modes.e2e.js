@@ -394,6 +394,21 @@ task,Unmapped task,${unmapped}
 1,Selected task,New,${selected}
 2,Unmapped task,New,${unmapped}
 `],
+  ['pivotal', 'Pivotal Tracker', (selected, unmapped) =>
+    `Id,Title,Current State,Owned By
+1,Selected task,started,${selected}
+2,Unmapped task,started,${unmapped}
+`],
+  ['redmine', 'Redmine', (selected, unmapped) =>
+    `#,Subject,Status,Assignee
+1,Selected task,New,${selected}
+2,Unmapped task,New,${unmapped}
+`],
+  ['quire', 'Quire', (selected, unmapped) =>
+    `ID,Name,Status,Assignee
+1,Selected task,New,${selected}
+2,Unmapped task,New,${unmapped}
+`],
 ]) {
 test(`${format} CSV import maps existing assignees and preserves unmapped people`, async ({ loggedInPage: page, user }) => {
   const unmapped = `${source}-unmapped-${Date.now()}`;

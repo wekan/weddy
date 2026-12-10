@@ -35,16 +35,30 @@ test(chunked ? 'administrator resumes persisted rollover chunks from Sprints' : 
   expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(sprint._id);
   db.deleteOne('scrumHistoryPending',{_id:board.boardId});
   if(chunked){
-    const changed={...finished.scrum,issueType:'Bug'};
-    db.updateOne('cards',{_id:completed._id},{$set:{scrum:changed,scrumRevision:finished.scrumRevision+1}});
-    // Weddy runs the retry asynchronously. WeLite returns a conflict from the request.
-    await call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id).catch(error=>{
+    db.updateOne('scrumSprints',{_id:sprint._id},{$set:{
+      rolloverLease:{owner:'previous-server',until:new Date(Date.now()+60000)}
+    }});
+    const retry=()=>call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id).catch(error=>{
       if(!error.message.includes('scrum-conflict')) throw error;
     });
+    await retry();
+    expect(db.find('scrumRolloverRows',{sprintId:sprint._id})).toHaveLength(2);
+    expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(sprint._id);
+    const changed={...finished.scrum,issueType:'Bug'};
+    db.updateOne('cards',{_id:completed._id},{$set:{scrum:changed,scrumRevision:finished.scrumRevision+1}});
+    db.updateOne('scrumSprints',{_id:sprint._id},{$set:{'rolloverLease.until':new Date(0)}});
+    // Weddy runs the retry asynchronously. WeLite returns a conflict from the request.
+    await expect.poll(async ()=>{
+      await retry();
+      return db.find('scrumRolloverRows',{sprintId:sprint._id}).map(row=>row.chunk);
+    }).toEqual([2]);
     await expect.poll(()=>db.findOne('scrumSprints',{_id:sprint._id}).rolloverError || '').toMatch(/^(?!Interrupted$).+/);
-    await expect.poll(()=>db.find('scrumRolloverRows',{sprintId:sprint._id}).map(row=>row.chunk)).toEqual([2]);
+
     expect(db.findOne('cards',{_id:completed._id}).scrum).toEqual(changed);
     db.updateOne('cards',{_id:completed._id},{$set:{scrum:finished.scrum,scrumRevision:finished.scrumRevision}});
+    db.updateOne('scrumSprints',{_id:sprint._id},{$set:{
+      rolloverLease:{owner:'previous-server',until:new Date(0)}
+    }});
   }
   db.updateOne('boards',{_id:board.boardId},{$push:{members:{userId:user2.id,isActive:true,isAdmin:false,isReadOnly:true}}});
   const viewer=await viewerContext.newPage();

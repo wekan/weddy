@@ -430,6 +430,19 @@ test('String Template regex retains optional captures across nested exact repeat
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex applies greedy and lazy ranges to variable-width groups', async ({ loggedInPage: page, board }) => {
+  const greedy = JSON.stringify({ regex: '(a+[0-9]){1,3}', flags: 'i', replace: '[$1:$&]' });
+  const lazy = JSON.stringify({ regex: '(a+[0-9]){1,3}?', flags: 'i', replace: '[$1:$&]' });
+  const { card, id } = seedField(board, '$' + greedy + ' / $' + lazy, ['猫A1aa2aaa3']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[aaa3:A1aa2aaa3] / 猫[A1:A1]aa2aaa3');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex preserves capture numbers after a zero-count group', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`((a+)(b?)){0}([0-9]{2})`, flags: 'gi', replace: '[$1:$2:$3:$4]' });
   const { card, id } = seedField(board, '$' + expression, ['猫AAA12 a1']);

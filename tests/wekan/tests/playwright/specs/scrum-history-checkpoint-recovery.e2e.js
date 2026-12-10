@@ -309,3 +309,33 @@ test('rollback refuses to remove a release now referenced by a card', async ({ p
     clean(board.boardId);
   }
 });
+
+test('rollback refuses to remove a sprint now referenced by an event', async ({ page, user, board }) => {
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
+    const sprint = await call(page, 'scrum.saveSprint', board.boardId, null, { name: 'Referenced sprint' }, null);
+    const row = db.findOne('changeHistory', { boardId: board.boardId, entityType: 'scrum', changeType: 'added', entityId: sprint._id });
+    const saved = db.findOne('scrumSprints', { _id: sprint._id });
+    const event = await call(page, 'scrum.saveEvent', board.boardId, null, {
+      sprintId: sprint._id, kind: 'review', startsAt: '2026-09-30T12:00:00Z',
+    }, null);
+    const key = `referenced-sprint-${board.boardId}`;
+    db.insertOne('scrumHistoryPending', dates({ _id: board.boardId, rowId: row._id, direction: 'redo', userId: user.id,
+      operationId: key, content: row.newContent, before: row.previousContent, revisions: [null],
+      incarnations: [{ before: null, after: saved.incarnation || null }],
+      worker: 'gone', lastFailure: { error: 'scrum-conflict', at: new Date().toISOString() } }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const notice = page.locator('.js-history-checkpoint-notice');
+    await expect(notice.locator('.js-history-checkpoint-discard')).toBeVisible();
+    await expect(notice.locator('.js-history-checkpoint-rollback')).toHaveCount(0);
+    await expect(call(page, 'scrum.resolveHistoryCheckpoint', board.boardId, key, 'rollback'))
+      .rejects.toThrow(/scrum-history-recovery/);
+    expect(db.findOne('scrumSprints', { _id: sprint._id })).toEqual(saved);
+    expect(db.findOne('scrumEvents', { _id: event._id }).sprintId).toBe(sprint._id);
+    expect(db.findOne('scrumHistoryPending', { _id: board.boardId }).operationId).toBe(key);
+  } finally {
+    db.deleteMany('scrumEvents', { boardId: board.boardId });
+    clean(board.boardId);
+  }
+});

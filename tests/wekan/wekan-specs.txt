@@ -822,3 +822,4 @@ weddy-specs/17-export-tools.e2e.js: All-board export reports a skipped multiline
 weddy-specs/17-export-tools.e2e.js: All-board export gives colliding board titles distinct ZIP filenames
 weddy-specs/17-export-tools.e2e.js: All-board Excel uses valid names for reserved and truncated titles
 import-people-modes.e2e.js: GitLab assignees can be imported as the current user
+import-people-modes.e2e.js: GitLab import maps an existing account and keeps an unmapped placeholder

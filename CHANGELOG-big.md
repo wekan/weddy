@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared-store WebKit test verifies Scrum receipt handoff in both
+  directions for a release and a review event with a millisecond timestamp.
+
 - Weddy acknowledged a completed WeLite Scrum release redo from the same
   SQLite store in the shared macOS WebKit regression.
 

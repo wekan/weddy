@@ -130,13 +130,29 @@ test('planning record creation can be undone and redone without deleting referen
      revisions:[null],incarnations:[{before:null,after:recreated.incarnation}]});
     const count=db.find('changeHistory',{boardId:board.boardId}).length;
     db.insertOne('scrumHistoryPending',pending);
-    const handoff=collection==='scrumReleases'&&process.env.WEDDY_RECEIPT_URL;
+    const handoff=process.env.WEDDY_RECEIPT_URL;
     if(handoff)await page.goto(handoff);
     expect((await call(page,'changeHistory.redoLast',board.boardId)).redone).toBe(true);
     if(handoff)await loginWithToken(page,user.id,user.token);
     expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
     expect(db.findOne(collection,{_id:record._id})).toEqual(recreated);
     expect(db.find('changeHistory',{boardId:board.boardId})).toHaveLength(count);
+    if(handoff){
+     await page.goto(handoff);
+     expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
+     const reverse=db.find('scrumHistoryCompletions',{boardId:board.boardId,rowId:history._id,direction:'undo'})
+      .find(receipt=>receipt._id!==undo._id);
+     expect(reverse).toBeDefined();
+     db.insertOne('scrumHistoryPending',dates({_id:board.boardId,rowId:history._id,userId:user.id,direction:'undo',
+      operationId:reverse._id,before:history.newContent,content:history.previousContent,
+      revisions:[recreated.revision],incarnations:[{before:recreated.incarnation,after:null}]}));
+     await loginWithToken(page,user.id,user.token);
+     expect((await call(page,'changeHistory.undoLast',board.boardId)).undone).toBe(true);
+     expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
+     expect(db.findOne(collection,{_id:record._id})).toBe(null);
+     expect(db.find('changeHistory',{boardId:board.boardId})).toHaveLength(count+1);
+    }
+
 
   }
   const release=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Referenced release'},null);

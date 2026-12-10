@@ -77,6 +77,7 @@ admin-attachment-retention.e2e.js: negative: an ordinary user cannot open the re
 admin-new-env-settings.e2e.js: negative: an ordinary user is offered none of them
 card-settings-both-sides.e2e.js
 card-settings-sections-order.e2e.js: a default board: the opened card draws the Card pane's sections in its order, Labels first
+card-settings-sections-order.e2e.js: with every field allowed, the card draws exactly the Card pane's sections
 card-settings-sections-order.e2e.js: dragging a section in the Card pane reorders the card, not the minicard
 card-settings-sections-order.e2e.js: dragging Due above Received in the Card pane reorders them on the card, inside Date
 card-settings-sections-order.e2e.js: the minicard follows the Minicard pane: its section order and its rows, and not the card's

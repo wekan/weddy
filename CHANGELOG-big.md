@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Card Settings test verifies the exact section order with
+  every field enabled and active vote and poker sections. It passed in
+  macOS WebKit on both apps.
+
 - The import-switch browser test verifies the Admin Panel / Settings /
   Security header and import enforcement in macOS WebKit on both apps.
 

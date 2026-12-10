@@ -29,7 +29,8 @@ Thanks to xet7 !
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/013fc16f58ccce2840ee9089d023fcace2a9e943">Preserve unresolved String Template placement tokens</a></summary>
 
 The shared Chromium and macOS WebKit case verifies that templates keep list and
-swimlane placeholders after a live refresh when source placement is missing.
+swimlane placeholders after a live refresh when source placement is missing. A separate Chromium run
+verifies the placeholders when placement IDs belong to another board.
 
 Thanks to xet7 !
 

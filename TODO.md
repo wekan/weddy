@@ -15,9 +15,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   work, so WeKan's own Web UI and REST API specs pass against both: this
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
-  its lines are in both. Verify the remaining linked String Template case
-  with out-of-board placement references and the upstream client-store
-  assertions. Remaining shared coverage includes Scrum and
+  its lines are in both. Verify the upstream linked String Template
+  client-store assertions. Remaining shared coverage includes Scrum and
   additional History row types, TrayBleed's refusal, and WeLite's remaining
   portable String Template regex cases, including unbounded variable-width repeats and finite ranges over groups that can match empty text.
 - **WeKan's pages as Go Pug templates.** 20 of WeKan's 174 Jade templates are

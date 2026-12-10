@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/932790f3bf5a0b0962f256d7c03860d30c0c1bad">Verify Scrum board settings checkpoint rollback</a></summary>
+
+Shared Chromium coverage verifies that rollback restores the Scrum product
+goal and revision while preserving a later board title edit.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/12608af0674babefb465e62d00829b949d3a4d15">Test WeLite recovery controls for a claimed Scrum checkpoint</a></summary>
 
 The Chromium case verifies that an offline recovery claim leaves the

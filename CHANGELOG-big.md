@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/98e45e3e5de1463799fcb1a132b0fb4a79745326">Verify optional variable-width String Template captures</a></summary>
+
+Shared Chromium coverage verifies capture substitution when an optional
+group matches or is skipped in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/296ac5cd9a6ea0a8e73474a46325ee971177400a">Verify zero-count String Template group captures</a></summary>
 
 Shared Chromium coverage verifies that skipped capture groups substitute

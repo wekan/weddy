@@ -70,6 +70,7 @@ test('a close whose card metadata outgrows one document is recorded in bounded H
   const extra = { boardId: board.boardId, snapshotByteFixture: true };
   try {
     await loginWithToken(page, user.id, user.token);
+    await openBoard(page, board.boardId, board.slug);
     const sprint = await call(page, 'scrum.saveSprint', board.boardId, null,
       { name: 'Metadata byte budget', plannedStart: '2026-09-01', plannedEnd: '2026-09-30' }, null);
     const card = db.find('cards', { boardId: board.boardId })[0];

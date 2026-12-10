@@ -16,6 +16,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/1156946231e7ba9603041a4dd697ff8caa948dea">Verify that card drags preserve board scroll position</a></summary>
+
+The shared Chromium check starts a drag on a horizontally scrolled board
+and checks that the board, lane and page scroll positions stay fixed
+while the pointer is away from viewport edges.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/welite/commit/e97b4c008f1c295f041b705ceb545a93631db3c7">Verify card drag autoscroll and saved order</a></summary>
 
 The shared Chromium check drags a card to the viewport edge, observes

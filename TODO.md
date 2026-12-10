@@ -79,11 +79,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
 - **Firefox and WebKit**: Firefox crashes when creating a page on the local
-  macOS test host. WebKit passes the shared Scrum rollover and
-  snapshot-limits suites and ten shared Scrum History cases on macOS.
-  Other specs still need verification. The Linux sandbox needs Firefox
-  namespace support and WebKit host libraries before running these browsers
-  there.
+  macOS test host. Run the specs still awaiting WebKit verification on macOS.
+  Completed browser coverage is recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
+  The Linux sandbox needs Firefox namespace support and WebKit host libraries
+  before running these browsers there.
 - **netbsd/arm64**: 19 of the 20 platforms build locally; this one does not,
   for a reason upstream: modernc.org/libc (v1.79.0), under the pure-Go SQLite
   that FerretDB and Gitea use, has no netbsd/arm64 port.

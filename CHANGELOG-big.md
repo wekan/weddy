@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/616ab51aa5f99b1e56fc45bd1a413320defdfc9e">Hide competing actions for claimed Scrum recovery checkpoints</a></summary>
+
+Keep the notice visible and hide rollback and discard during an active
+recovery claim. Shared Chromium coverage verifies the offline claim case.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8e76761f9df9921408a321bc4cc0eee15a1b7368">Keep active sprint estimate settings during checkpoint rollback</a></summary>
 
 Shared Chromium coverage verifies that rollback refuses estimate-setting

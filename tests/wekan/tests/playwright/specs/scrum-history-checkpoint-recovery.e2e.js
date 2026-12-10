@@ -366,8 +366,7 @@ test('a board admin can recover a legacy Scrum checkpoint by its History row ID'
   } finally { clean(board.boardId); }
 });
 
-test('WeLite hides recovery actions for a claimed Scrum checkpoint', async ({ page, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Exercises the shared SQLite recovery claim');
+test('recovery actions are hidden for a claimed Scrum checkpoint', async ({ page, user, board }) => {
   try {
     await loginWithToken(page, user.id, user.token);
     await openBoard(page, board.boardId, board.slug);

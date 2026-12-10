@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/fe07ffb02c324b0316290341b35f9076007d7866">Drag popups by their title bar with mouse or touch</a></summary>
+
+Drag popup title bars with a mouse or a finger. Member Settings now has a
+title bar with a Close button.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8f0aa78f46e04c67cdd33282f4246a9643ad7bac">Use a dedicated drag handle in opened cards</a></summary>
 
 When desktop drag handles are enabled, drag the opened card by its handle.

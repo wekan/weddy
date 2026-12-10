@@ -74,3 +74,44 @@ test('the desktop drag preference restricts window dragging to the handle', asyn
   await drag(handle);
   await expect.poll(() => card.boundingBox()).toMatchObject({ x: before.x - 90, y: before.y + 65 });
 });
+
+async function touchDrag(cdp, from, to, steps = 12) {
+  const point = (x, y) => ({ x, y, id: 1 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(from.x, from.y)] });
+  for (let i = 1; i <= steps; i += 1) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [point(from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps)],
+    });
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+test('a popup moves under a finger by its title bar', async ({ boardPage: page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the touch comes from the DevTools protocol');
+  await page.locator('.js-open-header-member-menu').first().click();
+  const header = page.locator('.pop-over .header').first();
+  await expect(header).toBeVisible();
+  const box = () => page.evaluate(() => { const b = document.querySelector('.pop-over').getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y) }; });
+  const before = await box();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  // The title bar beside its title, away from the back and close buttons.
+  const h = await header.boundingBox();
+  const from = { x: Math.round(h.x + h.width / 2), y: Math.round(h.y + h.height / 2) };
+  // Toward the side with room: a drag keeps the popup 12px inside the window
+  // (popup.js), and where the menu opens depends on the header's layout.
+  const dx = await page.evaluate(() => {
+    const b = document.querySelector('.pop-over').getBoundingClientRect();
+    const start = Math.floor(b.left - 12);
+    const end = Math.floor(window.innerWidth - b.right - 12);
+    return start >= end ? -Math.min(90, start) : Math.min(90, end);
+  });
+  expect(Math.abs(dx), 'room to move it at all').toBeGreaterThanOrEqual(10);
+  const popup = await page.locator('.pop-over').boundingBox();
+  const viewport = page.viewportSize();
+  const dy = Math.min(70, Math.floor(viewport.height - popup.y - popup.height - 12));
+  expect(dy).toBeGreaterThan(0);
+  await touchDrag(cdp, from, { x: from.x + dx, y: from.y + dy });
+  await expect.poll(box, { message: 'a finger on the title bar moves the popup' }).toMatchObject({ x: before.x + dx, y: before.y + dy });
+});

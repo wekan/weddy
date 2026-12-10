@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/12608af0674babefb465e62d00829b949d3a4d15">Test WeLite recovery controls for a claimed Scrum checkpoint</a></summary>
+
+The Chromium case verifies that an offline recovery claim leaves the
+checkpoint visible and prevents another recovery.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/052bfefba849e756b78b3c059777e9bf7d3623c9">Verify recovery of legacy Scrum History checkpoints</a></summary>
 
 Shared Chromium coverage verifies that administrators can inspect and

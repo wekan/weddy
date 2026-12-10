@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/270726a2c175f0bca679d041130d6bd707957666">Verify mixed String Template bracket classes</a></summary>
+
+Shared Chromium coverage checks global replacement with a digit shorthand
+and escaped punctuation in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1893daa7da06d2520960af9bc6a2dcb1383ac809">Expand String Template replacement prefixes and suffixes</a></summary>
 
 Regex replacements can insert the text before or after a match. Expanded

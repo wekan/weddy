@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/4cc816999c73fa545a13bbb1bada8755c555a93d">Verify greedy and lazy variable-width String Template ranges</a></summary>
+
+Shared Chromium coverage verifies capture substitution for both repeat orders
+in minicards and open card details.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/0087b1922b5180d7bc2499cda771b93eddb8ce4e">Verify optional captures across nested exact String Template repeats</a></summary>
 
 Shared Chromium coverage verifies that both card views retain the last

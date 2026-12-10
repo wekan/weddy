@@ -73,6 +73,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
       ['Businessmap (.xlsx)', 'businessmap.xlsx'],
       ['monday.com (.xlsx)', 'monday.xlsx'],
       ['Wrike (.xlsx)', 'wrike.xlsx'], ['Wrike workflow (.json)', 'board.json'],
+      ['Vikunja (.zip)', 'vikunja.zip'],
     ]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();

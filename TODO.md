@@ -53,15 +53,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Panel to manage OAuth providers and passwordless login as their backend
   support becomes available. Completed REST work is recorded in
   [CHANGELOG-big.md](CHANGELOG-big.md).
-- **Meteor's collection writes, the rest**: /cards/update writes a card's
-  title, description, color, archived and a custom field's value by index, /integrations/update a webhook,
-  /customFields/update a field's definition, /boards/update a member's
-  role flags, /checklists/insert a checklist and /settings/update a site
-  admin's scalar settings, and Meteor-Files' DDP
-  upload stores attachments (setBoardTeams, setBoardOrgs and the board
-  domain methods are in); WeKan's client writes other
-  fields and collections this way under its allow rules, and Weddy answers
-  them as Meteor does without one (403).
+- **Meteor collection writes**: Extend client collection-write compatibility
+  to the remaining fields and collections under WeKan's allow rules. Keep
+  HTTP 403 for writes without a matching allow rule. The implemented writes
+  and attachment upload coverage are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 
 ## Tests
 

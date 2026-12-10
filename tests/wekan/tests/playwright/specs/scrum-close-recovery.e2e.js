@@ -7,14 +7,18 @@ test('administrator resumes an interrupted close from Sprints without bypassing 
   await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Interrupted close',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
   const next=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Recovery destination'},null);
-  const card=db.find('cards',{boardId:board.boardId})[0];
+  const [card, completed]=db.find('cards',{boardId:board.boardId});
+  db.updateOne('cards',{_id:completed._id},{$set:{dueComplete:true}});
   await call(page,'scrum.updateCard',board.boardId,card._id,{sprintId:sprint._id},0);
+  await call(page,'scrum.updateCard',board.boardId,completed._id,{sprintId:sprint._id},0);
   const active=await call(page,'scrum.startSprint',board.boardId,sprint._id,sprint.revision);
   const before=db.findOne('cards',{_id:card._id});
+  const finished=db.findOne('cards',{_id:completed._id});
   // Reproduce the persisted checkpoint after closing, before moving the card.
   db.updateOne('scrumSprints',{_id:sprint._id},{$set:{state:'closed',revision:active.revision+1,closedFromRevision:active.revision,rolloverSprintId:next._id,
    completedAt:new Date(),closeSnapshot:{...active.startSnapshot,at:new Date()},
-   rolloverPending:[{cardId:card._id,revision:before.scrumRevision,before:before.scrum,after:{...before.scrum,sprintId:next._id,pastSprintIds:[sprint._id]}}]}});
+   rolloverPending:[{cardId:card._id,revision:before.scrumRevision,before:before.scrum,after:{...before.scrum,sprintId:next._id,pastSprintIds:[sprint._id]}},
+    {cardId:completed._id,revision:finished.scrumRevision,before:finished.scrum,after:{...finished.scrum,sprintId:null,pastSprintIds:[sprint._id]}}]}});
   db.insertOne('scrumHistoryPending',{_id:board.boardId,rowId:'pending-history',userId:user.id,direction:'undo'});
   await expect(call(page,'scrum.closeSprint',board.boardId,sprint._id,active.revision,next._id)).rejects.toThrow(/scrum-history-pending/);
   expect(db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(sprint._id);
@@ -35,6 +39,9 @@ test('administrator resumes an interrupted close from Sprints without bypassing 
   await page.locator('.js-scrum-resume-close').click();
   await expect.poll(()=>db.findOne('cards',{_id:card._id}).scrum.sprintId).toBe(next._id);
   await expect(page.locator('.js-scrum-resume-close')).toHaveCount(0);
+  const saved=db.findOne('cards',{_id:completed._id});
+  expect(saved.scrum.sprintId).toBeNull();
+  expect(saved.scrum.pastSprintIds).toContain(sprint._id);
   expect(db.findOne('scrumSprints',{_id:sprint._id}).rolloverPending).toEqual([]);
  }finally{db.deleteOne('scrumHistoryPending',{_id:board.boardId});for(const c of ['scrumSprints','scrumReleases','scrumEvents'])db.deleteMany(c,{boardId:board.boardId});}
 });

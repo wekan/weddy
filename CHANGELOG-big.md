@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify String Template edits on legacy cards](https://github.com/wekan/welite/commit/823b0b55e21078912f2a8b29569ee6c558da5db9).
+  The shared WebKit fixture saves a BSON array when the editor replaces a
+  value previously stored as a JSON string.
+
 - [Verify shared card custom-field editors](https://github.com/wekan/welite/commit/d2e10b492b7c8c7003653a22370540cc597833ab).
   WebKit checks field creation, adding a field to the card, and saving text,
   dropdown, multi-select, and String Template values.

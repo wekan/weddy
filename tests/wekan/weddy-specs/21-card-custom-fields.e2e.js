@@ -78,4 +78,12 @@ test('a multi-select and a string template are saved through their editors', asy
   await codes.locator('button[type="submit"]').click();
   await expect(codes).toContainText('#A1, #B2');
   expect(db.getCard(card).customFields.find(f => f._id === tpl).value).toEqual(['A1', 'B2']);
+
+  db.updateOne('cards', { _id: card, 'customFields._id': tpl }, { $set: { 'customFields.$.value': '[]' } });
+  await page.reload();
+  await codes.locator('a.js-edit-card-custom-field-value').click();
+  await codes.locator('.js-card-customfield-stringtemplate-item.last').fill('C3');
+  await codes.locator('button[type="submit"]').click();
+  await expect(codes).toContainText('#C3');
+  expect(db.getCard(card).customFields.find(f => f._id === tpl).value).toEqual(['C3']);
 });

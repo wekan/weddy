@@ -135,7 +135,7 @@ test('retry after Scrum undo finalization does not undo an older row or duplicat
 });
 test('an interrupted compound Scrum undo resumes without repeating completed writes',async({page,user,board})=>{
  try{
-  await loginWithToken(page,user.id,user.token);
+  await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
   const sprint=await call(page,'scrum.saveSprint',board.boardId,null,{name:'Recoverable close',plannedStart:'2026-09-01',plannedEnd:'2026-09-30'},null);
   const cards=db.find('cards',{boardId:board.boardId});
   for(const card of cards)await call(page,'scrum.updateCard',board.boardId,card._id,{sprintId:sprint._id},0);

@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/ee55eff1983506137ce502d4f956d299a7ffe744">Verify sprint rollover retry after a conflict</a></summary>
+
+The shared browser test checks that recovery keeps completed chunks, preserves
+the conflicting card and resumes the remaining work once the conflict is cleared.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/be94102f6c920513d8ea6a76fa145b7d16ee5b08">Verify recovery of a multi-chunk sprint rollover</a></summary>
 
 Shared Chromium coverage resumes two pending chunks and verifies their

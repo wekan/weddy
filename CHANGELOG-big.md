@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Enabled WIP group badges show the total active cards across member lists
+  and highlight counts above the limit. The shared archive and disabled-group
+  case passed in macOS WebKit on both apps.
+
 - Board Settings now includes the WIP limit group editor. All five shared
   macOS WebKit cases passed, covering mouse and keyboard selection, saved
   edits, validation, and Southern Sotho, Haitian Creole, and Malagasy labels.

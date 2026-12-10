@@ -28,6 +28,29 @@ test('#6699 WIP groups allow mouse and keyboard selection and persist editing', 
     .toEqual([board.listIds[0], board.listIds[2]].sort());
 });
 
+test('WIP group badges count active cards across member lists', async ({ boardPage: page, board }) => {
+  const members = board.listIds.slice(0, 2);
+  const cards = db.find('cards', { boardId: board.boardId });
+  const active = cards.filter(card => members.includes(card.listId) && !card.archived);
+  expect(active.length).toBeGreaterThan(1);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { wipLimitGroups: [
+    { _id: 'enabled-group', name: 'Shared limit', listIds: members, limit: 1, enabled: true },
+    { _id: 'disabled-group', name: 'Disabled limit', listIds: members, limit: 1, enabled: false },
+  ] } });
+  await page.reload();
+  for (const id of members) {
+    const badge = page.locator(`.js-list[data-list="${id}"] .wip-group-count`);
+    await expect(badge).toHaveText(`${active.length}/1`);
+    await expect(badge).toHaveClass(/is-exceeded/);
+    await expect(badge).toHaveAttribute('title', 'Shared limit');
+  }
+  await expect(page.locator(`.js-list[data-list="${board.listIds[2]}"] .wip-group-count`)).toHaveCount(0);
+  db.updateOne('cards', { _id: active[0]._id }, { $set: { archived: true } });
+  await page.reload();
+  await expect(page.locator(`.js-list[data-list="${members[0]}"] .wip-group-count`))
+    .toHaveText(`${active.length - 1}/1`);
+});
+
 test('#6699 rejects invalid lists and unauthorized group edits', async ({ boardPage: page, board, user2 }) => {
   const { loginWithToken } = require('../helpers/auth');
   const group = { _id: 'protected-group', name: '', listIds: board.listIds.slice(0, 2), limit: 1, enabled: true };

@@ -46,7 +46,7 @@ test('board menu downloads anonymized native JSON', async ({ page, user, board }
     const pdf = await pdfPending;
     expect(await pdf.failure()).toBeNull();
     expect(pdf.suggestedFilename()).toBe('board.pdf');
-    for (const [label, filename] of [['OPML (.opml)', 'board.opml'], ['Leo (.leo)', 'board.leo']]) {
+    for (const [label, filename] of [['OPML (.opml)', 'board.opml'], ['Leo (.leo)', 'board.leo'], ['iCalendar (.ics)', 'board.ics']]) {
       const outlinePending = page.waitForEvent('download');
       await formats.getByRole('link', { name: label, exact: true }).click();
       const outline = await outlinePending;

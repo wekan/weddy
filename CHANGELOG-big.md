@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/weddy/commit/052bfefba849e756b78b3c059777e9bf7d3623c9">Verify recovery of legacy Scrum History checkpoints</a></summary>
+
+Shared Chromium coverage verifies that administrators can inspect and
+roll back a stopped checkpoint using its History row ID.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/weddy/commit/c02eb2df7acd73870d7647e73db8da67609a7b2d">Verify the localized Scrum History recovery hint</a></summary>
 
 Shared Chromium coverage checks the administrator hint in English and

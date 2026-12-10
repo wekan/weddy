@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/welite/commit/42adfd82f85a2f1cdcc8b2fc8d70f98c4bb54ea2">Verify that dropped cards remain visible while saving</a></summary>
+
+The shared Chromium tests hold the move request open and check that the
+card appears once, at the drop position, for cross-list and same-list moves.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/1b185f1f55d5c25cadd54ad0540ca0625294c558">Keep minicard titles within one pointer target</a></summary>
 
 The card title has a consistent drag target when handles are off.

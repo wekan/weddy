@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 19 card History cases in the attachment, card labels and members,
+  checklist, and comment suites passed in macOS WebKit on a fresh build.
+
 - The Scrum undo-finalization retry passed in macOS WebKit, including
   checkpoint validation and prevention of duplicate timeline rows.
 

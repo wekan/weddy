@@ -210,13 +210,13 @@ test('String Template regex substitutes captures from grouped literal alternativ
 
 test('String Template regex respects word boundaries on alternatives', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`(cat\b|dog\b)`, flags: 'gi', replace: '[$1]' });
-  const { card, id } = seedField(board, '$' + expression, ['DOG cats cat dog_']);
+  const { card, id } = seedField(board, '$' + expression, ['猫DOG cats cat dog_😀']);
   try {
     await openBoard(page, board.boardId, board.slug);
     const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
     await mini.locator('.minicard-title').click();
     const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
-    for (const view of [mini, detail]) await expect(view).toContainText('[DOG] cats [cat] dog_');
+    for (const view of [mini, detail]) await expect(view).toContainText('猫[DOG] cats [cat] dog_😀');
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 

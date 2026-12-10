@@ -1,11 +1,10 @@
 'use strict';
 const { test, expect } = require('../fixtures');
 const db = require('../helpers/db');
-const { targetsWeLite } = require('../helpers/welite-auth');
 const { loginWithToken, openBoard } = require('../helpers/auth');
 
 test('board menu downloads anonymized native JSON', async ({ page, user, board }) => {
-  test.skip(!targetsWeLite, 'WeLite native-format menu');
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite native-format menu');
   const settings = db.findOne('settings', {});
   const original = settings.anonymizeExportUsers;
   try {

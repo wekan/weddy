@@ -51,8 +51,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **The rest of WeKan's REST API**: Extend custom-field and sprint mappings to
   export formats still missing them, and sprint and release mappings to import
   formats still missing them. Close the remaining Jira creator and Scrum gaps,
-  and support imports from API sources and inbound e-mail. Verify native
-  Scrum streaming export parity with WeKan and WeLite. Extend the Admin
+  and support imports from API sources and inbound e-mail. Extend the Admin
   Panel to manage OAuth providers and passwordless login as their backend
   support becomes available. Completed REST work is recorded in
   [CHANGELOG-big.md](CHANGELOG-big.md).

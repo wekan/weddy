@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Native board exports preserve Scrum metadata and anonymize its prose
+  when requested. The shared case passed in macOS WebKit on Weddy and
+  WeLite. [Go plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/db8f821fb8e6999a7f8f14e04b813256e2482cae).
+
 - The native export HTTP test verifies anonymized Scrum planning prose and
   retention of the product owner ID. [Go plugin test](https://github.com/wekan/caddy-wekan-plugin/commit/6a6092a8661cdde623cf73d565e9876157c66a38).
 

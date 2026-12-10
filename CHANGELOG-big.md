@@ -16,6 +16,16 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 <details>
+<summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/9694eaae6246f9980e0ae2b73a19dc3dfa12daa7">Move cards between lists from global search results</a></summary>
+
+The list selector moves a card and returns to the same search query and page.
+Read-only members can still see matching cards.
+
+Thanks to xet7 !
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/c7f0dbe3f61d7a8e746c4df20adb068e6977824a">Search cards across the boards a member has joined</a></summary>
 
 Search All Boards finds cards by plain text across active memberships.

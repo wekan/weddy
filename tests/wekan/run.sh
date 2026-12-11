@@ -77,6 +77,12 @@ for _ in $(seq 1 100); do
   sleep 0.2
 done
 
+# Run the Office cases automatically when the binary embeds the viewer.
+if [ -z "${WEDDY_TEST_OFFICE:-}" ] &&
+  curl -fs -o /dev/null "http://127.0.0.1:$PORT/static/office/officeAttachmentViewer.js"; then
+  export WEDDY_TEST_OFFICE=1
+fi
+
 # Where WeKan's specs seed attachment files: Weddy's own files directory.
 export WEKAN_FILES_PATH="$WORK/data/files"
 export WEKAN_BASE_URL="http://127.0.0.1:$PORT" WEKAN_MONGO_URL="mongodb://127.0.0.1:$DBPORT/wekan" WEKAN_TEST_SMTP_PORT="$SMTPPORT" WEKAN_TEST_ACTIVITY_PLAN_CLEANUP=1

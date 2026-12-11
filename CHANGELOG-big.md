@@ -17,7 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Bundle the pinned WeKan Office viewer](https://github.com/wekan/weddy/commit/c537397fac1717adc7afde0ac61d40cf381c8b13)
   and license notices in both release source archives so every build group
-  embeds the same DOCX, XLSX and PPTX parsers.
+  embeds the same DOCX, XLSX and PPTX parsers. The browser runner detects
+  the bundled viewer and runs the three preview cases automatically.
 
 - [Open staged Office previews in the attachment overlay](https://github.com/wekan/caddy-wekan-plugin/commit/58b575586312c50f203cdac6d73d2e7b9b8026e1).
   [Chromium verification](https://github.com/wekan/weddy/commit/b0ad14891c9fa59cc13421a2726e516b62c5ac9f) confirmed

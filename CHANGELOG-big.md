@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify list deletion batches during undo and redo](https://github.com/wekan/weddy/commit/66d38bd8dc95274402020469d53f5d5a972a742b).
+  WebKit checks that both apps restore the list's own deleted cards and
+  preserve deletion markers on cards from an earlier batch.
+
 - [Verify list deletion redo and repeated undo](https://github.com/wekan/weddy/commit/d85a601b55531a66b39ca7033f5d4183abe41e0e).
   WebKit checks both apps record each replay in History and still target
   the original deletion on the next undo.

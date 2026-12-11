@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Align REST custom-field update and deletion errors](https://github.com/wekan/caddy-wekan-plugin/commit/81c625421bdeb628ff6f3d7852477c82d250215e).
+  Missing or out-of-scope definitions return JSON 404. The shared HTTP
+  checks verify that invalid updates leave definitions intact and deletion
+  removes only the matching card values.
+
 - [Validate REST dropdown option renames and deletions](https://github.com/wekan/caddy-wekan-plugin/commit/33764dd57b72102529f07c321c2cb98ecf882326).
   Missing options return JSON 404. Renames accept URL-encoded IDs and
   preserve card selections. Protected fields require an administrator.

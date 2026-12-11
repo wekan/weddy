@@ -577,6 +577,21 @@ test('OPML export preserves nested outlines, note whitespace and metadata', asyn
   expect(selected.status()).toBe(200);
   expect(await selected.text()).toContain('<outline text="Alpha Card" _complete="true"/>');
 
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Batch & reference', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: 'Batch <42>' }] } });
+  for (const [fields, note] of [
+    ['description,custom-fields', 'One&#10;Two&#9;&quot;three&quot;&#10;Batch &amp; reference: Batch &lt;42&gt;'],
+    ['custom-fields', 'Batch &amp; reference: Batch &lt;42&gt;'],
+    ['description', 'One&#10;Two&#9;&quot;three&quot;'],
+  ]) {
+    const url = new URL(href, page.url());
+    url.searchParams.set('fields', fields);
+    const response = await page.request.get(url.toString());
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain(`<outline text="Alpha Card" _note="${note}" _complete="true"/>`);
+  }
+
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   const refused = await page.request.get(unauthorized.toString());

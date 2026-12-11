@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in OPML notes](https://github.com/wekan/caddy-wekan-plugin/commit/5e350e692b0e9ed43a269fc950d9c964ec072b7f).
+  The shared Chromium test verified inclusion, omission and XML escaping.
+
 - [Export selected custom fields to Taskwarrior](https://github.com/wekan/caddy-wekan-plugin/commit/79662144a093b834220d6cb22ac9fc4d4842d523).
   Map Priority and Project to Taskwarrior attributes and preserve extra values
   in the WeKan description. The shared Chromium case verified field selection.

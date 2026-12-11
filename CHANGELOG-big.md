@@ -16,7 +16,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Verify moving cards between lists in the Bots view](https://github.com/wekan/welite/commit/a640887f51342eb23a3c9877da9d0b5118daccd7).
-  Chromium verified the saved destination in both apps.
+  Chromium verified the saved destination, preserved swimlane, and position
+  after existing destination cards in both apps.
 
 - [Verify Bots navigation with webhooks disabled](https://github.com/wekan/welite/commit/3e8550c62004e9fe0b34b68b2c8fd670e2f95f98).
   Chromium confirmed the Rules list fallback in both apps.

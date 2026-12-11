@@ -29,14 +29,25 @@ test('Bots displays live board cards in their list columns', async ({ boardPage:
   await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();
 });
 
-test('Bots moves a card between list columns', async ({ boardPage: page, board }) => {
+test('Bots moves a card between list columns', async ({ boardPage: page, board, user }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
-  await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
-  const source = page.locator(`.js-bots-card[data-card-id="${card._id}"]`);
-  const destination = page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`);
-  await source.dragTo(destination.locator('.bots-column-title'));
-  await expect(destination.locator(`.js-bots-card[data-card-id="${card._id}"]`)).toBeVisible();
-  expect(db.findOne('cards', { _id: card._id }).listId).toBe(board.listIds[1]);
+  const existingId = db.uid('card');
+  db.insertOne('cards', { _id: existingId, boardId: board.boardId, listId: board.listIds[1],
+    swimlaneId: card.swimlaneId, title: 'Destination card', sort: 30, archived: false,
+    type: 'cardType-card', userId: user.id, createdAt: new Date() });
+  try {
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    const source = page.locator(`.js-bots-card[data-card-id="${card._id}"]`);
+    const destination = page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`);
+    await source.dragTo(destination.locator('.bots-column-title'));
+    await expect(destination.locator('.bots-card-title')).toHaveCount(3);
+    await expect(destination.locator('.bots-card-title').last()).toHaveText('Alpha Card');
+    const moved = db.findOne('cards', { _id: card._id });
+    expect(moved).toMatchObject({ listId: board.listIds[1], swimlaneId: card.swimlaneId });
+    expect(moved.sort).toBeGreaterThan(db.findOne('cards', { _id: existingId }).sort);
+  } finally {
+    db.deleteMany('cards', { _id: existingId });
+  }
 });
 
 test('Bots displays board integrations without exposing credentials', async ({ boardPage: page, board }) => {

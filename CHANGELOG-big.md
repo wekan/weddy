@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify admin authorization for stopping bot runs](https://github.com/wekan/welite/commit/44993edea5f69166e34e43e595ab4679879d69b4).
+  The shared Chromium case confirms that an ordinary board member cannot
+  change the running status.
+
 - [Display integer token counts in the Bots drawer](https://github.com/wekan/caddy-wekan-plugin/commit/572e3025660dacc60f37b93e3b7d828b6a531fce).
   Chromium verified recorded token totals and dollar costs in both apps.
 

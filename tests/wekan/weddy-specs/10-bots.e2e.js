@@ -103,6 +103,27 @@ test('Bots displays a pending question and translated run status', async ({ boar
   }
 });
 
+test('Bots restricts stopping runs to board admins', async ({ page, board, user2 }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const id = db.uid('run');
+  db.addBoardMember({ boardId: board.boardId, userId: user2.id });
+  db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
+    status: 'running', updatedAt: new Date() });
+  try {
+    const { loginWithToken, navigateInApp } = require('../tests/playwright/helpers/auth');
+    await loginWithToken(page, user2.id, user2.token);
+    await navigateInApp(page, `/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    await expect(page.locator('.rules-page')).toBeVisible();
+    await expect(page.locator('.js-bots-stop')).toHaveCount(0);
+    const error = await page.evaluate(runId =>
+      Meteor.callAsync('botStop', runId).then(() => null, failure => failure.error), id);
+    expect(error).toBe('not-authorized');
+    expect(db.findOne('botRuns', { _id: id }).status).toBe('running');
+  } finally {
+    db.deleteMany('botRuns', { _id: id });
+  }
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

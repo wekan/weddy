@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record six started card section ports](https://github.com/wekan/caddy-wekan-plugin/commit/7bd4e0d88b34b59ce876337d5b2891aec03ed918)
+  in the template inventory, covering custom fields, dates, description,
+  checklists, labels and subtasks.
+
 - Add the upstream default-avatar route case to Weddy's browser manifest.
   The HTTP check passed with a configured HTTPS default avatar.
 

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify REST board membership role updates](https://github.com/wekan/caddy-wekan-plugin/commit/5a59c8d3d5c8158dea68d80a9c4662a8358fc167).
+  The regression covers both a repeat add that preserves an active membership
+  and an explicit role update that promotes the member without a duplicate.
+
 - [Support revision-protected REST board label deletion](https://github.com/wekan/caddy-wekan-plugin/commit/2b7c8a06dd44c6d64b0289b73f45b9716a69acdb).
   Board admins can delete a label using the current board ETag. The
   endpoint removes its card assignments and records a REST History entry.

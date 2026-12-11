@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve nested captures in bounded variable-count repeats](https://github.com/wekan/caddy-wekan-plugin/commit/71c6a459464975272fd10557231841834a086911).
+  Greedy and lazy String Template ranges retain the last participating capture.
+
 - [Preserve nested captures across bounded exact repeats](https://github.com/wekan/caddy-wekan-plugin/commit/d928968778fbff30023b47be562ad3a4c948deea).
   A nested optional group retains its last participating capture in String Template replacements.
 

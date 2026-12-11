@@ -55,7 +55,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **More of WeKan's own specs against Weddy**: `tests/wekan/wekan-specs.txt`
   lists complete specs or selected tests. Add each WeKan spec or test when
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
-  Saved board filter presets and live movement-history refresh remain open.
+  Saved board filter presets remain open.
   Open gaps include List Sync source and target workflows, SAML, and specs
   that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.

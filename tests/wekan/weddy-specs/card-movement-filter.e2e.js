@@ -40,6 +40,13 @@ test('historical movement filter finds earlier moves, rejects reversed dates and
   await expect.poll(visible).toEqual([movedAgain._id, far._id].sort());
   await to.fill('2026-09-02');
   await expect(refused, 'editing the range takes the refusal back').toHaveCount(0);
+  await expect.poll(() => page.locator('.board-wrapper').getAttribute('data-live')).toMatch(/[&]m=/);
+  db.insertOne('activities', event(unknown, 'new-history', '2026-09-02T14:00:00Z'));
+  await expect.poll(visible).toEqual([movedAgain._id, far._id, unknown._id].sort());
+  db.deleteOne('activities', { _id: `earlier-${board.boardId}` });
+  await expect.poll(visible).toEqual([far._id, unknown._id].sort());
+  db.updateOne('activities', { _id: `new-history-${board.boardId}` }, { $set: { createdAt: new Date('2026-08-31T12:00:00Z') } });
+  await expect.poll(visible).toEqual([far._id]);
   await page.locator('.js-open-filter-view').click();
   await page.locator('.js-open-filter-view').click();
   await expect(from).toHaveValue('2026-09-01');

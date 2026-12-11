@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Refresh active movement filters when history changes](https://github.com/wekan/caddy-wekan-plugin/commit/57e9ca27d4c7f2c12f0473e09f81dc9628f0e3ea).
+  Chromium and macOS WebKit verified that adding, deleting or redating a
+  movement event updates the filtered board without a manual reload.
+
 - [Use local midnight for recorded movement filters](https://github.com/wekan/caddy-wekan-plugin/commit/91d11d1e04086892e8cf4a5c50c6b4bdc78481c9).
   Chromium and macOS WebKit verified both midnight boundaries across a
   daylight-saving transition and preserved the range on reload.

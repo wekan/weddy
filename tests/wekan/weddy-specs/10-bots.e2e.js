@@ -57,7 +57,7 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const id = db.uid('run');
   db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
-    status: 'running', updatedAt: new Date(), events: [{ at: new Date('2026-01-02T03:05:00Z'), tool: 'Review', text: 'Opened the report' }] });
+    status: 'running', tokens: 42, costUsd: 0.25, updatedAt: new Date(), events: [{ at: new Date('2026-01-02T03:05:00Z'), tool: 'Review', text: 'Opened the report' }] });
   const commentId = db.uid('comment');
   db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id,
     userId: user.id, text: 'Ready to review', createdAt: new Date('2026-01-02T03:04:00Z') });
@@ -70,6 +70,7 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
     await page.locator('.bots-live a').filter({ hasText: 'Alpha Card' }).click();
     const drawer = page.locator('.bots-drawer');
     await expect(drawer.locator('h3')).toHaveText('Alpha Card');
+    await expect(drawer).toContainText('42 tokens · $0.25');
     const entries = drawer.locator('.bots-thread-text');
     await expect(entries).toHaveText(['Ready to review', /Opened the report/]);
     await drawer.locator('.js-bots-stop').click();

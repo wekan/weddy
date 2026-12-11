@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Display integer token counts in the Bots drawer](https://github.com/wekan/caddy-wekan-plugin/commit/572e3025660dacc60f37b93e3b7d828b6a531fce).
+  Chromium verified recorded token totals and dollar costs in both apps.
+
 - [Verify pending bot questions and run status](https://github.com/wekan/welite/commit/bc5781012cf594c7acc8d8edbee3031a2548fd24).
   Chromium verified the question, status label, and waiting count in both apps.
 

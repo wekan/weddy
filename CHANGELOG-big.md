@@ -24,7 +24,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Guard REST card edits with the current revision](https://github.com/wekan/caddy-wekan-plugin/commit/6eafe992eddbfaa1da21595ee653b82622d0ecfe).
   A conditional card edit applies field updates and same-board moves
-  together. Stale writes return HTTP 412.
+  together. Stale writes return HTTP 412. The shared regression also
+  checks that rejecting a move leaves the accompanying edit unapplied.
 
 - [Expose REST card revisions from both read routes](https://github.com/wekan/caddy-wekan-plugin/commit/1809baaff3d7c9f3aaedf88a7e53248e68f480be).
   Direct and list-scoped card reads return the same ETag and revision.

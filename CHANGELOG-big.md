@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preview generic uploads of legacy raster images](https://github.com/wekan/caddy-wekan-plugin/commit/3d410eb480af06f8f2ce6c344983c8d1c518fef3).
+  Match WeLite by generating thumbnails for valid TGA, PCX, WBMP, QOI, PAM
+  and Netpbm attachments uploaded as `application/octet-stream`.
+
 - [Hide unsupported calendar choices in Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/4d70a17bdf67f0d07ccc6f1ea257759a0a6c3439)
   while preserving the saved selection. All 33 shared calendar cases passed
   in macOS WebKit on a fresh Weddy build, including the six localized Hijri

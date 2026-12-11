@@ -37,6 +37,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   keeps its ID in the submitted position.
   [Card editor saves preserve each retained option's BSON field order and types](https://github.com/wekan/caddy-wekan-plugin/commit/649c09abdad0cd127c9cabf0d685f6d8115327fa),
   including exact 64-bit values.
+  [The clear-and-add regression](https://github.com/wekan/caddy-wekan-plugin/commit/802856a1b1dbd29b9db4ac6eb563187d7826ece2)
+  verifies that clearing the last choice saves an explicit empty array
+  and that the card editor can add a new choice afterward.
 
 - All four shared board Excel export cases passed in macOS WebKit on
   both apps. They verify the board-menu download, both public workbook

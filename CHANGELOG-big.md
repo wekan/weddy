@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Guard dedicated REST card custom-field writes with revisions](https://github.com/wekan/caddy-wekan-plugin/commit/ad0ad621baa222c0bac38844f1cc8a8e44fa67e4).
+  The endpoint checks the card ETag before replacing a field value.
+
 - [Guard REST card edits with the current revision](https://github.com/wekan/caddy-wekan-plugin/commit/6eafe992eddbfaa1da21595ee653b82622d0ecfe).
   A conditional card edit applies field updates and same-board moves
   together. Stale writes return HTTP 412.

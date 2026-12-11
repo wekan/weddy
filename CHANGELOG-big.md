@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support revision-protected REST board label deletion](https://github.com/wekan/caddy-wekan-plugin/commit/2b7c8a06dd44c6d64b0289b73f45b9716a69acdb).
+  Board admins can delete a label using the current board ETag. The
+  endpoint removes its card assignments and records a REST History entry.
+
 - [Guard REST board view settings updates with revisions](https://github.com/wekan/caddy-wekan-plugin/commit/f49b2966a00acff6f6a20f7e5d082800f48766c5).
   Reads and successful writes return a board ETag. Competing writes with
   the same ETag can no longer overwrite each other.

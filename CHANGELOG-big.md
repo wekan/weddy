@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve unset captures in zero-minimum repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/19e4558f4243bd91300961499b3898afb091ff60).
+  A skipped variable-width group leaves its capture unset in String Template replacements.
+
 - [Preserve captures in bounded variable-width repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/37dec970666d23c2f089e2190c28ce23d31818ab).
   String Template replacements retain the last iteration of a consuming group.
 

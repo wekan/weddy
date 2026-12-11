@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject story-point round trips](https://github.com/wekan/welite/commit/6c7570dd06d920e2077efce417fb54e6edd4665c).
+  Shared Chromium coverage checks positive, zero and missing values.
+
 - [Verify OpenProject relation round trips](https://github.com/wekan/welite/commit/d6fef32bbfe758edf8e716e1fe8c6c00484f572c).
   Shared Chromium coverage checks both relation shapes and blocking direction.
 

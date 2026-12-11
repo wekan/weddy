@@ -205,12 +205,12 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
 test('openproject: parent hierarchy and relations link the imported cards', async ({ loggedInPage: page }) => {
   const wp = (id, subject, extra = {}) => ({ id, subject, _links: { status: { title: 'Open' }, ...extra.links }, ...extra.body });
   const doc = { _embedded: { elements: [
-    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, customField1: 42, customField2: false, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
+    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, storyPoints: 5, customField1: 42, customField2: false, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
       _embedded: { activities: [{ _type: 'Activity::Comment', comment: { raw: 'Parent comment' },
         _links: { user: { title: 'op-user' } } }] } } }),
     wp(11, 'Child item', {
       links: { parent: { href: '/api/v3/work_packages/10' } },
-      body: { position: 5, _embedded: { relations: { elements: [
+      body: { position: 5, storyPoints: 0, _embedded: { relations: { elements: [
         { type: 'blocks', _links: { from: { href: '/api/v3/work_packages/11' }, to: { href: '/api/v3/work_packages/12' } } },
       ] } } },
     }),
@@ -232,7 +232,9 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     const [parent, child, blocked] = ['Epic parent', 'Child item', 'Blocked item'].map(card);
     const importedFields = new Map(db.find('customFields', { boardIds: boardId }).map(field => [field._id, field.name]));
     expect(Object.fromEntries(parent.customFields.map(field => [importedFields.get(field._id), field.value])))
-      .toMatchObject({ 'Batch size': 42, Reviewed: false });
+      .toMatchObject({ 'Batch size': 42, Reviewed: false, 'Story points': 5 });
+    expect(Object.fromEntries(child.customFields.map(field => [importedFields.get(field._id), field.value])))
+      .toMatchObject({ 'Story points': 0 });
     expect(child.parentId).toBe(parent._id);
     expect(blocked.parentId || '').toBe('');
     expect(parent.parentId || '').toBe('');
@@ -277,6 +279,12 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(selected.find(item => item.subject === 'Epic parent')._embedded).toBeUndefined();
     expect(selected.find(item => item.subject === 'Child item')._links.parent).toBeUndefined();
     expect(selected.find(item => item.subject === 'Blocked item')._embedded).toBeUndefined();
+    const storyPointExport = await page.request.get(href, { params: { fields: 'custom-fields' } });
+    expect(storyPointExport.status()).toBe(200);
+    const storyRows = (await storyPointExport.json())._embedded.elements;
+    expect(storyRows.find(row => row.subject === 'Epic parent').storyPoints).toBe(5);
+    expect(storyRows.find(row => row.subject === 'Child item').storyPoints).toBe(0);
+    expect(storyRows.find(row => row.subject === 'Blocked item')).not.toHaveProperty('storyPoints');
     const customFields = [['Batch reference', 'text', 'Batch 42'], ['Batch size', 'number', 42],
       ['Reviewed', 'checkbox', false], ['Estimated time (hours)', 'number', 1.25],
       ['Progress (%)', 'number', 40], ['Story points', 'number', 5]].map(([name, type, value]) => {

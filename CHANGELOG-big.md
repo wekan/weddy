@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include board domains in member REST reads](https://github.com/wekan/caddy-wekan-plugin/commit/3cdf9f7591ea4b4e089f786617ddd83315297d3d).
+  Active members can read domains in the board response. The dedicated
+  domain listing remains restricted to site administrators.
+
 - [Preserve board domains during REST additions and deletions](https://github.com/wekan/caddy-wekan-plugin/commit/4078a46e6b7b79d7569627f782f8e77fb2f51233).
   Adding a normalized domain preserves existing entries. Deleting a
   missing domain returns JSON 404.

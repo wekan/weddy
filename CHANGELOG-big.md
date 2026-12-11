@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Offer multiline list creation from the list menu](https://github.com/wekan/caddy-wekan-plugin/commit/6a610c47ce2f5ba587a861186db7668fc9c2599c).
+  The shared Chromium and macOS WebKit test verified paste order and
+  omission of blank lines.
+
 - [Create one multiline swimlane or one per nonblank line](https://github.com/wekan/caddy-wekan-plugin/commit/4bcca3ac948ab3672854471a5b6350eee6562bb3).
   Chromium and macOS WebKit verified preserving line breaks and inserting
   swimlanes in paste order above or below the selected swimlane.

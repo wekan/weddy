@@ -86,6 +86,22 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
   }
 });
 
+test('Bots displays a pending question and translated run status', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const id = db.uid('run');
+  db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
+    status: 'awaiting_input', question: 'Which report should I open?', updatedAt: new Date() });
+  try {
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    const runCard = page.locator(`.js-bots-card[data-card-id="${card._id}"]`);
+    await expect(runCard.locator('.bots-question')).toHaveText('Which report should I open?');
+    await expect(runCard.locator('.bots-pill')).toHaveText('Waiting for you');
+    await expect(page.locator('.bots-header .quiet')).toHaveText('0 running · 1 waiting for you');
+  } finally {
+    db.deleteMany('botRuns', { _id: id });
+  }
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

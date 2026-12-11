@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify pending bot questions and run status](https://github.com/wekan/welite/commit/bc5781012cf594c7acc8d8edbee3031a2548fd24).
+  Chromium verified the question, status label, and waiting count in both apps.
+
 - [Verify bot progress on cards and in the sidebar](https://github.com/wekan/welite/commit/6508548416385affd1fa5667f5789411be97815d).
   The shared Chromium case checks the latest tool and progress text.
 

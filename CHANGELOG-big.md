@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject sprint and version round trips](https://github.com/wekan/welite/commit/4618ba0326cf8c996b933041894ca9553d6ca258).
+  Shared Chromium coverage checks planning records and work-package links.
+
 - [Export Jira creator display names in the native issue field](https://github.com/wekan/caddy-wekan-plugin/commit/26505556aae713f8c0da17a3be874acb2fc2c192).
   Shared Chromium coverage verified import, export and field selection.
 

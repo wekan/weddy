@@ -205,7 +205,7 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
 test('openproject: parent hierarchy and relations link the imported cards', async ({ loggedInPage: page }) => {
   const wp = (id, subject, extra = {}) => ({ id, subject, _links: { status: { title: 'Open' }, ...extra.links }, ...extra.body });
   const doc = { _embedded: { elements: [
-    wp(10, 'Epic parent', { body: { description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
+    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
       _embedded: { activities: [{ _type: 'Activity::Comment', comment: { raw: 'Parent comment' },
         _links: { user: { title: 'op-user' } } }] } } }),
     wp(11, 'Child item', {
@@ -215,7 +215,9 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
       ] } } },
     }),
     wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' } } }),
-  ] } };
+  ], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
+    _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } }],
+  versions: [{ id: 8, name: 'Release', status: 'closed', endDate: '2026-10-08' }] } };
   let boardId;
   try {
     await navigateInApp(page, '/import/openproject');
@@ -293,11 +295,13 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     const noFields = await page.request.get(href, { params: { fields: 'description' } });
     expect(noFields.status()).toBe(200);
     expect((await noFields.json())._embedded).not.toHaveProperty('schemas');
-    const sprintId = db.uid('sprint');
-    const releaseId = db.uid('release');
-    const dates = { plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') };
-    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'active', ...dates });
-    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Release', state: 'released', ...dates });
+    const [sprint] = db.find('scrumSprints', { boardId });
+    const [release] = db.find('scrumReleases', { boardId });
+    expect(sprint).toMatchObject({ name: 'Sprint', state: 'planned' });
+    expect(release).toMatchObject({ name: 'Release', state: 'released' });
+    expect(parent.scrum.sprintId).toBe(sprint._id);
+    const sprintId = sprint._id;
+    const releaseId = release._id;
     try {
       db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId], backlogRank: 40 } } });
       db.updateOne('cards', { _id: child._id }, { $set: { scrum: { backlogRank: 5 } } });

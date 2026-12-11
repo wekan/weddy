@@ -36,6 +36,8 @@ test('creation and modification presets filter immediately, combine, persist and
   // Future, missing and malformed dates must not match the recent range.
   for (const bad of [null, '2026-09-28', new Date(now + 2 * DAY)]) {
     db.updateOne('cards', { _id: recent._id }, { $set: { modifiedAt: bad } });
+    // Re-read fixture mutations through the server-rendered board.
+    await page.reload();
     await expectCards([weekly._id]);
   }
   await page.locator('.js-clear-all').click();

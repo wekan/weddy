@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Filter cards by creation and modification recency](https://github.com/wekan/caddy-wekan-plugin/commit/aacabb4a66417b5327ab1684d9a06464d0ae3b0e).
+  Chromium verified combining presets, retaining them when the sidebar
+  closes, and clearing them in both apps.
+
 - [Support card modification dates in advanced filters](https://github.com/wekan/caddy-wekan-plugin/commit/b7a1d1bcd5760ed91a77bde04593c8505493d1b0).
   Chromium verified a bounded `@modifiedAt` query in both apps.
 

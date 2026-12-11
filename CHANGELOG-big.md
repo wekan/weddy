@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Allow archived issues in Linear CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/a9961eeceb9da10f20f3e8e7f85dcd0fb8abe4ae).
+  Shared Chromium coverage verified `archived=true`, the active-only default
+  and archive timestamp selection.
+
 - [Preserve Linear issue archive timestamps on import](https://github.com/wekan/caddy-wekan-plugin/commit/611569faed03114dc90c6f3554d2b776c68b61e9).
   Shared Chromium coverage verified the archive timestamp and omission
   from active CSV exports.

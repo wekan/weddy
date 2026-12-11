@@ -2304,6 +2304,13 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const parsed = Papa.parse(await exportResponse.text(), { header: true, skipEmptyLines: true });
     expect(parsed.errors).toEqual([]);
     expect(parsed.data.some(row => row.Title === archived.title)).toBe(false);
+    for (const [fields, timestamp] of [['dates', '2026-09-26T12:00:00.000Z'], ['description', '']]) {
+      const response = await page.request.get(href, { params: { archived: 'true', fields } });
+      expect(response.status()).toBe(200);
+      const csv = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
+      expect(csv.errors).toEqual([]);
+      expect(csv.data.find(row => row.ID === archived._id)).toMatchObject({ Archived: timestamp });
+    }
     expect(parsed.data.find(row => row.ID === open._id)).toMatchObject({
       Team: 'Engineering', Status: 'In Progress', Description: 'Two of them, DN50',
       Priority: 'High', 'Due Date': '2026-10-10', Estimate: '2.5', Project: 'Website', 'Project ID': '000123', Creator: 'Alex Example', 'Cycle Name': 'October cycle',

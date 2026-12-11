@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show spent time as a duration on open cards](https://github.com/wekan/caddy-wekan-plugin/commit/fe436f89cb7cea19c4e6bd9a3af18940d4f4874d).
+  The shared spent-time test passed in Chromium and macOS WebKit,
+  displaying a fractional-hour value as `2m5s`.
+
 - [List the due-date key in keyboard shortcut help](https://github.com/wekan/caddy-wekan-plugin/commit/bb454c3e4eb2927c3af34d435172bdd21dca4cc4).
   Chromium and macOS WebKit verified opening the help from the header
   or pressing `?` with keyboard shortcuts enabled.

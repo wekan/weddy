@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preview generic GIF and TIFF uploads](https://github.com/wekan/caddy-wekan-plugin/commit/a4d46db341a29f253e8f546eb357b0869d215b24).
+  HTTP tests verify opaque GIF and transparent TIFF thumbnails when the
+  upload uses `application/octet-stream`.
+
 - [Preview Windows cursor attachments](https://github.com/wekan/caddy-wekan-plugin/commit/f0343347c236cfcbe95f0758413d662e32a2ebd8).
   Match WeLite by rendering generic .cur uploads. Tests cover PNG-backed
   thumbnails and bitmap-backed previews in board and card Excel exports.

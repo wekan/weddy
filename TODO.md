@@ -18,7 +18,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   its lines are in both.
   Remaining shared coverage includes additional History row types,
   TrayBleed's refusal and portable regex cases, including nested finite ranges
-  and repeated captures above Go’s combined limit.
+  and repeated captures with variable-width bodies above Go’s combined limit.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

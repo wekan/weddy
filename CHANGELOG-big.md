@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve the final capture in nested exact literal repeats](https://github.com/wekan/caddy-wekan-plugin/commit/65a55a3181e90f694f2b72bdcf596a52454771c9).
+  String Template replacements retain the final iteration of numbered and named groups.
+
 - [Support bounded nested exact literal repeats in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/629111d6898f6bd5d5635dcd1ef623f579d65b49).
   A pattern such as `(?:a{1000}){2}` can match within the existing subject limit.
 

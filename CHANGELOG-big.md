@@ -16,12 +16,13 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Keep the inline Add List form open after saving](https://github.com/wekan/caddy-wekan-plugin/commit/ed71694cd81a7f60e3e2a5764a8c6eb301aea5ed).
-  Escape closes it before or after creating a list. The shared Chromium
-  case for #6865 passed in Weddy and WeLite.
+  Escape closes it before or after creating a list. The shared
+  case for #6865 passed in Weddy and WeLite on Chromium and macOS WebKit.
 
 - [Show pending keyboard History requests on the board](https://github.com/wekan/caddy-wekan-plugin/commit/33bc75039e3d2203aeb7ce9ab94f97bdb1611e92).
   Retry an unanswered undo or redo with its original request ID, or forget
-  it in the current tab. Chromium verified recovery in 67 locales.
+  it in the current tab. Chromium and macOS WebKit verified recovery in
+  67 locales in both apps.
 
 - [Allow clearing card titles through client collection writes](https://github.com/wekan/caddy-wekan-plugin/commit/d66bf0e0cd66f8e1031daf86fc68d73aeb033d5e).
   The shared Chromium case verifies undo and redo of the edit in both apps.

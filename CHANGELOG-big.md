@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Expose Bots and Blocks in the board Rules menu](https://github.com/wekan/caddy-wekan-plugin/commit/911de03ea00989454347207a59c90eb57027fa70).
+  Both Rules menus list Bots before Blocks and hide Bots when webhooks are
+  disabled. Go tests verify both menus and their destination views.
+
 - [Hide empty card detail sections and their separators](https://github.com/wekan/caddy-wekan-plugin/commit/867e82e78fd02595baece7a3ca00229c622d1bc7).
   The shared case for #6696 passed in both apps on Chromium and macOS WebKit.
 

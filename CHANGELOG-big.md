@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Time report width in both apps](https://github.com/wekan/welite/commit/ac222e6982a8710ed9a5a8ba74b8c4e50fd93663).
+  WebKit checks that the Time report fills the board content area at 1440 px
+  and 375 px.
+
 - [Verify sign-in and All Boards in both apps](https://github.com/wekan/welite/commit/2e07b94eaad23695d24f31a97dc60f064573fb4e).
   WebKit checks username and email sign-in, logout, wrong passwords,
   board creation and private board visibility.

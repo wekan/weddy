@@ -36,6 +36,7 @@ module.exports = {
   ...base,
   globalSetup: path.join(__dirname, 'tests/playwright/global-setup.js'),
   testDir: __dirname,
+  testIgnore: '**/overlay/**',
   testMatch: ['weddy-specs/**/*.e2e.js', ...listed],
   ...(grep ? { grep } : {}),
   outputDir: process.env.WEDDY_TEST_RESULTS || path.join(__dirname, 'test-results'),

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Pivotal Tracker iteration export in Weddy and WeLite](https://github.com/wekan/welite/commit/ec7727e0abcd2f1dd4d70efc40a8ddf6290ce463).
+  Shared Chromium coverage checks iteration numbers, dates and field selection.
+
 - [Preserve additional selected fields in Kanboard exports](https://github.com/wekan/caddy-wekan-plugin/commit/df9bf7aeddc0977fcccb56aecc4d565d0465d0dd).
   Keep extra fields in task descriptions and retain native reference, score
   and time estimate. The shared Chromium test verified field selection.

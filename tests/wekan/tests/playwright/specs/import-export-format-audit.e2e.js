@@ -1735,6 +1735,23 @@ test('Pivotal Tracker: a stories CSV imports with its states, labels, comments a
     expect(selectedHeader).not.toContain('Comment');
     expect(selectedHeader).not.toContain('Task');
     expect(selectedRows.find(row => row[0] === expected.title).slice(1, 5)).toEqual(['', 'feature', '', '']);
+    const sprintId = db.uid('sprint');
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'active',
+      plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') });
+    try {
+      db.updateOne('cards', { _id: open._id }, { $set: { scrum: { sprintId } } });
+      const response = await page.request.get(href, { params: { fields: 'scrum' } });
+      expect(response.status()).toBe(200);
+      const result = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
+      expect(result.errors).toEqual([]);
+      expect(result.data.find(row => row.Title === expected.title)).toMatchObject({
+        Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 8, 2026',
+      });
+      expect(result.data.find(row => row.Title === 'Finished story').Iteration).toBe('');
+      const omitted = await page.request.get(href, { params: { fields: 'description' } });
+      expect(omitted.status()).toBe(200);
+      expect(Papa.parse(await omitted.text()).data[0]).not.toContain('Iteration');
+    } finally { db.deleteMany('scrumSprints', { _id: sprintId }); }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

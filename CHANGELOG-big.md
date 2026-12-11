@@ -17,7 +17,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Apply REST board widths to rendered lists](https://github.com/wekan/caddy-wekan-plugin/commit/3bfb751f59630bbf592e3b7adb8cc4e2612d5dae).
   The shared macOS WebKit test verifies the default width, automatic
-  sizing, invalid widths and rejection of non-admin updates.
+  sizing, invalid widths and rejection of non-admin updates. It also checks
+  that a custom width wins and an invalid combined update leaves
+  automatic sizing enabled.
 
 - [Match WeKan invalid overtime response](https://github.com/wekan/caddy-wekan-plugin/commit/b52723bfbfb3f473dc44aae2402675413ee5d2b6).
   Both overtime cases passed in macOS WebKit on Weddy and WeLite.

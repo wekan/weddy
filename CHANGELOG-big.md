@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support conditional REST collection reads](https://github.com/wekan/caddy-wekan-plugin/commit/ef7705494538c417257f2f05bf51526148335b57).
+  Board lists and list and swimlane card responses return ETags and honor
+  matching validators after checking board access.
+
 - [Include sync fields in REST card lists](https://github.com/wekan/caddy-wekan-plugin/commit/441b9acb50914f41e59deec639ffd632ff4cc1df).
   Shared HTTP coverage verifies timestamps, labels, members and custom
   fields, with admin-only values concealed from regular members.

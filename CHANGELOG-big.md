@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify password changes revoke every session](https://github.com/wekan/caddy-wekan-plugin/commit/79f8a7dcf49fb1aeeab0640b4431b54deacac644).
+  The upstream two-browser test passed on macOS Chromium and WebKit. It
+  verifies both sessions end and only the new password can sign in.
+
 - [Show voting and planning poker transitions in History](https://github.com/wekan/caddy-wekan-plugin/commit/5b43a99c37f55fed1a0438b6902bd7c63ce46c36).
   Chromium verifies previous and new questions and estimates in both apps.
 

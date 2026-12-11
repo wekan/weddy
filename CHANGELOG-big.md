@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear cycle and milestone export in Weddy and WeLite](https://github.com/wekan/welite/commit/a889e547d698bbff76fb0f0f77a698918993a165).
+  Shared Chromium coverage checks cycle dates, milestone references and field selection.
+
 - [Verify Pivotal Tracker iteration export in Weddy and WeLite](https://github.com/wekan/welite/commit/ec7727e0abcd2f1dd4d70efc40a8ddf6290ce463).
   Shared Chromium coverage checks iteration numbers, dates and field selection.
 

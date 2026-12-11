@@ -2208,6 +2208,29 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     for (const row of Papa.parse(await selected.text(), { header: true, skipEmptyLines: true }).data) {
       expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '' });
     }
+    const sprintId = db.uid('sprint');
+    const releaseId = db.uid('release');
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'October cycle', state: 'active',
+      plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') });
+    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'October release', state: 'planned' });
+    try {
+      db.updateOne('cards', { _id: open._id }, { $set: { scrum: { sprintId, releaseId } } });
+      for (const [fields, planning] of [
+        ['scrum', { 'Cycle Number': '1', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
+          'Cycle End': '2026-10-08', 'Project Milestone ID': releaseId, 'Project Milestone': 'October release' }],
+        ['description', { 'Cycle Number': '', 'Cycle Name': '', 'Cycle Start': '',
+          'Cycle End': '', 'Project Milestone ID': '', 'Project Milestone': '' }],
+      ]) {
+        const response = await page.request.get(href, { params: { fields } });
+        expect(response.status()).toBe(200);
+        const result = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
+        expect(result.errors).toEqual([]);
+        expect(result.data.find(row => row.ID === open._id)).toMatchObject(planning);
+      }
+    } finally {
+      db.deleteMany('scrumSprints', { _id: sprintId });
+      db.deleteMany('scrumReleases', { _id: releaseId });
+    }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

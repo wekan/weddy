@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verified that the Go static serving path returns JavaScript module and
+  WebAssembly MIME types and preserves asset bytes.
+
 - [Revalidate authorized thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/582017d16655fd2cb8631c98d19f3100a475d14d)
   with weak, list and wildcard ETags. HTTP tests verify private cache headers
   and bodyless 304 responses.

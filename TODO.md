@@ -57,6 +57,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Open gaps include List Sync source and target workflows, SAML, and specs
   that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
+- Keep the open card panel mounted through date saves and deletes, and
+  match WeKan’s first-paint anchoring in LTR and RTL. The shared
+  `card-date-position.e2e.js` and `card-first-position.e2e.js` cases expose
+  these gaps in Chromium.
 - **Firefox and WebKit**: On the local macOS host, Playwright Firefox launches
   with isolated app-data directories but crashes during `browserContext.newPage()`,
   including in a standalone blank-page probe that starts neither app. Run the remaining specs awaiting WebKit verification on macOS.

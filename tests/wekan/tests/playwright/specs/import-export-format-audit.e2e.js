@@ -2398,6 +2398,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     await waitForImportedBoard(page);
     roundTripBoardId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: roundTripBoardId, title: archived.title });
+    const restoredChild = db.findOne('cards', { boardId: roundTripBoardId, title: child.title });
+    expect(restoredChild.description).toBe('=1+1');
     expect(restored).toMatchObject({ archived: true });
     expect(new Date(restored.archivedAt).toISOString()).toBe('2026-09-26T12:00:00.000Z');
   } finally {

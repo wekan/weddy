@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared String Template replacement cases passed in macOS WebKit on
+  Weddy and WeLite. They verify optional literals, grouped and individually
+  anchored alternatives, and replacement tokens for captures and the whole
+  match in minicards and card details.
+
 - Four shared String Template cases passed in macOS WebKit on Weddy and
   WeLite. They verify supplementary Unicode ranges, complete-line anchors
   on repeated classes and literal sequences, and absolute value anchors

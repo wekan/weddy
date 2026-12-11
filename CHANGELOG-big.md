@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Rename lists with multiline titles](https://github.com/wekan/caddy-wekan-plugin/commit/af04d78e2dc7b3928bf79eb4db7c96a40a5ac1ea).
+  Chromium and macOS WebKit verified that list headings preserve line
+  breaks and the editor saves the updated multiline title.
+
 - [Offer multiline list creation from the list menu](https://github.com/wekan/caddy-wekan-plugin/commit/6a610c47ce2f5ba587a861186db7668fc9c2599c).
   The shared Chromium and macOS WebKit test verified paste order and
   omission of blank lines.

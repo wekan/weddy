@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Rules editing and workflows in both apps](https://github.com/wekan/welite/commit/bc7ee8663a79c986fb4bd72e66210e8718fecd44).
+  WebKit checks editing triggers and actions in place and creating or
+  editing rules by dragging workflow palette chips.
+
 - [Verify Rules imports in both apps](https://github.com/wekan/welite/commit/3d08d1ce788eceed5fe948eb6c6b333c84ec0857).
   WebKit checks CSV round trips, Trello Butler, n8n, and Node-RED, including
   unmapped steps and invalid input.

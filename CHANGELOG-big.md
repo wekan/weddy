@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- macOS WebKit passed seven upstream profile and language cases. The tests
+  cover saving a first email address, permitted username changes, language
+  preference, flags in both reading directions, and Venda and Central Atlas
+  Tamazight board labels.
+
 - [Generate XBM attachment thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/955533658e3083de158bb6391d528dceeaa57939).
   Handle both byte and short bitmap arrays, including generic .xbm uploads.
   Decoder tests verify pixel order and reject malformed bitmap arrays.

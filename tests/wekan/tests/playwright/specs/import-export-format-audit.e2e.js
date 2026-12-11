@@ -2274,12 +2274,14 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
+      'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
+      'ENG-5,Engineering,Invalid dates,,In Progress,No priority,,,,11,Invalid cycle,invalid,2026-11-01,,,,',
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const cards = db.find('cards', { boardId });
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(5);
     const open = cards.find(card => card.title === expected.title);
     const child = cards.find(card => card.title === 'Child task');
     expect(open.description).toBe('Two of them, DN50');
@@ -2309,8 +2311,11 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '' });
     }
     const sprints = db.find('scrumSprints', { boardId });
-    expect(sprints.map(row => row.name)).toEqual(['October cycle']);
-    const [sprint] = sprints;
+    expect(sprints.map(row => row.name).sort()).toEqual(['Invalid cycle', 'October cycle', 'Reversed cycle']);
+    const recovery = db.find('recoveryEvents', { boardIds: boardId }).map(event => event.detail).join('\n');
+    expect(recovery).toMatch(/\/cycles\/Engineering#10:? reversed planned dates were omitted/);
+    expect(recovery).toMatch(/\/cycles\/Engineering#11:? invalid planned dates were omitted/);
+    const sprint = sprints.find(row => row.name === 'October cycle');
     expect(child.scrum?.sprintId).toBeUndefined();
     expect(cards.find(card => card.title === 'Canceled issue').scrum?.sprintId).toBeUndefined();
     const [release] = db.find('scrumReleases', { boardId });
@@ -2320,7 +2325,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const releaseId = release._id;
     try {
       for (const [fields, planning] of [
-        ['scrum', { 'Cycle Number': '1', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
+        ['scrum', { 'Cycle Number': '3', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
           'Cycle End': '2026-10-08', 'Project Milestone ID': releaseId, 'Project Milestone': 'October release' }],
         ['description', { 'Cycle Number': '', 'Cycle Name': '', 'Cycle Start': '',
           'Cycle End': '', 'Project Milestone ID': '', 'Project Milestone': '' }],
@@ -2330,6 +2335,10 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
         const result = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
         expect(result.errors).toEqual([]);
         expect(result.data.find(row => row.ID === open._id)).toMatchObject(planning);
+        if (fields === 'scrum') for (const title of ['Reversed dates', 'Invalid dates']) {
+          expect(result.data.find(row => row.Title === title)).toMatchObject({ 'Cycle Start': '', 'Cycle End': '' });
+        }
+
       }
     } finally {
       db.deleteMany('scrumSprints', { boardId });

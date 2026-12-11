@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear cycle date recovery in both apps](https://github.com/wekan/welite/commit/8be14975194c67dae6b8bc1eebd4fe09f4ed0e9f).
+  Shared Chromium coverage checks separate diagnostics and blank exported dates.
+
 - [Verify OpenProject recovery reporting for untitled version links](https://github.com/wekan/welite/commit/412b6c6976f1f8b02c4b558c4983ef4b1d5df3b4).
   Shared Chromium coverage checks the diagnostic and work-package import.
 

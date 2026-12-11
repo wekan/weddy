@@ -16,8 +16,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Keep Problems pagination offsets 64-bit](https://github.com/wekan/caddy-wekan-plugin/commit/0221b09390c3459d3c3756474708f83117eaeded).
-  This fixes an integer overflow during 32-bit compilation. A local ARMv7
-  build with the WeKan plugin and WebP encoder passed.
+  This fixes an integer overflow during 32-bit compilation. The full local
+  ARMv7 release build passed, including validation of its compressed archive.
   [REST coverage](https://github.com/wekan/caddy-wekan-plugin/commit/d5f685d7ee7fdbb0470fed4923b72ecea8517e94)
   verifies 64-bit offsets, the upper limit, and fallback for invalid input.
 

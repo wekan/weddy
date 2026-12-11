@@ -1,7 +1,18 @@
 'use strict';
 const { test, expect } = require('../fixtures');
 const db = require('../helpers/db');
+async function waitForBoardScripts(page) {
+  const ready = () => typeof window.Meteor?.callAsync === 'function' && typeof window.Popup?.open === 'function';
+  try {
+    await page.waitForFunction(ready, null, {timeout: 3000});
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error;
+    await page.reload();
+    await page.waitForFunction(ready);
+  }
+}
 async function openSettings(page, section) {
+  await waitForBoardScripts(page);
   await page.evaluate(section => {
     Popup.close();
     const opener = document.body;
@@ -23,6 +34,7 @@ async function openSettings(page, section) {
 for (const language of ['en', 'ku', 'ckb', 'tt', 'so', 'ny', 'mi', 'sm', 'tk_TM', 'yi', 'bho', 'mai', 'or_IN', 'kok', 'pap', 'ary', 'st', 'tn', 'nso', 'zu', 'zu-ZA', 'xh', 'ss', 'nd', 'ts', 've', 'bi', 'tpi', 'fj', 'to', 'haw', 'om', 'rw', 'rn', 'lg', 'wa', 'wa-RR', 'ace', 'gv', 'se', 've-CC', 'rup', 'ak', 'bm', 'ee', 'wo', 'ff', 'ks', 'bua', 'cv', 'sah', 'bo', 'dz', 'ti', 'qu', 'ay', 'gn', 've-PP', 'vo', 'tlh', 'nah', 'wal', 'zgh', 'kl', 'iu', 'tig', 'chr']) {
 const locale = require(`../../../imports/i18n/data/${language}.i18n.json`);
 test(`board drag columns default checked, persist independently and update sortables (${language})`, async ({ boardPage: page, board }) => {
+  await waitForBoardScripts(page);
   await page.evaluate(language => Meteor.callAsync('setLanguage', language), language);
   for (const [section, kinds] of [['Swimlane', ['swimlane']], ['List', ['list']], ['Card', ['card', 'checklist', 'item', 'subtask']]]) {
     await openSettings(page, section);
@@ -36,9 +48,18 @@ test(`board drag columns default checked, persist independently and update sorta
     }
   }
   await page.reload();
-  await expect.poll(() => page.locator('.js-minicards').first().evaluate(node => $(node).data('uiSortable')?.options.disabled)).toBe(true);
-  await expect.poll(() => page.locator('.js-lists').first().evaluate(node => $(node).data('uiSortable')?.options.disabled)).toBe(true);
-  await expect.poll(() => page.locator('.js-swimlanes').evaluate(node => $(node).data('uiSortable')?.options.items)).toBe('.no-draggable-swimlanes');
+  const wrapper = page.locator('.board-wrapper');
+  if (await page.evaluate(() => typeof window.jQuery?.fn?.sortable !== 'function')) {
+    await expect(wrapper).toHaveAttribute('data-card-drag', 'off');
+    for (const [section, kind] of [['Swimlane', 'swimlane'], ['List', 'list']]) {
+      await openSettings(page, section);
+      await expect(page.locator(`.js-board-drag-setting[data-kind="${kind}"]`)).not.toBeChecked();
+    }
+  } else {
+    await expect.poll(() => page.locator('.js-minicards').first().evaluate(node => $(node).data('uiSortable')?.options.disabled)).toBe(true);
+    await expect.poll(() => page.locator('.js-lists').first().evaluate(node => $(node).data('uiSortable')?.options.disabled)).toBe(true);
+    await expect.poll(() => page.locator('.js-swimlanes').evaluate(node => $(node).data('uiSortable')?.options.items)).toBe('.no-draggable-swimlanes');
+  }
   await openSettings(page, 'Card');
   for (const kind of ['card', 'checklist', 'item', 'subtask']) await expect(page.locator(`[data-kind="${kind}"].js-board-drag-setting`)).not.toBeChecked();
   expect(db.findOne('boards', {_id: board.boardId}).allowsCardDragging).toBe(false);

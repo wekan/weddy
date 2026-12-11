@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Enable localized board drag settings coverage](https://github.com/wekan/welite/commit/8c267ad2845698d36c4dab925698fc965bcebf4b).
+  The shared suite checks translated labels and persisted drag settings
+  across 67 locales in Chromium.
+
 - [Honor the board card dragging setting](https://github.com/wekan/caddy-wekan-plugin/commit/5ee0c16881605e3cda7b7cdcaee6fa66882746ff).
   Weddy applies it to pointer dragging and the board move endpoint. Chromium
   verified that both apps still accept explicit moves.

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Haitian checklist rule labels in both apps](https://github.com/wekan/welite/commit/ef0d2098331bdee0ed0e24c66be6d715431fa3cd).
+  WebKit checks the labels for unchecking one or all items and selecting
+  the bulk uncheck action.
+
 - [Verify attachment byte ranges in both apps](https://github.com/wekan/welite/commit/ff29b331b551218c0cb3569c59da7ef828b8d250).
   WebKit uploads a card attachment through the UI and verifies bounded and
   suffix ranges, unsatisfiable ranges, and stale If-Range fallback.

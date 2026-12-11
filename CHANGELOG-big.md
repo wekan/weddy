@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear initiatives in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/a96464aafebda6b56d2a7c9a23438ce752e4c4c5).
+  Shared Chromium coverage verified comma-containing values and omission
+  when custom fields are excluded.
+
 - [Run the full shared card drag-sort spec](https://github.com/wekan/welite/commit/cff0fcbb60a8216d470f1c94c3a1bf3744884c79).
   All ten cases passed in Chromium and all nine applicable cases passed in
   macOS WebKit. The raw-touch case requires Chromium CDP.

@@ -2270,8 +2270,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged',
-      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website,Alex Example,000123,2026-09-21T09:30:00+02:00`,
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged,Initiatives',
+      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website,Alex Example,000123,2026-09-21T09:30:00+02:00,"Customer onboarding, Accessibility"`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
@@ -2302,7 +2302,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(parsed.data.find(row => row.ID === open._id)).toMatchObject({
       Team: 'Engineering', Status: 'In Progress', Description: 'Two of them, DN50',
       Priority: 'High', 'Due Date': '2026-10-10', Estimate: '2.5', Project: 'Website', 'Project ID': '000123', Creator: 'Alex Example', 'Cycle Name': 'October cycle',
-      Created: '2026-09-20T08:30:00.000Z', Started: '2026-09-22T11:00:00.000Z', Triaged: '2026-09-21T07:30:00.000Z',
+      Created: '2026-09-20T08:30:00.000Z', Started: '2026-09-22T11:00:00.000Z', Triaged: '2026-09-21T07:30:00.000Z', Initiatives: 'Customer onboarding, Accessibility',
     });
     expect(parsed.data.find(row => row.ID === child._id)).toMatchObject({
       'Parent issue': open._id, Description: "'=1+1",
@@ -2316,7 +2316,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const selected = await page.request.get(`${href}?fields=description`);
     expect(selected.status()).toBe(200);
     for (const row of Papa.parse(await selected.text(), { header: true, skipEmptyLines: true }).data) {
-      expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '', Created: '', Started: '', Creator: '', 'Project ID': '', Triaged: '' });
+      expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '', Created: '', Started: '', Creator: '', 'Project ID': '', Triaged: '', Initiatives: '' });
     }
     const sprints = db.find('scrumSprints', { boardId });
     expect(sprints.map(row => row.name).sort()).toEqual(['Invalid cycle', 'October cycle', 'Reversed cycle']);

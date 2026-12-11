@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear SLA status in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/1c37aa170867d5637ff65d1948971da15dc02ca0).
+  Shared Chromium coverage verified the value and custom-field selection.
+
 - [Preserve Linear initiatives in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/a96464aafebda6b56d2a7c9a23438ce752e4c4c5).
   Shared Chromium coverage verified comma-containing values and omission
   when custom fields are excluded.

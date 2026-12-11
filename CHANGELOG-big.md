@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recovery for untitled Linear CSV rows](https://github.com/wekan/welite/commit/0e46d606c812e72a25eaf02eee3f472491aa80d5).
+  Both apps report the skipped row and still import the titled issues.
+
 - [Verify Linear imports with blank issue IDs](https://github.com/wekan/welite/commit/2b4f0a602c91d6f8315979727f0a975d36047174).
   Chromium verified that both apps retain the row and its parent link
   alongside a nearby source ID.

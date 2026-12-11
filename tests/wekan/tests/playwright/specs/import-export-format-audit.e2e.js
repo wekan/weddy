@@ -2275,6 +2275,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       ',Engineering,Issue without an ID,,In Progress,,,,ENG-1',
       'linear-row-3,Engineering,Issue with a source ID,,In Progress',
+      'ENG-7,Engineering,,Row without a title,In Progress',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
       ['ENG-6', 'Engineering', 'Archived issue', '', 'In Progress', ...Array(22).fill(''), '2026-09-26T14:00:00+02:00'].join(','),
@@ -2346,6 +2347,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const sprints = db.find('scrumSprints', { boardId });
     expect(sprints.map(row => row.name).sort()).toEqual(['Invalid cycle', 'October cycle', 'Reversed cycle']);
     const recovery = db.find('recoveryEvents', { boardIds: boardId }).map(event => event.detail).join('\n');
+    expect(recovery).toMatch(/\/row\/6:? a Linear row without a title is not imported/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Updated:? Linear date "not-a-timestamp" is not an ISO 8601 date/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Due Date:? Linear date "not-a-due-date" is not an ISO 8601 date/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Priority:? Linear priority "Higher" is not one of Urgent, High, Medium, Low/);

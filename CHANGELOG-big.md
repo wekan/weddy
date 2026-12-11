@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Preview generic uploads of legacy raster images](https://github.com/wekan/caddy-wekan-plugin/commit/3d410eb480af06f8f2ce6c344983c8d1c518fef3).
   Match WeLite by generating thumbnails for valid TGA, PCX, WBMP, QOI, PAM
   and Netpbm attachments uploaded as `application/octet-stream`.
+  [Board and card Excel export tests](https://github.com/wekan/caddy-wekan-plugin/commit/8b2c0a43e6a98c186e43d7e45a00a3cfa572d25a)
+  verify embedded previews and skip malformed images.
 
 - [Hide unsupported calendar choices in Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/4d70a17bdf67f0d07ccc6f1ea257759a0a6c3439)
   while preserving the saved selection. All 33 shared calendar cases passed

@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Six shared macOS WebKit cases passed for global search. They cover localized
+  description and exact card-number matching, combined board, list and
+  swimlane filters, keeping the query after a card move, and help examples
+  in Latin, Corsican and Southern Sotho.
+
 - macOS WebKit passed seven upstream profile and language cases. The tests
   cover saving a first email address, permitted username changes, language
   preference, flags in both reading directions, and Venda and Central Atlas

@@ -53,6 +53,20 @@ test('Bots lets a board admin add and remove a bot', async ({ boardPage: page, b
   expect(db.findOne('integrations', { _id: row._id })).toBeFalsy();
 });
 
+test('Bots displays an existing run on its card and in the live rail', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const id = db.uid('run');
+  db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
+    status: 'running', updatedAt: new Date() });
+  try {
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    await expect(page.locator(`.js-bots-card[data-card-id="${card._id}"] .bots-pill.is-running`)).toBeVisible();
+    await expect(page.locator('.bots-live a').filter({ hasText: 'Alpha Card' })).toBeVisible();
+  } finally {
+    db.deleteMany('botRuns', { _id: id });
+  }
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

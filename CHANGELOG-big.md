@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve captures with large required repeat counts](https://github.com/wekan/caddy-wekan-plugin/commit/957100bf392666acea7260ffd9404899dc17dd60).
+  The bounded String Template fallback retains the final capture even after many required iterations.
+
 - [Support open-ended repeats over consuming variable-width groups](https://github.com/wekan/caddy-wekan-plugin/commit/ce72dd8c200d03b56e9d1588cfabc8a893c366fb).
   The String Template fallback retains the capture from the last matched iteration.
 

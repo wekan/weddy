@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify disabled drag and explicit menu moves](https://github.com/wekan/welite/commit/79bece90d1c6a1ed206de47d3eff42a0d412548c).
+  The shared Chromium case passed in both apps and is listed in both manifests.
+
 - [Preserve Linear triage timestamps in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/f84ed90d414030615d91a18a0e697c76261bd70b).
   Shared Chromium coverage verified UTC normalization and custom-field selection.
 

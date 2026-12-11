@@ -36,6 +36,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   of malformed values without changing stored settings.
   [Board import tests verify rejection of malformed currency and String Template settings](https://github.com/wekan/caddy-wekan-plugin/commit/168ce516e4cf4235266bcd2c41fd46d9c132222b)
   without creating a board.
+  [REST creation defaults omitted settings to an empty object and rejects explicit null](https://github.com/wekan/caddy-wekan-plugin/commit/aee8c0f8f803ae09077e2d640a92b7f8f4f908e7).
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

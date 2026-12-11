@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve captures in bounded variable-width repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/37dec970666d23c2f089e2190c28ce23d31818ab).
+  String Template replacements retain the last iteration of a consuming group.
+
 - [Support bounded non-capturing ranges over variable-width groups](https://github.com/wekan/caddy-wekan-plugin/commit/111c4e973b2e45fdbe8ac24d8a355f157c6f44f6).
   The String Template fallback preserves greedy and lazy matching order.
 

@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Five shared linked String Template cases passed in macOS WebKit on Weddy
+  and WeLite. They verify source context in both card views, cross-board
+  refresh of titles, formats and values, unresolved placement tokens, and
+  clearing source context after access is revoked.
+
 - [Bundle the pinned WeKan Office viewer](https://github.com/wekan/weddy/commit/c537397fac1717adc7afde0ac61d40cf381c8b13)
   and license notices in both release source archives so every build group
   embeds the same DOCX, XLSX and PPTX parsers. The browser runner detects

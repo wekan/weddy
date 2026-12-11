@@ -2266,7 +2266,7 @@ test('TickTick: a backup imports with its list, column, tags, due date and check
 
 // Linear's CSV export: statuses, a team swimlane, labels, priority and the parent issue.
 test('Linear: a CSV export imports with its statuses, team, labels, priority and parent issue', async ({ loggedInPage: page }) => {
-  let boardId;
+  let boardId, roundTripBoardId;
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
@@ -2311,7 +2311,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     await expect(archivedLink).toBeVisible();
     const archivedResponse = await page.request.get(await archivedLink.getAttribute('href'));
     expect(archivedResponse.status()).toBe(200);
-    expect(Papa.parse(await archivedResponse.text(), { header: true, skipEmptyLines: true }).data)
+    const archivedCsv = await archivedResponse.text();
+    expect(Papa.parse(archivedCsv, { header: true, skipEmptyLines: true }).data)
       .toContainEqual(expect.objectContaining({ ID: archived._id, Archived: '2026-09-26T12:00:00.000Z' }));
     for (const [fields, timestamp] of [['dates', '2026-09-26T12:00:00.000Z'], ['description', '']]) {
       const response = await page.request.get(href, { params: { archived: 'true', fields } });
@@ -2374,7 +2375,18 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       db.deleteMany('scrumReleases', { boardId });
     }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
-  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+    await navigateInApp(page, '/import/linear');
+    await page.locator('#import-textarea').fill(archivedCsv);
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    roundTripBoardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const restored = db.findOne('cards', { boardId: roundTripBoardId, title: archived.title });
+    expect(restored).toMatchObject({ archived: true });
+    expect(new Date(restored.archivedAt).toISOString()).toBe('2026-09-26T12:00:00.000Z');
+  } finally {
+    const importedBoards = [boardId, roundTripBoardId].filter(Boolean);
+    if (importedBoards.length) db.cleanup({ boardIds: importedBoards });
+  }
 });
 
 // A Quire project CSV in the shape of the sample file Quire's guide links:

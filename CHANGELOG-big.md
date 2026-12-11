@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify archived Linear CSV reimport](https://github.com/wekan/welite/commit/feb8981b1ad7d0c52e0c916ef3662c2ee0b577d1).
+  The shared macOS WebKit case reimports the menu download and checks the
+  archived state and original timestamp in both apps.
+
 - [Offer Linear CSV with archived issues in the export menu](https://github.com/wekan/caddy-wekan-plugin/commit/0aae7edff48b87b52000f95a1cd8f0c2601ab06b).
   The shared Chromium case verified the menu download in both apps.
 

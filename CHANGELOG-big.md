@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Revalidate authorized thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/582017d16655fd2cb8631c98d19f3100a475d14d)
+  with weak, list and wildcard ETags. HTTP tests verify private cache headers
+  and bodyless 304 responses.
+
 - [Keep Problems pagination offsets 64-bit](https://github.com/wekan/caddy-wekan-plugin/commit/0221b09390c3459d3c3756474708f83117eaeded).
   This fixes an integer overflow during 32-bit compilation. The full local
   ARMv7 release build passed, including validation of its compressed archive.

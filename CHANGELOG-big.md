@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify integration webhook settings in both apps](https://github.com/wekan/welite/commit/2f928cf5c499196b28a79845213101e867c36765).
+  WebKit checks partial updates, channel reset, and rejection of an email
+  channel on a webhook integration.
+
 - [Verify site notification defaults in both apps](https://github.com/wekan/welite/commit/4e0daec74c550b4f5365a66d9239e28b933ef7c6).
   WebKit checks that site admins can patch and reset a delivery channel
   and that ordinary members cannot change site defaults.

@@ -73,3 +73,21 @@ test('only site admins can patch and reset site delivery defaults', { tag: '@sit
       : { $set: { notificationDelivery: settings.notificationDelivery } });
   }
 });
+
+test('board admins can patch and reset integration webhook preferences', async ({ boardPage: page, board }) => {
+  const id = db.uid('hook');
+  db.insertOne('integrations', { _id: id, boardId: board.boardId, title: 'Delivery settings', enabled: false });
+  try {
+    const update = (settings, channel = 'webhook') => page.evaluate(({ id, channel, settings }) =>
+      Meteor.callAsync('setNotificationDelivery', 'integration', id, channel, settings), { id, channel, settings });
+    const delivery = () => db.findOne('integrations', { _id: id }).notificationDelivery?.webhook;
+    await expect(update({ grouping: 'board' }, 'email')).rejects.toBeTruthy();
+    await update({ text: false, fields: ['ids'], grouping: 'card' });
+    await update({ grouping: null });
+    expect(delivery()).toEqual({ text: false, fields: ['ids'] });
+    await update(null);
+    expect(delivery()).toBeUndefined();
+  } finally {
+    db.deleteMany('integrations', { _id: id });
+  }
+});

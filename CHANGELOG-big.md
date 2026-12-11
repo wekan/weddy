@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Protect the last board admin in REST membership changes](https://github.com/wekan/caddy-wekan-plugin/commit/74818be2867d2b38c314db7221d7ecd3bdaa987a).
+  Removing the last administrator returns 409. Unknown users and inactive
+  or missing memberships return 404.
+
 - [Include board domains in member REST reads](https://github.com/wekan/caddy-wekan-plugin/commit/3cdf9f7591ea4b4e089f786617ddd83315297d3d).
   Active members can read domains in the board response. The dedicated
   domain listing remains restricted to site administrators.

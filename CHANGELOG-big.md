@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Give card titles a full-width editing area](https://github.com/wekan/caddy-wekan-plugin/commit/f443f491953fa79e5940f866a5dc2bab07eb429f).
+  Chromium and macOS WebKit verified editing across the title, cancelling,
+  and dragging from the header row or dedicated handle according to preference.
+
 - [Honor the desktop drag handle preference in popups](https://github.com/wekan/caddy-wekan-plugin/commit/502653b890931e54cfb3fde984557abc1f4aa0f2).
   Chromium and macOS WebKit verified dragging Card Actions, the due-date
   editor and the member menu with handles enabled and disabled.

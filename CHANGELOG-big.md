@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show both filenames in attachment rename History](https://github.com/wekan/welite/commit/05eb720b58fdd5b48c8dde92a83f026495be34ac).
+  WebKit checks the previous and new filenames in both apps.
+
 - [Show attachment lifecycle state in History](https://github.com/wekan/welite/commit/cddf1b7248236e8b19c8f108500a66e4638fadc2).
   WebKit checks that both removal and restore rows display the filename
   and the correct status.

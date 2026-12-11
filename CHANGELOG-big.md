@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Run the shared card dependency REST suite in Weddy](https://github.com/wekan/welite/commit/add145614182558bc08b611b910a784ecf948b6f).
+  Chromium verified dependency CRUD, validation and authentication in both apps.
+
 - [Verify Linear and ClickUp CSV in macOS WebKit](https://github.com/wekan/welite/commit/b798d05f79c878a323610e05d6bf2f92ff52ffa8).
   Both shared browser cases passed against Weddy and WeLite.
 

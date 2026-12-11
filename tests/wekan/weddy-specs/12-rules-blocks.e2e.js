@@ -9,7 +9,7 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { navigateInApp } = require('../tests/playwright/helpers/auth');
 
-test('Blocks edits real rules without data loss and creates rules that run', async ({ boardPage: page, board }) => {
+test('Blocks edits real rules without data loss and creates rules that run', async ({ boardPage: page, board, user, request }) => {
   const triggerId = db.uid('trigger'), actionId = db.uid('action'), id = db.uid('rule');
   db.insertOne('triggers', { _id: triggerId, boardId: board.boardId, activityType: 'createCard', listName: '*', swimlaneName: '*', cardTitle: '*', userId: '*', desc: 'When a card is created', extraData: { keep: 'unchanged' } });
   db.insertOne('actions', { _id: actionId, boardId: board.boardId, actionType: 'markCardComplete', desc: 'Mark card complete' });
@@ -47,10 +47,12 @@ test('Blocks edits real rules without data loss and creates rules that run', asy
     await expect.poll(() => db.find('rules', { boardId: board.boardId }).length).toBe(2);
     const created = db.find('rules', { boardId: board.boardId }).find(r => r.title === 'Complete new cards');
     expect(db.findOne('actions', { _id: created.actionId }).actionType).toBe('markCardComplete');
-    const card = await page.evaluate(({ boardId, listId, swimlaneId }) => fetch(`/api/boards/${boardId}/lists/${listId}/cards`, {
-      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'Created by Blocks test', swimlaneId }) }).then(r => r.json()),
-    { boardId: board.boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId });
+    const response = await request.post(`/api/boards/${board.boardId}/lists/${board.listIds[0]}/cards`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { title: 'Created by Blocks test', swimlaneId: board.swimlaneId },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+    const card = await response.json();
     await expect.poll(() => db.findOne('cards', { _id: card._id })?.dueComplete).toBe(true);
     expect(errors).toEqual([]);
   } finally {

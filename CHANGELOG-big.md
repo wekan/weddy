@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify the Rules Blocks editor in both apps](https://github.com/wekan/welite/commit/a8fb2e3c9764089643d50482fd34d484e4b082b8).
+  Chromium verified real rule editing, execution, admin restrictions, and
+  Finnish drag, field editing and context menus.
+
 - [Expose Bots and Blocks in the board Rules menu](https://github.com/wekan/caddy-wekan-plugin/commit/911de03ea00989454347207a59c90eb57027fa70).
   Both Rules menus list Bots before Blocks and hide Bots when webhooks are
   disabled. Go tests verify both menus and their destination views.

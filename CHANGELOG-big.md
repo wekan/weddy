@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify scoped JSON list import in both apps](https://github.com/wekan/welite/commit/5f2563f4f85c4a717502ecc7c3b8ee26362ce29e).
+  The full shared WebKit spec verifies the imported list's position, card
+  contents, and rejection of malformed JSON.
+
 - [Verify scoped list and swimlane exports in both apps](https://github.com/wekan/welite/commit/c1e6c1d17a30ccbab70a98defdb8f53920dd3163).
   WebKit checks the selected scope, list field selection, and list export
   links for JSON, Excel, and PDF. Weddy's list import test also passes.

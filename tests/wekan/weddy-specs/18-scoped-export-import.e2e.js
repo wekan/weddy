@@ -30,9 +30,11 @@ test('a list export includes only the selected list', async ({ boardPage: page, 
   await page.locator('.js-pop-over .js-close-pop-over').click();
 });
 
-test('a list import brings an export in after the selected list', async ({ boardPage: page, board }) => {
+test('a list import brings an export in after the selected list', async ({ boardPage: page, board, user }) => {
   const list = board.listIds[0];
-  const response = await page.request.get(`/api/boards/${board.boardId}/export?listId=${encodeURIComponent(list)}`);
+  const response = await page.request.get(`/api/boards/${board.boardId}/export?listId=${encodeURIComponent(list)}`, {
+    headers: { Authorization: `Bearer ${user.token}` },
+  });
   expect(response.status()).toBe(200);
   const exported = await response.json();
   // The list's Import: the same file comes in as a new list after it.
@@ -47,7 +49,11 @@ test('a list import brings an export in after the selected list', async ({ board
   await expect(page.locator('.js-pop-over .js-scope-import-status')).toContainText('Imported:');
   await expect.poll(lists).toBe(before + 1);
   const added = db.find('lists', { boardId: board.boardId }).filter(l => !exported.lists.some(e => e._id === l._id) && l.title === exported.lists[0].title);
-  expect(added.length).toBeGreaterThanOrEqual(1);
+  expect(added).toHaveLength(1);
+  const ordered = db.find('lists', { boardId: board.boardId }).sort((a, b) => a.sort - b.sort);
+  expect(ordered[ordered.findIndex(row => row._id === list) + 1]._id).toBe(added[0]._id);
+  expect(db.find('cards', { listId: added[0]._id }).map(card => card.title).sort())
+    .toEqual(exported.cards.map(card => card.title).sort());
 
   // A file that is not JSON says so, and imports nothing.
   await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{broken') });

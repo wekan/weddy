@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match WeKan REST card parent validation](https://github.com/wekan/caddy-wekan-plugin/commit/cf29660fdd2757a32cdb41f981228f2a2131c898).
+  Single and bulk creation report invalid parent types. All six shared
+  parent cases passed in macOS WebKit on Weddy and WeLite.
+
 - Shared macOS WebKit tests verify that stored avatar URLs follow the
   active base path and lazy scripts load from the page origin. Two
   browser fixtures also verify the shared password submit handler

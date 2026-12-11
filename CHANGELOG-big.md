@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Apply cross-board placement and REST field edits in one card write](https://github.com/wekan/caddy-wekan-plugin/commit/d1ddf8da4c577ab5178ba55f6fcd23791055819e).
+  The same revision check covers the card’s placement and supplied field edits.
+
 - [Support revision-protected bulk card updates](https://github.com/wekan/caddy-wekan-plugin/commit/0b5064346159d2d0809d52f926bd6ca666106c9f).
   Each card is checked independently. The edit merges supplied custom
   fields and records REST History and edit activity.

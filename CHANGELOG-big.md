@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recorded bot stop events](https://github.com/wekan/welite/commit/63fae6f30eabc6bc63fe8ca51e9d4aff63370d1b).
+  The shared Chromium case confirms the timestamped event appears in the
+  drawer timeline in both apps.
+
 - [Verify marking a bot run stopped from the card drawer](https://github.com/wekan/welite/commit/00e827cf75b9c2e5388266c47a7927026e52eabc).
   The shared Chromium case confirms the stored status changes in both apps.
 

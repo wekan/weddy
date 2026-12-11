@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Use local midnight for recorded movement filters](https://github.com/wekan/caddy-wekan-plugin/commit/91d11d1e04086892e8cf4a5c50c6b4bdc78481c9).
+  Chromium and macOS WebKit verified both midnight boundaries across a
+  daylight-saving transition and preserved the range on reload.
+
 - [Filter cards by recorded movement dates](https://github.com/wekan/caddy-wekan-plugin/commit/13105fed7e02f6824f3ac9eac96fd3ff15f2896b).
   Chromium and macOS WebKit verified earlier moves, board scope, inclusive
   UTC dates, reversed-bound validation and clearing the filter.

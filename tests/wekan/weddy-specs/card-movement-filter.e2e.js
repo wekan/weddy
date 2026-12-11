@@ -1,6 +1,7 @@
 'use strict';
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+test.use({ timezoneId: 'America/New_York' });
 const { openBoard } = require('../tests/playwright/helpers/auth');
 
 test('historical movement filter finds earlier moves, rejects reversed dates and clears', async ({ loggedInPage: page, board, user }) => {
@@ -46,4 +47,28 @@ test('historical movement filter finds earlier moves, rejects reversed dates and
   await expect(from).toHaveValue(''); await expect(to).toHaveValue('');
 
   await expect.poll(visible).toHaveLength(38);
+});
+
+test('movement ranges use local midnight on both sides of daylight saving', async ({ boardPage: page, board, user }) => {
+  const seed = db.findOne('cards', { boardId: board.boardId });
+  const dates = ['2026-03-08T04:59:59Z', '2026-03-08T05:00:00Z', '2026-03-09T03:59:59Z', '2026-03-09T04:00:00Z'];
+  const ids = dates.map(date => {
+    const cardId = db.uid('card');
+    db.insertOne('cards', { ...seed, _id: cardId, title: date });
+    db.insertOne('activities', {
+      _id: db.uid('move'), boardId: board.boardId, cardId, userId: user.id,
+      activityType: 'moveCard', createdAt: new Date(date),
+    });
+    return cardId;
+  });
+  await page.reload();
+  await page.locator('.js-open-filter-view').click();
+  const form = page.locator('.js-card-movement-range');
+  await form.locator('.js-card-movement-from').fill('2026-03-08');
+  await form.locator('.js-card-movement-to').fill('2026-03-08');
+  await form.locator('button[type=submit]').click();
+  const visible = () => page.locator('.board-canvas .js-minicard').evaluateAll(rows => rows.map(row => row.dataset.cardId).sort());
+  await expect.poll(visible).toEqual(ids.slice(1, 3).sort());
+  await page.reload();
+  await expect.poll(visible).toEqual(ids.slice(1, 3).sort());
 });

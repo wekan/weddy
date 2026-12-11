@@ -3144,6 +3144,18 @@ test('Todoist: a project template imports with its sections, labels, description
     expect(selected.status()).toBe(200);
     const descriptionOnly = await selected.text();
     for (const detail of ['2026-10-09', 'Call vendor', 'note,Ordered', `@${label}`]) expect(descriptionOnly).not.toContain(detail);
+    const fieldId = db.uid('field');
+    db.insertOne('customFields', { _id: fieldId, name: 'Batch reference', type: 'text', boardIds: [boardId] });
+    db.updateOne('cards', { _id: open._id }, { $set: { customFields: [{ _id: fieldId, value: 'Batch 42' }] } });
+    for (const [fields, description] of [
+      ['description,custom-fields', '"Two of them, DN50\nBatch reference: Batch 42"'],
+      ['custom-fields', 'Batch reference: Batch 42'],
+      ['description', '"Two of them, DN50"'],
+    ]) {
+      const response = await page.request.get(href, { params: { fields } });
+      expect(response.status()).toBe(200);
+      expect(await response.text()).toContain(`task,${expected.title},${description},4,1,`);
+    }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

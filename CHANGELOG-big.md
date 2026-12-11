@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in Todoist CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/a2806aa12ce73179f158de608877cf1a73eb313a).
+  The shared Chromium test verified independent selection of custom fields
+  and descriptions and quoting of multiline CSV cells.
+
 - [Preserve selected custom fields in Nextcloud Deck exports](https://github.com/wekan/caddy-wekan-plugin/commit/5c9e56aeb3b654cd8d8e9768c1b72b0b1aaf2118).
   The shared Chromium test verified independent selection of custom fields
   and card descriptions.

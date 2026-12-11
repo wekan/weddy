@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify that dragging a card leaves the board in place](https://github.com/wekan/welite/commit/a543f20d905c7d7af318f84a32499ab10d244e95).
+  The shared Chromium test checks horizontal and vertical scroll positions
+  during an active drag away from the edges.
+
 - [Verify card placement while a drag move is pending](https://github.com/wekan/welite/commit/ba8f53dd5aa7097c567ec465768963ca6ecf3e46).
   Both apps passed the Chromium cases for cross-list drops and reordering
   within a list.

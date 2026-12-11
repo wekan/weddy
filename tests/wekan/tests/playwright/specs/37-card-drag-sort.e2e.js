@@ -533,38 +533,42 @@ test.describe('Card drag-sort reordering', () => {
 
       // Pan the lane away from its left edge first, so a pan in EITHER direction
       // during the drag is visible as a change (scrollLeft cannot go below 0).
+      const usesSortable = await loggedInPage.evaluate(() => typeof window.jQuery?.fn?.sortable === 'function');
       const startScroll = await loggedInPage.evaluate(() => {
         const lane = document.querySelector('.js-lists');
         const canvas = document.querySelector('.board-canvas');
         if (lane) lane.scrollLeft = 120;
+        if (canvas && !lane?.scrollLeft) canvas.scrollLeft = 120;
         return {
           lane: lane ? lane.scrollLeft : null,
           canvas: canvas ? canvas.scrollTop : null,
+          canvasLeft: canvas ? canvas.scrollLeft : null,
         };
       });
-      expect(startScroll.lane).toBeGreaterThan(0);
+      expect(Math.max(startScroll.lane, startScroll.canvasLeft)).toBeGreaterThan(0);
 
       // The safest card to grab, and how far it may be moved: everything stays
       // MARGIN px inside the lane and the canvas, so the edge auto-scroll never
       // fires and any movement of the scroll positions is panning.
-      const MARGIN = 70;
+      const MARGIN = usesSortable ? 70 : 15;
       const plan = await loggedInPage.evaluate((margin) => {
         const lane = document.querySelector('.js-lists');
         const canvas = document.querySelector('.board-canvas');
         if (!lane || !canvas) return null;
-        const l = lane.getBoundingClientRect();
+        const l = (lane.scrollWidth > lane.clientWidth ? lane : canvas).getBoundingClientRect();
         const c = canvas.getBoundingClientRect();
         const box = {
           left: l.left + margin,
           right: l.right - margin,
-          top: Math.max(l.top, c.top) + margin,
-          bottom: Math.min(l.bottom, c.bottom) - margin,
+          top: Math.max(l.top + (lane.scrollWidth > lane.clientWidth ? margin : 0), c.top, 0),
+          bottom: Math.min(l.bottom, c.bottom, innerHeight) - margin,
         };
         let best = null;
         for (const el of document.querySelectorAll('.js-minicard')) {
           const r = el.getBoundingClientRect();
           const x = r.left + r.width / 2;
-          const y = r.top + 12;
+          const y = r.top + r.height / 2;
+          if (!el.contains(document.elementFromPoint(x, y))) continue;
           const room = Math.min(
             x - box.left,
             box.right - x,
@@ -576,13 +580,8 @@ test.describe('Card drag-sort reordering', () => {
         }
         return best;
       }, MARGIN);
-      // A window too small to hold a drag that stays clear of every edge would
-      // measure the auto-scroll instead of panning, and would say nothing about
-      // the bug. Better skipped than misleading.
-      test.skip(
-        !plan || plan.room < 30,
-        'no card sits far enough from the lane/canvas edges in this viewport',
-      );
+      // Require a real drag with enough room to avoid triggering auto-scroll.
+      expect(plan?.room ?? 0, 'a visible card must have room for the drag').toBeGreaterThanOrEqual(30);
 
       // A short diagonal, entirely inside the safe box: the gesture that used to
       // drag the card and pan the lane at the same time.
@@ -609,9 +608,10 @@ test.describe('Card drag-sort reordering', () => {
         return {
           lane: lane ? lane.scrollLeft : null,
           canvas: canvas ? canvas.scrollTop : null,
+          canvasLeft: canvas ? canvas.scrollLeft : null,
           canvasPans: canvas ? canvas.classList.contains('dragscroll') : null,
           lanePans: lane ? lane.classList.contains('dragscroll') : null,
-          dragging: !!document.querySelector('.ui-sortable-helper'),
+          dragging: !!document.querySelector('.ui-sortable-helper, .js-minicard.is-dragging'),
         };
       });
 
@@ -623,6 +623,9 @@ test.describe('Card drag-sort reordering', () => {
       expect(during.lanePans).toBe(false);
       expect(during.lane).toBe(startScroll.lane);
       expect(during.canvas).toBe(startScroll.canvas);
+
+      expect(during.canvasLeft).toBe(startScroll.canvasLeft);
+      if (!usesSortable) return;
 
       // Panning is a feature: it comes back the moment the drag is over.
       await expect

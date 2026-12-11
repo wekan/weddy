@@ -16,7 +16,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - Stage the local Office viewer distribution and license notices into either
-  prototype’s static tree for integration tests.
+  prototype’s static tree for integration tests. The staged browser adapter
+  keeps WeKan’s resource limits and resolves modules by relative paths.
 
 - Verified that the Go static serving path returns JavaScript module and
   WebAssembly MIME types and preserves asset bytes.

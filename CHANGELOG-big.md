@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Align the REST card title regression with WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/8e42880da2842e004b472acf340ae1df29d82d21).
+  A whitespace-only title update succeeds and stores an empty title.
+
 - [Accept JSON-encoded custom-field settings in REST form submissions](https://github.com/wekan/caddy-wekan-plugin/commit/d5d63d751edb1a2680ecc116c3e082ce97c669e0).
   The focused regression verifies creation and updates through forms,
   and object validation for both form and JSON requests.

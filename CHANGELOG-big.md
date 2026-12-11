@@ -18,6 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Generate XBM attachment thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/955533658e3083de158bb6391d528dceeaa57939).
   Handle both byte and short bitmap arrays, including generic .xbm uploads.
   Decoder tests verify pixel order and reject malformed bitmap arrays.
+  HTTP tests verify thumbnails and embedded previews in board and card Excel exports.
 
 - [Generate Sun raster attachment thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/539426840544ff714412904c2349774c83270013).
   Support true-color, indexed and byte-encoded images with the same filename

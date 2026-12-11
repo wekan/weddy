@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Allow clearing an existing card title](https://github.com/wekan/caddy-wekan-plugin/commit/b7e4064333ddb57c09605d5baf7c70db6407d1e0).
+  Card details and REST support clearing, and History can undo and redo
+  the edit. All four shared Chromium cases passed in both apps.
+
 - [Verify spreadsheet-safe Linear CSV text round trips](https://github.com/wekan/welite/commit/5f1cb31cc50ec14443a16e4e005c41a604eed5ce).
   Chromium verified that the apostrophe added on export is removed on
   reimport in both apps.

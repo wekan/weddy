@@ -468,6 +468,7 @@ board-invite-tray.e2e.js
 invite-member-email-case.e2e.js
 # Change history: a list deleted, undone and redone.
 list-delete-undo.e2e.js
+card-clear-undo-redo.e2e.js
 history-read-scope.e2e.js
 wip-limit-group-selection.e2e.js
 history-nested-dates.e2e.js

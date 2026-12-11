@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recovery for unsupported Linear priorities](https://github.com/wekan/welite/commit/1ebd105822cbcd064eca6a390adabdedf8d29868).
+  Both apps report the unsupported value and import the card without it.
+
 - [Verify invalid Linear due-date recovery](https://github.com/wekan/welite/commit/89e4a2cc2f5b484c7f49c6a12b5d2275d2ced7c3).
   Chromium verified that both apps report the malformed date and export
   a blank due-date cell.

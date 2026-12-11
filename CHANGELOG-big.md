@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify REST card history pagination across unchanged rows](https://github.com/wekan/weddy/commit/3fe7bcfa0adedae44eafa1554cd28aaa1ec06720).
+
 - [Preserve signed six-digit years in REST card date history](https://github.com/wekan/caddy-wekan-plugin/commit/7b160e7094f586559b0c075cf603763ffbef931c).
   Verify the same ISO date strings in Weddy and WeLite.
 

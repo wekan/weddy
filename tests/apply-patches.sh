@@ -54,7 +54,8 @@ t "negative: refuses a patch whose checksum does not match" '! run "$WORK/s3" >/
 
 python3 -I "$ROOT/releases/source-zips.py" "$S" "$WORK/out" >/dev/null
 mkdir "$WORK/n" "$WORK/w"; ( cd "$WORK/n" && unzip -q "$WORK/out/weddy-source-without-history.zip" ); ( cd "$WORK/w" && unzip -q "$WORK/out/weddy-source-with-history.zip" )
-t "both zips carry the staged Office distribution" 'for z in n w; do test -s "$WORK/$z/weddy/caddy-wekan-plugin/web/static/office/pptx_parser_bg.wasm" || exit 1; done'
+t "both zips carry the same Office assets" 'office=caddy-wekan-plugin/web/static/office; diff -qr "$WORK/n/weddy/$office" "$WORK/w/weddy/$office"'
+t "the Office distribution contains every parser, module and license" 'office="$WORK/n/weddy/caddy-wekan-plugin/web/static/office"; for format in docx xlsx pptx; do test -s "$office/$format.mjs" && test -s "$office/${format}_parser_bg.wasm" || exit 1; done; test -s "$office/LICENSE" && test -s "$office/THIRD_PARTY_NOTICES.md"'
 t "zips: the top directory is weddy/" '[ "$(ls "$WORK/n")" = weddy ]'
 t "negative: the zip without history has no .git anywhere" '[ -z "$(find "$WORK/n" -name .git)" ] && [ -f "$WORK/n/weddy/caddy/caddy.go" ]'
 t "the zip with history has every repository" '[[ $(find "$WORK/w" -maxdepth 3 -name .git | wc -l) -eq 7 ]] && [ -z "$(git -C "$WORK/w/weddy/caddy" status --porcelain)" ]'

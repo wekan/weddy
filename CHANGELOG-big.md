@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Pivotal Tracker iteration round trips in Weddy and WeLite](https://github.com/wekan/welite/commit/9087adc0c2f07ee9df5f585917e70941e61812c9).
+  Shared Chromium coverage checks sprint creation, story assignments and dates.
+
 - [Verify OpenProject blocking relations in Weddy and WeLite](https://github.com/wekan/welite/commit/66802fbf58164fde5c81af1646d05e4fbf4b7400).
   Shared Chromium coverage checks direction, deduplication and field selection.
 

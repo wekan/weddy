@@ -1760,8 +1760,8 @@ test('Pivotal Tracker: a stories CSV imports with its states, labels, comments a
     await navigateInApp(page, '/import/pivotal');
     await page.locator('#import-textarea').fill([
       'Id,Title,Labels,Iteration,Iteration Start,Iteration End,Type,Estimate,Priority,Current State,Created at,Accepted at,Deadline,Requested By,Description,URL,Owned By,Owned By,Comment,Task,Task Status,Task,Task Status',
-      `101,${expected.title},"${expected.label}, urgent",,,,bug,2,p1 - High,started,"Oct 1, 2026",,,Ana Lee,"Two of them, DN50",,Ana Lee,Bo Chen,"Looks good (Ana Lee - Oct 2, 2026)",Call,completed,Pay,not completed`,
-      '102,Finished story,,,,,feature,,,accepted,"Sep 1, 2026","Sep 3, 2026",,Ana Lee,,,,,,,,,',
+      `101,${expected.title},"${expected.label}, urgent",7,"Oct 1, 2026","Oct 8, 2026",bug,2,p1 - High,started,"Oct 1, 2026",,,Ana Lee,"Two of them, DN50",,Ana Lee,Bo Chen,"Looks good (Ana Lee - Oct 2, 2026)",Call,completed,Pay,not completed`,
+      '102,Finished story,,8,,,feature,,,accepted,"Sep 1, 2026","Sep 3, 2026",,Ana Lee,,,,,,,,,',
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -1801,25 +1801,25 @@ test('Pivotal Tracker: a stories CSV imports with its states, labels, comments a
     expect(selectedHeader).not.toContain('Comment');
     expect(selectedHeader).not.toContain('Task');
     expect(selectedRows.find(row => row[0] === expected.title).slice(1, 5)).toEqual(['', 'feature', '', '']);
-    const sprintId = db.uid('sprint');
-    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'active',
-      plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') });
-    try {
-      db.updateOne('cards', { _id: open._id }, { $set: { scrum: { sprintId } } });
-      const response = await page.request.get(href, { params: { fields: 'scrum' } });
-      expect(response.status()).toBe(200);
-      const result = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
-      expect(result.errors).toEqual([]);
-      expect(result.data.find(row => row.Title === expected.title)).toMatchObject({
-        Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 8, 2026',
-      });
-      expect(result.data.find(row => row.Title === 'Finished story').Iteration).toBe('');
-      const omitted = await page.request.get(href, { params: { fields: 'description' } });
-      expect(omitted.status()).toBe(200);
-      expect(Papa.parse(await omitted.text()).data[0]).not.toContain('Iteration');
-    } finally { db.deleteMany('scrumSprints', { _id: sprintId }); }
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toHaveLength(1);
+    expect(sprints[0]).toMatchObject({ name: 'Iteration 7', state: 'planned' });
+    expect(open.scrum.sprintId).toBe(sprints[0]._id);
+    expect(done.scrum?.sprintId).toBeUndefined();
+    const planning = await page.request.get(href, { params: { fields: 'scrum' } });
+    expect(planning.status()).toBe(200);
+    const result = Papa.parse(await planning.text(), { header: true, skipEmptyLines: true });
+    expect(result.errors).toEqual([]);
+    expect(result.data.find(row => row.Title === expected.title)).toMatchObject({
+      Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 8, 2026',
+    });
+    expect(result.data.find(row => row.Title === 'Finished story').Iteration).toBe('');
+    expect(selectedHeader).not.toContain('Iteration');
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
-  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+  } finally { if (boardId) {
+    db.deleteMany('scrumSprints', { boardId });
+    db.cleanup({ boardIds: [boardId] });
+  } }
 });
 
 // Redmine's issues CSV in a ';' locale with its byte order mark: statuses as

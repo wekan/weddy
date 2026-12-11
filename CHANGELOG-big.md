@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card placement while a drag move is pending](https://github.com/wekan/welite/commit/ba8f53dd5aa7097c567ec465768963ca6ecf3e46).
+  Both apps passed the Chromium cases for cross-list drops and reordering
+  within a list.
+
 - [Verify card dragging through re-expanded lists](https://github.com/wekan/welite/commit/4db12eab892d27e936db66be34782af9c6575386).
   Shared Chromium coverage moves cards into and out of the expanded list
   before and after a reload.

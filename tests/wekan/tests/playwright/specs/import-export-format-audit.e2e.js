@@ -3655,6 +3655,24 @@ test('kanboard: task links import as a parent card and one dependency per link',
     expect(byTitle[blocked.title].links).toEqual([
       expect.objectContaining({ task_id: byTitle[epic.title].id, label: 'is blocked by' }),
     ]);
+    const customFields = [['Reference', 'KB-42'], ['Batch reference', 'Batch 42']].map(([name, value]) => {
+      const id = db.uid('field');
+      db.insertOne('customFields', { _id: id, name, type: 'text', boardIds: [boardId] });
+      return { _id: id, value };
+    });
+    db.updateOne('cards', { _id: epic._id }, { $set: { customFields, description: 'Original description' } });
+    const href = `/api/boards/${boardId}/export/kanboard`;
+    for (const [fields, description, reference] of [
+      ['description,custom-fields', 'Original description\nBatch reference: Batch 42', 'KB-42'],
+      ['custom-fields', 'Batch reference: Batch 42', 'KB-42'],
+      ['description', 'Original description', undefined],
+    ]) {
+      const response = await page.request.get(href, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const task = (await response.json()).tasks.find(row => row.title === epic.title);
+      expect(task.description).toBe(description);
+      expect(task.reference).toBe(reference);
+    }
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 

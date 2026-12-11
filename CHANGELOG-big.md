@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve additional selected fields in Kanboard exports](https://github.com/wekan/caddy-wekan-plugin/commit/df9bf7aeddc0977fcccb56aecc4d565d0465d0dd).
+  Keep extra fields in task descriptions and retain native reference, score
+  and time estimate. The shared Chromium test verified field selection.
+
 - [Preserve Zenkit multi-select values as arrays](https://github.com/wekan/caddy-wekan-plugin/commit/2a8ade8cdaf29775576b7a8be4c1d619b0486db3).
   The shared Chromium test verified that commas in option names survive export.
 

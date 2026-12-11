@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Save Calendar view choices per board](https://github.com/wekan/welite/commit/0d7b934e48708d2dceebfb6931c218093a9d5af8).
+  WebKit checks Calendar and Swimlanes menu selections, reopening the board,
+  isolation from a second board, and refusal of an unknown view.
+
 - [Verify Time report width in both apps](https://github.com/wekan/welite/commit/ac222e6982a8710ed9a5a8ba74b8c4e50fd93663).
   WebKit checks that the Time report fills the board content area at 1440 px
   and 375 px.

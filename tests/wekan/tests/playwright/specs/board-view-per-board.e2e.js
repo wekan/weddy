@@ -23,3 +23,15 @@ test('choosing Calendar on one board leaves another board on its own view', asyn
     db.cleanup({ boardIds: [other.boardId] });
   }
 });
+
+test('the Board View menu saves Calendar and Swimlanes for this board', async ({ boardPage: page, user, board }) => {
+  for (const [view, key] of [['cal', 'board-view-cal'], ['swimlanes', 'board-view-swimlanes']]) {
+    await page.locator('.js-toggle-board-view').first().click();
+    const entry = page.locator(`.pop-over .js-open-${view}-view`);
+    const target = new URL(await entry.getAttribute('href'), page.url());
+    await Promise.all([page.waitForURL(target.href), entry.click()]);
+    await expect.poll(() => (db.findOne('users', { _id: user.id }).profile.boardViews || {})[board.boardId]).toBe(key);
+    await navigateInApp(page, `/b/${board.boardId}/${board.slug}`);
+    await expect(page.locator('.calendar-view')).toHaveCount(view === 'cal' ? 1 : 0);
+  }
+});

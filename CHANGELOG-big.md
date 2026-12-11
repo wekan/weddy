@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card drags and live updates in both apps](https://github.com/wekan/welite/commit/83a48c67dc054734df1db69b64d86917c25ef695).
+  WebKit checks single and multi-card moves, drops outside lists, and
+  cards appearing in another tab without a manual refresh.
+
 - [Verify list deletion batches during undo and redo](https://github.com/wekan/weddy/commit/66d38bd8dc95274402020469d53f5d5a972a742b).
   WebKit checks that both apps restore the list's own deleted cards and
   preserve deletion markers on cards from an earlier batch.

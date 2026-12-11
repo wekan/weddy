@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Preserve OpenProject dropdown option metadata when an option is renamed](https://github.com/wekan/caddy-wekan-plugin/commit/c5b934dd40d5f987f08ccc5adadeda00abd1597c).
   The REST regression verifies that the label, link, weight and weighting
   flag remain stored after the rename.
+  [The board export and import regression](https://github.com/wekan/caddy-wekan-plugin/commit/6565fae8a63e8f623a02dec3e053beabcee531a0)
+  verifies that the metadata also survives reimport under a new definition ID.
 
 - All four shared board Excel export cases passed in macOS WebKit on
   both apps. They verify the board-menu download, both public workbook

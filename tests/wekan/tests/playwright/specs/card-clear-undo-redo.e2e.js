@@ -55,6 +55,17 @@ test('a description cleared over REST is undone and redone', async ({ boardPage:
   expect(db.findOne('cards', { _id: card._id }).description).toBe('');
 });
 
+test('a client collection title clear is undone and redone', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  await page.waitForFunction(() => typeof window.Meteor?.callAsync === 'function');
+  await page.evaluate(id => Meteor.callAsync('/cards/update', { _id: id }, { $set: { title: '' } }), card._id);
+  expect(db.findOne('cards', { _id: card._id }).title).toBe('');
+  await call(page, 'changeHistory.undoLast', board.boardId);
+  expect(db.findOne('cards', { _id: card._id }).title).toBe('Alpha Card');
+  await call(page, 'changeHistory.redoLast', board.boardId);
+  expect(db.findOne('cards', { _id: card._id }).title).toBe('');
+});
+
 test('a REST title of only spaces clears the title instead of failing', async ({ request, user, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const response = await request.put(cardPath(card), { headers: auth(user), data: { title: '   ' } });

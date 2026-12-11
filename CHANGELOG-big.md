@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Allow clearing card titles through client collection writes](https://github.com/wekan/caddy-wekan-plugin/commit/d66bf0e0cd66f8e1031daf86fc68d73aeb033d5e).
+  The shared Chromium case verifies undo and redo of the edit in both apps.
+
 - [Verify card clearing and list deletion History in WebKit](https://github.com/wekan/welite/commit/08f074aaa3a5e94526ea3004d433196bfa7a35b0).
   All six shared cases passed in both apps. The Go board regression also
   confirms that creating a card still requires a title.

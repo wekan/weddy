@@ -16,8 +16,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Support undo for older attachment restore records](https://github.com/wekan/caddy-wekan-plugin/commit/b4b419a12cea3a8cb01e1364326976f56bf1d949).
-  A Go test verifies replay when a selected restore records the new state
-  and omits the prior deletion state.
+  Go integration coverage verifies undo and redo against a signed record
+  that omits its prior deletion state.
 
 - [Verify undo and redo of attachment restorations](https://github.com/wekan/welite/commit/212884ed461d7d33c8ddf3956061504bad5ab255).
   WebKit checks that undo hides the attachment and redo restores the exact

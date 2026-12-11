@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Validate REST dropdown option renames and deletions](https://github.com/wekan/caddy-wekan-plugin/commit/33764dd57b72102529f07c321c2cb98ecf882326).
+  Missing options return JSON 404. Renames accept URL-encoded IDs and
+  preserve card selections. Protected fields require an administrator.
+
 - [Persist REST card sort and validate title edits](https://github.com/wekan/caddy-wekan-plugin/commit/6ab9e8a329a6f7c906d940751e2cca2cfb8c0893).
   JSON and form clients can clear a title or set sort to zero. Invalid
   titles and edits outside the active card's scope are rejected.

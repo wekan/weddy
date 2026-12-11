@@ -29,6 +29,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   with the validation enabled.
   [Dropdown option arrays require unique text IDs and nonblank names](https://github.com/wekan/caddy-wekan-plugin/commit/d4a7ceafc81f3726471cf782128ce8c99c9f308e).
   REST create and update reject malformed arrays and duplicate IDs.
+  [REST tests verify UTF-16 length limits for Jira estimate units and OpenProject option labels](https://github.com/wekan/caddy-wekan-plugin/commit/a6dc88f20aefd9864a984582189810f9ad783e76),
+  including strings ending in an emoji.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

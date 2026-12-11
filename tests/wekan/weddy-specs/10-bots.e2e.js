@@ -12,10 +12,15 @@ const db = require('../tests/playwright/helpers/db');
 const auth = token => ({ Authorization: `Bearer ${token}` });
 
 test('Bots displays live board cards in their list columns', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('cards', { _id: card._id }, { $set: { cardNumber: 73, createdAt: new Date(Date.now() - 3 * 86400000) } });
   await openRulesMenuEntry(page, 'js-open-rules-bots-view');
   await expect(page).toHaveURL(/rules\?view=bots/);
   const firstList = page.locator(`.js-bots-drop[data-list-id="${board.listIds[0]}"]`);
-  await expect(firstList.locator('.bots-card-title').filter({ hasText: 'Alpha Card' })).toBeVisible();
+  const botCard = firstList.locator(`.js-bots-card[data-card-id="${card._id}"]`);
+  await expect(botCard.locator('.bots-card-title')).toHaveText('Alpha Card');
+  await expect(botCard.locator('.bots-card-top')).toContainText('#73');
+  await expect(botCard.locator('.bots-card-meta')).toHaveText('3 d');
   await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();
 });
 

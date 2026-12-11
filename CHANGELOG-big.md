@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card numbers and ages in Bots columns](https://github.com/wekan/welite/commit/661838939731e14a44f69b41a6f370835e23b951).
+  The shared Chromium case passed in both apps.
+
 - [Verify admin authorization for stopping bot runs](https://github.com/wekan/welite/commit/44993edea5f69166e34e43e595ab4679879d69b4).
   The shared Chromium case confirms that an ordinary board member cannot
   change the running status.

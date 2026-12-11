@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify adding and removing bot integrations](https://github.com/wekan/welite/commit/719709271df9bc5d7c33dc915e933474111ab8fe).
+  The shared board-admin workflow passed in Chromium in both apps.
+
 - [Verify bot integration display in both apps](https://github.com/wekan/welite/commit/e31c5727b7713476c7218cdd468ba0b96e75d5f1).
   Chromium verified that the Bots view displays the host and keeps
   endpoint paths and credentials out of the rendered page.

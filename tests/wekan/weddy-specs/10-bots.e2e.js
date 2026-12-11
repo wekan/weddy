@@ -33,6 +33,24 @@ test('Bots displays board integrations without exposing credentials', async ({ b
   }
 });
 
+test('Bots lets a board admin add and remove a bot', async ({ boardPage: page, board }) => {
+  await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+  const form = page.locator('.js-bots-add');
+  await form.locator('.js-bots-title').fill('Review automation');
+  await form.locator('.js-bots-url').fill('https://example.com/review');
+  await form.locator('.js-bots-token').fill('private-test-token');
+  await form.locator('button[type=submit]').click();
+  const bot = page.locator('.bots-bot').filter({ hasText: 'Review automation' });
+  await expect(bot).toBeVisible();
+  const row = db.findOne('integrations', { boardId: board.boardId, title: 'Review automation' });
+  expect(row.bot).toBe(true);
+  expect(row.activities).toEqual(['bot-dispatch']);
+  expect(await page.content()).not.toContain('private-test-token');
+  await bot.locator('.js-bots-remove').click();
+  await expect(bot).toHaveCount(0);
+  expect(db.findOne('integrations', { _id: row._id })).toBeFalsy();
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

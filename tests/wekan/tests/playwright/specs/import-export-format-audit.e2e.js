@@ -2624,6 +2624,41 @@ test('Vikunja: the export menu link returns a Vikunja export zip and refuses an 
   expect([401, 403]).toContain((await page.request.get(unauthorized.toString())).status());
 });
 
+test('Vikunja: selected custom fields reach task data', async ({ boardPage: page, board }) => {
+  const { unzipSync, strFromU8 } = require('../../../node_modules/fflate');
+  const boardId = board.boardId;
+  const customFields = [
+    ['Done', 'checkbox', true], ['Priority', 'text', 'High'],
+    ['Percent Done', 'number', 25], ['Batch reference', 'text', 'Batch <42>'],
+  ].map(([name, type, value]) => {
+    const id = db.uid('field');
+    db.insertOne('customFields', { _id: id, name, type, boardIds: [boardId] });
+    return { _id: id, value };
+  });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { customFields, description: 'Original description' },
+  });
+  await new BoardPage(page).openSidebar();
+  await page.locator('.board-sidebar .js-open-board-menu').click();
+  await page.locator('.js-pop-over .js-export-board').click();
+  const href = await page.locator('.js-pop-over a[href*="/export/vikunja?"]').getAttribute('href');
+  for (const [fields, description, done, priority, progress] of [
+    ['description,custom-fields', '<p>Original description<br>Batch reference: Batch &lt;42&gt;</p>', true, 3, 0.25],
+    ['custom-fields', '<p>Batch reference: Batch &lt;42&gt;</p>', true, 3, 0.25],
+    ['description', '<p>Original description</p>', false, 0, 0],
+  ]) {
+    const url = new URL(href, page.url());
+    url.searchParams.set('fields', fields);
+    const response = await page.request.get(url.toString());
+    expect(response.status()).toBe(200);
+    const files = unzipSync(new Uint8Array(await response.body()));
+    const task = JSON.parse(strFromU8(files['data.json']))
+      .flatMap(project => project.tasks).find(row => row.title === 'Alpha Card');
+    expect(task).toMatchObject({ done, priority, percent_done: progress });
+    expect(task.description.replace(/<br ?\/>/g, '<br>')).toBe(description);
+  }
+});
+
 // A Vikunja export in the current layout, built from the structure Vikunja's
 // pkg/models/export.go writes: a kanban view with two buckets, a task with a
 // TipTap task list, labels, a due date, priority, a comment and a done task.

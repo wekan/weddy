@@ -397,6 +397,7 @@ import-export-format-audit.e2e.js: Excel: a WeKan export workbook in Finnish wit
 import-export-format-audit.e2e.js: CSV: a mapping whose columns are not in the file is refused without creating a board
 import-export-format-audit.e2e.js: Kanri: an all-data export imports every board, one board per project; other documents are refused
 import-export-format-audit.e2e.js: Vikunja: the export menu link returns a Vikunja export zip and refuses an unrelated user
+import-export-format-audit.e2e.js: Vikunja: selected custom fields reach task data
 board-excel-export.e2e.js
 card-excel-field-selection.e2e.js
 security-cross-board-export.e2e.js: "Disable all export" refuses every export route, the streaming CSV/TSV first among them

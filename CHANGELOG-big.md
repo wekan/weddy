@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Save private board filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/2402442539ccce55e9466eb5de63929f2cd6de44).
+  Chromium and macOS WebKit verified saving, reapplying after reload,
+  replacing by name, deleting, and keeping presets private to their owner.
+
 - [Refresh active movement filters when history changes](https://github.com/wekan/caddy-wekan-plugin/commit/57e9ca27d4c7f2c12f0473e09f81dc9628f0e3ea).
   Chromium and macOS WebKit verified that adding, deleting or redating a
   movement event updates the filtered board without a manual reload.

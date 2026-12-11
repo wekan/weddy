@@ -1,0 +1,63 @@
+'use strict';
+const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
+const { loginWithToken, openBoard } = require('../tests/playwright/helpers/auth');
+
+test('private board presets save, restore, replace and delete filter combinations', async ({ boardPage: page, board, user2, browser }) => {
+  db.addBoardMember({ boardId: board.boardId, userId: user2.id });
+  await page.reload();
+  await page.locator('.js-open-filter-view').click();
+  const field = page.locator('.js-field-card-filter');
+  const name = page.locator('.js-filter-preset-name');
+  const save = page.locator('.js-save-filter-preset button');
+  const select = page.locator('.js-filter-preset-select');
+  const message = page.locator('.js-filter-preset-message');
+  const cards = page.locator('.board-canvas .js-minicard');
+  await field.fill('Alpha');
+  await field.press('Enter');
+  await expect(cards).toHaveCount(1);
+  await page.locator('.js-due-unrestricted').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.js-toggle-no-due-date-filter')).toBeChecked();
+  await name.fill('Mine');
+  await save.click();
+  await expect(message).toHaveText('Filters saved.');
+  const id = await select.locator('option', { hasText: 'Mine' }).getAttribute('value');
+  await page.locator('.js-clear-all').click();
+  await expect(cards).toHaveCount(3);
+  await page.reload();
+  if (!(await field.isVisible())) await page.locator('.js-open-filter-view').click();
+  await select.selectOption(id);
+  await page.locator('.js-apply-filter-preset').click();
+  await expect(message).toHaveText('Saved filters applied.');
+  await expect(field).toHaveValue('Alpha');
+  await expect(page.locator('.js-toggle-no-due-date-filter')).toBeChecked();
+  await expect(cards).toHaveCount(1);
+  await field.fill('Beta');
+  await field.press('Enter');
+  await expect(cards.first()).toContainText('Beta');
+  await name.fill('Mine');
+  await save.click();
+  await expect(message).toHaveText('Filters saved.');
+  await expect(select.locator('option', { hasText: 'Mine' })).toHaveCount(1);
+  await expect(select.locator('option', { hasText: 'Mine' })).toHaveAttribute('value', id);
+
+  const other = await browser.newContext();
+  try {
+    const otherPage = await other.newPage();
+    await loginWithToken(otherPage, user2.id, user2.token);
+    await openBoard(otherPage, board.boardId, board.slug);
+    const path = `/b/${board.boardId}/filter-presets`;
+    const result = await otherPage.evaluate(async ({ path, id }) => {
+      const owned = await fetch(path).then(response => response.json());
+      const status = await fetch(path, { method: 'POST', body: new URLSearchParams({ operation: 'delete', id }) }).then(response => response.status);
+      return { owned, status };
+    }, { path, id });
+    expect(result).toEqual({ owned: [], status: 404 });
+  } finally { await other.close(); }
+
+  await select.selectOption(id);
+  await page.locator('.js-remove-filter-preset').click();
+  await expect(message).toHaveText('Saved filters deleted.');
+  await expect(select.locator('option', { hasText: 'Mine' })).toHaveCount(0);
+});

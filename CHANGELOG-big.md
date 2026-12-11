@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify legacy archived swimlanes (#6927)](https://github.com/wekan/welite/commit/dd2198bf4870871f60ffc883278797629995acf7).
+  The shared Chromium case confirms
+  that a card whose swimlane was archived stays out of the first active
+  swimlane before, during and after opening the archive sidebar.
+
 - [Keep the inline Add List form open after saving](https://github.com/wekan/caddy-wekan-plugin/commit/ed71694cd81a7f60e3e2a5764a8c6eb301aea5ed).
   Escape closes it before or after creating a list. The shared
   case for #6865 passed in Weddy and WeLite on Chromium and macOS WebKit.

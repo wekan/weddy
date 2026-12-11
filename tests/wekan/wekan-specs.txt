@@ -1050,3 +1050,4 @@ default-avatar.e2e.js: the default avatar route redirects to an http(s) address 
 28-dependencies-rest.e2e.js: REST API: card dependencies › unauthenticated requests are rejected
 
 add-list-escape-6865.e2e.js
+archived-swimlane-cards-6927.e2e.js

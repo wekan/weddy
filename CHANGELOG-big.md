@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card labels in Bots columns](https://github.com/wekan/welite/commit/e0a4724fe69fd70bb06f9b053cc9b77c07e6bdbf).
+  The shared Chromium case checks the label text and color.
+
 - [Verify card numbers and ages in Bots columns](https://github.com/wekan/welite/commit/661838939731e14a44f69b41a6f370835e23b951).
   The shared Chromium case passed in both apps.
 

@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared board filter cases passed in macOS WebKit on both apps.
+  They verify keyboard selection for people and labels, date validation
+  and clearing for historical card moves, and local midnight boundaries
+  across daylight saving changes.
+
 - All ten shared board and global search cases passed in macOS WebKit
   on both apps. They cover query matching, board access, Enter navigation
   through board results, and localized search in Latin, Veps and Corsican.

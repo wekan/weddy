@@ -687,6 +687,33 @@ test('todo.txt export preserves task dates, list names and priority syntax', asy
     'Beta Card list:List_B',
   ]));
 
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Priority', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: ' a ' }] } });
+  db.updateOne('cards', { boardId: board.boardId, title: 'Beta Card' }, {
+    $set: { customFields: [{ _id: fieldId, value: ' d ' }] },
+  });
+  const exportTasks = async (fields) => {
+    const url = new URL(href, page.url());
+    url.searchParams.set('fields', fields);
+    const response = await page.request.get(url.toString());
+    expect(response.status()).toBe(200);
+    return (await response.text()).split('\n');
+  };
+  expect(await exportTasks('custom-fields')).toEqual(expect.arrayContaining([
+    'x Alpha Card pri:A list:Finished_work',
+    '(D) Beta Card list:List_B',
+  ]));
+  expect(await exportTasks('labels')).toEqual(expect.arrayContaining([
+    'x Alpha Card +Release_notes @home_office pri:B list:Finished_work',
+    '(B) Beta Card list:List_B',
+  ]));
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: 'invalid' }] } });
+  expect(await exportTasks('labels,custom-fields')).toEqual(expect.arrayContaining([
+    'x Alpha Card +Release_notes @home_office pri:B list:Finished_work',
+    '(D) Beta Card list:List_B',
+  ]));
+
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   const refused = await page.request.get(unauthorized.toString());

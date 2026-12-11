@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Map selected Priority fields to todo.txt priority](https://github.com/wekan/caddy-wekan-plugin/commit/39395f8609595cfbea10586862a22a17ee74e202).
+  The shared Chromium test verified active and completed priority syntax
+  and fallback to priority labels.
+
 - [Preserve selected custom fields in Kanri exports](https://github.com/wekan/caddy-wekan-plugin/commit/92580f98564c7b298e46b140d9c9fdfbe8955591).
   The shared Chromium test verified independent selection of custom fields
   and card descriptions.

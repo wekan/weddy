@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open the due-date editor on an open card with `d`](https://github.com/wekan/caddy-wekan-plugin/commit/01156e1380ff34e9237270f263f65ec995921e5c).
+  Chromium and macOS WebKit verified adding and reopening a due date,
+  respecting the keyboard preference, and typing in an editor.
+
 - [Filter cards due in the previous week or next month](https://github.com/wekan/caddy-wekan-plugin/commit/a9102f390e4282b3a1a81c21b9b6b9926c02291d).
   Chromium and macOS WebKit verified local calendar boundaries, two
   start-of-week settings, switching presets and clearing the due filter.

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show label transitions in card History](https://github.com/wekan/welite/commit/1843b210baccd9b16806d7e605fbb41cd464878d).
+  WebKit checks the label name when adding and clearing it.
+
 - [Show assignment transitions in card History](https://github.com/wekan/welite/commit/d4752114668de16e6daf9297209dd969327c6014).
   WebKit checks the displayed name when adding and clearing an assignee.
 

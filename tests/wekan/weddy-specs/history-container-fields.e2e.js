@@ -142,3 +142,19 @@ test('History shows the name added to and removed from card assignees', async ({
   const details = page.locator('.history-content').filter({ hasText: ' → ' });
   await expect(details).toHaveText([`${username} → —`, `— → ${username}`]);
 });
+
+test('History shows the name added to and removed from card labels', async ({ boardPage: page, board, user }) => {
+  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
+  const label = { _id: db.uid('history-label'), name: 'Ready to review', color: 'blue' };
+  db.updateOne('boards', { _id: board.boardId }, { $push: { labels: label } });
+  const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
+  for (const labelIds of [[label._id], []]) {
+    const response = await page.request.put(url, {
+      headers: { Authorization: `Bearer ${user.token}` }, data: { labelIds },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
+  const details = page.locator('.history-content').filter({ hasText: ' → ' });
+  await expect(details).toHaveText([`${label.name} → —`, `— → ${label.name}`]);
+});

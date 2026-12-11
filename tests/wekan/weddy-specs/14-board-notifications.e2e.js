@@ -50,3 +50,26 @@ test('board delivery method patches and clears webhook preferences', async ({ bo
   await update(null);
   expect(delivery()).toBeUndefined();
 });
+
+test('only site admins can patch and reset site delivery defaults', { tag: '@site-wide' }, async ({ loggedInPage: page, adminUser }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const settings = db.findOne('settings', {});
+  const delivery = () => db.findOne('settings', { _id: settings._id }).notificationDelivery?.email;
+  const update = change => page.evaluate(change =>
+    Meteor.callAsync('setNotificationDelivery', 'admin', null, 'email', change), change);
+  await expect(update({ grouping: 'board' })).rejects.toBeTruthy();
+  expect(delivery()).toEqual(settings.notificationDelivery?.email);
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  try {
+    await update(null);
+    await update({ grouping: 'board', parts: ['card'] });
+    await update({ grouping: null });
+    expect(delivery()).toEqual({ parts: ['card'] });
+    await update(null);
+    expect(delivery()).toBeUndefined();
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, settings.notificationDelivery === undefined
+      ? { $unset: { notificationDelivery: '' } }
+      : { $set: { notificationDelivery: settings.notificationDelivery } });
+  }
+});

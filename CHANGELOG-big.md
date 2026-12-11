@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify site notification defaults in both apps](https://github.com/wekan/welite/commit/4e0daec74c550b4f5365a66d9239e28b933ef7c6).
+  WebKit checks that site admins can patch and reset a delivery channel
+  and that ordinary members cannot change site defaults.
+
 - [Verify board notification method updates](https://github.com/wekan/welite/commit/496e85348e771b03462b879687c32baa70c75894).
   WebKit checks partial webhook preference updates and channel resets in both apps.
 

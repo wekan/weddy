@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Trello imports retain card membership for mapped people. Chromium and
+  macOS WebKit verified the ZIP importer-account option and ZIP and JSON
+  mappings that preserve card membership without granting board access.
+
 - All 177 registered cases selected by the History spec filename pattern
   passed in macOS WebKit on Weddy and WeLite. The run covered History
   read scope, recovery notices, Scrum checkpoints and card and list replay.

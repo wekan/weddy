@@ -1309,6 +1309,36 @@ test('Trello import resolves existing usernames and keeps unmatched people inact
   }
 });
 
+test('Trello ZIP uses the importer for source people when chosen', async ({ loggedInPage: page, user }) => {
+  const JSZip = require('jszip');
+  const person = db.uniqueSuffix();
+  const document = read('trello');
+  document.name = 'Trello ZIP import people ' + person;
+  document.members = [{ id: person, username: person, fullName: 'Imported member' }];
+  document.cards[0].idMembers = [person];
+  document.cards[0].attachments = [];
+  const zip = new JSZip();
+  zip.file('board.json', JSON.stringify(document));
+
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/trello');
+    await page.locator('.js-import-members-mode[data-mode="me"]').click();
+    await page.locator('.js-import-zip-file').setInputFiles({
+      name: 'board.zip', mimeType: 'application/zip', buffer: await zip.generateAsync({ type: 'nodebuffer' }),
+    });
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const [card] = db.find('cards', { boardId });
+    expect(card.members).toEqual([user.id]);
+    expect(db.find('users', { importUsernames: person })).toHaveLength(0);
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteOne('users', { _id: person, loginDisabled: true });
+  }
+});
+
 for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping overrides a username without granting board access`, async ({ loggedInPage: page, user2 }) => {
   const JSZip = require('jszip');
   const title = 'Trello mapping ' + db.uniqueSuffix();

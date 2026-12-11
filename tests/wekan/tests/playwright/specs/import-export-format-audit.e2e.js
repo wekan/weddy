@@ -2305,6 +2305,12 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(parsed.data.find(row => row.ID === child._id)).toMatchObject({
       'Parent issue': open._id, Description: "'=1+1",
     });
+    expect(parsed.data.find(row => row.Title === 'Child task')).toMatchObject({
+      Completed: '2026-10-04T00:00:00.000Z', Canceled: '',
+    });
+    expect(parsed.data.find(row => row.Title === 'Canceled issue')).toMatchObject({
+      Completed: '', Canceled: '2026-10-05T00:00:00.000Z',
+    });
     const selected = await page.request.get(`${href}?fields=description`);
     expect(selected.status()).toBe(200);
     for (const row of Papa.parse(await selected.text(), { header: true, skipEmptyLines: true }).data) {

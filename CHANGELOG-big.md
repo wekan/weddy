@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear completion and cancellation date round trips](https://github.com/wekan/welite/commit/0ee0f406c3136fb44955f6af6837619f72a4e6dd).
+  Shared Chromium coverage checks both CSV columns.
+
 - [Verify Linear cycle date recovery in both apps](https://github.com/wekan/welite/commit/8be14975194c67dae6b8bc1eebd4fe09f4ed0e9f).
   Shared Chromium coverage checks separate diagnostics and blank exported dates.
 

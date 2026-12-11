@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in Leo card bodies](https://github.com/wekan/caddy-wekan-plugin/commit/7c58cb257bf620444f6b8f943942e61922fd37e0).
+  Shared Chromium coverage verified field selection and XML escaping for Leo and OPML.
+
 - [Preserve selected custom fields in OPML notes](https://github.com/wekan/caddy-wekan-plugin/commit/5e350e692b0e9ed43a269fc950d9c964ec072b7f).
   The shared Chromium test verified inclusion, omission and XML escaping.
 

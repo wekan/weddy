@@ -531,6 +531,23 @@ test('Leo export preserves the outline, marks and linked card bodies', async ({ 
   expect(selection.status()).toBe(200);
   const selected = await selection.text();
   for (const detail of ['20240315162500', 'Draft &amp; notes', 'Read &lt;draft&gt;']) expect(selected).not.toContain(detail);
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Batch & reference', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: 'Batch <42>' }] } });
+  for (const [fields, note] of [
+    ['description,custom-fields', body + '\nBatch & reference: Batch <42>'],
+    ['custom-fields', 'Batch & reference: Batch <42>'],
+    ['description', body],
+  ]) {
+    const response = await page.request.get(`/api/boards/${board.boardId}/export/leo`, { params: { fields } });
+    expect(response.status()).toBe(200);
+    const cardBody = await page.evaluate(xml => {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      const id = [...doc.querySelectorAll('vh')].find(node => node.textContent === 'Alpha Card').parentElement.getAttribute('t');
+      return [...doc.querySelectorAll('tnodes > t')].find(node => node.getAttribute('tx') === id)?.textContent;
+    }, await response.text());
+    expect(cardBody).toBe(note);
+  }
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   expect([401, 403]).toContain((await page.request.get(unauthorized.toString())).status());

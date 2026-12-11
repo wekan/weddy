@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Create one multiline swimlane or one per nonblank line](https://github.com/wekan/caddy-wekan-plugin/commit/4bcca3ac948ab3672854471a5b6350eee6562bb3).
+  Chromium and macOS WebKit verified preserving line breaks and inserting
+  swimlanes in paste order above or below the selected swimlane.
+
 - [Preserve line breaks when renaming swimlanes](https://github.com/wekan/caddy-wekan-plugin/commit/51bc3e6dfdfe604e2d3973f363f674caed3d8911).
   Chromium and macOS WebKit verified the display, saved value, and
   reopening the multiline editor.

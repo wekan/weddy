@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Filter board cards by member, assignee and creator](https://github.com/wekan/caddy-wekan-plugin/commit/25db270378c9376160c3b266d5fa12d613feaf0f).
+  Chromium and macOS WebKit verified keyboard selection, combining roles,
+  matching unassigned cards and keeping selections across a reload.
+
 - [Add Today, Tomorrow, This week and Next week due-date presets](https://github.com/wekan/caddy-wekan-plugin/commit/8d2a0571cd33ae7491e00f5ae44a69e79d08a70d).
   Chromium and macOS WebKit verified local day and week boundaries across
   a daylight-saving transition and a Saturday week start.

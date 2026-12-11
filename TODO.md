@@ -32,15 +32,14 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   the remaining card details, the board header and its menus, the board views, Admin Panel,
   Member Settings, templates, rules, import and export. The card description
   is edited in place, and a list ends with WeKan's "+ Add card".
-- **Attachments, the rest**: the Office documents' preview (docx, xlsx and
-  pptx - WeKan's @wekan/office-open-xml-viewer is 12 MB, three WebAssembly
-  parsers among it, for every one of Weddy's binaries to carry: the
-  maintainer's choice whether to embed it or to render server-side),
-  thumbnails in WebP as WeKan's (pure Go writes JPEG and PNG; lossy WebP
-  without cgo is github.com/gen2brain/webp, libwebp transpiled to Go - MIT,
-  but by default it first dlopens a system libwebp through purego, so every
-  build would need its nodynamic tag: the maintainer's choice), and the cloud stores (S3 and the others) that Node.js WeKan can
-  use.
+- **Attachments**:
+  - Preview DOCX, XLSX and PPTX attachments. Choose between embedding WeKan's
+    12 MB office-open-xml-viewer, which includes three WebAssembly parsers,
+    and rendering the previews server-side.
+  - Encode thumbnails as WebP. Choose whether to use the pure-Go
+    `github.com/gen2brain/webp` encoder with its `nodynamic` build tag.
+  - Support the cloud attachment stores available in Node.js WeKan, including S3.
+
 - **Admin Panel settings**: Implement the remaining settings panes. Completed
   user and People features are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,

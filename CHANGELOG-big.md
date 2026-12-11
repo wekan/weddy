@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify numbered captures in nested exact String Template groups](https://github.com/wekan/welite/commit/7621d06d1e036826fa666d6d2c265f139e425356).
+  Chromium checks both captures in minicards and card details on both prototypes.
+
 - [Verify long exact counts inside repeated String Template groups](https://github.com/wekan/welite/commit/584aa992f3a138611df67f555a43324f9e57fd67).
   Chromium checks the last iteration capture on the minicard and in card
   details in both prototypes.

@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 19 card operations cases selected by the shared manifests passed
+  in macOS WebKit on Weddy and WeLite. They cover archive and restore,
+  moves and copies, card placement and sorting, custom field controls,
+  bulk edits, linked-card snapshots, and the attachment viewer.
+
 - Both shared advanced date filter cases passed in macOS WebKit on Weddy
   and WeLite. They verify native date conditions combined with custom
   fields and rule matching, and a bounded card modification date query.

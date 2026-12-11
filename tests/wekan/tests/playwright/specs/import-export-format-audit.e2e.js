@@ -2270,8 +2270,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started',
-      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z`,
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project',
+      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
@@ -2300,7 +2300,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(parsed.errors).toEqual([]);
     expect(parsed.data.find(row => row.ID === open._id)).toMatchObject({
       Team: 'Engineering', Status: 'In Progress', Description: 'Two of them, DN50',
-      Priority: 'High', 'Due Date': '2026-10-10',
+      Priority: 'High', 'Due Date': '2026-10-10', Estimate: '2.5', Project: 'Website', 'Cycle Name': 'October cycle',
       Created: '2026-09-20T08:30:00.000Z', Started: '2026-09-22T11:00:00.000Z',
     });
     expect(parsed.data.find(row => row.ID === child._id)).toMatchObject({
@@ -2310,7 +2310,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       Completed: '2026-10-04T00:00:00.000Z', Canceled: '',
     });
     expect(parsed.data.find(row => row.Title === 'Canceled issue')).toMatchObject({
-      Completed: '', Canceled: '2026-10-05T00:00:00.000Z',
+      Completed: '', Canceled: '2026-10-05T00:00:00.000Z', 'Cycle Name': 'Canceled cycle',
     });
     const selected = await page.request.get(`${href}?fields=description`);
     expect(selected.status()).toBe(200);

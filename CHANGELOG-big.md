@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear project, cycle and estimate round trips](https://github.com/wekan/welite/commit/eb1aecb9eeab994faaf67786ed8bb07eb53256b8).
+  Shared Chromium coverage checks numeric estimates and cycle names on unassigned issues.
+
 - [Verify Linear creation and start timestamp round trips](https://github.com/wekan/welite/commit/c670fcce610221ae90385062922efd2b85a717db).
   Shared Chromium coverage checks both timestamps and date selection.
 

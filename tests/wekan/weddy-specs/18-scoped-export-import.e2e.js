@@ -6,13 +6,13 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
-test('a list\'s Export is the list\'s cards, and its Import brings an export in after it', async ({ boardPage: page, board }) => {
+test('a list export includes only the selected list', async ({ boardPage: page, board }) => {
   const list = board.listIds[0];
   const cardsOf = listId => db.find('cards', { boardId: board.boardId, listId }).map(c => c.title).sort();
   await page.locator(`#js-list-${list} .js-open-list-menu`).first().click();
   await page.locator('.js-pop-over .js-export-list').click();
   await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Export list');
-  const json = page.locator('.js-pop-over a.js-scope-link[data-path="export"]:not([data-query])');
+  const json = page.locator('.js-pop-over a.js-scope-link[data-path="export"]:not([data-query*="attachments=false"])');
   const href = await json.getAttribute('href');
   expect(new URL(href, page.url()).searchParams.get('listId')).toBe(list);
   // Untick Comments: the links say so.
@@ -28,7 +28,13 @@ test('a list\'s Export is the list\'s cards, and its Import brings an export in 
     expect((await page.request.get(await link.getAttribute('href'))).status()).toBe(200);
   }
   await page.locator('.js-pop-over .js-close-pop-over').click();
+});
 
+test('a list import brings an export in after the selected list', async ({ boardPage: page, board }) => {
+  const list = board.listIds[0];
+  const response = await page.request.get(`/api/boards/${board.boardId}/export?listId=${encodeURIComponent(list)}`);
+  expect(response.status()).toBe(200);
+  const exported = await response.json();
   // The list's Import: the same file comes in as a new list after it.
   const lists = () => db.find('lists', { boardId: board.boardId }).length;
   const before = lists();

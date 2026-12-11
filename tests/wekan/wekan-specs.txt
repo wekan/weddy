@@ -478,6 +478,8 @@ weddy-specs/history-checklist-summary.e2e.js
 weddy-specs/history-list-wip.e2e.js
 weddy-specs/history-container-fields.e2e.js
 weddy-specs/28-template-list-archive-history.e2e.js
+weddy-specs/18-scoped-export-import.e2e.js: a list export includes only the selected list
+weddy-specs/18-scoped-export-import.e2e.js: a swimlane's menu offers its Export, scoped to the swimlane
 weddy-specs/20-checklist-export.e2e.js
 weddy-specs/21-card-custom-fields.e2e.js
 weddy-specs/29-checklist-item-cross-drag.e2e.js

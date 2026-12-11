@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify scoped list and swimlane exports in both apps](https://github.com/wekan/welite/commit/c1e6c1d17a30ccbab70a98defdb8f53920dd3163).
+  WebKit checks the selected scope, list field selection, and list export
+  links for JSON, Excel, and PDF. Weddy's list import test also passes.
+
 - [Verify String Template edits on legacy cards](https://github.com/wekan/welite/commit/823b0b55e21078912f2a8b29569ee6c558da5db9).
   The shared WebKit fixture saves a BSON array when the editor replaces a
   value previously stored as a JSON string.

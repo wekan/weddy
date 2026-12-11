@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
+  If another edit changes the option array first, the rename returns HTTP
+  409 so it cannot overwrite the newer edit.
+
 - [Preserve OpenProject dropdown option metadata when an option is renamed](https://github.com/wekan/caddy-wekan-plugin/commit/c5b934dd40d5f987f08ccc5adadeda00abd1597c).
   The REST regression verifies that the label, link, weight and weighting
   flag remain stored after the rename.

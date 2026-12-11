@@ -29,8 +29,8 @@ for (const type of ['received', 'start', 'due', 'end']) {
       await expect.poll(() => !!db.findOne('cards', { _id: card._id })[`${type}At`]).toBe(!deleted);
       if (deleted) await expect(cp.root.locator(`.js-${type}-date`)).toBeVisible();
       else await expect(cp.root.locator(`.${type}-date`).first()).toBeVisible();
-      // Observe through the refreshed subscription and two complete paint frames.
-      await page.waitForFunction(() => Object.values(Meteor.connection._subscriptions).every(sub => sub.ready));
+      // Observe through the fragment response and two complete paint frames.
+      await page.waitForFunction(() => !window.up.network.isBusy());
       const result = await page.evaluate(async () => {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const state = window.datePosition;

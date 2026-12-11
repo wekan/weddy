@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep the open card mounted when editing dates](https://github.com/wekan/caddy-wekan-plugin/commit/dc6f22c26ca47f067e141d36f9fae479d9091069).
+  All four shared Chromium save and delete cases passed in both apps.
+
 - [Show errors from Bots actions](https://github.com/wekan/caddy-wekan-plugin/commit/00c1516e50aab91963814a7400b3315919c0d03e).
   Chromium verified successful card moves and visible feedback when the
   server rejects a move in both apps. Retrying from the same view saved the

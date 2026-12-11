@@ -87,3 +87,24 @@ test('a multi-select and a string template are saved through their editors', asy
   await expect(codes).toContainText('#C3');
   expect(db.getCard(card).customFields.find(f => f._id === tpl).value).toEqual(['C3']);
 });
+
+test('Custom field controls follow the card language direction', async ({ boardPage: page, board, user }) => {
+  const card = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  const field = db.uid('cf');
+  db.insertOne('customFields', { _id: field, boardIds: [board.boardId], name: 'RTL field', type: 'text', showOnCard: true });
+  db.updateOne('cards', { _id: card }, { $push: { customFields: { _id: field, value: 'Example' } } });
+  for (const [language, direction, start, end] of [['ar', 'rtl', 'right', 'left'], ['en', 'ltr', 'left', 'right']]) {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': language } });
+    await page.goto(`/b/${board.boardId}/${board.slug}/${card}`);
+    await expect(page.locator('html')).toHaveCSS('direction', direction);
+    const menu = page.locator('.js-open-custom-fields-settings');
+    const copy = page.locator('.card-details-item-customfield').filter({ hasText: 'RTL field' }).locator('.js-copy-custom-field');
+    await expect(menu).toHaveCSS(`margin-${start}`, /^[1-9]/);
+    await expect(menu).toHaveCSS(`margin-${end}`, '0px');
+    await page.locator('.card-details-item-customfield').filter({ hasText: 'RTL field' }).locator('h3.js-edit-card-custom-field-value').click();
+    await expect(copy).toHaveCSS(`margin-${end}`, /^[1-9]/);
+    await expect(copy).toHaveCSS(`margin-${start}`, '0px');
+    await menu.click();
+    await expect(page.locator('.js-pop-over .js-select-field').filter({ hasText: 'RTL field' })).toHaveCSS('text-align', 'start');
+  }
+});

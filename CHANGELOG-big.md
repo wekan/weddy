@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Align custom field settings, copy controls and picker text with the
+  page direction. Chromium and macOS WebKit verified Arabic and English.
+
 - Align checklist assignee controls with the page direction. Chromium and
   macOS WebKit verified the control at the end of the item row and menu
   text aligned to the start in Arabic and English.

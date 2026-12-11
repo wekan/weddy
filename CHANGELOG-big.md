@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show dependency transitions in card History](https://github.com/wekan/caddy-wekan-plugin/commit/d16f9ca27942ca5f922eb7dc9ee4ddebc81bf869).
+  Chromium checks both relationship states after REST additions, edits and
+  removals in Weddy and WeLite.
+
 - [Manage Scrum meeting features in Admin Panel](https://github.com/wekan/caddy-wekan-plugin/commit/f2ce2fcfe9e700d59d38154891917ededd124a28).
   Site admins can turn the standup timer and retrospective action on or off
   under Settings / Features.

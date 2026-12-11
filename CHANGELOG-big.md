@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Create private Scrum retrospective boards](https://github.com/wekan/caddy-wekan-plugin/commit/c1028b155c718bc08052719bddebcd03c625d28d).
+  The action creates four localized lists. Both meeting actions use current
+  board and instance settings. All three upstream Chromium meeting cases pass.
+
 - [Add a daily standup timer to the board menu](https://github.com/wekan/caddy-wekan-plugin/commit/410409476cfacbe99bdc4b2c3b727b905c23fea9).
   Active members take turns with a timebox. Chromium runs the upstream timer
   test against Weddy and WeLite.

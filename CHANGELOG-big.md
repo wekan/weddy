@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Validate Jira and OpenProject Boolean settings on REST custom-field creation and updates](https://github.com/wekan/caddy-wekan-plugin/commit/ad28c7b7b5e83ccbc0a5a42cf6074ef926369f56).
+  The REST test verifies that malformed flags are rejected and leave
+  existing settings intact.
+
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP
   409 so it cannot overwrite the newer edit.

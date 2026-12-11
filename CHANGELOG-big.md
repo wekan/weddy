@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Bundle the pinned WeKan Office viewer and license notices in both release
+  source archives so every build group embeds the same DOCX, XLSX and PPTX parsers.
+
 - [Open staged Office previews in the attachment overlay](https://github.com/wekan/caddy-wekan-plugin/commit/58b575586312c50f203cdac6d73d2e7b9b8026e1).
   Chromium verified that uploaded DOCX, XLSX and PPTX files render fixture
   text and that closing the overlay removes the preview.

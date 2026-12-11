@@ -24,7 +24,8 @@
 # FERRETDB_PLUGIN_URL, FERRETDB_URL (a URL or a local path) and GITEA_PLUGIN_REF,
 # WEKAN_PLUGIN_REF, RCLONE_PLUGIN_REF, FERRETDB_PLUGIN_REF (default: their default
 # branch), FERRETDB_REF (default main-v1) say where the parts come from;
-# PATCH_AUTHOR is the committer.
+# PATCH_AUTHOR is the committer. WEDDY_WEKAN_REPO can supply the pinned
+# Office assets from an existing WeKan checkout.
 #
 # Commits made here are dated with Caddy's commit date, so the same inputs give the
 # same commit hashes. Prints, and under GitHub Actions also writes to GITHUB_ENV and
@@ -105,6 +106,23 @@ echo "caddy-gitea-plugin ${GITEA_PLUGIN_COMMIT}, caddy-wekan-plugin ${WEKAN_PLUG
 git clone --quiet "$ROOT" "$DEST/weddy"
 git -C "$DEST/weddy" remote set-url origin https://github.com/wekan/weddy.git
 WEDDY_COMMIT="$(git -C "$DEST/weddy" rev-parse HEAD)"
+
+# Stage a pinned WeKan distribution before archiving the source so every
+# build group, including Release All Missing, uses the same viewer bytes.
+OFFICE_REF=14fd0a6f639ed31ebb3c7a55f05431d03b31c1ff
+office_source="$(mktemp -d "${TMPDIR:-/tmp}/weddy-office.XXXXXX")"
+trap 'rm -rf "$office_source"' EXIT
+office_repo="${WEDDY_WEKAN_REPO:-$ROOT/../../..}"
+if [ -z "${WEDDY_WEKAN_REPO:-}" ] && ! git -C "$office_repo" cat-file -e "$OFFICE_REF^{commit}" 2>/dev/null; then
+  office_repo="$office_source/repo"
+  git init -q "$office_repo"
+  git -C "$office_repo" fetch -q --depth=1 https://github.com/wekan/wekan.git "$OFFICE_REF"
+fi
+git -C "$office_repo" archive "$OFFICE_REF" \
+  npm-packages/office-open-xml-viewer client/lib/officeAttachmentViewer.js \
+  client/lib/attachmentPreviewSource.js | tar -xf - -C "$office_source"
+bash "$ROOT/releases/stage-office.sh" "$office_source/npm-packages/office-open-xml-viewer" \
+  "$DEST/caddy-wekan-plugin/web/static"
 
 out="$(printf 'SOURCE_REF=%s\nCADDY_COMMIT=%s\nCADDY_SHORT=%s\nCADDY_VERSION=%s\nGITEA_PLUGIN_COMMIT=%s\nWEKAN_PLUGIN_COMMIT=%s\nRCLONE_PLUGIN_COMMIT=%s\nFERRETDB_PLUGIN_COMMIT=%s\nFERRETDB_COMMIT=%s\nWEDDY_COMMIT=%s\nPATCHES_APPLIED=%s\n' \
   "$REF" "$COMMIT" "$SHORT" "$CADDY_VERSION" "$GITEA_PLUGIN_COMMIT" "$WEKAN_PLUGIN_COMMIT" "$RCLONE_PLUGIN_COMMIT" "$FERRETDB_PLUGIN_COMMIT" "$FERRETDB_COMMIT" "$WEDDY_COMMIT" "$applied")"

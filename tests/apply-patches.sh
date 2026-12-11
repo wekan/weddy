@@ -6,6 +6,7 @@
 #   bash tests/apply-patches.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export WEDDY_WEKAN_REPO="${WEDDY_WEKAN_REPO:-$(cd "$ROOT/../../.." && pwd)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/weddy-test.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 fail=0
@@ -51,9 +52,10 @@ t "negative: refuses a patch whose checksum does not match" '! run "$WORK/s3" >/
 
 python3 -I "$ROOT/releases/source-zips.py" "$S" "$WORK/out" >/dev/null
 mkdir "$WORK/n" "$WORK/w"; ( cd "$WORK/n" && unzip -q "$WORK/out/weddy-source-without-history.zip" ); ( cd "$WORK/w" && unzip -q "$WORK/out/weddy-source-with-history.zip" )
+t "both zips carry the staged Office distribution" 'for z in n w; do test -s "$WORK/$z/weddy/caddy-wekan-plugin/web/static/office/pptx_parser_bg.wasm" || exit 1; done'
 t "zips: the top directory is weddy/" '[ "$(ls "$WORK/n")" = weddy ]'
 t "negative: the zip without history has no .git anywhere" '[ -z "$(find "$WORK/n" -name .git)" ] && [ -f "$WORK/n/weddy/caddy/caddy.go" ]'
-t "the zip with history has every repository" '[ "$(find "$WORK/w" -maxdepth 3 -name .git | wc -l)" = 7 ] && [ -z "$(git -C "$WORK/w/weddy/caddy" status --porcelain)" ]'
+t "the zip with history has every repository" '[[ $(find "$WORK/w" -maxdepth 3 -name .git | wc -l) -eq 7 ]] && [ -z "$(git -C "$WORK/w/weddy/caddy" status --porcelain)" ]'
 python3 -I "$ROOT/releases/source-zips.py" "$S" "$WORK/out2" >/dev/null
 t "reproducible: a byte-identical zip without history" 'cmp -s "$WORK/out/weddy-source-without-history.zip" "$WORK/out2/weddy-source-without-history.zip"'
 

@@ -33,8 +33,6 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Member Settings, templates, rules, import and export. The card description
   is edited in place, and a list ends with WeKan's "+ Add card".
 - **Attachments**:
-  - Stage the shared Office viewer and its WebAssembly parsers in release
-    builds so DOCX, XLSX and PPTX previews work out of the box.
   - Support the cloud attachment stores available in Node.js WeKan, including S3.
 
 - **Admin Panel settings**: Implement the remaining settings panes. Completed

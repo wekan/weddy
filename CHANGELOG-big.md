@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep an active source swimlane after REST moves](https://github.com/wekan/caddy-wekan-plugin/commit/f8e48c46d348ade7bee18f1a6ee58ce6a3448763).
+  Moving the last active swimlane creates a replacement without altering
+  archived lanes. Legacy lanes with no archive flag still count as active.
+
 - [Support REST comment threads and board comment sync](https://github.com/wekan/caddy-wekan-plugin/commit/f50dcc0ca63f6dc3202fa887ffc50a3a37451074).
   Replies attach to the root comment. Board comment sync includes comments
   created or edited since the requested timestamp and follows card ownership.

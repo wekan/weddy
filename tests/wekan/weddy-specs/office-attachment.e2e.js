@@ -4,6 +4,9 @@ const db = require('../tests/playwright/helpers/db');
 const { zipSync, strToU8 } = require('fflate');
 const ExcelJS = require('@wekanteam/exceljs');
 
+test.skip(!process.env.WELITE_OFFICE_VIEWER_DIR && process.env.WEDDY_TEST_OFFICE !== '1',
+  'Office viewer assets must be staged for this run');
+
 function docx() {
   return Buffer.from(zipSync(Object.fromEntries(Object.entries({
     '[Content_Types].xml': '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',

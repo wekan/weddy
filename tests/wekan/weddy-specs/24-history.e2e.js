@@ -23,8 +23,15 @@ test('Ctrl+Z on the board undoes a list deleted, and History lists it', async ({
   await page.keyboard.press('Control+z');
   await expect(page.locator(`#js-list-${listId}`)).toBeVisible({ timeout: 15_000 });
   expect(db.findOne('lists', { _id: listId }).deletedAt).toBeFalsy();
-  // History from the board menu: the delete and the undo.
+  await page.keyboard.press('Control+Shift+z');
+  await expect(page.locator(`#js-list-${listId}`)).toHaveCount(0);
+  expect(db.findOne('lists', { _id: listId }).deletedAt).toBeTruthy();
+  await page.keyboard.press('Control+z');
+  await expect(page.locator(`#js-list-${listId}`)).toBeVisible();
+  expect(db.findOne('lists', { _id: listId }).deletedAt).toBeFalsy();
+
+  // The replay checkpoints appear in History but do not become undo targets.
   await page.goto(`/b/${board.boardId}/history`);
-  await expect(page.locator('.js-history-row')).toHaveCount(2);
+  await expect(page.locator('.js-history-row')).toHaveCount(4);
   await expect(page.locator('.history-table')).toContainText('Restored');
 });

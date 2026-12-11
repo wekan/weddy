@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show both lists in card move History](https://github.com/wekan/welite/commit/9006323414ce97c884eaba517fc1166db9f57f1c).
+  WebKit checks the source, destination and reason for a same-board move.
+
 - [Show card date transitions in History](https://github.com/wekan/welite/commit/877fdee30b5cdf3c69d6ba16c6a3f892eaa84100).
   WebKit checks the summary when each of the four dates is set, changed or cleared.
 

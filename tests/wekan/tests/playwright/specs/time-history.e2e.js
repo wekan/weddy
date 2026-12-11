@@ -19,6 +19,11 @@ test('move dialog records reason and one reversible position', async ({ boardPag
   await expect.poll(() => db.find('changeHistory', { entityId: source._id, group: 'position' }).length).toBe(1);
   const row = db.findOne('changeHistory', { entityId: source._id, group: 'position' });
   expect(row.newContent.lastMoveReason).toBe('Ready for review');
+  const from = db.findOne('lists', { _id: source.listId }).title;
+  const to = db.findOne('lists', { _id: board.listIds[1] }).title;
+  await page.goto(`/b/${board.boardId}/history?card=${source._id}`);
+  await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`))
+    .toContainText(`${from} → ${to} — Ready for review`);
   const undo = await page.evaluate(id => Meteor.callAsync('changeHistory.undoLast', id), board.boardId);
   expect(undo.group).toBe('position');
   await expect.poll(() => db.getCard(source._id).listId).toBe(source.listId);

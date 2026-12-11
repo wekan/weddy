@@ -1,0 +1,39 @@
+'use strict';
+
+const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
+
+test('minicards show blocked status from readable cards when enabled', async ({ boardPage: page, board, user2 }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const reason = 'Waiting for <review>';
+  db.updateOne('cards', selector, { $set: { flow: { blocked: true, blockedReason: reason } } });
+  const badge = id => page.locator(`.js-minicard[data-card-id="${id}"] .js-minicard-flow-blocked`);
+  await page.reload();
+  await expect(badge(card._id)).toHaveCount(0);
+
+  const linkedId = db.uid('link');
+  db.insertOne('cards', { ...card, _id: linkedId, linkedId: card._id, type: 'cardType-linkedCard' });
+  const hidden = db.seedBoard({ ownerId: user2.id, title: 'Private source', listCount: 1, cardTitlesPerList: [['Hidden']] });
+  try {
+    const source = db.findOne('cards', { boardId: hidden.boardId, title: 'Hidden' });
+    db.updateOne('cards', { _id: source._id }, { $set: { flow: { blocked: true, blockedReason: 'Private reason' } } });
+    const hiddenLink = db.uid('link');
+    db.insertOne('cards', { ...card, _id: hiddenLink, linkedId: source._id, type: 'cardType-linkedCard' });
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsBlockedOnMinicard: true } });
+    await page.reload();
+    for (const id of [card._id, linkedId]) {
+      await expect(badge(id)).toHaveText('Blocked');
+      await expect(badge(id)).toHaveAttribute('title', 'Blocked: ' + reason);
+    }
+    await expect(badge(hiddenLink)).toHaveCount(0);
+    await expect(page.locator('.board-wrapper')).not.toContainText('Private reason');
+
+    db.updateOne('cards', selector, { $set: { 'flow.blocked': false } });
+    await page.reload();
+    await expect(badge(card._id)).toHaveCount(0);
+    await expect(badge(linkedId)).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [hidden.boardId] });
+  }
+});

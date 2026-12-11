@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the Blocked minicard badge](https://github.com/wekan/caddy-wekan-plugin/commit/8c7d1194d4d6616bbdb95bce65eef447ba781fc4)
+  when enabled in Card Settings. Shared Chromium coverage verifies regular
+  cards, readable linked cards, hidden sources, and clearing the status.
+
 - Five shared linked String Template cases passed in macOS WebKit on Weddy
   and WeLite. They verify source context in both card views, cross-board
   refresh of titles, formats and values, unresolved placement tokens, and

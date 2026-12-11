@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match WeKan REST archive not-found responses](https://github.com/wekan/caddy-wekan-plugin/commit/d51070752cec7a9f9e01e46ff4b9b7655719a154).
+  Archive and restore return the same JSON 404 for missing cards, wrong
+  scope, and repeated requests. The shared checks verify no writes occur.
+
 - [Retain attachment bytes when deleting cards through REST](https://github.com/wekan/caddy-wekan-plugin/commit/748822bce6d6cea92fc407d401a0172c895462b6).
   Single and bulk deletion mark the card's live attachments as deleted,
   record attachment history, and preserve the bytes for REST downloads.

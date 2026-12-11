@@ -11,7 +11,8 @@ test('minicards show enabled Flow badges from readable cards', async ({ boardPag
     wsjf: { businessValue: 8, timeCriticality: 3, riskReduction: 2, jobSize: 8 } } } });
   const badge = id => page.locator(`.js-minicard[data-card-id="${id}"] .js-minicard-flow-blocked`);
   await page.reload();
-  await expect(badge(card._id)).toHaveCount(0);
+  const allFlowBadges = id => page.locator(`.js-minicard[data-card-id="${id}"] [class*=minicard-flow-]`);
+  await expect(allFlowBadges(card._id)).toHaveCount(0);
 
   const linkedId = db.uid('link');
   db.insertOne('cards', { ...card, _id: linkedId, linkedId: card._id, type: 'cardType-linkedCard' });
@@ -34,13 +35,14 @@ test('minicards show enabled Flow badges from readable cards', async ({ boardPag
       await expect(mini.locator('.minicard-flow-class')).toHaveCSS('background-color', 'rgb(211, 84, 0)');
       await expect(badge(id)).toHaveAttribute('title', 'Blocked: ' + reason);
     }
-    await expect(page.locator(`.js-minicard[data-card-id="${hiddenLink}"] [class*=minicard-flow-]`)).toHaveCount(0);
+    await expect(allFlowBadges(hiddenLink)).toHaveCount(0);
     await expect(page.locator('.board-wrapper')).not.toContainText('Private reason');
 
-    db.updateOne('cards', selector, { $set: { 'flow.blocked': false } });
+    db.updateOne('cards', selector, { $set: { 'flow.blocked': false, 'flow.classOfService': 'unknown',
+      'flow.moscow': 'unknown', 'flow.wsjf.jobSize': 0 } });
     await page.reload();
-    await expect(badge(card._id)).toHaveCount(0);
-    await expect(badge(linkedId)).toHaveCount(0);
+    await expect(allFlowBadges(card._id)).toHaveCount(0);
+    await expect(allFlowBadges(linkedId)).toHaveCount(0);
   } finally {
     db.cleanup({ boardIds: [hidden.boardId] });
   }

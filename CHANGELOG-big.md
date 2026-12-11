@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Seven shared attachment and link cases passed in macOS WebKit on
+  both apps. They cover attachment controls and existing files, native
+  PDF and isolated Office previews, clickable description links, image
+  paste handler setup, and copying a card link.
+
 - All ten shared label and due-date cases passed in macOS WebKit on
   Weddy and WeLite. They verify label creation and assignment, opening
   and editing dated cards, saving today by default, replacing and

@@ -33,11 +33,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Member Settings, templates, rules, import and export. The card description
   is edited in place, and a list ends with WeKan's "+ Add card".
 - **Attachments**:
-  - Preview DOCX, XLSX and PPTX attachments. Choose between embedding WeKan's
-    12 MB office-open-xml-viewer, which includes three WebAssembly parsers,
-    and rendering the previews server-side. The current shared browser test
-    checks the hidden Office overlay only. Verification needs to open a
-    real document, spreadsheet and presentation and check rendered content.
+  - Stage the shared Office viewer and its WebAssembly parsers in release
+    builds so DOCX, XLSX and PPTX previews work out of the box.
   - Support the cloud attachment stores available in Node.js WeKan, including S3.
 
 - **Admin Panel settings**: Implement the remaining settings panes. Completed

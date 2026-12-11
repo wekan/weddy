@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep hidden cards out of Bots run summaries and drawers](https://github.com/wekan/caddy-wekan-plugin/commit/6cb0990cf72a1e205d814be6fe47737b7218af8e).
+  Chromium verified that an archived swimlane’s runs stay out of the
+  sidebar and that its cards cannot open a Bots drawer in either app.
+
 - [Keep cards in archived swimlanes out of Bots columns](https://github.com/wekan/caddy-wekan-plugin/commit/15eb6d0151bedc1c314f61a7a06263be6733ddc2).
   The shared Chromium case verifies older cards whose own archive flag
   is unset in both apps.

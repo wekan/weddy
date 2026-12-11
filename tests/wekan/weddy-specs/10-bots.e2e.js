@@ -37,11 +37,21 @@ test('Bots hides legacy cards from archived swimlanes', async ({ boardPage: page
   db.insertOne('cards', { _id: id, boardId: board.boardId, listId: board.listIds[0],
     swimlaneId: lane, title: 'Hidden legacy card', archived: false, type: 'cardType-card',
     sort: 30, userId: user.id, createdAt: new Date() });
+  const run = db.uid('run');
+  db.insertOne('botRuns', { _id: run, boardId: board.boardId, cardId: id, status: 'running',
+    updatedAt: new Date(), events: [{ text: 'Archived run message' }] });
   try {
     await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
     await expect(page.locator('.bots-card-title').filter({ hasText: 'Alpha Card' })).toBeVisible();
     await expect(page.locator(`.js-bots-card[data-card-id="${id}"]`)).toHaveCount(0);
+    await expect(page.locator('.bots-live a')).toHaveCount(0);
+    await expect(page.locator('.bots-header .quiet')).toHaveText('0 running · 0 waiting for you');
+    await expect(page.locator('.bots-activity')).not.toContainText('Archived run message');
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots&card=${id}`);
+    await expect(page.locator('.bots-view')).toBeVisible();
+    await expect(page.locator('.bots-drawer')).toHaveCount(0);
   } finally {
+    db.deleteMany('botRuns', { _id: run });
     db.deleteMany('cards', { _id: id });
     db.deleteMany('swimlanes', { _id: lane });
   }

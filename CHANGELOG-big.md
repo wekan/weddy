@@ -23,6 +23,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [The card editor regression](https://github.com/wekan/caddy-wekan-plugin/commit/ecc56390e9fa48de44cc095512e53b751b772c7f)
   verifies preservation of the imported link and weight when renaming an
   option while adding and removing other choices.
+  [The mixed edit case](https://github.com/wekan/caddy-wekan-plugin/commit/8c39741dcb62d8b9d55e3bb150ed92f00fa6bd2d)
+  also verifies that a new option can appear first and a renamed option
+  keeps its ID in the submitted position.
 
 - All four shared board Excel export cases passed in macOS WebKit on
   both apps. They verify the board-menu download, both public workbook

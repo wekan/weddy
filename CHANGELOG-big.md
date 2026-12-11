@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify minicard description badge visibility](https://github.com/wekan/welite/commit/8227526fbc5199521f69c8b19a8e44dec46f4e05).
+  Shared Chromium coverage checks the badge and text settings, an empty
+  description, and a whitespace-only description.
+
 - [Verify larger unbounded String Template groups](https://github.com/wekan/welite/commit/435c781ea3a549d0b1b165e75fcafb9af081e243).
   Chromium checks greedy and lazy captures past the previous WeLite expansion
   limit on minicards and in card details in both prototypes.

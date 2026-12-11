@@ -124,6 +124,28 @@ test('minicard text notes count only the card’s live notes', async ({ boardPag
   await expect(mini).not.toContainText('Private note body');
 });
 
+test('minicard description badge follows the board settings and stored description', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  const badge = mini.locator('.badges .badge[title]');
+  for (const [description, showText, showBadge, expected] of [
+    ['Details <here>', false, true, true],
+    ['Details <here>', true, true, false],
+    ['Details <here>', false, false, false],
+    ['  ', false, true, true],
+    ['', false, true, false],
+  ]) {
+    db.updateOne('boards', { _id: board.boardId }, { $set: {
+      allowsDescriptionTextOnMinicard: showText, allowsDescriptionBadgeOnMinicard: showBadge,
+    } });
+    db.updateOne('cards', { _id: card._id }, { $set: { description } });
+    await page.reload();
+    await expect(badge).toHaveCount(expected ? 1 : 0);
+    if (expected) await expect(badge).toHaveAttribute('title', description);
+    await expect(mini.locator('.minicard-description')).toHaveCount(showText ? 1 : 0);
+  }
+});
+
 test('minicard subtask progress includes completed and archived subtasks', async ({ boardPage: page, board }) => {
   const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });

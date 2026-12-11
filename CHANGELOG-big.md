@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show color transitions in History](https://github.com/wekan/welite/commit/e372dd6b6e2428a2355bf6fc4e86799ac8b0e01e).
+  WebKit checks setting, clearing and restoring colors in both apps.
+
 - [Show card description transitions in History](https://github.com/wekan/welite/commit/6e9c293c100528e1f1bf18915195d338423cdd69).
   WebKit checks both descriptions after REST edits and verifies restoration.
 

@@ -35,9 +35,10 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
       const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
       await expect(row(first._id).locator('.history-content'))
-        .toHaveText(field !== 'color' && originalValue ? `${originalValue} → ${firstValue}` : firstValue);
+        .toHaveText(field === 'color' ? `${originalValue || '—'} → ${firstValue}` :
+          originalValue ? `${originalValue} → ${firstValue}` : firstValue);
       await expect(row(second._id).locator('.history-content'))
-        .toHaveText(field !== 'color' ? `${firstValue} → ${secondValue}` : secondValue);
+        .toHaveText(`${firstValue} → ${secondValue}`);
       await row(first._id).locator('.js-history-select').check();
       await page.locator('.js-history-restore').click();
 
@@ -53,6 +54,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
         const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': '' });
         expect(cleared?.previousContent.value).toBe(firstValue);
         await page.reload();
+        await expect(row(cleared._id).locator('.history-content')).toHaveText(`${firstValue} → —`);
         await row(first._id).locator('.js-history-select').check();
         await page.locator('.js-history-restore').click();
         await expect.poll(() => db.findOne(collection, { _id: entityId }).color).toBe(firstValue);
@@ -95,7 +97,7 @@ test('History restores a swimlane color changed from the board', async ({ page, 
 
     await page.goto(`/b/${boardId}/history?swimlane=${entityId}`);
     const row = page.locator(`.js-history-row[data-id="${recorded._id}"]`);
-    await expect(row.locator('.history-content')).toHaveText(color);
+    await expect(row.locator('.history-content')).toHaveText(`— → ${color}`);
     await row.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('swimlanes', { _id: entityId }).color).toBe(color);

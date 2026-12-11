@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify checklist and custom date History in WebKit](https://github.com/wekan/welite/commit/bc5654c52dec912c70b45c0758bfbf97b1040d72).
+  Three shared cases passed in both apps, covering checklist edit preview
+  and undo/redo, and BSON date restoration.
+
 - [Enable localized board drag settings coverage](https://github.com/wekan/welite/commit/8c267ad2845698d36c4dab925698fc965bcebf4b).
   The shared suite checks translated labels and persisted drag settings
   across 67 locales in Chromium.

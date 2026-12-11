@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Expose REST card revisions from both read routes](https://github.com/wekan/caddy-wekan-plugin/commit/1809baaff3d7c9f3aaedf88a7e53248e68f480be).
+  Direct and list-scoped card reads return the same ETag and revision.
+
 - [Show REST label deletion author and source in History](https://github.com/wekan/caddy-wekan-plugin/commit/fd544abd9e24a8c7e8cfedd33c029d467a575dcc).
   The History page shows the deleted label, author, and source.
 

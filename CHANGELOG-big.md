@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in MeisterTask CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/faa3b6e4308a3ba6ed4f69c3fc1a007ef8fa8ac8).
+  The shared Chromium test verified independent selection of custom fields
+  and descriptions in the notes column.
+
 - [Preserve selected custom fields in Todoist CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/a2806aa12ce73179f158de608877cf1a73eb313a).
   The shared Chromium test verified independent selection of custom fields
   and descriptions and quoting of multiline CSV cells.

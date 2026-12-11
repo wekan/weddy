@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open staged Office previews in the attachment overlay](https://github.com/wekan/caddy-wekan-plugin/commit/58b575586312c50f203cdac6d73d2e7b9b8026e1).
+  Chromium verified that an uploaded DOCX renders a canvas and closing the
+  overlay removes it, matching WeLite’s local browser result.
+
 - Stage the local Office viewer distribution and license notices into either
   prototype’s static tree for integration tests. The staged browser adapter
   keeps WeKan’s resource limits and resolves modules by relative paths.

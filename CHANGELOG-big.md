@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Bots in macOS WebKit](https://github.com/wekan/welite/commit/0689f9e34e93d722ca39d1f772619dc10950eb2c). All four shared cases passed in both apps,
+  and the additional Weddy dispatch and report case passed.
+
 - [Verify recorded bot stop events](https://github.com/wekan/welite/commit/63fae6f30eabc6bc63fe8ca51e9d4aff63370d1b).
   The shared Chromium case confirms the timestamped event appears in the
   drawer timeline in both apps.

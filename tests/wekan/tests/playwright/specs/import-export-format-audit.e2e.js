@@ -2237,8 +2237,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue',
-      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,`,
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone',
+      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1',
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
@@ -2274,13 +2274,13 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     for (const row of Papa.parse(await selected.text(), { header: true, skipEmptyLines: true }).data) {
       expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '' });
     }
-    const sprintId = db.uid('sprint');
-    const releaseId = db.uid('release');
-    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'October cycle', state: 'active',
-      plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') });
-    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'October release', state: 'planned' });
+    const [sprint] = db.find('scrumSprints', { boardId });
+    const [release] = db.find('scrumReleases', { boardId });
+    expect(sprint).toMatchObject({ name: 'October cycle', state: 'planned' });
+    expect(release).toMatchObject({ name: 'October release', state: 'planned' });
+    expect(open.scrum.sprintId).toBe(sprint._id);
+    const releaseId = release._id;
     try {
-      db.updateOne('cards', { _id: open._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
       for (const [fields, planning] of [
         ['scrum', { 'Cycle Number': '1', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
           'Cycle End': '2026-10-08', 'Project Milestone ID': releaseId, 'Project Milestone': 'October release' }],
@@ -2294,8 +2294,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
         expect(result.data.find(row => row.ID === open._id)).toMatchObject(planning);
       }
     } finally {
-      db.deleteMany('scrumSprints', { _id: sprintId });
-      db.deleteMany('scrumReleases', { _id: releaseId });
+      db.deleteMany('scrumSprints', { boardId });
+      db.deleteMany('scrumReleases', { boardId });
     }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }

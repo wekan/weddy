@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear planning round trips in Weddy and WeLite](https://github.com/wekan/welite/commit/ab8edbf2e0b67cfb4a8afc725329a9815733eb51).
+  Shared Chromium coverage checks cycle dates, milestone assignments and field selection.
+
 - [Verify Pivotal Tracker iteration round trips in Weddy and WeLite](https://github.com/wekan/welite/commit/9087adc0c2f07ee9df5f585917e70941e61812c9).
   Shared Chromium coverage checks sprint creation, story assignments and dates.
 

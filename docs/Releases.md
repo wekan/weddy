@@ -7,7 +7,8 @@ carries no Caddy source - only patches (`dist/all/`) and the build. Each release
 1. assembles the source ([releases/apply-patches.sh](../releases/apply-patches.sh)):
    upstream Caddy `master` (or a ref) with `dist/all/*.patch` as commits on branch
    `weddy`, the four plugins and wekan/FerretDB `main-v1` - each a git repository
-   with its history;
+   with its history. It also stages the pinned WeKan Office viewer and its
+   license notices in the WeKan plugin before either archive is created;
 2. attaches `weddy-source-with-history.zip` and `weddy-source-without-history.zip`;
 3. builds every platform in [releases/platforms.txt](../releases/platforms.txt) with
    xcaddy from the content of the zip without history
@@ -15,7 +16,10 @@ carries no Caddy source - only patches (`dist/all/`) and the build. Each release
    attaching `weddy-<version>-<os>-<arch>` and its `.xz` as soon as it is done, with a
    `.sha256` and a keyless cosign signature of every file.
 
-Release All Missing completes a release from the source zip already on it.
+Release All Missing completes a release from the source zip already on it,
+using the Office assets included when that zip was assembled. Set
+`WEDDY_WEKAN_REPO` to an existing WeKan checkout containing the pinned
+commit to supply the assets locally.
 
 ```sh
 gh workflow run release-all.yml -R wekan/weddy                  # Caddy master
@@ -35,3 +39,7 @@ its newest release from the Go module proxy (`CADDY_REF`). Go is WeKan's
 `.tools/bin/go/`, with its caches in `.tools/go/` and temporary files in
 `.tools/tmp/` ([releases/local-env.sh](../releases/local-env.sh)); outside WeKan's
 `.tools/`, the Go in `PATH`.
+
+To verify the bundled Office viewer in a local release build, run
+`bash tests/wekan/run.sh <weddy-binary> office-attachment.e2e.js`. The
+runner checks for the viewer in the binary before enabling those cases.

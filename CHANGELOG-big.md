@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify checklist item drag settings](https://github.com/wekan/welite/commit/49ed47b92476a68d19af56c57bd27170dadc8470).
+  Shared Chromium coverage checks both desktop handle modes and verifies
+  that re-enabling dragging restores reordering.
+
 - [Verify disabled drag and explicit menu moves](https://github.com/wekan/welite/commit/79bece90d1c6a1ed206de47d3eff42a0d412548c).
   The shared Chromium case passed in both apps and is listed in both manifests.
 

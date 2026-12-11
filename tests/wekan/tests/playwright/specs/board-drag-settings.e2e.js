@@ -78,6 +78,7 @@ for (const handles of [false, true]) test(`disabled checklist items stay put on 
   const id = db.uid('check');
   db.insertOne('checklists', {_id:id, cardId:card._id, boardId:board.boardId, title:'Locked tasks', sort:0, showChecklistAtMinicard:true, createdAt:new Date()});
   for (let sort=0; sort<3; sort++) db.insertOne('checklistItems', {_id:db.uid('item'), cardId:card._id, boardId:board.boardId, checklistId:id, title:String(sort+1), sort, isFinished:false});
+  await page.waitForFunction(() => typeof window.Meteor?.callAsync === 'function');
   await page.evaluate(boardId => Meteor.callAsync('setBoardDragging', boardId, 'item', false), board.boardId);
   await page.reload();
   // Where the rows are, read twice 150 ms apart.
@@ -95,7 +96,8 @@ for (const handles of [false, true]) test(`disabled checklist items stay put on 
       await page.waitForTimeout(150);
       return before === await rowsAt(items);
     }, { timeout: 15000 }).toBe(true);
-    const from = await (handles ? items.first().locator('.checklistitem-handle') : items.first()).boundingBox();
+    const handle = items.first().locator('.checklistitem-handle');
+    const from = await (handles && await handle.isVisible() ? handle : items.first()).boundingBox();
     const to = await items.last().boundingBox();
     await page.mouse.move(from.x+from.width/2, from.y+from.height/2);
     await page.mouse.down();
@@ -115,7 +117,16 @@ for (const handles of [false, true]) test(`disabled checklist items stay put on 
   await drag(items);
   expect(await titles(items)).toEqual(['1','2','3']);
   await page.evaluate(boardId => Meteor.callAsync('setBoardDragging', boardId, 'item', true), board.boardId);
-  await expect.poll(() => items.first().evaluate(node => $(node).closest('.js-checklist-items').sortable('option', 'disabled'))).toBe(false);
+  await page.reload();
+  if (!(await cp.root.isVisible())) await bp.clickCard(board.listIds[0], 'Alpha Card');
+  await cp.waitForOpen();
+  await expect.poll(() => items.first().evaluate(node => {
+    const list = node.closest('.js-checklist-items');
+    if (list.hasAttribute('data-sort-url')) {
+      return !!list.getAttribute('data-sort-url') && list.getAttribute('data-drag') !== 'off';
+    }
+    return window.jQuery(list).sortable('option', 'disabled') === false;
+  })).toBe(true);
   await drag(items);
   await expect.poll(() => titles(items)).toEqual(['2','3','1']);
 });

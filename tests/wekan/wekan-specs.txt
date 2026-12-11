@@ -1029,6 +1029,7 @@ import-people-modes.e2e.js: Notion CSV upload maps existing assignees and preser
 import-people-modes.e2e.js: Notion ZIP upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Plane XLSX upload maps existing assignees and preserves unmapped people
 scrum-meetings.e2e.js
+weddy-specs/scrum-meeting-settings.e2e.js
 scrum-definition-of-ready.e2e.js
 scrum-team-settings.e2e.js
 scrum-export-anonymization.e2e.js

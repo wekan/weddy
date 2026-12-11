@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add a full-screen control beside the header logo](https://github.com/wekan/caddy-wekan-plugin/commit/7f10fda28714656e440fbfb601c55d58fa67a2ff).
+  Chromium and macOS WebKit verified entering and leaving full screen,
+  reflecting browser exits, and hiding the control when the API is disabled.
+
 - [Show comment text in minicard badge tooltips](https://github.com/wekan/caddy-wekan-plugin/commit/bb94eb9f4c8085a469bb095ca5b68e608d2188df).
   Both apps passed the shared Chromium and macOS WebKit cases for administrators
   and read-only members. Multiple comments show a localized count.

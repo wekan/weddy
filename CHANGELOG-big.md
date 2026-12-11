@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject blocking relations in Weddy and WeLite](https://github.com/wekan/welite/commit/66802fbf58164fde5c81af1646d05e4fbf4b7400).
+  Shared Chromium coverage checks direction, deduplication and field selection.
+
 - [Verify OpenProject work-package effort fields](https://github.com/wekan/welite/commit/7c308d41a82126dd2973e9af4d0451d4e96db5d8).
   Shared Chromium coverage checks estimate, progress, story points and spent time.
 

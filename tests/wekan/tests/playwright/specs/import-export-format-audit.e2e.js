@@ -250,11 +250,24 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
       _type: 'Activity::Comment', comment: { raw: 'Parent comment' }, _links: { user: { title: author.username } },
     });
     expect(exportedChild._links).toMatchObject({ status: { title: 'Open' }, parent: { href: `/api/v3/work_packages/${exported.id}` } });
+    db.updateOne('cards', { _id: blocked._id }, {
+      $set: { cardDependencies: [{ cardId: child._id, type: 'is-blocked-by' }] },
+    });
+    const withDependencies = await page.request.get(href, { params: { fields: 'dependencies' } });
+    expect(withDependencies.status()).toBe(200);
+    const dependent = (await withDependencies.json())._embedded.elements.find(row => row.subject === 'Blocked item');
+    expect(dependent._embedded.relations).toEqual([{
+      _type: 'Relation', type: 'blocked', _links: {
+        from: { href: `/api/v3/work_packages/${dependent.id}` },
+        to: { href: `/api/v3/work_packages/${exportedChild.id}` },
+      },
+    }]);
     const filtered = await page.request.get(`${href}?fields=description`);
     expect(filtered.status()).toBe(200);
     const selected = (await filtered.json())._embedded.elements;
     expect(selected.find(item => item.subject === 'Epic parent')._embedded).toBeUndefined();
     expect(selected.find(item => item.subject === 'Child item')._links.parent).toBeUndefined();
+    expect(selected.find(item => item.subject === 'Blocked item')._embedded).toBeUndefined();
     const customFields = [['Batch reference', 'text', 'Batch 42'], ['Batch size', 'number', 42],
       ['Reviewed', 'checkbox', false], ['Estimated time (hours)', 'number', 1.25],
       ['Progress (%)', 'number', 40], ['Story points', 'number', 5]].map(([name, type, value]) => {

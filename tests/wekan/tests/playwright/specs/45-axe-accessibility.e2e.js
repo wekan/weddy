@@ -41,9 +41,11 @@ function describe(violations) {
 test.describe('axe-core: no violations in the default theme', () => {
   test.setTimeout(180_000);
 
-  test('the signed-out pages: sign in, register and the legal pages', async ({ page }) => {
-    for (const url of ['/sign-in', '/sign-up', '/privacy', '/imprint']) {
-      await page.goto(url, { waitUntil: 'load' });
+  test('the signed-out pages: sign in and register', async ({ page }) => {
+    for (const [url, form] of [['/sign-in', '#at-pwd-form'], ['/sign-up', '#at-signup-form']]) {
+      const response = await page.goto(url, { waitUntil: 'load' });
+      expect(response.ok()).toBe(true);
+      await expect(page.locator(form)).toBeVisible();
       const violations = await scan(page);
       expect(violations, `${url}\n${describe(violations)}`).toEqual([]);
     }

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify accessibility of the shared sign-in and registration forms](https://github.com/wekan/welite/commit/dabf258f911f491d9bae64b9e16065d893d1683e).
+  WebKit checks that each form loads before running the axe scan.
+
 - [Verify Haitian checklist rule labels in both apps](https://github.com/wekan/welite/commit/ef0d2098331bdee0ed0e24c66be6d715431fa3cd).
   WebKit checks the labels for unchecking one or all items and selecting
   the bulk uncheck action.

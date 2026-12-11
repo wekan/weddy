@@ -32,8 +32,10 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await loginWithToken(page, user.id, user.token);
       await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
       const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
-      await expect(row(first._id).locator('.history-content')).toHaveText(firstValue);
-      await expect(row(second._id).locator('.history-content')).toHaveText(secondValue);
+      await expect(row(first._id).locator('.history-content'))
+        .toHaveText(field === 'title' && originalValue ? `${originalValue} → ${firstValue}` : firstValue);
+      await expect(row(second._id).locator('.history-content'))
+        .toHaveText(field === 'title' ? `${firstValue} → ${secondValue}` : secondValue);
       await row(first._id).locator('.js-history-select').check();
       await page.locator('.js-history-restore').click();
 

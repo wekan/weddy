@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show list and swimlane rename transitions in History](https://github.com/wekan/welite/commit/74b91ae05fff2f16de8f0c90be975dfd4dd48b77).
+  WebKit checks both titles after REST edits and verifies restoration.
+
 - [Show both checklist titles in rename History](https://github.com/wekan/welite/commit/9513b77a015c34e3932bad44e17ab66dafc1c2c4).
   WebKit checks checklist and item title transitions after card and REST edits.
 

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Three shared String Template regex cases passed in macOS WebKit on Weddy
+  and WeLite. They cover captures in long finite lazy ranges, long exact
+  counts, and nested exact groups on minicards and in card details.
+
 - [Verify numbered captures in nested exact String Template groups](https://github.com/wekan/welite/commit/7621d06d1e036826fa666d6d2c265f139e425356).
   Chromium checks both captures in minicards and card details on both prototypes.
 

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify simultaneous bot stop requests in both apps](https://github.com/wekan/welite/commit/121841f58f627c334905a9483cd2da4d3e5dbb39).
+  All eight requests returned stopped and left one event in Chromium.
+
 - [Record only one stop for concurrent bot requests](https://github.com/wekan/caddy-wekan-plugin/commit/6491b3fc1793d55ec0e0125ac0919d8db074d0d3).
   The concurrency regression verifies that eight simultaneous requests
   leave a single stop event.

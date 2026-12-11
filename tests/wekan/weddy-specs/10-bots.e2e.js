@@ -100,6 +100,24 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
   }
 });
 
+test('Bots records one event for simultaneous stop requests', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const id = db.uid('run');
+  db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
+    status: 'running', updatedAt: new Date() });
+  try {
+    const results = await page.evaluate(runId =>
+      Promise.all(Array.from({ length: 8 }, () => Meteor.callAsync('botStop', runId))), id);
+    expect(results).toEqual(Array(8).fill('stopped'));
+    const run = db.findOne('botRuns', { _id: id });
+    expect(run.status).toBe('stopped');
+    expect(run.events).toHaveLength(1);
+    expect(run.events[0].status).toBe('stopped');
+  } finally {
+    db.deleteMany('botRuns', { _id: id });
+  }
+});
+
 test('Bots displays a pending question and translated run status', async ({ boardPage: page, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const id = db.uid('run');

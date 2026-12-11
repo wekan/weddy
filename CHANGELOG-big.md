@@ -16,8 +16,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Hide unsupported calendar choices in Member Settings](https://github.com/wekan/caddy-wekan-plugin/commit/4d70a17bdf67f0d07ccc6f1ea257759a0a6c3439)
-  while preserving the saved selection. All six localized Hijri settings
-  cases passed in macOS WebKit on a fresh Weddy build.
+  while preserving the saved selection. All 33 shared calendar cases passed
+  in macOS WebKit on a fresh Weddy build, including the six localized Hijri
+  settings cases that also passed in Chromium.
 
 - The [shared RTL calendar test](https://github.com/wekan/wekan/commit/e56248136b)
   passed in macOS WebKit. It checks the bottom-left resize grip and drags

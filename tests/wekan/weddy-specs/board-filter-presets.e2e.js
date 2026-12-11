@@ -61,3 +61,35 @@ test('private board presets save, restore, replace and delete filter combination
   await expect(message).toHaveText('Saved filters deleted.');
   await expect(select.locator('option', { hasText: 'Mine' })).toHaveCount(0);
 });
+
+test('restores a supported WeKan preset and keeps other owners private', async ({ boardPage: page, board, user, user2 }) => {
+  const state = {
+    version: 2,
+    sets: { labelIds: [], excludedLabelIds: [], members: [], assignees: [], userId: [], archive: [],
+      hideEmpty: [], customFields: [], cardDependencies: [], parentId: [] },
+    texts: { title: '', text: 'Alpha', lists: '', advanced: '' },
+    labelMode: 'or', due: 'noDate',
+    dateRange: { field: 'dueAt', from: '', to: '', includeMissing: false },
+    movementDate: { field: 'createdAt', from: '', to: '', includeMissing: false },
+    dateRecency: { createdAt: '', modifiedAt: '' }, columnAge: { listId: '', days: 7 }, providers: {},
+  };
+  const id = db.uid('preset');
+  db.insertMany('savedCardFilters', [
+    { _id: id, boardId: board.boardId, ownerId: user.id, name: 'From WeKan', state },
+    { _id: db.uid('preset'), boardId: board.boardId, ownerId: user2.id, name: 'Other member', state },
+    { _id: db.uid('preset'), boardId: board.boardId, ownerId: user.id, name: 'Unsupported', state: { ...state, version: 99 } },
+  ]);
+  await page.reload();
+  await page.locator('.js-open-filter-view').click();
+  const select = page.locator('.js-filter-preset-select');
+  await select.selectOption('wekan:' + id);
+  await expect(select).not.toContainText('Other member');
+  await page.locator('.js-apply-filter-preset').click();
+  await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
+  await expect(page.locator('.js-toggle-no-due-date-filter')).toBeChecked();
+  await expect(page.locator('.board-canvas .js-minicard')).toHaveCount(1);
+  await select.selectOption({ label: 'Unsupported' });
+  await page.locator('.js-apply-filter-preset').click();
+  await expect(page.locator('.js-filter-preset-message')).toContainText('Could not');
+  await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
+});

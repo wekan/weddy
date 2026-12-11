@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Bound finite nullable repeat expansion by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/cb70d107f3ac466184555595b9bc34ec84879d0b).
+  Large finite ranges retain their captures when only a few iterations can consume text.
+
 - [Verify captures in optional alternatives with different widths](https://github.com/wekan/caddy-wekan-plugin/commit/b35559a2908df12102af7ab0aa5c67d32270e9a2).
   The regression covers greedy and lazy open-ended String Template repeats.
 

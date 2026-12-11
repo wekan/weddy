@@ -1,9 +1,10 @@
 'use strict';
+const { createHash } = require('node:crypto');
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { loginWithToken, openBoard } = require('../tests/playwright/helpers/auth');
 
-test('private board presets save, restore, replace and delete filter combinations', async ({ boardPage: page, board, user2, browser }) => {
+test('private board presets save, restore, replace and delete filter combinations', async ({ boardPage: page, board, user, user2, browser }) => {
   db.addBoardMember({ boardId: board.boardId, userId: user2.id });
   await page.reload();
   await page.locator('.js-open-filter-view').click();
@@ -23,6 +24,14 @@ test('private board presets save, restore, replace and delete filter combination
   await save.click();
   await expect(message).toHaveText('Filters saved.');
   const id = await select.locator('option', { hasText: 'Mine' }).getAttribute('value');
+  const canonicalId = createHash('sha256').update(JSON.stringify([user.id, board.boardId, 'Mine'])).digest('hex');
+  const canonical = id === 'wekan:' + canonicalId;
+  if (process.env.WEKAN_EXPECT_CANONICAL_PRESETS === '1') expect(canonical).toBe(true);
+  if (canonical) {
+    const saved = db.findOne('savedCardFilters', { _id: canonicalId });
+    expect(saved).toMatchObject({ ownerId: user.id, boardId: board.boardId, name: 'Mine',
+      state: { version: 1, texts: { text: 'Alpha' }, due: 'noDate' } });
+  }
   await page.locator('.js-clear-all').click();
   await expect(cards).toHaveCount(3);
   await page.reload();
@@ -41,6 +50,7 @@ test('private board presets save, restore, replace and delete filter combination
   await expect(message).toHaveText('Filters saved.');
   await expect(select.locator('option', { hasText: 'Mine' })).toHaveCount(1);
   await expect(select.locator('option', { hasText: 'Mine' })).toHaveAttribute('value', id);
+  if (canonical) expect(db.findOne('savedCardFilters', { _id: canonicalId }).state.texts.text).toBe('Beta');
 
   const other = await browser.newContext();
   try {

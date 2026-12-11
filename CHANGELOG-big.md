@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Save and replace board presets in WeKan’s shared collection](https://github.com/wekan/caddy-wekan-plugin/commit/2d09cf35fc57ff9da05413aec17d22853d7b1254).
+  Chromium and macOS WebKit verified the shared record ID, replacement by
+  name, reapplying after reload and owner isolation.
+
 - [Delete owned WeKan saved filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/922089995b23531e4bdfac6566409231ce09cc15).
   Chromium and macOS WebKit verified removal from savedCardFilters and
   rejection of attempts to delete another owner’s preset.

@@ -81,7 +81,8 @@ test('Bots moves a card between list columns', async ({ boardPage: page, board, 
 test('Bots reports a card move rejected by the server', async ({ boardPage: page, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
-  await page.route(/\/(?:move|moveBoardObjects)$/, route => route.fulfill({
+  const moveRoute = /\/(?:move|moveBoardObjects)$/;
+  await page.route(moveRoute, route => route.fulfill({
     status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'not-authorized' }),
   }));
   const source = page.locator(`.js-bots-card[data-card-id="${card._id}"]`);
@@ -89,6 +90,11 @@ test('Bots reports a card move rejected by the server', async ({ boardPage: page
   await source.dragTo(destination.locator('.bots-column-title'));
   await expect(page.locator('.js-bots-error[role="alert"]')).toBeVisible();
   expect(db.findOne('cards', { _id: card._id }).listId).toBe(card.listId);
+  await page.unroute(moveRoute);
+  await source.dragTo(destination.locator('.bots-column-title'));
+  await expect(destination.locator(`.js-bots-card[data-card-id="${card._id}"]`)).toBeVisible();
+  await expect(page.locator('.js-bots-error')).toHaveCount(0);
+  expect(db.findOne('cards', { _id: card._id }).listId).toBe(board.listIds[1]);
 });
 
 test('Bots displays board integrations without exposing credentials', async ({ boardPage: page, board }) => {

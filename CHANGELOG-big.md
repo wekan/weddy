@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Zenkit multi-select values as arrays](https://github.com/wekan/caddy-wekan-plugin/commit/2a8ade8cdaf29775576b7a8be4c1d619b0486db3).
+  The shared Chromium test verified that commas in option names survive export.
+
 - [Preserve additional selected fields in TickTick CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/1df560efeef59f52ffbb893989fd8808d55b6875).
   Keep extra fields in task content and retain native folder and priority.
   The shared Chromium test verified custom-field selection.

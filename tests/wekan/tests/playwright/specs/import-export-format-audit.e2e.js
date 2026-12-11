@@ -185,6 +185,19 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
     for (const item of (await selected.json()).items) {
       for (const key of ['parent_id', 'fields', 'checklists']) expect(item).not.toHaveProperty(key);
     }
+    const fieldId = db.uid('field');
+    db.insertOne('customFields', {
+      _id: fieldId, name: 'Selected teams', type: 'dropdownMultiSelect', boardIds: [boardId],
+      settings: { dropdownItems: [{ _id: 'blue', name: 'Blue, North' }, { _id: 'red', name: 'Red' }] },
+    });
+    db.updateOne('cards', { _id: first._id }, {
+      $set: { customFields: [...first.customFields, { _id: fieldId, value: ['blue', 'red'] }] },
+    });
+    const fieldsOnly = await page.request.get(href, { params: { fields: 'custom-fields' } });
+    expect(fieldsOnly.status()).toBe(200);
+    expect((await fieldsOnly.json()).items.find(item => item.id === first._id).fields).toEqual({
+      'Audit points': 5, 'Selected teams': ['Blue, North', 'Red'],
+    });
     await expect(page.locator('.minicard')).toHaveCount(2);
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preview generic PNG, JPEG, BMP and ICO uploads](https://github.com/wekan/caddy-wekan-plugin/commit/aca0381b392e99613ebd98bbfba2c25aa6e7c68d).
+  HTTP tests verify thumbnails for each format with `application/octet-stream` uploads.
+
 - [Preview generic WebP uploads](https://github.com/wekan/caddy-wekan-plugin/commit/9f9f28ee8b10de2818a34338a1a33c7f89a72f14).
   HTTP tests verify that a valid .webp upload sent as `application/octet-stream`
   gets a thumbnail and that a truncated file remains downloadable byte for byte.

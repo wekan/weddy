@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Nine card drag and layout cases and the archived subtask helper board
+  case passed in macOS WebKit on both apps. The drag cases cover list
+  scrolling, cross-list drops, reordering and repeated list collapse.
+  The fast touch-drag test requires Chromium CDP and was skipped.
+
 - Four shared board filter cases passed in macOS WebKit on both apps.
   They verify keyboard selection for people and labels, date validation
   and clearing for historical card moves, and local midnight boundaries

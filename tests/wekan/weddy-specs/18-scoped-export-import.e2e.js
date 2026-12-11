@@ -112,6 +112,10 @@ for (const format of ['json', 'zip']) {
   test(`a card import inserts a ${format.toUpperCase()} export below the selected card`, async ({ boardPage: page, board, user }) => {
     const source = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
     const target = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    db.insertOne('card_comments', {
+      _id: db.uid('comment'), boardId: board.boardId, cardId: source._id, userId: user.id,
+      text: 'Keep this comment only on the source card', createdAt: new Date(), modifiedAt: new Date(),
+    });
     const route = format === 'zip' ? 'exportZip' : 'export';
     const response = await page.request.get(`/api/boards/${board.boardId}/${route}?cardId=${encodeURIComponent(source._id)}`, {
       headers: { Authorization: `Bearer ${user.token}` },
@@ -124,6 +128,9 @@ for (const format of ['json', 'zip']) {
     await page.locator('.js-open-card-details-menu').click();
     await page.locator('.js-pop-over .js-import-card').click();
     await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Import card');
+    const comments = page.locator('.js-pop-over .js-export-field-toggle[data-field="comments"]');
+    await comments.click();
+    await expect(comments).toHaveAttribute('aria-checked', 'false');
     await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
       name: `card.${format}`, mimeType: `application/${format}`, buffer: await response.body(),
     });
@@ -133,5 +140,7 @@ for (const format of ['json', 'zip']) {
     const imported = ordered[ordered.findIndex(card => card._id === target._id) + 1];
     expect(imported.title).toBe(source.title);
     expect(before.some(card => card._id === imported._id)).toBe(false);
+    expect(db.find('card_comments', { cardId: source._id })).toHaveLength(1);
+    expect(db.find('card_comments', { cardId: imported._id })).toHaveLength(0);
   });
 }

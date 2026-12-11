@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify scoped import field selection in both apps](https://github.com/wekan/welite/commit/77d53dcf0cc0dba0b81f1a5d47765a3becae6608).
+  WebKit checks that deselecting Comments keeps source comments out of
+  JSON and ZIP card imports.
+
 - [Verify scoped card imports in both apps](https://github.com/wekan/welite/commit/68bd89204e386b12c8b1f44161844041c8a61fba).
   WebKit checks that JSON and ZIP imports place the new card directly
   below the selected card in its list and swimlane.

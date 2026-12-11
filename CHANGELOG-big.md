@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Mobile Mode drag handle alignment](https://github.com/wekan/welite/commit/f4ab89daef645d498a5c9c1b48f9a03ce0555c33).
+  The alignment case and both desktop card-drag cases passed in macOS WebKit
+  on Weddy and WeLite.
+
 - [Honor the swimlane dragging setting in the board header](https://github.com/wekan/caddy-wekan-plugin/commit/6772c1dc17ce9da2be5fce1695c2668769c42762).
   Chromium verified that desktop handles disappear when disabled and return
   when dragging is re-enabled in both apps.

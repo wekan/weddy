@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject import links with trailing slashes](https://github.com/wekan/welite/commit/fd700513414c4d721180d1c6253a73b039f47ea9).
+  Shared Chromium coverage checks parent, sprint and version assignments.
+
 - [Verify OpenProject embedded sprint links across work packages](https://github.com/wekan/welite/commit/717117fa2eac50465b46628e945ba9b0a646b7ae).
   Shared Chromium coverage checks the assignment and dates.
 

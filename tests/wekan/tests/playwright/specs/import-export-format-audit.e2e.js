@@ -205,11 +205,11 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
 test('openproject: parent hierarchy and relations link the imported cards', async ({ loggedInPage: page }) => {
   const wp = (id, subject, extra = {}) => ({ id, subject, _links: { status: { title: 'Open' }, ...extra.links }, ...extra.body });
   const doc = { elements: [
-    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, storyPoints: 5, customField1: 42, customField2: false, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
+    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7/' }, version: { href: '/api/v3/versions/8/' } }, body: { position: 40, storyPoints: 5, customField1: 42, customField2: false, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
       _embedded: { activities: [{ _type: 'Activity::Comment', comment: { raw: 'Parent comment' },
         _links: { user: { title: 'op-user' } } }] } } }),
     wp(11, 'Child item', {
-      links: { parent: { href: '/api/v3/work_packages/10' } },
+      links: { parent: { href: '/api/v3/work_packages/10/' } },
       body: { position: 5, storyPoints: 0, _embedded: {
         sprint: { id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
           _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } },

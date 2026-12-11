@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The [shared RTL calendar test](https://github.com/wekan/wekan/commit/e56248136b)
+  passed in macOS WebKit. It checks the bottom-left resize grip and drags
+  the popup inward to verify physical pointer movement.
+
 - Six shared macOS WebKit cases passed for global search. They cover localized
   description and exact card-number matching, combined board, list and
   swimlane filters, keeping the query after a card move, and help examples

@@ -214,7 +214,10 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
         { type: 'blocks', _links: { from: { href: '/api/v3/work_packages/11' }, to: { href: '/api/v3/work_packages/12' } } },
       ] } } },
     }),
-    wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' } } }),
+    wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' } },
+      body: { _embedded: { relations: [
+        { type: 'blocked', _links: { from: { href: '/api/v3/work_packages/12' }, to: { href: '/api/v3/work_packages/11' } } },
+      ] } } }),
   ], schemas: [{ customField1: { name: 'Batch size' }, customField2: { name: 'Reviewed' } }], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
     _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } }],
   versions: [{ id: 8, name: 'Release', status: 'closed', endDate: '2026-10-08' }] } };
@@ -237,6 +240,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(child.scrum.backlogRank).toBe(1);
     expect(blocked.scrum?.backlogRank).toBeUndefined();
     expect(child.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[blocked._id, 'blocks']]);
+    expect(blocked.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[child._id, 'is-blocked-by']]);
     await expect(page.locator('.minicard')).toHaveCount(3);
     const bp = new BoardPage(page);
     await bp.openSidebar();
@@ -258,9 +262,6 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
       _type: 'Activity::Comment', comment: { raw: 'Parent comment' }, _links: { user: { title: author.username } },
     });
     expect(exportedChild._links).toMatchObject({ status: { title: 'Open' }, parent: { href: `/api/v3/work_packages/${exported.id}` } });
-    db.updateOne('cards', { _id: blocked._id }, {
-      $set: { cardDependencies: [{ cardId: child._id, type: 'is-blocked-by' }] },
-    });
     const withDependencies = await page.request.get(href, { params: { fields: 'dependencies' } });
     expect(withDependencies.status()).toBe(200);
     const dependent = (await withDependencies.json())._embedded.elements.find(row => row.subject === 'Blocked item');

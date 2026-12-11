@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject relation round trips](https://github.com/wekan/welite/commit/d6fef32bbfe758edf8e716e1fe8c6c00484f572c).
+  Shared Chromium coverage checks both relation shapes and blocking direction.
+
 - [Verify OpenProject collection custom-field imports](https://github.com/wekan/welite/commit/1839879b966f12e37a04365090f5bcea2f79fc44).
   Shared Chromium coverage checks numeric and checkbox fields in the collection schema.
 

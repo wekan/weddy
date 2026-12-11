@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support card modification dates in advanced filters](https://github.com/wekan/caddy-wekan-plugin/commit/b7a1d1bcd5760ed91a77bde04593c8505493d1b0).
+  Chromium verified a bounded `@modifiedAt` query in both apps.
+
 - [Anchor desktop card panels on first paint](https://github.com/wekan/caddy-wekan-plugin/commit/bf505a319e85ddb9800a4f8691b356849c152006).
   All four Chromium and macOS WebKit cases passed in both apps for preferred and fallback
   sides in left-to-right and right-to-left layouts.

@@ -48,3 +48,17 @@ test('native date filters select real dates, compose with custom fields and driv
     db.deleteMany('actions', { _id: actionId });
   }
 });
+
+test('advanced filters compare the card modification date', async ({ loggedInPage: page, board }) => {
+  const [old, recent, future] = db.find('cards', { boardId: board.boardId });
+  for (const [card, value] of [[old, '2026-08-01'], [recent, '2026-09-10'], [future, '2026-10-01']]) {
+    db.updateOne('cards', { _id: card._id }, { $set: { modifiedAt: new Date(value + 'T12:00:00Z') } });
+  }
+  await openBoard(page, board.boardId, board.slug);
+  await page.locator('.js-open-filter-view').click();
+  const input = page.locator('.js-field-advanced-filter');
+  await input.fill("@modifiedAt >= '2026-09-01' and @modifiedAt < '2026-10-01'");
+  await input.dispatchEvent('change');
+  await expect(page.locator('.board-canvas .js-minicard')).toHaveCount(1);
+  await expect(page.locator('.board-canvas .js-minicard')).toHaveAttribute('data-card-id', recent._id);
+});

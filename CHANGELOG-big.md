@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify bot progress on cards and in the sidebar](https://github.com/wekan/welite/commit/6508548416385affd1fa5667f5789411be97815d).
+  The shared Chromium case checks the latest tool and progress text.
+
 - [Verify Bots in macOS WebKit](https://github.com/wekan/welite/commit/0689f9e34e93d722ca39d1f772619dc10950eb2c). All four shared cases passed in both apps,
   and the additional Weddy dispatch and report case passed.
 

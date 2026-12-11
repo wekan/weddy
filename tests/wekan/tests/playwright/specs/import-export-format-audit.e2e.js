@@ -205,12 +205,12 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
 test('openproject: parent hierarchy and relations link the imported cards', async ({ loggedInPage: page }) => {
   const wp = (id, subject, extra = {}) => ({ id, subject, _links: { status: { title: 'Open' }, ...extra.links }, ...extra.body });
   const doc = { _embedded: { elements: [
-    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
+    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
       _embedded: { activities: [{ _type: 'Activity::Comment', comment: { raw: 'Parent comment' },
         _links: { user: { title: 'op-user' } } }] } } }),
     wp(11, 'Child item', {
       links: { parent: { href: '/api/v3/work_packages/10' } },
-      body: { _embedded: { relations: { elements: [
+      body: { position: 5, _embedded: { relations: { elements: [
         { type: 'blocks', _links: { from: { href: '/api/v3/work_packages/11' }, to: { href: '/api/v3/work_packages/12' } } },
       ] } } },
     }),
@@ -230,6 +230,9 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(child.parentId).toBe(parent._id);
     expect(blocked.parentId || '').toBe('');
     expect(parent.parentId || '').toBe('');
+    expect(parent.scrum.backlogRank).toBe(2);
+    expect(child.scrum.backlogRank).toBe(1);
+    expect(blocked.scrum?.backlogRank).toBeUndefined();
     expect(child.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[blocked._id, 'blocks']]);
     await expect(page.locator('.minicard')).toHaveCount(3);
     const bp = new BoardPage(page);
@@ -303,8 +306,6 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     const sprintId = sprint._id;
     const releaseId = release._id;
     try {
-      db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId], backlogRank: 40 } } });
-      db.updateOne('cards', { _id: child._id }, { $set: { scrum: { backlogRank: 5 } } });
       const response = await page.request.get(href, { params: { fields: 'scrum' } });
       expect(response.status()).toBe(200);
       const planning = (await response.json())._embedded;

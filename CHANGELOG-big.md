@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify the OpenProject backlog order round trip](https://github.com/wekan/welite/commit/9443ecd2933c466b176aeaaf6e4e055d70d95de7).
+  Shared Chromium coverage checks import and export of work-package positions.
+
 - [Verify OpenProject sprint and version round trips](https://github.com/wekan/welite/commit/4618ba0326cf8c996b933041894ca9553d6ca258).
   Shared Chromium coverage checks planning records and work-package links.
 

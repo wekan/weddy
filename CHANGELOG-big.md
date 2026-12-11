@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify the REST card lifecycle in both apps](https://github.com/wekan/welite/commit/5fee41c372fa80df8523751e8abd1d9a6b3805ea).
+  The shared fixture checks login, board and card reads, card creation,
+  editing and deletion, and access checks.
+
 - [Verify Rules editing and workflows in both apps](https://github.com/wekan/welite/commit/bc7ee8663a79c986fb4bd72e66210e8718fecd44).
   WebKit checks editing triggers and actions in place and creating or
   editing rules by dragging workflow palette chips.

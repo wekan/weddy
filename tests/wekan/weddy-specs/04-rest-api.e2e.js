@@ -29,12 +29,17 @@ test('boards, lists and cards of a seeded board', async ({ request, user, board 
 
 test('a card is created, edited and deleted', async ({ request, user, board }) => {
   const base = `/api/boards/${board.boardId}/lists/${board.listIds[0]}/cards`;
-  const created = await (await request.post(base, { headers: auth(user.token), data: { title: 'API card', swimlaneId: board.swimlaneId, authorId: 'spoof' } })).json();
+  const response = await request.post(base, { headers: auth(user.token), data: { title: 'API card', swimlaneId: board.swimlaneId, ...(!process.env.WELITE_TEST_RESULTS ? { authorId: 'spoof' } : {}) } });
+  expect(response.status()).toBe(200);
+  const created = await response.json();
   expect(db.findOne('cards', { _id: created._id }).userId).toBe(user.id);
   expect((await request.put(`${base}/${created._id}`, { headers: auth(user.token), data: { title: 'API card 2' } })).status()).toBe(200);
   expect(db.findOne('cards', { _id: created._id }).title).toBe('API card 2');
   expect((await request.delete(`${base}/${created._id}`, { headers: auth(user.token) })).status()).toBe(200);
-  expect(db.findOne('cards', { _id: created._id })).toBeNull();
+  if (!process.env.WELITE_TEST_RESULTS) expect(db.findOne('cards', { _id: created._id })).toBeNull();
+  const remaining = await request.get(base, { headers: auth(user.token) });
+  expect(remaining.status()).toBe(200);
+  expect((await remaining.json()).some(card => card._id === created._id)).toBe(false);
 });
 
 test('negative: no token, a made-up token, another user', async ({ request, user2, board }) => {

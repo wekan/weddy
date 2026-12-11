@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Sprint Report History replay in WebKit](https://github.com/wekan/welite/commit/e88d9bdd72a9f5cc1e5637d277b8ef71ff766f42).
+  Both apps passed the shared replay and incomplete-history notice case.
+
 - [Verify interrupted Scrum import recovery in WebKit](https://github.com/wekan/welite/commit/c19e4d61200c298ced5a76d9efd8a18b7d8ebb8b).
   The shared case checks that a newer card edit blocks recovery and that
   recovery succeeds once the conflict is cleared.

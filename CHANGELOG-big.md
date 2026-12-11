@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Retain optional inner captures in open-ended literal repeats](https://github.com/wekan/caddy-wekan-plugin/commit/71b7181e58da5134b9f53137c62664c9a41bf206).
+  The String Template fallback retains the inner capture when the final iteration is empty.
+
 - [Preserve open-ended captures of optional fixed-width literals](https://github.com/wekan/caddy-wekan-plugin/commit/008681d939f70a1ba0056d8d0190c857737b1bfd).
   The String Template fallback retains an empty final capture in greedy mode.
 

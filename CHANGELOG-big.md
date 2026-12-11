@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Filter cards by recorded movement dates](https://github.com/wekan/caddy-wekan-plugin/commit/13105fed7e02f6824f3ac9eac96fd3ff15f2896b).
+  Chromium and macOS WebKit verified earlier moves, board scope, inclusive
+  UTC dates, reversed-bound validation and clearing the filter.
+
 - [Keep keyboard focus when cycling a label filter](https://github.com/wekan/caddy-wekan-plugin/commit/90db68ae4cca2b71a5e95e6629143c5fd5018a4c).
   Chromium and macOS WebKit verified that repeated Space presses cycle
   through include, exclude and clear without refocusing the control.

@@ -41,8 +41,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   support becomes available.
 - **Meteor collection writes**: Extend client collection-write compatibility
   to the remaining fields and collections under WeKan's allow rules. Keep
-  HTTP 403 for writes without a matching allow rule. The implemented writes
-  and attachment upload coverage are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
+  HTTP 403 for writes without a matching allow rule.
 
 ## Tests
 

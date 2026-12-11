@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card clearing and list deletion History in WebKit](https://github.com/wekan/welite/commit/08f074aaa3a5e94526ea3004d433196bfa7a35b0).
+  All six shared cases passed in both apps. The Go board regression also
+  confirms that creating a card still requires a title.
+
 - [Allow clearing an existing card title](https://github.com/wekan/caddy-wekan-plugin/commit/b7e4064333ddb57c09605d5baf7c70db6407d1e0).
   Card details and REST support clearing, and History can undo and redo
   the edit. All four shared Chromium cases passed in both apps.

@@ -255,6 +255,30 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     const selected = (await filtered.json())._embedded.elements;
     expect(selected.find(item => item.subject === 'Epic parent')._embedded).toBeUndefined();
     expect(selected.find(item => item.subject === 'Child item')._links.parent).toBeUndefined();
+    const sprintId = db.uid('sprint');
+    const releaseId = db.uid('release');
+    const dates = { plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') };
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'active', ...dates });
+    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Release', state: 'released', ...dates });
+    try {
+      db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseId } } });
+      const response = await page.request.get(href, { params: { fields: 'scrum' } });
+      expect(response.status()).toBe(200);
+      const planning = (await response.json())._embedded;
+      expect(planning.sprints[0]).toMatchObject({ name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08' });
+      expect(planning.versions[0]).toMatchObject({ name: 'Release', status: 'closed', endDate: '2026-10-08' });
+      expect(planning.elements.find(row => row.subject === 'Epic parent')._links).toMatchObject({
+        sprint: { href: '/api/v3/sprints/1' }, version: { href: '/api/v3/versions/1' },
+      });
+      const omitted = await page.request.get(href, { params: { fields: 'description' } });
+      expect(omitted.status()).toBe(200);
+      const withoutPlanning = (await omitted.json())._embedded;
+      expect(withoutPlanning).not.toHaveProperty('sprints');
+      expect(withoutPlanning).not.toHaveProperty('versions');
+    } finally {
+      db.deleteMany('scrumSprints', { _id: sprintId });
+      db.deleteMany('scrumReleases', { _id: releaseId });
+    }
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 

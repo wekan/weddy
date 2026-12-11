@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject sprint and version export in Weddy and WeLite](https://github.com/wekan/welite/commit/79c44eec430b35e822c1757628bf89608097e673).
+  Shared Chromium coverage checks dates, work-package links and field selection.
+
 - [Verify Linear cycle and milestone export in Weddy and WeLite](https://github.com/wekan/welite/commit/a889e547d698bbff76fb0f0f77a698918993a165).
   Shared Chromium coverage checks cycle dates, milestone references and field selection.
 

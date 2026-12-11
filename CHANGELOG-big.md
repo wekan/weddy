@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in Tasks.org exports](https://github.com/wekan/caddy-wekan-plugin/commit/b69f58f08d9a06394bd9ab8e4eeb5f92d41f432b).
+  Keep other selected values in task notes while retaining native priority
+  and estimate fields. The shared Chromium test verified field selection.
+
 - All six selected-column CSV and TSV export cases passed in macOS WebKit
   on Weddy and WeLite. They cover default columns, board access and the
   export menu's column checkboxes.

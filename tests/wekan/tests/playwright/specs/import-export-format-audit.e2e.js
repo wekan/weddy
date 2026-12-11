@@ -1716,6 +1716,25 @@ test('Tasks.org: a backup imports with its lists, notes, tags, priority, due dat
     const limited = (await restricted.json()).data.tasks.find(entry => entry.task.title === expected.title);
     expect(limited.task.dueDate).toBeUndefined();
     expect(limited.tags).toBeUndefined();
+    const reference = db.uid('reference');
+    const estimate = db.uid('estimate');
+    db.insertOne('customFields', { _id: reference, name: 'Batch reference', type: 'text', boardIds: [boardId] });
+    db.insertOne('customFields', { _id: estimate, name: 'Estimate (hours)', type: 'number', boardIds: [boardId] });
+    db.updateOne('cards', { _id: open._id }, { $set: { customFields: [
+      ...open.customFields, { _id: reference, value: 'Batch 42' }, { _id: estimate, value: 1.5 },
+    ] } });
+    for (const [fields, notes] of [
+      ['description,custom-fields', 'Two of them, DN50\n\nBatch reference: Batch 42'],
+      ['custom-fields', 'Batch reference: Batch 42'],
+      ['description', 'Two of them, DN50'],
+    ]) {
+      const selected = await page.request.get(href, { params: { fields } });
+      expect(selected.status()).toBe(200);
+      const { task } = (await selected.json()).data.tasks.find(entry => entry.task.title === expected.title);
+      expect(task.notes).toBe(notes);
+      expect(task.priority).toBe(fields.includes('custom-fields') ? 0 : undefined);
+      expect(task.estimatedSeconds).toBe(fields.includes('custom-fields') ? 5400 : undefined);
+    }
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 

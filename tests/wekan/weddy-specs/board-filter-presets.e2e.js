@@ -83,12 +83,19 @@ test('restores and deletes a supported WeKan preset and keeps other owners priva
     movementDate: { field: 'createdAt', from: '', to: '', includeMissing: false },
     dateRecency: { createdAt: '', modifiedAt: '' }, columnAge: { listId: '', days: 7 }, providers: {},
   };
+  state.dateRecency = { createdAt: 'week', modifiedAt: 'older' };
+  db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
+    $set: { createdAt: new Date(Date.now() - 3 * 86400000), modifiedAt: new Date(Date.now() - 45 * 86400000) },
+  });
   const id = db.uid('preset');
   const otherId = db.uid('preset');
   db.insertMany('savedCardFilters', [
     { _id: id, boardId: board.boardId, ownerId: user.id, name: 'From WeKan', state },
     { _id: otherId, boardId: board.boardId, ownerId: user2.id, name: 'Other member', state },
     { _id: db.uid('preset'), boardId: board.boardId, ownerId: user.id, name: 'Unsupported', state: { ...state, version: 99 } },
+    { _id: db.uid('preset'), boardId: board.boardId, ownerId: user.id, name: 'Unavailable provider',
+      state: { ...state, texts: { ...state.texts, text: 'Beta' },
+        providers: { 'example.future-filter': { version: 1, value: true } } } },
   ]);
   await page.reload();
   await page.locator('.js-open-filter-view').click();
@@ -99,10 +106,18 @@ test('restores and deletes a supported WeKan preset and keeps other owners priva
   await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
   await expect(page.locator('.js-toggle-no-due-date-filter')).toBeChecked();
   await expect(page.locator('.board-canvas .js-minicard')).toHaveCount(1);
-  await select.selectOption({ label: 'Unsupported' });
-  await page.locator('.js-apply-filter-preset').click();
-  await expect(page.locator('.js-filter-preset-message')).toContainText('Could not');
-  await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
+  const created = page.locator('input[name="filter-recency-createdAt"][value="week"]');
+  const modified = page.locator('input[name="filter-recency-modifiedAt"][value="older"]');
+  await expect(created).toBeChecked();
+  await expect(modified).toBeChecked();
+  for (const label of ['Unsupported', 'Unavailable provider']) {
+    await select.selectOption({ label });
+    await page.locator('.js-apply-filter-preset').click();
+    await expect(page.locator('.js-filter-preset-message')).toContainText('Could not');
+    await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
+    await expect(created).toBeChecked();
+    await expect(modified).toBeChecked();
+  }
   const status = await page.evaluate(async ({ boardId, otherId }) => {
     const response = await fetch(`/b/${boardId}/filter-presets`, {
       method: 'POST', body: new URLSearchParams({ operation: 'delete', id: 'wekan:' + otherId }),

@@ -8,6 +8,7 @@ const { setPassword } = require('./helpers.cjs');
 test('the sign-in form signs a WeKan user in, and All Boards lists their board', async ({ page, user, board }) => {
   await setPassword(user.id, 'Weddy-pw-1');
   await loginWithCredentials(page, user.username, 'Weddy-pw-1');
+  if (process.env.WELITE_TEST_RESULTS) await page.getByRole('link', { name: /Remaining/ }).click();
   await expect(page.locator('.board-list-item-name', { hasText: `E2E Board ${board.boardId}` })).toBeVisible();
   await logout(page);
   await page.goto('/');
@@ -31,8 +32,9 @@ test('negative: a wrong password shows the error and stays on sign-in', async ({
 });
 
 test('a board is created from All Boards', async ({ loggedInPage: page }) => {
+  if (process.env.WELITE_TEST_RESULTS) await page.locator('#header-new-board-icon').click();
   await page.locator('.js-new-board-title').fill('Weddy board');
-  await page.locator('.js-add-board-form button[type=submit]').click();
+  await page.locator('.js-add-board-form button[type=submit], .js-create-board-form input[type=submit]').click();
   await expect(page.locator('.header-board-name')).toHaveText('Weddy board');
   await expect(page.locator('.js-swimlane')).toHaveCount(1);
 });
@@ -40,6 +42,7 @@ test('a board is created from All Boards', async ({ loggedInPage: page }) => {
 test('negative: another user does not see the board, in the list or by its address', async ({ page, user2, board }) => {
   const { loginWithToken, } = require('../tests/playwright/helpers/auth');
   await loginWithToken(page, user2.id, user2.token);
+  if (process.env.WELITE_TEST_RESULTS) await page.getByRole('link', { name: /Remaining/ }).click();
   await expect(page.locator('.board-list-item-name', { hasText: board.boardId })).toHaveCount(0);
   const res = await page.goto(`/b/${board.boardId}/${board.slug}`);
   expect(res.status()).toBe(404);

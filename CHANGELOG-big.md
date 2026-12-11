@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify sign-in and All Boards in both apps](https://github.com/wekan/welite/commit/2e07b94eaad23695d24f31a97dc60f064573fb4e).
+  WebKit checks username and email sign-in, logout, wrong passwords,
+  board creation and private board visibility.
+
 - [Verify integration webhook settings in both apps](https://github.com/wekan/welite/commit/2f928cf5c499196b28a79845213101e867c36765).
   WebKit checks partial updates, channel reset, and rejection of an email
   channel on a webhook integration.

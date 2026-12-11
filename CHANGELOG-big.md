@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Four shared String Template cases passed in macOS WebKit on Weddy and
+  WeLite. They verify supplementary Unicode ranges, complete-line anchors
+  on repeated classes and literal sequences, and absolute value anchors
+  in minicards and card details.
+
 - Mirror board search step arrows on right-to-left pages. Chromium and
   macOS WebKit verified arrow direction and next and previous result
   navigation in Arabic and English.

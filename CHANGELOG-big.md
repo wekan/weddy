@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify scoped ZIP import from the list menu](https://github.com/wekan/welite/commit/4bfc261da4abc4614429f3b392527ec92b210424).
+  WebKit checks that both apps import the list and its cards immediately
+  after the selected list.
+
 - [Verify scoped JSON list import in both apps](https://github.com/wekan/welite/commit/5f2563f4f85c4a717502ecc7c3b8ee26362ce29e).
   The full shared WebKit spec verifies the imported list's position, card
   contents, and rejection of malformed JSON.

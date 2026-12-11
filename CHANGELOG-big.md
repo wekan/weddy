@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify larger unbounded String Template groups](https://github.com/wekan/welite/commit/435c781ea3a549d0b1b165e75fcafb9af081e243).
+  Chromium checks greedy and lazy captures past the previous WeLite expansion
+  limit on minicards and in card details in both prototypes.
+
 - Three shared String Template regex cases passed in macOS WebKit on Weddy
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.

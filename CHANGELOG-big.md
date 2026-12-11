@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verify that stored avatar URLs follow the
+  active base path and lazy scripts load from the page origin. Two
+  browser fixtures also verify the shared password submit handler
+  receives one submission after either a click or Enter.
+
 - Six shared tests passed in macOS WebKit on Weddy and WeLite. They
   cover compact minicard layout with the caret and menu shown or hidden,
   drag handle placement, Admin Panel updates on open boards, and a rule

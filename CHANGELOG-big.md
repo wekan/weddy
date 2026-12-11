@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include related counts in REST card lists](https://github.com/wekan/caddy-wekan-plugin/commit/715b456cdfe25984ecc99e5a5fb612b110490859).
+  The shared REST test verifies comments, checklist completion, and live
+  attachments for list and swimlane clients on both prototypes.
+
 - [Resolve REST attachment lists from card location](https://github.com/wekan/caddy-wekan-plugin/commit/ef774859883607abc4b79ffbcde14a59625d8e45).
   Card-scoped results preserve assigned-only restrictions. Both shared
   cases passed in macOS WebKit, including imported and legacy attachments.

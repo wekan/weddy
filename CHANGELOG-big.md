@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card custom fields in macOS WebKit](https://github.com/wekan/welite/commit/8a33e8d18d3a0b8fd0d1d728057ba83bcc46ce93).
+  Checkbox, currency, date tooltip and layout persistence cases passed in both apps.
+
 - [Verify account and mounted-path workflows in WebKit](https://github.com/wekan/welite/commit/c32d3f89cac8e37b772c659e5fbf6991ec93e9e1).
   Five cases passed in both apps, covering avatar and script URLs, password
   form submission and session revocation after a password change.

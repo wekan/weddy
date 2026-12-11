@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor the due-date shortcut while a card is opening](https://github.com/wekan/caddy-wekan-plugin/commit/6c0a0c03eb5ea1288209a8ecae279a46ca649849).
+  Chromium and macOS WebKit verified that the editor opens for the requested
+  card after a delayed response and closes with the card details.
+
 - [Edit due dates from hovered minicards with `d`](https://github.com/wekan/caddy-wekan-plugin/commit/1565f8bc2de10150ea3cc8db9a965443ef47c46a).
   Chromium and macOS WebKit verified opening the picker, saving and
   reopening a date while keeping card details closed, and honoring the

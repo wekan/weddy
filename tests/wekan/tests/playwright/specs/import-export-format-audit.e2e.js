@@ -484,6 +484,26 @@ test('Markdown export preserves task details and honors the export selection', a
     expect(body).not.toContain(detail);
   }
 
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Batch reference', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, {
+    $set: { customFields: [{ _id: fieldId, value: 'Batch 42\n- [ ] Field text' }] },
+  });
+  const prose = '  A line of prose\n  \\- [ ] Literal checkbox';
+  const field = '  Batch reference: Batch 42\n  \\- [ ] Field text';
+  for (const [fields, lines] of [
+    ['description,custom-fields', [prose, field]],
+    ['custom-fields', [field]],
+    ['description', [prose]],
+  ]) {
+    const response = await page.request.get(`/api/boards/${board.boardId}/export/markdown`, { params: { fields } });
+    expect(response.status()).toBe(200);
+    const markdown = await response.text();
+    expect(markdown).toContain(['- [ ] Alpha Card', ...lines].join('\n'));
+    if (!lines.includes(prose)) expect(markdown).not.toContain('A line of prose');
+    if (!lines.includes(field)) expect(markdown).not.toContain('Batch reference');
+  }
+
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   const refused = await page.request.get(unauthorized.toString());

@@ -3165,6 +3165,27 @@ test('Taskwarrior: tasks import with their list, labels, dates, annotations and 
     for (const task of selectedTasks) {
       for (const key of ['priority', 'due', 'annotations', 'depends', 'recur']) expect(task).not.toHaveProperty(key);
     }
+    const customFields = [
+      ['Priority', 'text', ' Medium '], ['Project', 'text', 'Plant.Repairs'],
+      ['Batch reference', 'text', 'Batch 42'],
+    ].map(([name, type, value]) => {
+      const id = db.uid('field');
+      db.insertOne('customFields', { _id: id, name, type, boardIds: [boardId] });
+      return { _id: id, value };
+    });
+    db.updateOne('cards', { _id: open._id }, {
+      $set: { customFields, description: 'Original description' },
+    });
+    for (const [fields, priority, project, cardDescription] of [
+      ['labels,description,custom-fields', 'M', 'Plant.Repairs', 'Original description\nBatch reference: Batch 42'],
+      ['custom-fields', 'M', 'Plant.Repairs', 'Batch reference: Batch 42'],
+      ['labels,description', 'H', 'Plant', 'Original description'],
+    ]) {
+      const response = await page.request.get(href, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const task = (await response.json()).find(row => row.uuid === blocker.uuid);
+      expect(task).toMatchObject({ priority, project, wekandescription: cardDescription });
+    }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

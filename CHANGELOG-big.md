@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export selected custom fields to Taskwarrior](https://github.com/wekan/caddy-wekan-plugin/commit/79662144a093b834220d6cb22ac9fc4d4842d523).
+  Map Priority and Project to Taskwarrior attributes and preserve extra values
+  in the WeKan description. The shared Chromium case verified field selection.
+
 - [Preserve selected custom fields in Vikunja exports](https://github.com/wekan/caddy-wekan-plugin/commit/2e5cae96330e5c5fa360ce910e0809a8a82e475e).
   Keep extra fields in task descriptions and retain native completion, priority
   and progress. The shared Chromium case verified field selection.

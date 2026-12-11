@@ -27,6 +27,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   board and that valid metadata still survives export and reimport.
   The broader Go web tests for imports, custom fields and dropdowns pass
   with the validation enabled.
+  [Dropdown option arrays require unique text IDs and nonblank names](https://github.com/wekan/caddy-wekan-plugin/commit/d4a7ceafc81f3726471cf782128ce8c99c9f308e).
+  REST create and update reject malformed arrays and duplicate IDs.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

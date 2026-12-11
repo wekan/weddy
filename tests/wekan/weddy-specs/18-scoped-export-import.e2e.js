@@ -80,3 +80,30 @@ test('a swimlane\'s menu offers its Export, scoped to the swimlane', async ({ bo
   const exported = await (await page.request.get(href)).json();
   expect(exported.swimlanes.map(s => s._id)).toEqual([board.swimlaneId]);
 });
+
+for (const format of ['json', 'zip']) {
+  test(`a swimlane import inserts a ${format.toUpperCase()} export after the selected swimlane`, async ({ boardPage: page, board, user }) => {
+    const lane = board.swimlaneId;
+    const route = format === 'zip' ? 'exportZip' : 'export';
+    const response = await page.request.get(`/api/boards/${board.boardId}/${route}?swimlaneId=${encodeURIComponent(lane)}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const lanes = () => db.find('swimlanes', { boardId: board.boardId }).sort((a, b) => a.sort - b.sort);
+    const before = lanes();
+    await page.locator('.js-open-swimlane-menu').first().click();
+    await page.locator('.js-pop-over .js-import-swimlane').click();
+    await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Import swimlane');
+    await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
+      name: `lane.${format}`, mimeType: `application/${format}`, buffer: await response.body(),
+    });
+    await expect(page.locator('.js-pop-over .js-scope-import-status')).toContainText('Imported:');
+    const ordered = lanes();
+    expect(ordered).toHaveLength(before.length + 1);
+    const imported = ordered[ordered.findIndex(row => row._id === lane) + 1];
+    expect(before.some(row => row._id === imported._id)).toBe(false);
+    const titles = id => db.find('cards', { boardId: board.boardId, swimlaneId: id }).map(card => card.title).sort();
+    expect(titles(lane)).not.toHaveLength(0);
+    expect(titles(imported._id)).toEqual(titles(lane));
+  });
+}

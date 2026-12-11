@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve literal punctuation after bounded fallback repeats](https://github.com/wekan/caddy-wekan-plugin/commit/5bd6935487e772e0d28b9aa99b6a0b75f51edf07).
+  The regression covers maximum repeat counts followed by an anchored punctuation suffix.
+
 - [Verify anchored finite repeats of lazy optional sequences](https://github.com/wekan/caddy-wekan-plugin/commit/67e588348951e00760c89843167df10344eefd21).
   The regression covers captures when the ending anchor forces an optional iteration to consume text.
 

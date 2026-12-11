@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify anchored finite repeats of lazy optional sequences](https://github.com/wekan/caddy-wekan-plugin/commit/67e588348951e00760c89843167df10344eefd21).
+  The regression covers captures when the ending anchor forces an optional iteration to consume text.
+
 - [Bound finite nullable repeat expansion by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/cb70d107f3ac466184555595b9bc34ec84879d0b).
   Large finite ranges retain their captures when only a few iterations can consume text.
 

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Pivotal Tracker CSV in macOS WebKit](https://github.com/wekan/welite/commit/9e78e1f0607463340df53b17b63dc4492469e6f8).
+  The shared stories import case passed in Weddy and WeLite.
+
 - [Verify recovery reporting for invalid Linear CSV timestamps](https://github.com/wekan/welite/commit/922ea1ef16e91b37a955e24845a12f60c818a6fa).
   The shared Chromium case confirms both apps report the invalid Updated
   value and keep the issue.

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recent bot events in the Activity sidebar](https://github.com/wekan/welite/commit/9b54fdd59593529e91b68fb7913f0a4b99bc52d4).
+  The shared Chromium case checks the reported tool and progress text.
+
 - [Keep hidden cards out of Bots run summaries and drawers](https://github.com/wekan/caddy-wekan-plugin/commit/6cb0990cf72a1e205d814be6fe47737b7218af8e).
   Chromium verified that an archived swimlane’s runs stay out of the
   sidebar and that its cards cannot open a Bots drawer in either app.

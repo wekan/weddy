@@ -126,6 +126,7 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
     await expect(page.locator('.bots-live a').filter({ hasText: 'Alpha Card' })).toBeVisible();
     await expect(page.locator(`.js-bots-card[data-card-id="${card._id}"] .bots-ticker`)).toContainText('Review: Opened the report');
     await expect(page.locator('.bots-live .bots-ticker')).toHaveText('Review: Opened the report');
+    await expect(page.locator('.bots-activity li')).toContainText('Review: Opened the report');
     await page.locator('.bots-live a').filter({ hasText: 'Alpha Card' }).click();
     const drawer = page.locator('.bots-drawer');
     await expect(drawer.locator('h3')).toHaveText('Alpha Card');

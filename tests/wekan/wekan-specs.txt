@@ -176,6 +176,7 @@ weddy-specs/open-card-over-header.e2e.js
 41-admin-newest-features.e2e.js: NEGATIVE: board Table view column headers are not clickable-sortable
 42-board-comments-attachments.e2e.js: NEGATIVE: a comment on a different board is not published into this board
 45-axe-accessibility.e2e.js: the signed-out pages: sign in and register
+45-axe-accessibility.e2e.js: the board header controls have accessible landmarks, contrast and targets
 assist-due-from-title.e2e.js: Board Settings / Card turns it off for the add-card form (negative)
 due-date-keyboard-shortcut.e2e.js: negative: Space on a focused button activates the button, not the Space shortcut (#6755)
 due-date-keyboard-shortcut.e2e.js: negative: d over a minicard does nothing when shortcuts are disabled (#6755)

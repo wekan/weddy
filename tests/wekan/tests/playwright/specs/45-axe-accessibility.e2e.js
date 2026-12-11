@@ -19,19 +19,19 @@ const axe = require('axe-core');
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
-async function scan(page) {
+async function scan(page, selector) {
   // Settle: the header and the page's own subscription data arrive after load.
   await page.waitForTimeout(2500);
   await page.evaluate(source => { if (!window.axe) (0, eval)(source); }, axe.source);
-  return page.evaluate(async tags => {
-    const result = await window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] });
+  return page.evaluate(async ({ tags, selector }) => {
+    const result = await window.axe.run(selector ? { include: selector } : document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] });
     return result.violations.map(v => ({
       id: v.id,
       impact: v.impact,
       nodes: v.nodes.slice(0, 5).map(n => n.target.join(' ')),
       count: v.nodes.length,
     }));
-  }, TAGS);
+  }, { tags: TAGS, selector });
 }
 
 function describe(violations) {
@@ -72,6 +72,13 @@ test.describe('axe-core: no violations in the default theme', () => {
       const violations = await scan(page);
       expect(violations, `${url}\n${describe(violations)}`).toEqual([]);
     }
+  });
+
+  test('the board header controls have accessible landmarks, contrast and targets', async ({ boardPage }) => {
+    await expect(boardPage.locator('#header')).toHaveRole('banner');
+    await expect(boardPage.locator('.board-header')).toBeVisible();
+    const violations = await scan(boardPage, ['#header', '.board-header', '.swimlane-header']);
+    expect(violations, describe(violations)).toEqual([]);
   });
 
   test('a board, and a card opened on it', async ({ boardPage }) => {

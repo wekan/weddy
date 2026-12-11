@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify accessible board header controls](https://github.com/wekan/welite/commit/fa36ca8e514f03dc5d4d69800702d95cad5cb64b).
+  The shared WebKit axe scan checks the signed-in banner, default header
+  contrast, and header control targets.
+
 - [Verify accessibility of the shared sign-in and registration forms](https://github.com/wekan/welite/commit/dabf258f911f491d9bae64b9e16065d893d1683e).
   WebKit checks that each form loads before running the axe scan.
 

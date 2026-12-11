@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear modification timestamps in CSV](https://github.com/wekan/caddy-wekan-plugin/commit/afdf231fa2b296eec75d98df7fbf7965d435bacb).
+  Shared Chromium coverage verified UTC conversion and omission when dates
+  are excluded.
+
 - [Preserve Linear SLA status in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/1c37aa170867d5637ff65d1948971da15dc02ca0).
   Shared Chromium coverage verified the value and custom-field selection.
 

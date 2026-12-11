@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show comment edit transitions in History](https://github.com/wekan/welite/commit/4b78df760b23fa49b33bf8fa035cbd3406aabc15).
+  WebKit checks both values after card and REST edits and verifies replay.
+
 - [Show both lists in card move History](https://github.com/wekan/welite/commit/9006323414ce97c884eaba517fc1166db9f57f1c).
   WebKit checks the source, destination and reason for a same-board move.
 

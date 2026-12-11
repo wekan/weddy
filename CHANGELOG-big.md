@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify default board keyboard focus](https://github.com/wekan/welite/commit/86ea3c764ca1659589850e2180e29702efb70a36).
+  WebKit checks that the centers of the focused board controls are unobscured
+  while tabbing through the page.
+
 - [Verify accessibility of the default board and opened card](https://github.com/wekan/welite/commit/5d03a61aa7ea46cf4a361123b1ebf227e0324ebf).
   The shared WebKit test runs axe and checks that Enter and Space toggle
   the Activities section.

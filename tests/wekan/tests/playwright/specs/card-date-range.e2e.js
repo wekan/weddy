@@ -20,6 +20,7 @@ test('date pickers filter fields without expressions, include missing dates, rej
   for (const field of fields) {
     await form.locator('select').selectOption(field);
     await form.locator('[type="submit"]').click();
+    await expect(page).toHaveURL(new RegExp(`[?&]dateField=${field}(?:&|$)`));
     await expectCards([match._id]);
   }
   await form.locator('.js-card-date-missing').check();

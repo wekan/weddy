@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add custom card date ranges to the board filter](https://github.com/wekan/caddy-wekan-plugin/commit/7acc8261683f35950f4cc472d1f496a46a50467b).
+  Chromium verified all seven date fields, optional missing dates, and
+  reversed-bound validation in both apps.
+
 - [Filter cards by creation and modification recency](https://github.com/wekan/caddy-wekan-plugin/commit/aacabb4a66417b5327ab1684d9a06464d0ae3b0e).
   Chromium verified combining presets, retaining them when the sidebar
   closes, and clearing them in both apps.

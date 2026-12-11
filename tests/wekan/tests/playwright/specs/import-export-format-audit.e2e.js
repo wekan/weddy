@@ -210,7 +210,10 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
         _links: { user: { title: 'op-user' } } }] } } }),
     wp(11, 'Child item', {
       links: { parent: { href: '/api/v3/work_packages/10' } },
-      body: { position: 5, storyPoints: 0, _embedded: { relations: { elements: [
+      body: { position: 5, storyPoints: 0, _embedded: {
+        sprint: { id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
+          _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } },
+        relations: { elements: [
         { type: 'blocks', _links: { from: { href: '/api/v3/work_packages/11' }, to: { href: '/api/v3/work_packages/12' } } },
       ] } } },
     }),
@@ -218,9 +221,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
       body: { _embedded: { relations: [
         { type: 'blocked', _links: { from: { href: '/api/v3/work_packages/12' }, to: { href: '/api/v3/work_packages/11' } } },
       ] } } }),
-  ], _embedded: { schemas: [{ customField1: { name: 'Batch size' }, customField2: { name: 'Reviewed' } }], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
-    _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } },
-    { id: 9, name: 'Completed sprint', _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:completed' } } }],
+  ], _embedded: { schemas: [{ customField1: { name: 'Batch size' }, customField2: { name: 'Reviewed' } }], sprints: [{ id: 9, name: 'Completed sprint', _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:completed' } } }],
   versions: [{ id: 8, name: 'Release', status: 'closed', endDate: '2026-10-08' }] } };
   let boardId;
   try {

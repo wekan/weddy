@@ -16,7 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Show class of service, MoSCoW priority and WSJF on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/74666a8ec4d2a54d7ce1fc356f05e641083c522b).
-  The shared Chromium fixture verified the badges on regular and readable linked cards.
+  Chromium and macOS WebKit verified the badges on regular and readable linked cards.
 
 - [Render the Blocked minicard badge](https://github.com/wekan/caddy-wekan-plugin/commit/8c7d1194d4d6616bbdb95bce65eef447ba781fc4)
   when enabled in Card Settings. Shared Chromium coverage verifies regular

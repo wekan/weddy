@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify daily Scrum History in macOS WebKit](https://github.com/wekan/welite/commit/23e9d3343f67e6e8557ea014a515c5fb3027f197).
+  All three shared cases passed in both apps, including scoped reports
+  and exports and truncation of the recent history window.
+
 - [Verify archived Linear CSV reimport](https://github.com/wekan/welite/commit/feb8981b1ad7d0c52e0c916ef3662c2ee0b577d1).
   The shared macOS WebKit case reimports the menu download and checks the
   archived state and original timestamp in both apps.

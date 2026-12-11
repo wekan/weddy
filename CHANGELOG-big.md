@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Delete owned WeKan saved filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/922089995b23531e4bdfac6566409231ce09cc15).
+  Chromium and macOS WebKit verified removal from savedCardFilters and
+  rejection of attempts to delete another owner’s preset.
+
 - [Restore supported saved filter presets from WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/fe2eeece9b3a2ef348b89f638e57ba9d3e7f9d46).
   Chromium and macOS WebKit verified applying a savedCardFilters record,
   owner isolation, and rejecting an unsupported version.

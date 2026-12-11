@@ -62,7 +62,7 @@ test('private board presets save, restore, replace and delete filter combination
   await expect(select.locator('option', { hasText: 'Mine' })).toHaveCount(0);
 });
 
-test('restores a supported WeKan preset and keeps other owners private', async ({ boardPage: page, board, user, user2 }) => {
+test('restores and deletes a supported WeKan preset and keeps other owners private', async ({ boardPage: page, board, user, user2 }) => {
   const state = {
     version: 2,
     sets: { labelIds: [], excludedLabelIds: [], members: [], assignees: [], userId: [], archive: [],
@@ -74,9 +74,10 @@ test('restores a supported WeKan preset and keeps other owners private', async (
     dateRecency: { createdAt: '', modifiedAt: '' }, columnAge: { listId: '', days: 7 }, providers: {},
   };
   const id = db.uid('preset');
+  const otherId = db.uid('preset');
   db.insertMany('savedCardFilters', [
     { _id: id, boardId: board.boardId, ownerId: user.id, name: 'From WeKan', state },
-    { _id: db.uid('preset'), boardId: board.boardId, ownerId: user2.id, name: 'Other member', state },
+    { _id: otherId, boardId: board.boardId, ownerId: user2.id, name: 'Other member', state },
     { _id: db.uid('preset'), boardId: board.boardId, ownerId: user.id, name: 'Unsupported', state: { ...state, version: 99 } },
   ]);
   await page.reload();
@@ -92,4 +93,19 @@ test('restores a supported WeKan preset and keeps other owners private', async (
   await page.locator('.js-apply-filter-preset').click();
   await expect(page.locator('.js-filter-preset-message')).toContainText('Could not');
   await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
+  const status = await page.evaluate(async ({ boardId, otherId }) => {
+    const response = await fetch(`/b/${boardId}/filter-presets`, {
+      method: 'POST', body: new URLSearchParams({ operation: 'delete', id: 'wekan:' + otherId }),
+    });
+    return response.status;
+  }, { boardId: board.boardId, otherId });
+  expect(status).toBe(404);
+  expect(db.findOne('savedCardFilters', { _id: otherId }).name).toBe('Other member');
+
+  await select.selectOption('wekan:' + id);
+  await page.locator('.js-remove-filter-preset').click();
+  await expect(page.locator('.js-filter-preset-message')).toHaveText('Saved filters deleted.');
+  await expect(select.locator('option', { hasText: 'From WeKan' })).toHaveCount(0);
+  expect(db.find('savedCardFilters', { _id: id })).toHaveLength(0);
+
 });

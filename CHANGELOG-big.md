@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify scoped card imports in both apps](https://github.com/wekan/welite/commit/68bd89204e386b12c8b1f44161844041c8a61fba).
+  WebKit checks that JSON and ZIP imports place the new card directly
+  below the selected card in its list and swimlane.
+
 - [Verify scoped swimlane imports in both apps](https://github.com/wekan/welite/commit/4b49c1edd673267a5422307cc9059409b40aee39).
   WebKit checks JSON and ZIP import placement and the imported cards.
 

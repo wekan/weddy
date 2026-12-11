@@ -107,3 +107,31 @@ for (const format of ['json', 'zip']) {
     expect(titles(imported._id)).toEqual(titles(lane));
   });
 }
+
+for (const format of ['json', 'zip']) {
+  test(`a card import inserts a ${format.toUpperCase()} export below the selected card`, async ({ boardPage: page, board, user }) => {
+    const source = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
+    const target = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const route = format === 'zip' ? 'exportZip' : 'export';
+    const response = await page.request.get(`/api/boards/${board.boardId}/${route}?cardId=${encodeURIComponent(source._id)}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const cards = () => db.find('cards', { boardId: board.boardId, listId: target.listId, swimlaneId: target.swimlaneId })
+      .sort((a, b) => a.sort - b.sort);
+    const before = cards();
+    await page.goto(`/b/${board.boardId}/${board.slug}/${target._id}`);
+    await page.locator('.js-open-card-details-menu').click();
+    await page.locator('.js-pop-over .js-import-card').click();
+    await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Import card');
+    await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
+      name: `card.${format}`, mimeType: `application/${format}`, buffer: await response.body(),
+    });
+    await expect(page.locator('.js-pop-over .js-scope-import-status')).toContainText('Imported:');
+    const ordered = cards();
+    expect(ordered).toHaveLength(before.length + 1);
+    const imported = ordered[ordered.findIndex(card => card._id === target._id) + 1];
+    expect(imported.title).toBe(source.title);
+    expect(before.some(card => card._id === imported._id)).toBe(false);
+  });
+}

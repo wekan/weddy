@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support bounded nested exact literal repeats in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/629111d6898f6bd5d5635dcd1ef623f579d65b49).
+  A pattern such as `(?:a{1000}){2}` can match within the existing subject limit.
+
 - [Apply cross-board placement and REST field edits in one card write](https://github.com/wekan/caddy-wekan-plugin/commit/d1ddf8da4c577ab5178ba55f6fcd23791055819e).
   The same revision check covers the card’s placement and supplied field edits.
 

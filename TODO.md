@@ -15,10 +15,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   work, so WeKan's own Web UI and REST API specs pass against both: this
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
-  its lines are in both. The Go regex compiler rejects nested finite counts
-  above its combined limit, such as a maximum of 1,000 repeated twice.
+  its lines are in both.
   Remaining shared coverage includes additional History row types,
-  TrayBleed's refusal and portable regex cases.
+  TrayBleed's refusal and portable regex cases, including nested finite ranges
+  and repeated captures above Go’s combined limit.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support REST comment threads and board comment sync](https://github.com/wekan/caddy-wekan-plugin/commit/f50dcc0ca63f6dc3202fa887ffc50a3a37451074).
+  Replies attach to the root comment. Board comment sync includes comments
+  created or edited since the requested timestamp and follows card ownership.
+
 - [Report invalid swimlanes per card in REST bulk creation](https://github.com/wekan/caddy-wekan-plugin/commit/20244f8b4b44b15f8cab26d3f7275dd27a1dbc5f).
   Cards inherit the request swimlane when needed. A missing or invalid
   swimlane produces an indexed error and the batch continues.

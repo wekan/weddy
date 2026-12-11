@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify board notification settings in both apps](https://github.com/wekan/welite/commit/920a3697d45c2699a1950a69d865f48ee9d27402).
+  WebKit checks saved webhook text, payload fields, grouping, and email grouping.
+
 - [Verify member notification method updates](https://github.com/wekan/welite/commit/687ba738b2b21c29f15137ae76d68d44cd07feee).
   WebKit checks partial updates, clearing individual fields, and resetting
   a channel in both apps.

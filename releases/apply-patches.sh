@@ -37,6 +37,9 @@ set -euo pipefail
 ROOT="$(cd "${1:?usage: apply-patches.sh <weddy-root> <dest-dir> [caddy-ref]}" && pwd)"
 DEST="${2:?usage: apply-patches.sh <weddy-root> <dest-dir> [caddy-ref]}"
 REF="${3:-}"
+if [ -n "${WEDDY_WEKAN_REPO:-}" ]; then
+  WEDDY_WEKAN_REPO="$(cd "$WEDDY_WEKAN_REPO" && pwd)"
+fi
 CADDY_URL="${CADDY_URL:-https://github.com/caddyserver/caddy.git}"
 GITEA_PLUGIN_URL="${GITEA_PLUGIN_URL:-https://github.com/wekan/caddy-gitea-plugin.git}"
 WEKAN_PLUGIN_URL="${WEKAN_PLUGIN_URL:-https://github.com/wekan/caddy-wekan-plugin.git}"

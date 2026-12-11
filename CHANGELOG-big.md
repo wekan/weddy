@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Align REST card assignment scope and errors](https://github.com/wekan/caddy-wekan-plugin/commit/f432632ea73db256576192f235cc82be8ae77a33).
+  The shared HTTP checks cover stale assignee and member removal, repeated
+  deletes without duplicate activity, and invalid card or user scope.
+
 - [Preserve visible list order for cross-board REST moves](https://github.com/wekan/caddy-wekan-plugin/commit/9692ae640f33f7ac84aeee01fb089b7c74209ce3).
   Reuse visible matching lists and handle missing or equal sort values
   when inserting at a requested position.

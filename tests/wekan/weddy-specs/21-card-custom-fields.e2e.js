@@ -127,3 +127,17 @@ test('Minicard completion and comment authors use spacing in the page direction'
     }
   }
 });
+
+test('Import people checkmarks follow the page direction', async ({ boardPage: page, user }) => {
+  for (const [language, direction, start, end] of [['ar', 'rtl', 'right', 'left'], ['en', 'ltr', 'left', 'right']]) {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': language } });
+    await page.goto('/import/trello');
+    await expect(page.locator('html')).toHaveCSS('direction', direction);
+    const mode = page.locator('.js-import-members-mode[data-mode="me"]');
+    await mode.click();
+    const check = mode.locator('.materialCheckBox.is-checked');
+    await expect(check).toHaveCSS(start, '-3px');
+    await expect(check).toHaveCSS(`margin-${end}`, '6px');
+    await expect(check).toHaveCSS(`margin-${start}`, '0px');
+  }
+});

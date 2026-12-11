@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve nested captures in open-ended consuming repeats](https://github.com/wekan/caddy-wekan-plugin/commit/01bca88cf13c77d2b780a9f3703173a0680d5946).
+  The fallback retains optional inner captures from earlier participating iterations.
+
 - [Preserve nested captures in bounded variable-count repeats](https://github.com/wekan/caddy-wekan-plugin/commit/71c6a459464975272fd10557231841834a086911).
   Greedy and lazy String Template ranges retain the last participating capture.
 

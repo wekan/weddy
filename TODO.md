@@ -18,7 +18,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   its lines are in both. Verify the upstream linked String Template
   client-store assertions. The Go regex compiler rejects nested finite counts
   above its combined limit, such as a maximum of 1,000 repeated twice.
-  Remaining shared coverage includes Scrum, additional History row types,
+  Remaining Scrum meeting work includes retrospective board creation, Scrum
+  settings and Admin Panel editing controls for the meeting switches, and
+  the upstream negative visibility case. Remaining shared coverage also
+  includes additional History row types,
   TrayBleed's refusal, and portable regex cases. Completed History summaries
   and replay are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **WeKan's pages as Go Pug templates.** 21 of WeKan's 174 Jade templates are

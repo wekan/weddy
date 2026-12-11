@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add a daily standup timer to the board menu](https://github.com/wekan/caddy-wekan-plugin/commit/410409476cfacbe99bdc4b2c3b727b905c23fea9).
+  Active members take turns with a timebox. Chromium runs the upstream timer
+  test against Weddy and WeLite.
+
 - [Show label transitions in card History](https://github.com/wekan/welite/commit/1843b210baccd9b16806d7e605fbb41cd464878d).
   WebKit checks the label name when adding and clearing it.
 

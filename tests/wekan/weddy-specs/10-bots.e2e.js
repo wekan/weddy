@@ -29,6 +29,16 @@ test('Bots displays live board cards in their list columns', async ({ boardPage:
   await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();
 });
 
+test('Bots moves a card between list columns', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+  const source = page.locator(`.js-bots-card[data-card-id="${card._id}"]`);
+  const destination = page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`);
+  await source.dragTo(destination.locator('.bots-column-title'));
+  await expect(destination.locator(`.js-bots-card[data-card-id="${card._id}"]`)).toBeVisible();
+  expect(db.findOne('cards', { _id: card._id }).listId).toBe(board.listIds[1]);
+});
+
 test('Bots displays board integrations without exposing credentials', async ({ boardPage: page, board }) => {
   const id = db.uid('bot');
   db.insertOne('integrations', { _id: id, boardId: board.boardId, bot: true, enabled: false,

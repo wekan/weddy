@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear creation and start timestamp round trips](https://github.com/wekan/welite/commit/c670fcce610221ae90385062922efd2b85a717db).
+  Shared Chromium coverage checks both timestamps and date selection.
+
 - [Verify Linear completion and cancellation date round trips](https://github.com/wekan/welite/commit/0ee0f406c3136fb44955f6af6837619f72a4e6dd).
   Shared Chromium coverage checks both CSV columns.
 

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify long-list scrolling during a card drag](https://github.com/wekan/welite/commit/e05dd016b9aee973b2a0e885c8ff80efcef55bd2).
+  Chromium verified edge scrolling and a persisted drop in both apps.
+
 - [Verify that dragging a card leaves the board in place](https://github.com/wekan/welite/commit/a543f20d905c7d7af318f84a32499ab10d244e95).
   The shared Chromium test checks horizontal and vertical scroll positions
   during an active drag away from the edges.

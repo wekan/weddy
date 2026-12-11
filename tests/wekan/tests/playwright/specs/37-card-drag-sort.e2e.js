@@ -189,9 +189,13 @@ test.describe('Card drag-sort reordering', () => {
         boardId: board.boardId,
         title: titles[0],
       });
-      const source = list.locator(`.js-minicard[data-card-id="${sourceCard._id}"]`);
+      const source = list.locator(`.js-minicard:is([data-card-id="${sourceCard._id}"],[data-card="${sourceCard._id}"])`);
       await expect(source).toBeVisible({ timeout: 20_000 });
       const originalSort = sourceCard.sort;
+      const usesSortable = await loggedInPage.evaluate(() => typeof window.jQuery?.fn?.sortable === 'function');
+      const scrollPosition = () => usesSortable ? body.evaluate(el => el.scrollTop)
+        : loggedInPage.evaluate(() => document.scrollingElement.scrollTop);
+      const initialScroll = await scrollPosition();
       const sourceBox = await source.boundingBox();
       const bodyBox = await body.boundingBox();
       expect(sourceBox).toBeTruthy();
@@ -199,14 +203,15 @@ test.describe('Card drag-sort reordering', () => {
 
       await loggedInPage.mouse.move(
         sourceBox.x + sourceBox.width / 2,
-        sourceBox.y + 12,
+        sourceBox.y + sourceBox.height / 2,
       );
       await loggedInPage.mouse.down();
       await loggedInPage.mouse.move(
         sourceBox.x + sourceBox.width / 2 + 10,
-        sourceBox.y + 24,
+        sourceBox.y + sourceBox.height / 2 + 12,
         { steps: 4 },
       );
+      await expect(loggedInPage.locator('.ui-sortable-helper, .js-minicard.is-dragging')).toBeVisible();
       const edgeX = bodyBox.x + bodyBox.width / 2;
       // A list can extend slightly below the viewport (Firefox's scrollbars
       // change its geometry). Keep the gesture at the visible bottom edge:
@@ -221,8 +226,7 @@ test.describe('Card drag-sort reordering', () => {
         });
         await loggedInPage.waitForTimeout(20);
       }
-      const scrolled = await body.evaluate(element => element.scrollTop);
-      expect(scrolled).toBeGreaterThan(0);
+      await expect.poll(scrollPosition).toBeGreaterThan(initialScroll);
       await loggedInPage.mouse.up();
 
       await expect.poll(() => db.findOne('cards', {

@@ -1312,10 +1312,11 @@ test('Trello import resolves existing usernames and keeps unmatched people inact
 test('Trello ZIP uses the importer for source people when chosen', async ({ loggedInPage: page, user }) => {
   const JSZip = require('jszip');
   const person = db.uniqueSuffix();
+  const secondPerson = db.uniqueSuffix();
   const document = read('trello');
   document.name = 'Trello ZIP import people ' + person;
-  document.members = [{ id: person, username: person, fullName: 'Imported member' }];
-  document.cards[0].idMembers = [person];
+  document.members = [person, secondPerson].map(id => ({ id, username: id, fullName: 'Imported ' + id }));
+  document.cards[0].idMembers = [person, secondPerson];
   document.cards[0].attachments = [];
   const zip = new JSZip();
   zip.file('board.json', JSON.stringify(document));
@@ -1335,7 +1336,7 @@ test('Trello ZIP uses the importer for source people when chosen', async ({ logg
     expect(db.find('users', { importUsernames: person })).toHaveLength(0);
   } finally {
     if (boardId) db.cleanup({ boardIds: [boardId] });
-    db.deleteOne('users', { _id: person, loginDisabled: true });
+    db.deleteMany('users', { _id: { $in: [person, secondPerson] }, loginDisabled: true });
   }
 });
 

@@ -17,7 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - Trello imports retain card membership for mapped people. Chromium and
   macOS WebKit verified the ZIP importer-account option and ZIP and JSON
-  mappings that preserve card membership without granting board access.
+  mappings that preserve card membership without granting board access. When
+  two source people map to the importer, the card lists that account once.
 
 - All 177 registered cases selected by the History spec filename pattern
   passed in macOS WebKit on Weddy and WeLite. The run covered History

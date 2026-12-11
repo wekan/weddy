@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve anchors around bounded nested String Template repeats](https://github.com/wekan/caddy-wekan-plugin/commit/c9ff20dc68d942cd2e5d0fae4c21bb5ebab7310c).
+  The fallback handles both complete-line and absolute field boundaries.
+
 - [Support nested finite ranges over exact literals](https://github.com/wekan/caddy-wekan-plugin/commit/93ca9dabfedacaa68a3af2222f12180c3ceaf66e).
   String Template replacements preserve greedy and lazy matching and the final capture.
 

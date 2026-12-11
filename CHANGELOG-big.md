@@ -20,6 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   and MIME aliases as WeLite.
   HTTP tests verify previews, fallback for a malformed image, and unchanged
   original downloads. Board and card Excel exports include valid previews.
+  Decoder tests verify monochrome bit order and literal grayscale bytes
+  encoded with the Sun raster escape marker.
 
 - [Verify minicard description badge visibility](https://github.com/wekan/welite/commit/8227526fbc5199521f69c8b19a8e44dec46f4e05).
   Shared Chromium coverage checks the badge and text settings, an empty

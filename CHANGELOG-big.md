@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Require current revisions for REST board, list and swimlane edits](https://github.com/wekan/caddy-wekan-plugin/commit/43cb2c698c2c83d9a2f973ba8135a7731d4dbae5).
+  Resource reads expose an ETag and revision. Stale writes return HTTP 412.
+
 - [Support REST list swimlane binding and sharing](https://github.com/wekan/caddy-wekan-plugin/commit/ad46651e3ba3b34f1ddf089d1f9297fd932fc8a7).
   Omitted swimlanes use the default on creation. Empty or null values
   share a list across swimlanes. Binding a list moves its cards.

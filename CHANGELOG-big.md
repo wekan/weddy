@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 13 external-export cases passed in macOS WebKit on Weddy and WeLite,
+  covering Kanboard and Asana comments and checklists, CSV field selection,
+  and Azure DevOps Boards and Microsoft Lists downloads from the board menu.
+
 - [Show class of service, MoSCoW priority and WSJF on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/74666a8ec4d2a54d7ce1fc356f05e641083c522b).
   Chromium and macOS WebKit verified the badges on regular and readable linked cards.
 

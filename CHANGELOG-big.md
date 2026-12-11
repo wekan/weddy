@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All ten shared label and due-date cases passed in macOS WebKit on
+  Weddy and WeLite. They verify label creation and assignment, opening
+  and editing dated cards, saving today by default, replacing and
+  clearing due dates, and reopening the start-date editor.
+
 - All 19 card operations cases selected by the shared manifests passed
   in macOS WebKit on Weddy and WeLite. They cover archive and restore,
   moves and copies, card placement and sorting, custom field controls,

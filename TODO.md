@@ -17,11 +17,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both. The Go regex compiler rejects nested finite counts
   above its combined limit, such as a maximum of 1,000 repeated twice.
-  Remaining shared coverage also
-  includes additional History row types,
-  TrayBleed's refusal and portable regex cases. Completed History summaries, requester and assigner replay, and keyboard recovery
-  are recorded in [CHANGELOG-big.md](CHANGELOG-big.md), along with verified
-  minicard badge coverage, including comment tooltips.
+  Remaining shared coverage includes additional History row types,
+  TrayBleed's refusal and portable regex cases.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

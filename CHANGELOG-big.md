@@ -34,6 +34,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [Currency and String Template settings must be text without embedded NUL characters](https://github.com/wekan/caddy-wekan-plugin/commit/0862502cfcd0d3481f65c7f0be4095ddf4b425e4).
   The REST tests cover Unicode formats, an empty separator, and rejection
   of malformed values without changing stored settings.
+  [Board import tests verify rejection of malformed currency and String Template settings](https://github.com/wekan/caddy-wekan-plugin/commit/168ce516e4cf4235266bcd2c41fd46d9c132222b)
+  without creating a board.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

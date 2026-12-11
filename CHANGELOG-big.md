@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Return not found for missing REST dependency and token targets](https://github.com/wekan/caddy-wekan-plugin/commit/ad923c1ef9b845e7b6e52021442774a07977fb6a).
+  Missing dependencies and token deletion for unknown users return JSON
+  404. Token deletion responses omit the token value.
+
 - [Protect the last board admin in REST membership changes](https://github.com/wekan/caddy-wekan-plugin/commit/74818be2867d2b38c314db7221d7ecd3bdaa987a).
   Removing the last administrator returns 409. Unknown users and inactive
   or missing memberships return 404.

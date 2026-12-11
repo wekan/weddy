@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add the REST board member directory](https://github.com/wekan/caddy-wekan-plugin/commit/4a3c0e89436089d833b12bb326c7d8a0e6d7d82f).
+  The shared WeKan regression checks member names, roles, and access on
+  public boards. The directory omits email addresses.
+
 - [Add board-wide REST card sync and deltas](https://github.com/wekan/caddy-wekan-plugin/commit/441efe8ef76e3e15a44f5e394e8ef206c4c27535).
   The shared WeKan regression covers the initial card list, conditional
   reads, archives, deletions, cross-board moves, and restores.

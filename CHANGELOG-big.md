@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify marking a bot run stopped from the card drawer](https://github.com/wekan/welite/commit/00e827cf75b9c2e5388266c47a7927026e52eabc).
+  The shared Chromium case confirms the stored status changes in both apps.
+
 - [Verify card comments alongside bot run events](https://github.com/wekan/welite/commit/166cdd2de5b514859d23a1ce2b5d85a3ca79b233).
   Chromium verified the drawer timeline in both apps.
 

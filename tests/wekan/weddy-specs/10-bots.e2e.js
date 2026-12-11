@@ -70,6 +70,10 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
     await expect(drawer.locator('h3')).toHaveText('Alpha Card');
     const entries = drawer.locator('.bots-thread-text');
     await expect(entries).toHaveText(['Ready to review', /Opened the report/]);
+    await drawer.locator('.js-bots-stop').click();
+    await expect(drawer.locator('.bots-pill.is-stopped')).toBeVisible();
+    await expect(drawer.locator('.js-bots-stop')).toHaveCount(0);
+    expect(db.findOne('botRuns', { _id: id }).status).toBe('stopped');
   } finally {
     db.deleteMany('botRuns', { _id: id });
     db.deleteMany('card_comments', { _id: commentId });

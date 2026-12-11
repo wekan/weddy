@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve empty captures in bounded nullable repeats](https://github.com/wekan/caddy-wekan-plugin/commit/9387d64e7e312edd03ae6596df828c12acde6326).
+  String Template replacements retain an empty final capture and the last participating inner capture.
+
 - [Support open-ended non-capturing nullable repeats](https://github.com/wekan/caddy-wekan-plugin/commit/26d28368b357a0800d37f490b6bba45d15122f4e).
   The String Template fallback covers greedy and lazy repeats of optional fixed-width literals.
 

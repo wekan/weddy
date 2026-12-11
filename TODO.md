@@ -18,7 +18,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   its lines are in both.
   Remaining shared coverage includes additional History row types,
   TrayBleed's refusal and String Template cases above Go’s combined repeat
-  limit. The remaining regex cases include variable-count captures whose bodies can
+  limit. The remaining regex cases include open-ended captures whose bodies can
   match empty text and ranges beyond the bounded expansion limits.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)

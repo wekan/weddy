@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card comments alongside bot run events](https://github.com/wekan/welite/commit/166cdd2de5b514859d23a1ce2b5d85a3ca79b233).
+  Chromium verified the drawer timeline in both apps.
+
 - [Verify recorded bot run events in the card drawer](https://github.com/wekan/welite/commit/d8f51f312a7cb79645774df16652ee99ce25e247).
   The shared Chromium case opens the drawer from the Bots sidebar.
 

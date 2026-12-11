@@ -53,11 +53,14 @@ test('Bots lets a board admin add and remove a bot', async ({ boardPage: page, b
   expect(db.findOne('integrations', { _id: row._id })).toBeFalsy();
 });
 
-test('Bots displays an existing run on its card and in the live rail', async ({ boardPage: page, board }) => {
+test('Bots displays an existing run on its card and in the live rail', async ({ boardPage: page, board, user }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const id = db.uid('run');
   db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
-    status: 'running', updatedAt: new Date(), events: [{ tool: 'Review', text: 'Opened the report' }] });
+    status: 'running', updatedAt: new Date(), events: [{ at: new Date('2026-01-02T03:05:00Z'), tool: 'Review', text: 'Opened the report' }] });
+  const commentId = db.uid('comment');
+  db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id,
+    userId: user.id, text: 'Ready to review', createdAt: new Date('2026-01-02T03:04:00Z') });
   try {
     await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
     await expect(page.locator(`.js-bots-card[data-card-id="${card._id}"] .bots-pill.is-running`)).toBeVisible();
@@ -65,9 +68,11 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
     await page.locator('.bots-live a').filter({ hasText: 'Alpha Card' }).click();
     const drawer = page.locator('.bots-drawer');
     await expect(drawer.locator('h3')).toHaveText('Alpha Card');
-    await expect(drawer.locator('.bots-thread')).toContainText('Opened the report');
+    const entries = drawer.locator('.bots-thread-text');
+    await expect(entries).toHaveText(['Ready to review', /Opened the report/]);
   } finally {
     db.deleteMany('botRuns', { _id: id });
+    db.deleteMany('card_comments', { _id: commentId });
   }
 });
 

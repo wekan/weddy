@@ -2121,6 +2121,16 @@ test('TickTick: a backup imports with its list, column, tags, due date and check
     expect(parseTasks(await selected.text()).data[0]).toMatchObject({
       Kind: 'TEXT', Content: 'Two of them', 'Due Date': '', Repeat: '', 'Folder Name': '', Priority: '0',
     });
+    const fieldId = db.uid('field');
+    db.insertOne('customFields', { _id: fieldId, name: 'Batch reference', type: 'text', boardIds: [boardId] });
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { customFields: [...card.customFields, { _id: fieldId, value: 'Batch 42' }] },
+    });
+    const custom = await page.request.get(href, { params: { fields: 'custom-fields' } });
+    expect(custom.status()).toBe(200);
+    expect(parseTasks(await custom.text()).data[0]).toMatchObject({
+      Content: 'Batch reference: Batch 42', 'Folder Name': 'Office', Priority: '5',
+    });
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

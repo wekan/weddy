@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve additional selected fields in TickTick CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/1df560efeef59f52ffbb893989fd8808d55b6875).
+  Keep extra fields in task content and retain native folder and priority.
+  The shared Chromium test verified custom-field selection.
+
 - [Preserve selected custom fields in MeisterTask CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/faa3b6e4308a3ba6ed4f69c3fc1a007ef8fa8ac8).
   The shared Chromium test verified independent selection of custom fields
   and descriptions in the notes column.

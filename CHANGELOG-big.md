@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recovery reporting for invalid Linear CSV timestamps](https://github.com/wekan/welite/commit/922ea1ef16e91b37a955e24845a12f60c818a6fa).
+  The shared Chromium case confirms both apps report the invalid Updated
+  value and keep the issue.
+
 - [Verify daily Scrum History in macOS WebKit](https://github.com/wekan/welite/commit/23e9d3343f67e6e8557ea014a515c5fb3027f197).
   All three shared cases passed in both apps, including scoped reports
   and exports and truncation of the recent history window.

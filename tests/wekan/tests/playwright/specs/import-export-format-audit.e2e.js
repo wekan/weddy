@@ -2276,7 +2276,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
       ['ENG-6', 'Engineering', 'Archived issue', '', 'In Progress', ...Array(22).fill(''), '2026-09-26T14:00:00+02:00'].join(','),
-      'ENG-5,Engineering,Invalid dates,,In Progress,No priority,,,,11,Invalid cycle,invalid,2026-11-01,,,,',
+      ['ENG-5', 'Engineering', 'Invalid dates', '', 'In Progress', 'No priority', '', '', '', '11', 'Invalid cycle', 'invalid', '2026-11-01', ...Array(13).fill(''), 'not-a-timestamp'].join(','),
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -2343,6 +2343,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const sprints = db.find('scrumSprints', { boardId });
     expect(sprints.map(row => row.name).sort()).toEqual(['Invalid cycle', 'October cycle', 'Reversed cycle']);
     const recovery = db.find('recoveryEvents', { boardIds: boardId }).map(event => event.detail).join('\n');
+    expect(recovery).toMatch(/\/rows?\/\d+\/Updated:? Linear date "not-a-timestamp" is not an ISO 8601 date/);
     expect(recovery).toMatch(/\/cycles\/Engineering#10:? reversed planned dates were omitted/);
     expect(recovery).toMatch(/\/cycles\/Engineering#11:? invalid planned dates were omitted/);
     const sprint = sprints.find(row => row.name === 'October cycle');

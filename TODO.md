@@ -37,7 +37,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
     12 MB office-open-xml-viewer, which includes three WebAssembly parsers,
     and rendering the previews server-side.
   - Encode thumbnails as WebP. Choose whether to use the pure-Go
-    `github.com/gen2brain/webp` encoder with its `nodynamic` build tag.
+    `github.com/gen2brain/webp` encoder with its `nodynamic` build tag. A standalone
+    v0.6.4 probe compiled for all 20 listed targets with CGO disabled and
+    preserved alpha in a macOS encode/decode round trip. Integration and
+    full Weddy build verification remain open.
   - Support the cloud attachment stores available in Node.js WeKan, including S3.
 
 - **Admin Panel settings**: Implement the remaining settings panes. Completed

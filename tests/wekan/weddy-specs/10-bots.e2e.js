@@ -173,6 +173,28 @@ test('Bots restricts stopping runs to board admins', async ({ page, board, user2
   }
 });
 
+test('Bots navigation follows the instance webhook switch', async ({ boardPage: page, board }) => {
+  const previous = db.findOne('settings', {});
+  const selector = previous ? { _id: previous._id } : { _id: db.uid('settings') };
+  if (previous) db.updateOne('settings', selector, { $set: { webhooksDisabled: true } });
+  else db.insertOne('settings', { ...selector, webhooksDisabled: true });
+  try {
+    await page.goto(`/b/${board.boardId}/${board.slug}`);
+    await page.locator('.js-toggle-page-sidebar').first().click();
+    await page.locator('.board-sidebar .js-open-board-menu').click();
+    await expect(page.locator('.js-pop-over .js-open-rules-blocks-view')).toBeVisible();
+    await expect(page.locator('.js-pop-over .js-open-rules-bots-view')).toHaveCount(0);
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    await expect(page.locator('.js-rules-stage .rules-list')).toHaveCount(1);
+    await expect(page.locator('.bots-view')).toHaveCount(0);
+  } finally {
+    if (!previous) db.deleteMany('settings', selector);
+    else db.updateOne('settings', selector, previous.webhooksDisabled === undefined
+      ? { $unset: { webhooksDisabled: '' } }
+      : { $set: { webhooksDisabled: previous.webhooksDisabled } });
+  }
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Bots navigation with webhooks disabled](https://github.com/wekan/welite/commit/3e8550c62004e9fe0b34b68b2c8fd670e2f95f98).
+  Chromium confirmed the Rules list fallback in both apps.
+
 - [Verify late Stop preserves finished bot runs](https://github.com/wekan/welite/commit/4fff31348fdd40969c3c07fa1ab621892ed61260).
   Chromium verified completed and failed runs in both apps.
 

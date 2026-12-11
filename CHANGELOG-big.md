@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify long exact counts inside repeated String Template groups](https://github.com/wekan/welite/commit/584aa992f3a138611df67f555a43324f9e57fd67).
+  Chromium checks the last iteration capture on the minicard and in card
+  details in both prototypes.
+
 - [Verify long finite lazy String Template repeats](https://github.com/wekan/welite/commit/3eae2036bc16e6612624eb0803e80302e35b6726).
   Chromium checks the iteration and suffix captures on the minicard and
   in card details on both prototypes.

@@ -1048,3 +1048,5 @@ default-avatar.e2e.js: the default avatar route redirects to an http(s) address 
 
 28-dependencies-rest.e2e.js: REST API: card dependencies › full CRUD with type/color/icon, plus validation
 28-dependencies-rest.e2e.js: REST API: card dependencies › unauthenticated requests are rejected
+
+add-list-escape-6865.e2e.js

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep the inline Add List form open after saving](https://github.com/wekan/caddy-wekan-plugin/commit/ed71694cd81a7f60e3e2a5764a8c6eb301aea5ed).
+  Escape closes it before or after creating a list. The shared Chromium
+  case for #6865 passed in Weddy and WeLite.
+
 - [Show pending keyboard History requests on the board](https://github.com/wekan/caddy-wekan-plugin/commit/33bc75039e3d2203aeb7ce9ab94f97bdb1611e92).
   Retry an unanswered undo or redo with its original request ID, or forget
   it in the current tab. Chromium verified recovery in 67 locales.

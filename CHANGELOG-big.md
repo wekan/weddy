@@ -25,6 +25,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [Board import validates this metadata before writing records](https://github.com/wekan/caddy-wekan-plugin/commit/f97fcf015a14b830a1ce7d73e5d4fc62f9a09419).
   The import regression verifies that invalid settings leave no imported
   board and that valid metadata still survives export and reimport.
+  The broader Go web tests for imports, custom fields and dropdowns pass
+  with the validation enabled.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

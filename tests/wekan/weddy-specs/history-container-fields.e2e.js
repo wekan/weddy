@@ -6,6 +6,7 @@ const db = require('../tests/playwright/helpers/db');
 
 for (const [entityType, collection, field, firstValue, secondValue] of [
   ['list', 'lists', 'title', 'Review <first>', 'Review final'],
+  ['card', 'cards', 'title', 'Review <first>', 'Review final'],
   ['swimlane', 'swimlanes', 'title', 'Review <first>', 'Review final'],
   ['list', 'lists', 'color', 'red', '#00aaff'],
   ['card', 'cards', 'color', 'red', 'blue'],

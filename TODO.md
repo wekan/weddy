@@ -15,8 +15,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   work, so WeKan's own Web UI and REST API specs pass against both: this
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
-  its lines are in both. Verify the upstream linked String Template
-  client-store assertions. The Go regex compiler rejects nested finite counts
+  its lines are in both. The Go regex compiler rejects nested finite counts
   above its combined limit, such as a maximum of 1,000 repeated twice.
   Remaining shared coverage also
   includes additional History row types,

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Anchor desktop card panels on first paint](https://github.com/wekan/caddy-wekan-plugin/commit/bf505a319e85ddb9800a4f8691b356849c152006).
+  All four Chromium cases passed in both apps for preferred and fallback
+  sides in left-to-right and right-to-left layouts.
+
 - [Keep the open card mounted when editing dates](https://github.com/wekan/caddy-wekan-plugin/commit/dc6f22c26ca47f067e141d36f9fae479d9091069).
   All four shared Chromium save and delete cases passed in both apps.
 

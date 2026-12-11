@@ -39,6 +39,9 @@ test('History replays fractional spent time and zero without rounding', async ({
   }
   const correction = db.findOne('changeHistory', { entityId: cardId, 'newContent.field': 'spentTime', 'newContent.value': 0 });
   expect(correction?.previousContent.value).toBe(hours);
+  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
+  await expect(page.locator(`.js-history-row[data-id="${correction._id}"] .history-content`))
+    .toHaveText(`${hours} → 0`);
   for (const [method, key, spentTime] of [
     ['undoLast', 'undone', hours], ['redoLast', 'redone', 0],
   ]) {

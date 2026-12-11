@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show spent-time transitions in History](https://github.com/wekan/welite/commit/15f62676cebb557d352f0af505c9193860d92b53).
+  WebKit checks a fractional value corrected to zero, plus undo and redo.
+
 - [Show Yes and No transitions in History](https://github.com/wekan/welite/commit/08471966676245f02d1497b81bb8a4d2ac21cd09).
   WebKit checks checklist completion and visibility summaries and restoration.
 

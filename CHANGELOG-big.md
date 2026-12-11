@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show attachment lifecycle state in History](https://github.com/wekan/welite/commit/cddf1b7248236e8b19c8f108500a66e4638fadc2).
+  WebKit checks that the restored row displays the filename and status.
+
 - [Support undo for older attachment restore records](https://github.com/wekan/caddy-wekan-plugin/commit/b4b419a12cea3a8cb01e1364326976f56bf1d949).
   Go integration coverage verifies undo and redo against a signed record
   that omits its prior deletion state.

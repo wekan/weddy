@@ -32,6 +32,10 @@ test('Card History restores a removed attachment and its original bytes', async 
     await expect.poll(() => db.findOne('changeHistory', {
       boardId, cardId, entityId: id, restoredFromId: removal._id,
     })).toMatchObject({ changeType: 'restored', newContent: { deleted: false } });
+    const restored = db.findOne('changeHistory', { boardId, entityId: id, restoredFromId: removal._id });
+    await page.reload();
+    await expect(page.locator(`.js-history-row[data-id="${restored._id}"] .history-content`))
+      .toContainText(`${name} — Restored`);
     const download = await page.request.get(`/cdn/storage/attachments/${id}/original/${name}`);
     expect(download.status()).toBe(200);
     expect(await download.body()).toEqual(bytes);

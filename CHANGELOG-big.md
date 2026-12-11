@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear and ClickUp CSV in macOS WebKit](https://github.com/wekan/welite/commit/b798d05f79c878a323610e05d6bf2f92ff52ffa8).
+  Both shared browser cases passed against Weddy and WeLite.
+
 - [Preserve Linear creator names in CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/5ca509f236bcbb61f281fffbc1ecf3dceeac2248).
   Shared Chromium coverage verified that the original creator survives the CSV
   round trip in Weddy and [WeLite](https://github.com/wekan/welite/commit/257acc6b553bd98677eae77719979eac31785290),

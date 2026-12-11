@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify custom date ranges and recency presets in macOS WebKit](https://github.com/wekan/welite/commit/1cecc49611253ff1f26c2e0777596831a2e240c4). Both
+  shared filter cases passed in both apps.
+
 - [Add custom card date ranges to the board filter](https://github.com/wekan/caddy-wekan-plugin/commit/7acc8261683f35950f4cc472d1f496a46a50467b).
   Chromium verified all seven date fields, optional missing dates, and
   reversed-bound validation in both apps.

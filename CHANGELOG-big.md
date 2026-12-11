@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear project IDs in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/bc26bb0aa688ff3bd05ff90119262a742b71757f).
+  Shared Chromium coverage verified leading zeros and omission when custom fields are excluded.
+
 - [Verify card custom fields in macOS WebKit](https://github.com/wekan/welite/commit/8a33e8d18d3a0b8fd0d1d728057ba83bcc46ce93).
   Checkbox, currency, date tooltip and layout persistence cases passed in both apps.
 

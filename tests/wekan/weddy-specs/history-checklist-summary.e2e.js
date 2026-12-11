@@ -51,7 +51,7 @@ test('Card History shows checklist history and restores visibility values', asyn
     for (const { id, value, label } of cases) {
       const row = page.locator('.js-history-row[data-id="' + id + '"]');
       await expect(row.locator('.history-group')).toHaveText(words[label]);
-      await expect(row.locator('.history-content')).toHaveText(words[value ? 'yes' : 'no']);
+      await expect(row.locator('.history-content')).toHaveText(`${words[value ? 'no' : 'yes']} → ${words[value ? 'yes' : 'no']}`);
     }
     const visibilityRows = cases.filter(entry => entry.entityType === 'checklist');
     for (const { id } of visibilityRows) {
@@ -127,6 +127,9 @@ for (const source of ['the card', 'REST']) {
       await setCompletion(false);
       await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
       await page.goto('/b/' + boardId + '/history?card=' + cardId);
+      const reopened = db.findOne('changeHistory', { ...history, 'newContent.field': 'isFinished', 'newContent.value': false });
+      await expect(page.locator(`.js-history-row[data-id="${rowId}"] .history-content`)).toHaveText('No → Yes');
+      await expect(page.locator(`.js-history-row[data-id="${reopened._id}"] .history-content`)).toHaveText('Yes → No');
       await page.locator('.js-history-select[value="' + rowId + '"]').check();
       await page.locator('.js-history-restore').click();
       await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);

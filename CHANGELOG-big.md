@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show Yes and No transitions in History](https://github.com/wekan/welite/commit/08471966676245f02d1497b81bb8a4d2ac21cd09).
+  WebKit checks checklist completion and visibility summaries and restoration.
+
 - [Show WIP limit transitions in History](https://github.com/wekan/welite/commit/b54100969e01fe5220b7ef85f3f25c1cfd3db47b).
   WebKit checks the previous and new count, enabled setting, and soft limit.
 

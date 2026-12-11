@@ -20,8 +20,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   above its combined limit, such as a maximum of 1,000 repeated twice.
   Remaining shared coverage also
   includes additional History row types,
-  TrayBleed's refusal, portable regex cases, and the class of service,
-  MoSCoW priority and WSJF minicard badges. Completed History summaries
+  TrayBleed's refusal and portable regex cases. Completed History summaries
   and replay are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **WeKan's pages as Go Pug templates.** 21 of WeKan's 174 Jade templates are
   started: sign-in and sign-up, All Boards, the board, its swimlanes, lists and

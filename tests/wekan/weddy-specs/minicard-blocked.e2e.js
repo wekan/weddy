@@ -3,11 +3,12 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
-test('minicards show blocked status from readable cards when enabled', async ({ boardPage: page, board, user2 }) => {
+test('minicards show enabled Flow badges from readable cards', async ({ boardPage: page, board, user2 }) => {
   const selector = { boardId: board.boardId, title: 'Alpha Card' };
   const card = db.findOne('cards', selector);
   const reason = 'Waiting for <review>';
-  db.updateOne('cards', selector, { $set: { flow: { blocked: true, blockedReason: reason } } });
+  db.updateOne('cards', selector, { $set: { flow: { blocked: true, blockedReason: reason, classOfService: 'expedite', moscow: 'must',
+    wsjf: { businessValue: 8, timeCriticality: 3, riskReduction: 2, jobSize: 8 } } } });
   const badge = id => page.locator(`.js-minicard[data-card-id="${id}"] .js-minicard-flow-blocked`);
   await page.reload();
   await expect(badge(card._id)).toHaveCount(0);
@@ -20,13 +21,18 @@ test('minicards show blocked status from readable cards when enabled', async ({ 
     db.updateOne('cards', { _id: source._id }, { $set: { flow: { blocked: true, blockedReason: 'Private reason' } } });
     const hiddenLink = db.uid('link');
     db.insertOne('cards', { ...card, _id: hiddenLink, linkedId: source._id, type: 'cardType-linkedCard' });
-    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsBlockedOnMinicard: true } });
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsBlockedOnMinicard: true, allowsClassOfServiceOnMinicard: true,
+      allowsMoscowOnMinicard: true, allowsWsjfOnMinicard: true } });
     await page.reload();
     for (const id of [card._id, linkedId]) {
+      const mini = page.locator(`.js-minicard[data-card-id="${id}"]`);
+      await expect(mini.locator('.minicard-flow-class')).toHaveText('Expedite');
+      await expect(mini.locator('.minicard-flow-moscow')).toHaveText('Must have');
+      await expect(mini.locator('.minicard-flow-wsjf')).toHaveText('1.6');
       await expect(badge(id)).toHaveText('Blocked');
       await expect(badge(id)).toHaveAttribute('title', 'Blocked: ' + reason);
     }
-    await expect(badge(hiddenLink)).toHaveCount(0);
+    await expect(page.locator(`.js-minicard[data-card-id="${hiddenLink}"] [class*=minicard-flow-]`)).toHaveCount(0);
     await expect(page.locator('.board-wrapper')).not.toContainText('Private reason');
 
     db.updateOne('cards', selector, { $set: { 'flow.blocked': false } });

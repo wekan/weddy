@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match WeKan invalid overtime response](https://github.com/wekan/caddy-wekan-plugin/commit/b52723bfbfb3f473dc44aae2402675413ee5d2b6).
+  Both overtime cases passed in macOS WebKit on Weddy and WeLite.
+  They check JSON and form edits, duration badge updates, and rejected writes.
+
 - [Match WeKan REST card parent validation](https://github.com/wekan/caddy-wekan-plugin/commit/cf29660fdd2757a32cdb41f981228f2a2131c898).
   Single and bulk creation report invalid parent types. All six shared
   parent cases passed in macOS WebKit on Weddy and WeLite.

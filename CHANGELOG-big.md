@@ -20,6 +20,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   existing settings intact.
   [REST definitions also validate Jira estimate and OpenProject string settings](https://github.com/wekan/caddy-wekan-plugin/commit/3841d33e444ccade064e06f4d97adae1731d3f0b),
   including field IDs, choice bindings, comment keys and enum values.
+  [REST definitions reject malformed OpenProject dropdown metadata](https://github.com/wekan/caddy-wekan-plugin/commit/00b4ad66a053b71385da4fbcfa4b8a05d3ded495),
+  including invalid links, weights and weighting flags.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

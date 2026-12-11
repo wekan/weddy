@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify account and mounted-path workflows in WebKit](https://github.com/wekan/welite/commit/c32d3f89cac8e37b772c659e5fbf6991ec93e9e1).
+  Five cases passed in both apps, covering avatar and script URLs, password
+  form submission and session revocation after a password change.
+
 - [Verify card checkbox custom fields in Chromium](https://github.com/wekan/welite/commit/b3fc0df3120ec044c1c3f57d8e498eb13910a491).
   Toggling, editing and removing the field passed in Weddy and WeLite.
 

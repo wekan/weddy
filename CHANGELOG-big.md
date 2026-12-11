@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in Nextcloud Deck exports](https://github.com/wekan/caddy-wekan-plugin/commit/5c9e56aeb3b654cd8d8e9768c1b72b0b1aaf2118).
+  The shared Chromium test verified independent selection of custom fields
+  and card descriptions.
+
 - [Map selected Priority fields to todo.txt priority](https://github.com/wekan/caddy-wekan-plugin/commit/39395f8609595cfbea10586862a22a17ee74e202).
   The shared Chromium test verified active and completed priority syntax
   and fallback to priority labels.

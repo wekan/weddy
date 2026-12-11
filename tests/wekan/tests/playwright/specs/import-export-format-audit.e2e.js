@@ -1302,6 +1302,20 @@ test('Deck export separates same-named stacks and preserves completed cards', as
   const filtered = await page.request.get(await anchor.getAttribute('href'));
   expect(filtered.status()).toBe(200);
   expect((await filtered.json()).stacks[0].cards[0]).toEqual({ title: 'Alpha Card', description: '', labels: [], done: true });
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Batch reference', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: 'Batch 42' }] } });
+  for (const [fields, description] of [
+    ['description,custom-fields', 'Review notes\nBatch reference: Batch 42'],
+    ['custom-fields', 'Batch reference: Batch 42'],
+    ['description', 'Review notes'],
+  ]) {
+    const url = new URL(href, page.url());
+    url.searchParams.set('fields', fields);
+    const selected = await page.request.get(url.toString());
+    expect(selected.status()).toBe(200);
+    expect((await selected.json()).stacks[0].cards[0].description).toBe(description);
+  }
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   expect([401, 403]).toContain((await page.request.get(unauthorized.toString())).status());

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify retrying Stop on a bot run](https://github.com/wekan/welite/commit/44378ffc26dbe2a411333d34e6520e1f5ca5490e).
+  Chromium verified that both apps preserve the original stop event.
+
 - [Verify card labels in Bots columns](https://github.com/wekan/welite/commit/e0a4724fe69fd70bb06f9b053cc9b77c07e6bdbf).
   The shared Chromium case checks the label text and color.
 

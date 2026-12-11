@@ -91,6 +91,9 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
     expect(event).toMatchObject({ status: 'stopped', text: 'stopped' });
     expect(Number.isFinite(Date.parse(event.at))).toBe(true);
     await expect(drawer.locator('.bots-thread-text').last()).toHaveText('stopped');
+    const retried = await page.evaluate(runId => Meteor.callAsync('botStop', runId), id);
+    expect(retried).toBe('stopped');
+    expect(db.findOne('botRuns', { _id: id }).events.filter(item => item.status === 'stopped')).toEqual([event]);
   } finally {
     db.deleteMany('botRuns', { _id: id });
     db.deleteMany('card_comments', { _id: commentId });

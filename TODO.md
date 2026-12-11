@@ -35,7 +35,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Attachments**:
   - Preview DOCX, XLSX and PPTX attachments. Choose between embedding WeKan's
     12 MB office-open-xml-viewer, which includes three WebAssembly parsers,
-    and rendering the previews server-side.
+    and rendering the previews server-side. The current shared browser test
+    checks the hidden Office overlay only. Verification needs to open a
+    real document, spreadsheet and presentation and check rendered content.
   - Support the cloud attachment stores available in Node.js WeKan, including S3.
 
 - **Admin Panel settings**: Implement the remaining settings panes. Completed

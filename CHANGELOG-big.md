@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support nested finite ranges over exact literals](https://github.com/wekan/caddy-wekan-plugin/commit/93ca9dabfedacaa68a3af2222f12180c3ceaf66e).
+  String Template replacements preserve greedy and lazy matching and the final capture.
+
 - [Preserve the final capture in nested exact literal repeats](https://github.com/wekan/caddy-wekan-plugin/commit/65a55a3181e90f694f2b72bdcf596a52454771c9).
   String Template replacements retain the final iteration of numbered and named groups.
 

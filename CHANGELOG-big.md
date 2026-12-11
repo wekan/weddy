@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit due dates from hovered minicards with `d`](https://github.com/wekan/caddy-wekan-plugin/commit/1565f8bc2de10150ea3cc8db9a965443ef47c46a).
+  Chromium and macOS WebKit verified opening the picker, saving and
+  reopening a date while keeping card details closed, and honoring the
+  keyboard preference.
+
 - [Open the due-date editor on an open card with `d`](https://github.com/wekan/caddy-wekan-plugin/commit/01156e1380ff34e9237270f263f65ec995921e5c).
   Chromium and macOS WebKit verified adding and reopening a due date,
   respecting the keyboard preference, and typing in an editor.

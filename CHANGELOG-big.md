@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve board domains during REST additions and deletions](https://github.com/wekan/caddy-wekan-plugin/commit/4078a46e6b7b79d7569627f782f8e77fb2f51233).
+  Adding a normalized domain preserves existing entries. Deleting a
+  missing domain returns JSON 404.
+
 - [Soft-delete lists through REST](https://github.com/wekan/caddy-wekan-plugin/commit/250772f81e36881aaeeda930885a343348cbc366).
   Deleted lists and their cards retain recovery markers. List and swimlane
   deletion return JSON 404 for missing, foreign, or already-deleted IDs.

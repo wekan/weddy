@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- macOS WebKit verified board exports without archived items and the
+  export popup's JSON option on Weddy and WeLite.
+
 - [Record six started card section ports](https://github.com/wekan/caddy-wekan-plugin/commit/7bd4e0d88b34b59ce876337d5b2891aec03ed918)
   in the template inventory, covering custom fields, dates, description,
   checklists, labels and subtasks.

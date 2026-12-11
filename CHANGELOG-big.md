@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show card description transitions in History](https://github.com/wekan/welite/commit/6e9c293c100528e1f1bf18915195d338423cdd69).
+  WebKit checks both descriptions after REST edits and verifies restoration.
+
 - [Show card rename transitions in History](https://github.com/wekan/welite/commit/24149349a0b17f22c7a9d6bb88a7640483fedba9).
   WebKit checks both titles after REST edits and verifies restoration.
 

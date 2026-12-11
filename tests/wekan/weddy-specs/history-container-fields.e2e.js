@@ -7,6 +7,7 @@ const db = require('../tests/playwright/helpers/db');
 for (const [entityType, collection, field, firstValue, secondValue] of [
   ['list', 'lists', 'title', 'Review <first>', 'Review final'],
   ['card', 'cards', 'title', 'Review <first>', 'Review final'],
+  ['card', 'cards', 'description', 'Draft <notes>', 'Final notes'],
   ['swimlane', 'swimlanes', 'title', 'Review <first>', 'Review final'],
   ['list', 'lists', 'color', 'red', '#00aaff'],
   ['card', 'cards', 'color', 'red', 'blue'],
@@ -34,9 +35,9 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
       const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
       await expect(row(first._id).locator('.history-content'))
-        .toHaveText(field === 'title' && originalValue ? `${originalValue} → ${firstValue}` : firstValue);
+        .toHaveText(field !== 'color' && originalValue ? `${originalValue} → ${firstValue}` : firstValue);
       await expect(row(second._id).locator('.history-content'))
-        .toHaveText(field === 'title' ? `${firstValue} → ${secondValue}` : secondValue);
+        .toHaveText(field !== 'color' ? `${firstValue} → ${secondValue}` : secondValue);
       await row(first._id).locator('.js-history-select').check();
       await page.locator('.js-history-restore').click();
 

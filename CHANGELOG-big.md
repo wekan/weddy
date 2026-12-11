@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve signed six-digit years in REST card date history](https://github.com/wekan/caddy-wekan-plugin/commit/7b160e7094f586559b0c075cf603763ffbef931c).
+  Verify the same ISO date strings in Weddy and WeLite.
+
 - [Add per-record REST updates for organization and team feature flags](https://github.com/wekan/caddy-wekan-plugin/commit/7b8d631808996b1d4e6dacd097d633a34cb45373).
   Verify updates, missing records and administrator access with WeKan’s shared specs.
 

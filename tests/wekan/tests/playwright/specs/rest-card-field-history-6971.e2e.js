@@ -48,3 +48,28 @@ test('#6971: read card deadline and list history through REST', async ({ request
     db.deleteMany('changeHistory', { boardId: board.boardId, entityId: card._id });
   }
 });
+
+test('REST card date history preserves signed six-digit years', async ({ request, user, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const createdAt = new Date('2026-12-01T10:00:00Z');
+  const before = new Date('-000001-01-02T03:04:05.006Z');
+  const after = new Date('+010000-01-02T03:04:05.006Z');
+  const id = db.uid('history');
+  try {
+    db.insertOne('changeHistory', {
+      _id: id, boardId: board.boardId, cardId: card._id, entityType: 'card', entityId: card._id,
+      changeType: 'edited', userId: user.id, createdAt, group: 'dates',
+      previousContent: { field: 'endAt', value: before.getTime(), isDate: true },
+      newContent: { field: 'endAt', value: after.getTime(), isDate: true },
+    });
+    const response = await request.get(`/api/boards/${board.boardId}/cards/${card._id}/history?field=endAt`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual([{
+      date: createdAt.toISOString(), userId: user.id, oldValue: before.toISOString(), newValue: after.toISOString(),
+    }]);
+  } finally {
+    db.deleteOne('changeHistory', { _id: id });
+  }
+});

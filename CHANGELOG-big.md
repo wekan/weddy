@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recorded bot run events in the card drawer](https://github.com/wekan/welite/commit/d8f51f312a7cb79645774df16652ee99ce25e247).
+  The shared Chromium case opens the drawer from the Bots sidebar.
+
 - [Verify existing bot runs on cards and in the Bots sidebar](https://github.com/wekan/welite/commit/7d8cf53fdc9ab2627a24881ae52e413002105307).
   The shared Chromium case passed in both apps.
 

@@ -57,11 +57,15 @@ test('Bots displays an existing run on its card and in the live rail', async ({ 
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const id = db.uid('run');
   db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
-    status: 'running', updatedAt: new Date() });
+    status: 'running', updatedAt: new Date(), events: [{ tool: 'Review', text: 'Opened the report' }] });
   try {
     await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
     await expect(page.locator(`.js-bots-card[data-card-id="${card._id}"] .bots-pill.is-running`)).toBeVisible();
     await expect(page.locator('.bots-live a').filter({ hasText: 'Alpha Card' })).toBeVisible();
+    await page.locator('.bots-live a').filter({ hasText: 'Alpha Card' }).click();
+    const drawer = page.locator('.bots-drawer');
+    await expect(drawer.locator('h3')).toHaveText('Alpha Card');
+    await expect(drawer.locator('.bots-thread')).toContainText('Opened the report');
   } finally {
     db.deleteMany('botRuns', { _id: id });
   }

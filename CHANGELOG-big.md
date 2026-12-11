@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add board-wide REST card sync and deltas](https://github.com/wekan/caddy-wekan-plugin/commit/441efe8ef76e3e15a44f5e394e8ef206c4c27535).
+  The shared WeKan regression covers the initial card list, conditional
+  reads, archives, deletions, cross-board moves, and restores.
+
 - [Support conditional REST collection reads](https://github.com/wekan/caddy-wekan-plugin/commit/ef7705494538c417257f2f05bf51526148335b57).
   Board lists and list and swimlane card responses return ETags and honor
   matching validators after checking board access.

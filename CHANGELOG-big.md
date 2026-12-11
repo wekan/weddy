@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Both Scrum copy cases passed in macOS WebKit on Weddy and WeLite.
+  They verify board boundaries for card and subtask copies and preserve
+  Scrum categories and planning scope when copying lists and swimlanes.
+
 - All 82 shared String Template regex and linked-card cases selected by
   `tests/wekan/wekan-specs.txt` passed in macOS WebKit on Weddy built from the
   current Caddy plugin source. WeLite passed the same selection. The cases

@@ -73,9 +73,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Verified browser workflows are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.
-- **netbsd/arm64**: 19 of the 20 platforms build locally; this one does not,
-  for a reason upstream: modernc.org/libc (v1.79.0), under the pure-Go SQLite
-  that FerretDB and Gitea use, has no netbsd/arm64 port.
+- **netbsd/arm64**: The SQLite dependencies used by FerretDB and Gitea still
+  lack this target. The current modules are modernc.org/libc v1.80.1 and
+  modernc.org/sqlite v1.64.0. SQLite has generated NetBSD amd64 sources and
+  needs corresponding arm64 sources.
 
 ## For the maintainer (on GitHub)
 

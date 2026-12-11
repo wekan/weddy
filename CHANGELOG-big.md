@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Resolve REST attachment lists from card location](https://github.com/wekan/caddy-wekan-plugin/commit/ef774859883607abc4b79ffbcde14a59625d8e45).
+  Card-scoped results preserve assigned-only restrictions. Both shared
+  cases passed in macOS WebKit, including imported and legacy attachments.
+
 - [Apply REST board widths to rendered lists](https://github.com/wekan/caddy-wekan-plugin/commit/3bfb751f59630bbf592e3b7adb8cc4e2612d5dae).
   The shared macOS WebKit test verifies the default width, automatic
   sizing, invalid widths and rejection of non-admin updates. It also checks

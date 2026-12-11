@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show assignment transitions in card History](https://github.com/wekan/welite/commit/d4752114668de16e6daf9297209dd969327c6014).
+  WebKit checks the displayed name when adding and clearing an assignee.
+
 - [Show comment edit transitions in History](https://github.com/wekan/welite/commit/4b78df760b23fa49b33bf8fa035cbd3406aabc15).
   WebKit checks both values after card and REST edits and verifies replay.
 

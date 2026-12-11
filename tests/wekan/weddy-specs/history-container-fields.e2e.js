@@ -127,3 +127,18 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     await expect(details.nth(2)).toHaveText(/— → .+/);
   });
 }
+
+test('History shows the name added to and removed from card assignees', async ({ boardPage: page, board, user }) => {
+  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
+  const { username } = db.findOne('users', { _id: user.id });
+  const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
+  for (const assignees of [[user.id], []]) {
+    const response = await page.request.put(url, {
+      headers: { Authorization: `Bearer ${user.token}` }, data: { assignees },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
+  const details = page.locator('.history-content').filter({ hasText: ' → ' });
+  await expect(details).toHaveText([`${username} → —`, `— → ${username}`]);
+});

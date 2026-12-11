@@ -25,6 +25,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   Build with the pure-Go encoder and retain PNG or JPEG output for inline
   Excel previews. Local HTTP tests verify thumbnail size and alpha. The full
   upstream thumbnail spec passed in macOS WebKit on the ARM64 release build.
+  The local release matrix packaged 18 targets, and ARMv7 packaged after
+  the pagination fix. NetBSD ARM64 remains blocked by SQLite dependencies.
 
 - [Preview generic PNG, JPEG, BMP and ICO uploads](https://github.com/wekan/caddy-wekan-plugin/commit/aca0381b392e99613ebd98bbfba2c25aa6e7c68d).
   HTTP tests verify thumbnails for each format with `application/octet-stream` uploads.

@@ -36,7 +36,6 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   - Preview DOCX, XLSX and PPTX attachments. Choose between embedding WeKan's
     12 MB office-open-xml-viewer, which includes three WebAssembly parsers,
     and rendering the previews server-side.
-  - Verify WebP thumbnail builds across the full Weddy release matrix.
   - Support the cloud attachment stores available in Node.js WeKan, including S3.
 
 - **Admin Panel settings**: Implement the remaining settings panes. Completed

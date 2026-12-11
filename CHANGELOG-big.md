@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export Jira creator display names in the native issue field](https://github.com/wekan/caddy-wekan-plugin/commit/26505556aae713f8c0da17a3be874acb2fc2c192).
+  Shared Chromium coverage verified import, export and field selection.
+
 - [Preserve Jira creator display names on JSON import](https://github.com/wekan/caddy-wekan-plugin/commit/5bce2a4253420cf16581c02be4573b2e468bc511).
   The shared Chromium case verified the Jira creator custom field.
 

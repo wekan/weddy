@@ -1469,10 +1469,18 @@ test('Jira: the board menu exports issue fields and honors field selection', asy
   });
   expect(new Date(fields.duedate).toISOString().slice(0, 10)).toBe('2026-10-10');
   expect(fields.reporter).toBeUndefined();
+  const creatorId = db.uid('field');
+  db.insertOne('customFields', { _id: creatorId, name: 'Jira creator', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: creatorId, value: 'Original Author' }] } });
+  const withCreator = await page.request.get(href, { params: { fields: 'custom-fields' } });
+  expect(withCreator.status()).toBe(200);
+  const creatorExport = await withCreator.json();
+  expect(creatorExport.issues.find(issue => issue.key === key).fields.creator).toEqual({ displayName: 'Original Author' });
+  expect(Object.values(creatorExport.names || {})).not.toContain('Jira creator');
   const filtered = await page.request.get(`${href}?fields=description`);
   expect(filtered.status()).toBe(200);
   const selected = (await filtered.json()).issues.find(issue => issue.key === key).fields;
-  for (const name of ['timetracking', 'duedate', 'subtasks']) expect(selected).not.toHaveProperty(name);
+  for (const name of ['timetracking', 'duedate', 'subtasks', 'creator']) expect(selected).not.toHaveProperty(name);
 });
 
 test('Wrike workflow: the export menu downloads list statuses and refuses an unrelated user', async ({ boardPage: page, board, user2 }) => {

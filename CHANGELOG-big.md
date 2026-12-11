@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in Nullboard exports](https://github.com/wekan/caddy-wekan-plugin/commit/a12d41383bb0877b47e3610134621c422fcec01d).
+  The shared Chromium test verified independent selection of custom fields
+  and descriptions in note text.
+
 - [Preserve selected custom fields in Markdown exports](https://github.com/wekan/caddy-wekan-plugin/commit/b46fae5701ccef14cb644b4ae5f4b278dffc080f).
   Shared Chromium coverage verified independent field selection and escaping
   of checklist syntax in multiline values.

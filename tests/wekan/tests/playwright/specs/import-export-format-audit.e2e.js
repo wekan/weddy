@@ -824,6 +824,21 @@ test('Nullboard export preserves list identity, raw notes and selected content',
   expect(await selected.json()).toMatchObject({ id: data.id,
     lists: [{ notes: [{ text: 'Alpha Card', raw: false }] }, { notes: [{ text: 'Beta Card' }] }, { notes: [] }] });
 
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Batch reference', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: 'Batch 42' }] } });
+  for (const [fields, text] of [
+    ['description,custom-fields', 'Alpha Card\nFirst\nSecond  \nBatch reference: Batch 42'],
+    ['custom-fields', 'Alpha Card\nBatch reference: Batch 42'],
+    ['description', 'Alpha Card\nFirst\nSecond'],
+  ]) {
+    const url = new URL(href, page.url());
+    url.searchParams.set('fields', fields);
+    const response = await page.request.get(url.toString());
+    expect(response.status()).toBe(200);
+    expect((await response.json()).lists[0].notes[0].text).toBe(text);
+  }
+
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   const refused = await page.request.get(unauthorized.toString());

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve line breaks when renaming swimlanes](https://github.com/wekan/caddy-wekan-plugin/commit/51bc3e6dfdfe604e2d3973f363f674caed3d8911).
+  Chromium and macOS WebKit verified the display, saved value, and
+  reopening the multiline editor.
+
 - [Verify multiline board, card and inline list creation](https://github.com/wekan/welite/commit/5ada7dbfa73240f0f3bddd30ace4c6855d83d8be).
   Seven shared cases passed in Chromium and macOS WebKit in both apps,
   including localized card controls in Finnish, French, Japanese and Hebrew.

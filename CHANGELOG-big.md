@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve greedy nullable capture after one required iteration](https://github.com/wekan/caddy-wekan-plugin/commit/3c012261553c8a5329eda10b883c0f7fc9aa6282).
+  The bounded String Template fallback now covers the greedy one-required form.
+
 - [Bound String Template fallback for optional consuming sequences](https://github.com/wekan/caddy-wekan-plugin/commit/33c6efc8dcd3b7ce196315cc7c4a182b3d8116f9).
   The fallback uses the minimum consuming width to preserve greedy and lazy captures.
 

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Recognize the legacy Valencian locale tag](https://github.com/wekan/caddy-wekan-plugin/commit/16acf5374556747cf572cef05800a8adb4bd1cc6).
+  Chromium verified all 102 localized Blocks cases in both apps, including
+  existing profiles that use `ca@valencia`.
+
 - [Close the board sidebar when opening Rules Blocks](https://github.com/wekan/caddy-wekan-plugin/commit/88a9d69515aaedefae5d0f86ef84597fe750e237).
   Chromium verified dragging, editing, and context menus in Arabic and
   Central Kurdish in both apps.

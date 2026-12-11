@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify captures in optional alternatives with different widths](https://github.com/wekan/caddy-wekan-plugin/commit/b35559a2908df12102af7ab0aa5c67d32270e9a2).
+  The regression covers greedy and lazy open-ended String Template repeats.
+
 - [Preserve greedy nullable capture after one required iteration](https://github.com/wekan/caddy-wekan-plugin/commit/3c012261553c8a5329eda10b883c0f7fc9aa6282).
   The bounded String Template fallback now covers the greedy one-required form.
 

@@ -1054,3 +1054,5 @@ default-avatar.e2e.js: the default avatar route redirects to an http(s) address 
 add-list-escape-6865.e2e.js
 archived-swimlane-cards-6927.e2e.js
 card-empty-sections.e2e.js
+
+weddy-specs/10-bots.e2e.js: Bots displays live board cards in their list columns

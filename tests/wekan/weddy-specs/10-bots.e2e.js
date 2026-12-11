@@ -10,6 +10,13 @@ const db = require('../tests/playwright/helpers/db');
 
 const auth = token => ({ Authorization: `Bearer ${token}` });
 
+test('Bots displays live board cards in their list columns', async ({ boardPage: page, board }) => {
+  await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+  const firstList = page.locator(`.js-bots-drop[data-list-id="${board.listIds[0]}"]`);
+  await expect(firstList.locator('.bots-card-title').filter({ hasText: 'Alpha Card' })).toBeVisible();
+  await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

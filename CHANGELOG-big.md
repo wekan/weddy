@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify board list columns in the Bots view](https://github.com/wekan/welite/commit/7006f96e1e24f5d3081fbeaf21aa957409267dd4).
+  The shared Chromium case passed in both apps.
+
 - [Recognize the legacy Valencian locale tag](https://github.com/wekan/caddy-wekan-plugin/commit/16acf5374556747cf572cef05800a8adb4bd1cc6).
   Chromium verified all 102 localized Blocks cases in both apps, including
   existing profiles that use `ca@valencia`. macOS WebKit also passed the

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show errors from Bots actions](https://github.com/wekan/caddy-wekan-plugin/commit/00c1516e50aab91963814a7400b3315919c0d03e).
+  Chromium verified successful card moves and visible feedback when the
+  server rejects a move in both apps.
+
 - [Verify recent bot events in the Activity sidebar](https://github.com/wekan/welite/commit/9b54fdd59593529e91b68fb7913f0a4b99bc52d4).
   The shared Chromium case checks the reported tool and progress text.
 

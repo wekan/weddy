@@ -78,6 +78,19 @@ test('Bots moves a card between list columns', async ({ boardPage: page, board, 
   }
 });
 
+test('Bots reports a card move rejected by the server', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+  await page.route(/\/(?:move|moveBoardObjects)$/, route => route.fulfill({
+    status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'not-authorized' }),
+  }));
+  const source = page.locator(`.js-bots-card[data-card-id="${card._id}"]`);
+  const destination = page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`);
+  await source.dragTo(destination.locator('.bots-column-title'));
+  await expect(page.locator('.js-bots-error[role="alert"]')).toBeVisible();
+  expect(db.findOne('cards', { _id: card._id }).listId).toBe(card.listId);
+});
+
 test('Bots displays board integrations without exposing credentials', async ({ boardPage: page, board }) => {
   const id = db.uid('bot');
   db.insertOne('integrations', { _id: id, boardId: board.boardId, bot: true, enabled: false,

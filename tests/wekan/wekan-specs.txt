@@ -1042,3 +1042,4 @@ weddy-specs/admin-meeting-features.e2e.js
 scrum-definition-of-ready.e2e.js
 scrum-team-settings.e2e.js
 scrum-export-anonymization.e2e.js
+default-avatar.e2e.js: the default avatar route redirects to an http(s) address or answers 404

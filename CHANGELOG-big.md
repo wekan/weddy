@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Add the upstream default-avatar route case to Weddy's browser manifest.
+  The HTTP check passed with a configured HTTPS default avatar.
+
 - All 13 external-export cases passed in macOS WebKit on Weddy and WeLite,
   covering Kanboard and Asana comments and checklists, CSV field selection,
   and Azure DevOps Boards and Microsoft Lists downloads from the board menu.

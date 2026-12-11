@@ -1802,6 +1802,24 @@ test('Super Productivity: a backup imports with its projects, lists, labels and 
     expect(parent.tagIds.map(id => exported.data.tag.entities[id].title)).toContain(expected.label);
     expect(exported.data.project.entities[parent.projectId].taskIds).toEqual(expect.arrayContaining([parent.id, started.id]));
     expect(exported.data.boards.boardCfgs[0].panels.map(panel => panel.title)).toEqual(expect.arrayContaining(['To Do', 'In Progress', 'Done']));
+    const fields = [['Priority', 'text', 'High'], ['Time estimate (hours)', 'number', 1.5], ['Batch reference', 'text', 'Batch 42']];
+    const values = fields.map(([name, type, value]) => {
+      const id = db.uid('field');
+      db.insertOne('customFields', { _id: id, name, type, boardIds: [boardId] });
+      return { _id: id, value };
+    });
+    db.updateOne('cards', { boardId, title: expected.title }, { $set: { customFields: values } });
+    for (const [selection, notes, timeEstimate, priority] of [
+      ['description,custom-fields', 'Two of them, DN50\n\nBatch reference: Batch 42', 5400000, 3],
+      ['custom-fields', 'Batch reference: Batch 42', 5400000, 3],
+      ['description', 'Two of them, DN50', 0, undefined],
+    ]) {
+      const selected = await page.request.get(href, { params: { fields: selection } });
+      expect(selected.status()).toBe(200);
+      const task = Object.values((await selected.json()).data.task.entities).find(row => row.title === expected.title);
+      expect(task).toMatchObject({ notes, timeEstimate });
+      expect(task.priority).toBe(priority);
+    }
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 

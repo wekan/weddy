@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected fields in Super Productivity exports](https://github.com/wekan/caddy-wekan-plugin/commit/888dcfe5327f8c3d3a58a083d13660e240235c07).
+  Keep additional custom values in notes and preserve native priority and
+  estimate fields. The shared Chromium case verified field selection.
+
 - [Preserve selected custom fields in Tasks.org exports](https://github.com/wekan/caddy-wekan-plugin/commit/b69f58f08d9a06394bd9ab8e4eeb5f92d41f432b).
   Keep other selected values in task notes while retaining native priority
   and estimate fields. The shared Chromium test verified field selection.

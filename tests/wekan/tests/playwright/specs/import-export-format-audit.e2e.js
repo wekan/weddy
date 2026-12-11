@@ -261,7 +261,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'active', ...dates });
     db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Release', state: 'released', ...dates });
     try {
-      db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseId } } });
+      db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
       const response = await page.request.get(href, { params: { fields: 'scrum' } });
       expect(response.status()).toBe(200);
       const planning = (await response.json())._embedded;
@@ -2238,7 +2238,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') });
     db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'October release', state: 'planned' });
     try {
-      db.updateOne('cards', { _id: open._id }, { $set: { scrum: { sprintId, releaseId } } });
+      db.updateOne('cards', { _id: open._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
       for (const [fields, planning] of [
         ['scrum', { 'Cycle Number': '1', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
           'Cycle End': '2026-10-08', 'Project Milestone ID': releaseId, 'Project Milestone': 'October release' }],

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve board memberships on REST ownership self-transfer](https://github.com/wekan/caddy-wekan-plugin/commit/8efacfedb89002a7a209a94f5bee665ef68c2dc7).
+  Verify that ordinary users cannot transfer board ownership.
+
 - [Preserve literal punctuation after bounded fallback repeats](https://github.com/wekan/caddy-wekan-plugin/commit/5bd6935487e772e0d28b9aa99b6a0b75f51edf07).
   The regression covers maximum repeat counts followed by an anchored punctuation suffix.
 

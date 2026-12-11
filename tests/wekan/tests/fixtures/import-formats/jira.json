@@ -5,6 +5,7 @@
       "id": "10001",
       "key": "AUDIT-1",
       "fields": {
+        "creator": { "displayName": "Original Author" },
         "summary": "Audit task – Å 中文",
         "description": {
           "type": "doc",

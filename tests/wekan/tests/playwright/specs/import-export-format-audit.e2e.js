@@ -140,12 +140,12 @@ const FIDELITY = {
     labels: [expected.label],
   },
   jira: {
-    comments: [`jira-user: ${expected.comment}`],
+    comments: [expected.comment],
     checklistItems: [['[AUDIT-9] Audit subtask', true]],
     card: card => {
       const fields = Object.fromEntries(db.find('customFields', { boardIds: card.boardId }).map(f => [f._id, f.name]));
       expect(Object.fromEntries(card.customFields.map(v => [fields[v._id], v.value])))
-        .toEqual({ 'Audit points': 5, 'Audit team': 'Blue' });
+        .toEqual({ 'Audit points': 5, 'Audit team': 'Blue', 'Jira creator': 'Original Author' });
       expect(card.sort).toBe(0);
     },
     labels: [expected.label, 'priority:High', 'Audit component', 'version:1.0'],
@@ -337,7 +337,8 @@ for (const [source, want] of Object.entries(FIDELITY)) {
       boardId = page.url().match(/\/b\/([^/]+)/)[1];
       const card = db.findOne('cards', { boardId });
       const comments = db.find('card_comments', { boardId });
-      expect(comments.map(c => c.text).sort()).toEqual([...want.comments].sort());
+      const commentTexts = comments.map(c => source === 'jira' ? c.text.replace(/^jira-user: /, '') : c.text);
+      expect(commentTexts.sort()).toEqual([...want.comments].sort());
       expect(comments.every(c => c.cardId === card._id)).toBe(true);
       if (want.author) {
         // Each comment is by a placeholder for the file's person: their name

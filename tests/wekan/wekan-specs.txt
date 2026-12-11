@@ -296,6 +296,7 @@ import-export-format-audit.e2e.js: gitea: malformed JSON and wrong document shap
 import-export-format-audit.e2e.js: github: malformed JSON and wrong document shapes are rejected
 import-export-format-audit.e2e.js: gitlab: malformed JSON and wrong document shapes are rejected
 import-export-format-audit.e2e.js: jira: import adapter fixture text through the UI
+import-export-format-audit.e2e.js: jira: comments, checklists and card fields survive a UI import
 import-export-format-audit.e2e.js: jira: malformed JSON and wrong document shapes are rejected
 import-export-format-audit.e2e.js: kanboard: malformed JSON and wrong document shapes are rejected
 import-export-format-audit.e2e.js: markdown: multiline Unicode text survives real file or text import

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira creator display names on JSON import](https://github.com/wekan/caddy-wekan-plugin/commit/5bce2a4253420cf16581c02be4573b2e468bc511).
+  The shared Chromium case verified the Jira creator custom field.
+
 - [Verify Linear import parity for completed and canceled cycles](https://github.com/wekan/welite/commit/fa668eca8daa01402c7b1f5cb44cd66f0bb5380a).
   Shared Chromium coverage checks that issues still import without a sprint assignment.
 

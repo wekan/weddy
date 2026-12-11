@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Return a conflict for unattached REST custom fields](https://github.com/wekan/caddy-wekan-plugin/commit/f126fcdcdbcc672c5e4a5368741a9dd0a9ced31d).
+  The shared WeKan regression verifies that a rejected edit leaves the card
+  unchanged and that an attached field can still be updated.
+
 - [Add the REST board member directory](https://github.com/wekan/caddy-wekan-plugin/commit/4a3c0e89436089d833b12bb326c7d8a0e6d7d82f).
   The shared WeKan regression checks member names, roles, and access on
   public boards. The directory omits email addresses.

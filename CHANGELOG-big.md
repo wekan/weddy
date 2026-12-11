@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add per-record REST updates for organization and team feature flags](https://github.com/wekan/caddy-wekan-plugin/commit/7b8d631808996b1d4e6dacd097d633a34cb45373).
+  Verify updates, missing records and administrator access with WeKan’s shared specs.
+
 - [Preserve board memberships on REST ownership self-transfer](https://github.com/wekan/caddy-wekan-plugin/commit/8efacfedb89002a7a209a94f5bee665ef68c2dc7).
   Verify that ordinary users cannot transfer board ownership.
 

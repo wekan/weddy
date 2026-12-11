@@ -38,3 +38,15 @@ test("a board's admin sets how the board's notifications and webhooks deliver", 
   expect(out.error).toBe('invalid-notification-delivery');
   expect(delivery()?.tray).toBeUndefined();
 });
+
+test('board delivery method patches and clears webhook preferences', async ({ boardPage: page, board }) => {
+  const update = settings => page.evaluate(({ boardId, settings }) =>
+    Meteor.callAsync('setNotificationDelivery', 'board', boardId, 'webhook', settings),
+  { boardId: board.boardId, settings });
+  const delivery = () => db.findOne('boards', { _id: board.boardId }).notificationDelivery?.webhook;
+  await update({ text: false, fields: ['ids'], grouping: 'card' });
+  await update({ grouping: null });
+  expect(delivery()).toEqual({ text: false, fields: ['ids'] });
+  await update(null);
+  expect(delivery()).toBeUndefined();
+});

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve selected custom fields in Kanri exports](https://github.com/wekan/caddy-wekan-plugin/commit/92580f98564c7b298e46b140d9c9fdfbe8955591).
+  The shared Chromium test verified independent selection of custom fields
+  and card descriptions.
+
 - [Preserve selected custom fields in Nullboard exports](https://github.com/wekan/caddy-wekan-plugin/commit/a12d41383bb0877b47e3610134621c422fcec01d).
   The shared Chromium test verified independent selection of custom fields
   and descriptions in note text.

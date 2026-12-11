@@ -894,6 +894,21 @@ test('Kanri export preserves column identity, due dates, tags and tasks', async 
     name: 'Alpha Card', description: '', dueDate: null, isDueDateCompleted: false, tasks: [], tags: [],
   });
 
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, name: 'Batch reference', type: 'text', boardIds: [board.boardId] });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: 'Batch 42' }] } });
+  for (const [fields, description] of [
+    ['description,custom-fields', 'Review notes\nBatch reference: Batch 42'],
+    ['custom-fields', 'Batch reference: Batch 42'],
+    ['description', 'Review notes'],
+  ]) {
+    const url = new URL(href, page.url());
+    url.searchParams.set('fields', fields);
+    const response = await page.request.get(url.toString());
+    expect(response.status()).toBe(200);
+    expect((await response.json()).columns[0].cards[0].description).toBe(description);
+  }
+
   const unauthorized = new URL(href, page.url());
   unauthorized.searchParams.set('authToken', user2.token);
   const refused = await page.request.get(unauthorized.toString());

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Offer Linear CSV with archived issues in the export menu](https://github.com/wekan/caddy-wekan-plugin/commit/0aae7edff48b87b52000f95a1cd8f0c2601ab06b).
+  The shared Chromium case verified the menu download in both apps.
+
 - [Allow archived issues in Linear CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/a9961eeceb9da10f20f3e8e7f85dcd0fb8abe4ae).
   Shared Chromium coverage verified `archived=true`, the active-only default
   and archive timestamp selection.

@@ -2304,6 +2304,15 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const parsed = Papa.parse(await exportResponse.text(), { header: true, skipEmptyLines: true });
     expect(parsed.errors).toEqual([]);
     expect(parsed.data.some(row => row.Title === archived.title)).toBe(false);
+    await new BoardPage(page).openSidebar();
+    await page.locator('.board-sidebar .js-open-board-menu').click();
+    await page.locator('.js-pop-over .js-export-board').click();
+    const archivedLink = page.locator('.js-pop-over a[href*="/export/linear?"][href*="archived=true"]');
+    await expect(archivedLink).toBeVisible();
+    const archivedResponse = await page.request.get(await archivedLink.getAttribute('href'));
+    expect(archivedResponse.status()).toBe(200);
+    expect(Papa.parse(await archivedResponse.text(), { header: true, skipEmptyLines: true }).data)
+      .toContainEqual(expect.objectContaining({ ID: archived._id, Archived: '2026-09-26T12:00:00.000Z' }));
     for (const [fields, timestamp] of [['dates', '2026-09-26T12:00:00.000Z'], ['description', '']]) {
       const response = await page.request.get(href, { params: { archived: 'true', fields } });
       expect(response.status()).toBe(200);

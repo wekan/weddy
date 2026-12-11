@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify scoped import popup dismissal](https://github.com/wekan/welite/commit/3f2717174c8f7b7175b86f3fb9ea358c7fb5cc8f).
+  The shared WebKit fixture closes the card import popup without adding
+  a card, then reopens it and completes the import.
+
 - [Verify scoped import field selection in both apps](https://github.com/wekan/welite/commit/77d53dcf0cc0dba0b81f1a5d47765a3becae6608).
   WebKit checks that deselecting Comments keeps source comments out of
   JSON and ZIP card imports.

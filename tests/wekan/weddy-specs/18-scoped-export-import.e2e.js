@@ -128,6 +128,11 @@ for (const format of ['json', 'zip']) {
     await page.locator('.js-open-card-details-menu').click();
     await page.locator('.js-pop-over .js-import-card').click();
     await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Import card');
+    await page.locator('.js-pop-over .js-close-pop-over').click();
+    await expect(page.locator('.js-pop-over .js-scope-import-file')).toHaveCount(0);
+    expect(cards()).toHaveLength(before.length);
+    await page.locator('.js-open-card-details-menu').click();
+    await page.locator('.js-pop-over .js-import-card').click();
     const comments = page.locator('.js-pop-over .js-export-field-toggle[data-field="comments"]');
     await comments.click();
     await expect(comments).toHaveAttribute('aria-checked', 'false');

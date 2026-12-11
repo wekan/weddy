@@ -35,6 +35,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [The mixed edit case](https://github.com/wekan/caddy-wekan-plugin/commit/8c39741dcb62d8b9d55e3bb150ed92f00fa6bd2d)
   also verifies that a new option can appear first and a renamed option
   keeps its ID in the submitted position.
+  [Card editor saves preserve each retained option's BSON field order and types](https://github.com/wekan/caddy-wekan-plugin/commit/649c09abdad0cd127c9cabf0d685f6d8115327fa),
+  including exact 64-bit values.
 
 - All four shared board Excel export cases passed in macOS WebKit on
   both apps. They verify the board-menu download, both public workbook

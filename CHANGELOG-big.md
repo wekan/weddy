@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show cleared card descriptions in History](https://github.com/wekan/caddy-wekan-plugin/commit/6342716a3333aea10ffcf261c90879f597a72889).
+  Chromium checks both the transition to an empty description and restoring
+  a cleared value in Weddy and WeLite.
+
 - [Show dependency transitions in card History](https://github.com/wekan/caddy-wekan-plugin/commit/d16f9ca27942ca5f922eb7dc9ee4ddebc81bf869).
   Chromium checks both relationship states after REST additions, edits and
   removals in Weddy and WeLite.

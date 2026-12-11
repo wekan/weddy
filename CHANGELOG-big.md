@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support open-ended repeats over consuming variable-width groups](https://github.com/wekan/caddy-wekan-plugin/commit/ce72dd8c200d03b56e9d1588cfabc8a893c366fb).
+  The String Template fallback retains the capture from the last matched iteration.
+
 - [Preserve unset captures in zero-minimum repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/19e4558f4243bd91300961499b3898afb091ff60).
   A skipped variable-width group leaves its capture unset in String Template replacements.
 

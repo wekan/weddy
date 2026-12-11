@@ -1,4 +1,5 @@
 'use strict';
+const { openRulesMenuEntry } = require('../tests/playwright/helpers/rulesMenu');
 // Bots, server side, against the real binary: a board admin's bot to this
 // machine is refused when added; handing a card to a bot makes its run, the
 // runner reports with its API token - an unknown status refused - and a bot
@@ -11,7 +12,8 @@ const db = require('../tests/playwright/helpers/db');
 const auth = token => ({ Authorization: `Bearer ${token}` });
 
 test('Bots displays live board cards in their list columns', async ({ boardPage: page, board }) => {
-  await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+  await openRulesMenuEntry(page, 'js-open-rules-bots-view');
+  await expect(page).toHaveURL(/rules\?view=bots/);
   const firstList = page.locator(`.js-bots-drop[data-list-id="${board.listIds[0]}"]`);
   await expect(firstList.locator('.bots-card-title').filter({ hasText: 'Alpha Card' })).toBeVisible();
   await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();

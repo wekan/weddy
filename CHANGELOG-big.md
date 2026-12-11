@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Bots navigation from Board Settings](https://github.com/wekan/welite/commit/90d1de2acffe73457021a70756d9a6c487a2ecb4).
+  The Chromium case opens the view from the board menu in both apps.
+
 - [Verify adding and removing bot integrations](https://github.com/wekan/welite/commit/719709271df9bc5d7c33dc915e933474111ab8fe).
   The shared board-admin workflow passed in Chromium in both apps.
 

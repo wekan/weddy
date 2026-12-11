@@ -21,9 +21,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   the bundled viewer and runs the three preview cases automatically.
 
 - [Open staged Office previews in the attachment overlay](https://github.com/wekan/caddy-wekan-plugin/commit/58b575586312c50f203cdac6d73d2e7b9b8026e1).
-  [Chromium verification](https://github.com/wekan/weddy/commit/b0ad14891c9fa59cc13421a2726e516b62c5ac9f) confirmed
-  that uploaded DOCX, XLSX and PPTX files render fixture text and that closing
-  the overlay removes the preview.
+  [Chromium verification](https://github.com/wekan/weddy/commit/b0ad14891c9fa59cc13421a2726e516b62c5ac9f) and macOS WebKit confirmed that uploaded DOCX, XLSX and PPTX files render
+  fixture text and that closing the overlay removes the preview.
 
 - Stage the local Office viewer distribution and license notices into either
   prototype’s static tree for integration tests. The staged browser adapter

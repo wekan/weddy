@@ -15,15 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Four shared String Template replacement cases passed in macOS WebKit on
-  Weddy and WeLite. They verify optional literals, grouped and individually
-  anchored alternatives, and replacement tokens for captures and the whole
-  match in minicards and card details.
-
-- Four shared String Template cases passed in macOS WebKit on Weddy and
-  WeLite. They verify supplementary Unicode ranges, complete-line anchors
-  on repeated classes and literal sequences, and absolute value anchors
-  in minicards and card details.
+- All 82 shared String Template regex and linked-card cases selected by
+  `tests/wekan/wekan-specs.txt` passed in macOS WebKit on Weddy built from the
+  current Caddy plugin source. WeLite passed the same selection. The cases
+  cover replacement tokens, Unicode, repetition and anchors, and refresh of
+  linked-card context and access in minicards and card details.
 
 - Mirror board search step arrows on right-to-left pages. Chromium and
   macOS WebKit verified arrow direction and next and previous result

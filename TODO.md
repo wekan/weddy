@@ -59,10 +59,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   the Go pages render differently.
 - **Firefox and WebKit**: On the local macOS host, Playwright Firefox launches
   with isolated app-data directories but crashes during `browserContext.newPage()`,
-  including in a standalone blank-page probe that starts neither app. Run the remaining specs outside the verified History suites that await WebKit verification on macOS.
-  The remaining String Template browser coverage excludes the regex cases
-  verified in WebKit and listed in the changelog.
-  Verified browser workflows are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
+  including in a standalone blank-page probe that starts neither app. Run
+  the remaining macOS WebKit specs outside the verified History and shared
+  String Template regex and linked-card cases listed in
+  [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.
 - **netbsd/arm64**: The SQLite dependencies used by FerretDB and Gitea still

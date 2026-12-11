@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Make the Board View Settings popup movable and resizable](https://github.com/wekan/caddy-wekan-plugin/commit/efa9ed36442a0c9fe578da32e7acc3b9bd24abb8).
+  Chromium and macOS WebKit verified dragging the title, resizing by
+  pointer and keyboard, and keeping the popup within the viewport.
+
 - [Rename lists with multiline titles](https://github.com/wekan/caddy-wekan-plugin/commit/af04d78e2dc7b3928bf79eb4db7c96a40a5ac1ea).
   Chromium and macOS WebKit verified that list headings preserve line
   breaks and the editor saves the updated multiline title.

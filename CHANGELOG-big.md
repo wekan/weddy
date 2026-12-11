@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support revision-protected bulk card updates](https://github.com/wekan/caddy-wekan-plugin/commit/0b5064346159d2d0809d52f926bd6ca666106c9f).
+  Each card is checked independently. The edit merges supplied custom
+  fields and records REST History and edit activity.
+
 - [Guard dedicated REST card custom-field writes with revisions](https://github.com/wekan/caddy-wekan-plugin/commit/ad0ad621baa222c0bac38844f1cc8a8e44fa67e4).
   The endpoint checks the card ETag before replacing a field value.
 

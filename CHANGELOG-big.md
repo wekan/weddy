@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject collection custom-field imports](https://github.com/wekan/welite/commit/1839879b966f12e37a04365090f5bcea2f79fc44).
+  Shared Chromium coverage checks numeric and checkbox fields in the collection schema.
+
 - [Verify the OpenProject backlog order round trip](https://github.com/wekan/welite/commit/9443ecd2933c466b176aeaaf6e4e055d70d95de7).
   Shared Chromium coverage checks import and export of work-package positions.
 

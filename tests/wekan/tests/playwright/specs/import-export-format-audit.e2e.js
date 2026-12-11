@@ -205,7 +205,7 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
 test('openproject: parent hierarchy and relations link the imported cards', async ({ loggedInPage: page }) => {
   const wp = (id, subject, extra = {}) => ({ id, subject, _links: { status: { title: 'Open' }, ...extra.links }, ...extra.body });
   const doc = { _embedded: { elements: [
-    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
+    wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, customField1: 42, customField2: false, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
       _embedded: { activities: [{ _type: 'Activity::Comment', comment: { raw: 'Parent comment' },
         _links: { user: { title: 'op-user' } } }] } } }),
     wp(11, 'Child item', {
@@ -215,7 +215,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
       ] } } },
     }),
     wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' } } }),
-  ], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
+  ], schemas: [{ customField1: { name: 'Batch size' }, customField2: { name: 'Reviewed' } }], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
     _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } }],
   versions: [{ id: 8, name: 'Release', status: 'closed', endDate: '2026-10-08' }] } };
   let boardId;
@@ -227,6 +227,9 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const card = title => db.findOne('cards', { boardId, title });
     const [parent, child, blocked] = ['Epic parent', 'Child item', 'Blocked item'].map(card);
+    const importedFields = new Map(db.find('customFields', { boardIds: boardId }).map(field => [field._id, field.name]));
+    expect(Object.fromEntries(parent.customFields.map(field => [importedFields.get(field._id), field.value])))
+      .toMatchObject({ 'Batch size': 42, Reviewed: false });
     expect(child.parentId).toBe(parent._id);
     expect(blocked.parentId || '').toBe('');
     expect(parent.parentId || '').toBe('');

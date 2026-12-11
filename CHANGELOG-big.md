@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Filter cards due in the previous week or next month](https://github.com/wekan/caddy-wekan-plugin/commit/a9102f390e4282b3a1a81c21b9b6b9926c02291d).
+  Chromium and macOS WebKit verified local calendar boundaries, two
+  start-of-week settings, switching presets and clearing the due filter.
+
 - [Add a full-screen control beside the header logo](https://github.com/wekan/caddy-wekan-plugin/commit/7f10fda28714656e440fbfb601c55d58fa67a2ff).
   Chromium and macOS WebKit verified entering and leaving full screen,
   reflecting browser exits, and hiding the control when the API is disabled.

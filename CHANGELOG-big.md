@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Preview generic WebP uploads](https://github.com/wekan/caddy-wekan-plugin/commit/9f9f28ee8b10de2818a34338a1a33c7f89a72f14).
   HTTP tests verify that a valid .webp upload sent as `application/octet-stream`
   gets a thumbnail and that a truncated file remains downloadable byte for byte.
+  [Board and card Excel tests](https://github.com/wekan/caddy-wekan-plugin/commit/d8de016de0fa2d38504945c1b802860d26525716)
+  verify that valid uploads get embedded previews and truncated uploads are skipped.
 
 - [Preview generic GIF and TIFF uploads](https://github.com/wekan/caddy-wekan-plugin/commit/a4d46db341a29f253e8f546eb357b0869d215b24).
   HTTP tests verify opaque GIF and transparent TIFF thumbnails when the

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preview Windows cursor attachments](https://github.com/wekan/caddy-wekan-plugin/commit/f0343347c236cfcbe95f0758413d662e32a2ebd8).
+  Match WeLite by rendering generic .cur uploads. Tests cover PNG-backed
+  thumbnails and bitmap-backed previews in board and card Excel exports.
+
 - [Preview generic uploads of legacy raster images](https://github.com/wekan/caddy-wekan-plugin/commit/3d410eb480af06f8f2ce6c344983c8d1c518fef3).
   Match WeLite by generating thumbnails for valid TGA, PCX, WBMP, QOI, PAM
   and Netpbm attachments uploaded as `application/octet-stream`.

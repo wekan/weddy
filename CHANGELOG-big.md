@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add Today, Tomorrow, This week and Next week due-date presets](https://github.com/wekan/caddy-wekan-plugin/commit/8d2a0571cd33ae7491e00f5ae44a69e79d08a70d).
+  Chromium and macOS WebKit verified local day and week boundaries across
+  a daylight-saving transition and a Saturday week start.
+
 - [Add No due date and Overdue board filters](https://github.com/wekan/caddy-wekan-plugin/commit/b816de9fda08a188ca24e2605059a3b41cad963d).
   Chromium and macOS WebKit verified keyboard selection, clearing the
   filter and excluding cards without due dates from Overdue.

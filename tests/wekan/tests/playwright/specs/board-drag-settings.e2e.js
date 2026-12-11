@@ -68,7 +68,7 @@ test(`board drag columns default checked, persist independently and update sorta
   expect(db.findOne('boards', {_id: board.boardId}).allowsChecklistItemDragging).toBe(false);
 });
 }
-test('deny foreign board settings and disabled mixed drag, retain explicit menu moves', async ({ boardPage: page, board, user2 }) => {
+test('deny foreign board settings and disabled mixed drag, retain explicit menu moves', async ({ boardPage: page, board, user, user2 }) => {
   const other = db.seedBoard({ownerId: user2.id, cardTitlesPerList: [['Private']]});
   const call = (method, ...args) => page.evaluate(async ({method, args}) => {
     try { return {result: await Meteor.callAsync(method, ...args)}; }
@@ -78,15 +78,28 @@ test('deny foreign board settings and disabled mixed drag, retain explicit menu 
     expect((await call('setBoardDragging', other.boardId, 'card', false)).error).toBe('not-authorized');
     expect((await call('setBoardDragging', board.boardId, 'unknown', false)).error).toBe('invalid-setting');
     expect((await call('setBoardDragging', board.boardId, 'card', 'false')).error).toBeDefined();
+    db.updateOne('users', {_id: user.id}, {$set: {'profile.showDesktopDragHandles': true}});
+    await page.reload();
+    await waitForBoardScripts(page);
+    const laneHandles = page.locator('.js-swimlane-header-handle');
+    await expect(laneHandles.first()).toBeVisible();
+    expect((await call('setBoardDragging', board.boardId, 'swimlane', false)).error).toBeUndefined();
+    await page.reload();
+    await waitForBoardScripts(page);
+    await expect(laneHandles).toHaveCount(0);
+    expect((await call('setBoardDragging', board.boardId, 'swimlane', true)).error).toBeUndefined();
+    await page.reload();
+    await waitForBoardScripts(page);
+    await expect(laneHandles.first()).toBeVisible();
     expect((await call('setBoardDragging', board.boardId, 'card', false)).error).toBeUndefined();
     const card = db.findOne('cards', {boardId: board.boardId, title: 'Alpha Card'});
     await page.reload();
     await page.waitForFunction(() => typeof window.Meteor?.callAsync === 'function');
     const mini = page.locator(`.js-minicard[data-card="${card._id}"]`);
     const destination = page.locator(`#js-list-${board.listIds[1]} .js-minicards`);
-    const from = await mini.boundingBox();
+    const from = await mini.locator('.js-card-drag-handle').boundingBox();
     const to = await destination.boundingBox();
-    await page.mouse.move(from.x + from.width - 10, from.y + from.height - 5);
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(to.x + to.width / 2, to.y + 10, {steps: 12});
     await expect(mini).not.toHaveClass(/is-dragging|ui-sortable-helper/);

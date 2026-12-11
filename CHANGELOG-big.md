@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor the swimlane dragging setting in the board header](https://github.com/wekan/caddy-wekan-plugin/commit/6772c1dc17ce9da2be5fce1695c2668769c42762).
+  Chromium verified that desktop handles disappear when disabled and return
+  when dragging is re-enabled in both apps.
+
 - [Verify checklist and custom date History in WebKit](https://github.com/wekan/welite/commit/bc5654c52dec912c70b45c0758bfbf97b1040d72).
   Three shared cases passed in both apps, covering checklist edit preview
   and undo/redo, and BSON date restoration.

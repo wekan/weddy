@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Six shared tests passed in macOS WebKit on Weddy and WeLite. They
+  cover compact minicard layout with the caret and menu shown or hidden,
+  drag handle placement, Admin Panel updates on open boards, and a rule
+  that colors a card when it moves to a later list.
+
 - Both shared card dependency REST tests passed in macOS WebKit on
   Weddy and WeLite. They verify create, read, update and delete with
   type, color and icon, invalid input handling, and rejection of

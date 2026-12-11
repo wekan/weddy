@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve visible list order for cross-board REST moves](https://github.com/wekan/caddy-wekan-plugin/commit/9692ae640f33f7ac84aeee01fb089b7c74209ce3).
+  Reuse visible matching lists and handle missing or equal sort values
+  when inserting at a requested position.
+
 - [Keep an active source swimlane after REST moves](https://github.com/wekan/caddy-wekan-plugin/commit/f8e48c46d348ade7bee18f1a6ee58ce6a3448763).
   Moving the last active swimlane creates a replacement without altering
   archived lanes. Legacy lanes with no archive flag still count as active.

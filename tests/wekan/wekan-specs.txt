@@ -1119,8 +1119,6 @@ rest-custom-field-cascade-http.e2e.js
 rest-custom-field-delete.e2e.js: custom-field DELETE rejects missing and wrong-board IDs
 rest-custom-field-delete.e2e.js: custom-field DELETE keeps authorization checks
 rest-custom-field-update.e2e.js: custom-field updates preserve authorization
-rest-custom-field-update.e2e.js: rejected custom-field settings leaves the entire definition unchanged
-rest-custom-field-update.e2e.js: rejected custom-field type leaves the entire definition unchanged
 rest-dropdown-item-delete.e2e.js: dropdown deletion returns JSON 404
 rest-dropdown-item-delete.e2e.js: dropdown deletion preserves authorization
 rest-dropdown-item-update.e2e.js: renaming dropdown options persists

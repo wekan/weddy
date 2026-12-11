@@ -20,6 +20,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   409 so it cannot overwrite the newer edit.
   [The storage regression](https://github.com/wekan/caddy-wekan-plugin/commit/1a0db6afac476c8325021f13abdebe4037904877)
   verifies that a stale rename leaves a newer option array intact.
+  [REST renames preserve the stored BSON field order and typed metadata](https://github.com/wekan/caddy-wekan-plugin/commit/b8da4671adc6dbfb551699967ea1d63bd7f9ea89),
+  including a 64-bit integer that cannot be represented exactly as a
+  JavaScript number.
 
 - [Preserve OpenProject dropdown option metadata when an option is renamed](https://github.com/wekan/caddy-wekan-plugin/commit/c5b934dd40d5f987f08ccc5adadeda00abd1597c).
   The REST regression verifies that the label, link, weight and weighting

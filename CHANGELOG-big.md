@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card dragging through re-expanded lists](https://github.com/wekan/welite/commit/4db12eab892d27e936db66be34782af9c6575386).
+  Shared Chromium coverage moves cards into and out of the expanded list
+  before and after a reload.
+
 - [Verify Mobile Mode drag handle alignment](https://github.com/wekan/welite/commit/f4ab89daef645d498a5c9c1b48f9a03ce0555c33).
   The alignment case and both desktop card-drag cases passed in macOS WebKit
   on Weddy and WeLite.

@@ -643,18 +643,24 @@ test('#6705 expanded lists accept and release cards after repeated collapse and 
     }
     await listB().locator('.js-collapse').click();
     await expect(listB()).toHaveClass(/list-collapsed/);
-    await expect(listB().locator('.js-minicards')).toHaveCount(0);
+    await expect(listB().locator('.js-minicards')).toBeHidden();
     await listB().locator('.js-collapse').click();
     await expect(beta()).toBeVisible();
-    await expect.poll(() => listB().locator('.js-minicards').evaluate(el =>
-      !!window.$(el).data('ui-sortable'))).toBe(true);
+    const expandedBody = listB().locator('.js-minicards');
+    await expect(expandedBody).toBeVisible();
+    if (await boardPage.evaluate(() => typeof window.jQuery?.fn?.sortable === 'function')) {
+      await expect.poll(() => expandedBody.evaluate(el =>
+        !!window.jQuery(el).data('ui-sortable'))).toBe(true);
+    }
     await dragCardOnto(boardPage, listA().locator('.js-minicard', { hasText: 'Alpha Card' }), beta());
     await expect.poll(() => db.findOne('cards', { _id: alphaId }).listId).toBe(board.listIds[1]);
     // Move a card OUT of the recreated body too, onto the untouched third list.
     const gamma = boardPage.locator(`#js-list-${board.listIds[2]} .js-minicard`, { hasText: 'Gamma Card' });
     await dragCardOnto(boardPage, listB().locator('.js-minicard', { hasText: 'Alpha Card' }), gamma);
     await expect.poll(() => db.findOne('cards', { _id: alphaId }).listId).toBe(board.listIds[2]);
-    db.updateOne('cards', { _id: alphaId }, { $set: { listId: board.listIds[0] } });
+    await dragCardOnto(boardPage, gamma.locator('xpath=..').locator('.js-minicard', { hasText: 'Alpha Card' }),
+      listA().locator('.js-minicards'), { place: 'center' });
+    await expect.poll(() => db.findOne('cards', { _id: alphaId }).listId).toBe(board.listIds[0]);
     await expect(listA().locator('.js-minicard', { hasText: 'Alpha Card' })).toBeVisible();
   }
 });

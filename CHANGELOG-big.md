@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear issue archive timestamps on import](https://github.com/wekan/caddy-wekan-plugin/commit/611569faed03114dc90c6f3554d2b776c68b61e9).
+  Shared Chromium coverage verified the archive timestamp and omission
+  from active CSV exports.
+
 - [Verify Wrike finish-to-start dependencies](https://github.com/wekan/caddy-wekan-plugin/commit/06a35f337dff6f467a78e98fc6adc5f39faca076).
   The export fixture now expects the dependency cells. Both apps passed
   the workbook round trip with and without dependencies in macOS WebKit.

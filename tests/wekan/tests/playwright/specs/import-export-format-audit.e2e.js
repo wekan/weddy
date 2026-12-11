@@ -2270,18 +2270,22 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged,Initiatives,SLA Status,Updated',
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged,Initiatives,SLA Status,Updated,Archived',
       `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website,Alex Example,000123,2026-09-21T09:30:00+02:00,"Customer onboarding, Accessibility",Breached,2026-09-25T12:15:00+02:00`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
+      ['ENG-6', 'Engineering', 'Archived issue', '', 'In Progress', ...Array(22).fill(''), '2026-09-26T14:00:00+02:00'].join(','),
       'ENG-5,Engineering,Invalid dates,,In Progress,No priority,,,,11,Invalid cycle,invalid,2026-11-01,,,,',
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const cards = db.find('cards', { boardId });
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(6);
+    const archived = cards.find(card => card.title === 'Archived issue');
+    expect(archived.archived).toBe(true);
+    expect(new Date(archived.archivedAt).toISOString()).toBe('2026-09-26T12:00:00.000Z');
     const open = cards.find(card => card.title === expected.title);
     const child = cards.find(card => card.title === 'Child task');
     expect(open.description).toBe('Two of them, DN50');
@@ -2299,6 +2303,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(exportResponse.headers()['content-type']).toContain('text/csv');
     const parsed = Papa.parse(await exportResponse.text(), { header: true, skipEmptyLines: true });
     expect(parsed.errors).toEqual([]);
+    expect(parsed.data.some(row => row.Title === archived.title)).toBe(false);
     expect(parsed.data.find(row => row.ID === open._id)).toMatchObject({
       Team: 'Engineering', Status: 'In Progress', Description: 'Two of them, DN50',
       Priority: 'High', 'Due Date': '2026-10-10', Estimate: '2.5', Project: 'Website', 'Project ID': '000123', Creator: 'Alex Example', 'Cycle Name': 'October cycle',

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Report invalid swimlanes per card in REST bulk creation](https://github.com/wekan/caddy-wekan-plugin/commit/20244f8b4b44b15f8cab26d3f7275dd27a1dbc5f).
+  Cards inherit the request swimlane when needed. A missing or invalid
+  swimlane produces an indexed error and the batch continues.
+
 - [Return a conflict for unattached REST custom fields](https://github.com/wekan/caddy-wekan-plugin/commit/f126fcdcdbcc672c5e4a5368741a9dd0a9ced31d).
   The shared WeKan regression verifies that a rejected edit leaves the card
   unchanged and that an attached field can still be updated.

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor the board card dragging setting](https://github.com/wekan/caddy-wekan-plugin/commit/5ee0c16881605e3cda7b7cdcaee6fa66882746ff).
+  Weddy applies it to pointer dragging and the board move endpoint. Chromium
+  verified that both apps still accept explicit moves.
+
 - [Verify checklist item drag settings](https://github.com/wekan/welite/commit/49ed47b92476a68d19af56c57bd27170dadc8470).
   Shared Chromium coverage checks both desktop handle modes and verifies
   that re-enabling dragging restores reordering.

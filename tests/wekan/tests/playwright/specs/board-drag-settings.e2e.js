@@ -59,6 +59,18 @@ test('deny foreign board settings and disabled mixed drag, retain explicit menu 
     expect((await call('setBoardDragging', board.boardId, 'card', 'false')).error).toBeDefined();
     expect((await call('setBoardDragging', board.boardId, 'card', false)).error).toBeUndefined();
     const card = db.findOne('cards', {boardId: board.boardId, title: 'Alpha Card'});
+    await page.reload();
+    await page.waitForFunction(() => typeof window.Meteor?.callAsync === 'function');
+    const mini = page.locator(`.js-minicard[data-card="${card._id}"]`);
+    const destination = page.locator(`#js-list-${board.listIds[1]} .js-minicards`);
+    const from = await mini.boundingBox();
+    const to = await destination.boundingBox();
+    await page.mouse.move(from.x + from.width - 10, from.y + from.height - 5);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + 10, {steps: 12});
+    await expect(mini).not.toHaveClass(/is-dragging|ui-sortable-helper/);
+    await page.mouse.up();
+    expect(db.findOne('cards', {_id:card._id}).listId).toBe(card.listId);
     const selection = [{kind:'card', id:card._id}];
     const target = {boardId:board.boardId, swimlaneId:board.swimlaneId, listId:board.listIds[1]};
     expect((await call('moveBoardObjects', board.boardId, selection, target, {drag:true})).error).toBe('drag-disabled');

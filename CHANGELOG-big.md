@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All four shared board Excel export cases passed in macOS WebKit on
+  both apps. They verify the board-menu download, both public workbook
+  layouts, access checks for private boards, and HTTP 404 for missing
+  or deleted boards.
+
 - Nine card drag and layout cases and the archived subtask helper board
   case passed in macOS WebKit on both apps. The drag cases cover list
   scrolling, cross-list drops, reordering and repeated list collapse.

@@ -20,6 +20,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   flag remain stored after the rename.
   [The board export and import regression](https://github.com/wekan/caddy-wekan-plugin/commit/6565fae8a63e8f623a02dec3e053beabcee531a0)
   verifies that the metadata also survives reimport under a new definition ID.
+  [The card editor regression](https://github.com/wekan/caddy-wekan-plugin/commit/ecc56390e9fa48de44cc095512e53b751b772c7f)
+  verifies preservation of the imported link and weight when renaming an
+  option while adding and removing other choices.
 
 - All four shared board Excel export cases passed in macOS WebKit on
   both apps. They verify the board-menu download, both public workbook

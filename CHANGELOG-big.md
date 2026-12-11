@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add No due date and Overdue board filters](https://github.com/wekan/caddy-wekan-plugin/commit/b816de9fda08a188ca24e2605059a3b41cad963d).
+  Chromium and macOS WebKit verified keyboard selection, clearing the
+  filter and excluding cards without due dates from Overdue.
+
 - [Give card titles a full-width editing area](https://github.com/wekan/caddy-wekan-plugin/commit/f443f491953fa79e5940f866a5dc2bab07eb429f).
   Chromium and macOS WebKit verified editing across the title, cancelling,
   and dragging from the header row or dedicated handle according to preference.

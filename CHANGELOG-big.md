@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Verify cleared due dates in the matching History row](https://github.com/wekan/caddy-wekan-plugin/commit/8acdab61a97d6ab358fc8ee9cc1ad4521f8675a7).
   The regression checks that the row shows the previous date followed by
   the empty value and that the previous date can still be restored.
+  The broader REST, import, custom-field and dropdown test selection
+  passed after updating the History and title assertions.
 
 - [Align the REST card title regression with WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/8e42880da2842e004b472acf340ae1df29d82d21).
   A whitespace-only title update succeeds and stores an empty title.

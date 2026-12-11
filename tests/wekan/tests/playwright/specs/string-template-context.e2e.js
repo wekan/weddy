@@ -618,6 +618,18 @@ test('String Template regex caps large finite repeats to the available text', as
   } finally { db.deleteMany('customFields', { _id: id }); }
 });
 
+test('String Template regex retains suffix and iteration captures in long finite lazy ranges', async ({ loggedInPage: page, board }) => {
+  const expression = JSON.stringify({ regex: '^(a{2,3}?){120,140}?(a+)X$', replace: '[$1:$2]' });
+  const { card, id } = seedField(board, '$' + expression, ['a'.repeat(250) + 'X']);
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await mini.locator('.minicard-title').click();
+    const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Context template' });
+    for (const view of [mini, detail]) await expect(view).toContainText('[aa:aaaaaaaaaa]');
+  } finally { db.deleteMany('customFields', { _id: id }); }
+});
+
 test('String Template regex preserves capture numbers after a zero-count group', async ({ loggedInPage: page, board }) => {
   const expression = JSON.stringify({ regex: String.raw`((a+)(b?)){0}([0-9]{2})`, flags: 'gi', replace: '[$1:$2:$3:$4]' });
   const { card, id } = seedField(board, '$' + expression, ['猫AAA12 a1']);

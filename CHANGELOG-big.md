@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify long finite lazy String Template repeats](https://github.com/wekan/welite/commit/3eae2036bc16e6612624eb0803e80302e35b6726).
+  Chromium checks the iteration and suffix captures on the minicard and
+  in card details on both prototypes.
+
 - All 15 shared History cases for card and container fields, dependencies,
   voting, and planning poker passed in macOS WebKit on Weddy and WeLite.
 

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Rules imports in both apps](https://github.com/wekan/welite/commit/3d08d1ce788eceed5fe948eb6c6b333c84ec0857).
+  WebKit checks CSV round trips, Trello Butler, n8n, and Node-RED, including
+  unmapped steps and invalid input.
+
 - [Verify card drags and live updates in both apps](https://github.com/wekan/welite/commit/83a48c67dc054734df1db69b64d86917c25ef695).
   WebKit checks single and multi-card moves, drops outside lists, and
   cards appearing in another tab without a manual refresh.

@@ -255,6 +255,22 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     const selected = (await filtered.json())._embedded.elements;
     expect(selected.find(item => item.subject === 'Epic parent')._embedded).toBeUndefined();
     expect(selected.find(item => item.subject === 'Child item')._links.parent).toBeUndefined();
+    const customFields = [['Batch reference', 'text', 'Batch 42'], ['Batch size', 'number', 42],
+      ['Reviewed', 'checkbox', false]].map(([name, type, value]) => {
+      const id = db.uid('field');
+      db.insertOne('customFields', { _id: id, name, type, boardIds: [boardId] });
+      return { _id: id, value };
+    });
+    db.updateOne('cards', { _id: parent._id }, { $set: { customFields } });
+    const withFields = await page.request.get(href, { params: { fields: 'custom-fields' } });
+    expect(withFields.status()).toBe(200);
+    const fieldExport = (await withFields.json())._embedded;
+    const fieldRow = fieldExport.elements.find(row => row.subject === 'Epic parent');
+    expect(Object.fromEntries(Object.entries(fieldExport.schemas[0]).map(([key, field]) =>
+      [field.name, fieldRow[key]]))).toEqual({ 'Batch reference': 'Batch 42', 'Batch size': 42, Reviewed: false });
+    const noFields = await page.request.get(href, { params: { fields: 'description' } });
+    expect(noFields.status()).toBe(200);
+    expect((await noFields.json())._embedded).not.toHaveProperty('schemas');
     const sprintId = db.uid('sprint');
     const releaseId = db.uid('release');
     const dates = { plannedStart: new Date('2026-10-01T00:00:00Z'), plannedEnd: new Date('2026-10-08T00:00:00Z') };

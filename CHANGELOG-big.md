@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject custom-field export in Weddy and WeLite](https://github.com/wekan/welite/commit/5fa9f130d9fb5323d37af9884d39e239c9818c69).
+  Shared Chromium coverage checks field schema, value types and selection.
+
 - [Verify OpenProject backlog order in Weddy and WeLite](https://github.com/wekan/welite/commit/1f6ba70fbe51a3e9e81e6c27c9015928d906dfa1).
   Shared Chromium coverage checks positions and Scrum field selection.
 

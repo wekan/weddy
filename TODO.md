@@ -26,8 +26,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Attachments**:
   - Support the cloud attachment stores available in Node.js WeKan, including S3.
 
-- **Admin Panel settings**: Implement the remaining settings panes. Completed
-  user and People features are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
+- **Admin Panel settings**: Implement the remaining settings panes.
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and payment methods beyond links, PayPal.Me, bank transfer, cash, cheque and custom manual instructions still need editing controls.
 - **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*

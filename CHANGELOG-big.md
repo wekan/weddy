@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Retain attachment bytes when deleting cards through REST](https://github.com/wekan/caddy-wekan-plugin/commit/748822bce6d6cea92fc407d401a0172c895462b6).
+  Single and bulk deletion mark the card's live attachments as deleted,
+  record attachment history, and preserve the bytes for REST downloads.
+
 - [Align REST custom-field update and deletion errors](https://github.com/wekan/caddy-wekan-plugin/commit/81c6254) and [preserve bad-request validation](https://github.com/wekan/caddy-wekan-plugin/commit/08c5d97f4219a046be6bc17f2dfb3127df236a66).
   Missing or out-of-scope definitions return JSON 404. The shared HTTP
   checks verify that deletion removes only the matching card values.

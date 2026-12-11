@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep keyboard focus when cycling a label filter](https://github.com/wekan/caddy-wekan-plugin/commit/90db68ae4cca2b71a5e95e6629143c5fd5018a4c).
+  Chromium and macOS WebKit verified that repeated Space presses cycle
+  through include, exclude and clear without refocusing the control.
+
 - [Filter board cards by member, assignee and creator](https://github.com/wekan/caddy-wekan-plugin/commit/25db270378c9376160c3b266d5fa12d613feaf0f).
   Chromium and macOS WebKit verified keyboard selection, combining roles,
   matching unassigned cards and keeping selections across a reload.

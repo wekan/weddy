@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 15 shared History cases for card and container fields, dependencies,
+  voting, and planning poker passed in macOS WebKit on Weddy and WeLite.
+
 - [Verify password changes revoke every session](https://github.com/wekan/caddy-wekan-plugin/commit/79f8a7dcf49fb1aeeab0640b4431b54deacac644).
   The upstream two-browser test passed on macOS Chromium and WebKit. It
   verifies both sessions end and only the new password can sign in.

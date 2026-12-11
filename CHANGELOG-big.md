@@ -31,6 +31,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   REST create and update reject malformed arrays and duplicate IDs.
   [REST tests verify UTF-16 length limits for Jira estimate units and OpenProject option labels](https://github.com/wekan/caddy-wekan-plugin/commit/a6dc88f20aefd9864a984582189810f9ad783e76),
   including strings ending in an emoji.
+  [Currency and String Template settings must be text without embedded NUL characters](https://github.com/wekan/caddy-wekan-plugin/commit/0862502cfcd0d3481f65c7f0be4095ddf4b425e4).
+  The REST tests cover Unicode formats, an empty separator, and rejection
+  of malformed values without changing stored settings.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

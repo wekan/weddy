@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Close the board sidebar when opening Rules Blocks](https://github.com/wekan/caddy-wekan-plugin/commit/88a9d69515aaedefae5d0f86ef84597fe750e237).
+  Chromium verified dragging, editing, and context menus in Arabic and
+  Central Kurdish in both apps.
+
 - [Verify the Rules Blocks editor in both apps](https://github.com/wekan/welite/commit/a8fb2e3c9764089643d50482fd34d484e4b082b8).
   Chromium verified real rule editing, execution, admin restrictions, and
   drag, field editing and context menus in nine locales, including Finnish.

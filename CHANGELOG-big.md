@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Hide empty card detail sections and their separators](https://github.com/wekan/caddy-wekan-plugin/commit/867e82e78fd02595baece7a3ca00229c622d1bc7).
+  The shared Chromium case for #6696 passed in both apps.
+
 - [Verify legacy archived swimlanes (#6927)](https://github.com/wekan/welite/commit/dd2198bf4870871f60ffc883278797629995acf7).
   The shared Chromium case confirms
   that a card whose swimlane was archived stays out of the first active

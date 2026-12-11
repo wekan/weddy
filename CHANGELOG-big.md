@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear import parity for completed and canceled cycles](https://github.com/wekan/welite/commit/fa668eca8daa01402c7b1f5cb44cd66f0bb5380a).
+  Shared Chromium coverage checks that issues still import without a sprint assignment.
+
 - [Verify Linear planning round trips in Weddy and WeLite](https://github.com/wekan/welite/commit/ab8edbf2e0b67cfb4a8afc725329a9815733eb51).
   Shared Chromium coverage checks cycle dates, milestone assignments and field selection.
 

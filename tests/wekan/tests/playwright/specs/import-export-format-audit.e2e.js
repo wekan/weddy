@@ -2237,15 +2237,16 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone',
-      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release`,
-      'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1',
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled',
+      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,`,
+      'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
+      'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const cards = db.find('cards', { boardId });
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(3);
     const open = cards.find(card => card.title === expected.title);
     const child = cards.find(card => card.title === 'Child task');
     expect(open.description).toBe('Two of them, DN50');
@@ -2274,7 +2275,11 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     for (const row of Papa.parse(await selected.text(), { header: true, skipEmptyLines: true }).data) {
       expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '' });
     }
-    const [sprint] = db.find('scrumSprints', { boardId });
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints.map(row => row.name)).toEqual(['October cycle']);
+    const [sprint] = sprints;
+    expect(child.scrum?.sprintId).toBeUndefined();
+    expect(cards.find(card => card.title === 'Canceled issue').scrum?.sprintId).toBeUndefined();
     const [release] = db.find('scrumReleases', { boardId });
     expect(sprint).toMatchObject({ name: 'October cycle', state: 'planned' });
     expect(release).toMatchObject({ name: 'October release', state: 'planned' });

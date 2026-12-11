@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor the desktop drag handle preference in popups](https://github.com/wekan/caddy-wekan-plugin/commit/502653b890931e54cfb3fde984557abc1f4aa0f2).
+  Chromium and macOS WebKit verified dragging Card Actions, the due-date
+  editor and the member menu with handles enabled and disabled.
+
 - [Make the Board View Settings popup movable and resizable](https://github.com/wekan/caddy-wekan-plugin/commit/efa9ed36442a0c9fe578da32e7acc3b9bd24abb8).
   Chromium and macOS WebKit verified dragging the title, resizing by
   pointer and keyboard, and keeping the popup within the viewport.

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify bot integration display in both apps](https://github.com/wekan/welite/commit/e31c5727b7713476c7218cdd468ba0b96e75d5f1).
+  Chromium verified that the Bots view displays the host and keeps
+  endpoint paths and credentials out of the rendered page.
+
 - [Verify board list columns in the Bots view](https://github.com/wekan/welite/commit/7006f96e1e24f5d3081fbeaf21aa957409267dd4).
   The shared Chromium case passed in both apps.
 

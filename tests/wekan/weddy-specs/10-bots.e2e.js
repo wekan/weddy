@@ -17,6 +17,22 @@ test('Bots displays live board cards in their list columns', async ({ boardPage:
   await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();
 });
 
+test('Bots displays board integrations without exposing credentials', async ({ boardPage: page, board }) => {
+  const id = db.uid('bot');
+  db.insertOne('integrations', { _id: id, boardId: board.boardId, bot: true, enabled: false,
+    title: 'Review bot', url: 'https://example.com/private-bot-path', token: 'private-bot-token' });
+  try {
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    const bot = page.locator('.bots-bot.is-disabled').filter({ hasText: 'Review bot' });
+    await expect(bot.locator('.bots-bot-host')).toHaveText('example.com');
+    const html = await page.content();
+    expect(html).not.toContain('private-bot-token');
+    expect(html).not.toContain('private-bot-path');
+  } finally {
+    db.deleteMany('integrations', { _id: id });
+  }
+});
+
 test('bots: added, handed a card, reported to, and never called on this machine', async ({ boardPage: page, request, user, board }) => {
   const hits = [];
   const receiver = http.createServer((req, res) => { hits.push(req.url); res.end('ok'); });

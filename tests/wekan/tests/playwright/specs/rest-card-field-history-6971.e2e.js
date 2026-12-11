@@ -73,3 +73,39 @@ test('REST card date history preserves signed six-digit years', async ({ request
     db.deleteOne('changeHistory', { _id: id });
   }
 });
+
+test('REST card history pages past unchanged rows', async ({ request, user, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const base = {
+    boardId: board.boardId, cardId: card._id, entityType: 'card', entityId: card._id,
+    changeType: 'edited', userId: user.id, group: 'position',
+  };
+  const rows = Array.from({ length: 130 }, (_, index) => {
+    const content = { boardId: board.boardId, listId: card.listId };
+    return {
+      ...base, _id: db.uid('history'), createdAt: new Date(Date.UTC(2026, 11, 3, 0, index)),
+      previousContent: content, newContent: content,
+    };
+  });
+  const dates = [new Date('2026-12-02T00:00:00Z'), new Date('2026-12-01T00:00:00Z')];
+  for (const createdAt of dates) {
+    rows.push({
+      ...base, _id: db.uid('history'), createdAt,
+      previousContent: { boardId: board.boardId, listId: card.listId },
+      newContent: { boardId: board.boardId, listId: board.listIds[1] },
+    });
+  }
+  try {
+    db.insertMany('changeHistory', rows);
+    const response = await request.get(
+      `/api/boards/${board.boardId}/cards/${card._id}/history?field=listId&limit=1&offset=1`,
+      { headers: { Authorization: `Bearer ${user.token}` } },
+    );
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual([{
+      date: dates[1].toISOString(), userId: user.id, oldValue: card.listId, newValue: board.listIds[1],
+    }]);
+  } finally {
+    db.deleteMany('changeHistory', { boardId: board.boardId, entityId: card._id });
+  }
+});

@@ -2273,6 +2273,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged,Initiatives,SLA Status,Updated,Archived',
       `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website,Alex Example,000123,2026-09-21T09:30:00+02:00,"Customer onboarding, Accessibility",Breached,2026-09-25T12:15:00+02:00`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
+      ',Engineering,Issue without an ID,,In Progress,,,,ENG-1',
+      'linear-row-3,Engineering,Issue with a source ID,,In Progress',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
       ['ENG-6', 'Engineering', 'Archived issue', '', 'In Progress', ...Array(22).fill(''), '2026-09-26T14:00:00+02:00'].join(','),
@@ -2282,7 +2284,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const cards = db.find('cards', { boardId });
-    expect(cards).toHaveLength(6);
+    expect(cards).toHaveLength(8);
     const archived = cards.find(card => card.title === 'Archived issue');
     expect(archived.archived).toBe(true);
     expect(new Date(archived.archivedAt).toISOString()).toBe('2026-09-26T12:00:00.000Z');
@@ -2291,6 +2293,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(open.description).toBe('Two of them, DN50');
     expect(open.requestedBy).toBe('Alex Example');
     expect(child.parentId).toBe(open._id);
+    expect(cards.find(card => card.title === 'Issue without an ID').parentId).toBe(open._id);
     const board = db.findOne('boards', { _id: boardId });
     expect(open.labelIds.map(id => board.labels.find(l => l._id === id).name).sort()).toEqual([expected.label, 'UI'].sort());
     expect(db.find('swimlanes', { boardId }).map(lane => lane.title)).toContain('Engineering');

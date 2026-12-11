@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Linear imports with blank issue IDs](https://github.com/wekan/welite/commit/2b4f0a602c91d6f8315979727f0a975d36047174).
+  Chromium verified that both apps retain the row and its parent link
+  alongside a nearby source ID.
+
 - [Verify blank Linear status imports](https://github.com/wekan/welite/commit/78838a706802a8faaa1a9a110ecc85293caabe13).
   Chromium verified the No status list and exported status in both apps.
 

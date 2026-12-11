@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support open-ended non-capturing nullable repeats](https://github.com/wekan/caddy-wekan-plugin/commit/26d28368b357a0800d37f490b6bba45d15122f4e).
+  The String Template fallback covers greedy and lazy repeats of optional fixed-width literals.
+
 - [Verify finite nullable ranges in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/5a8a27ccab3f3bbca17bbe91b0b2b0e5fd62e787).
   The regression covers greedy, lazy, and anchored non-capturing ranges with nullable bodies.
 

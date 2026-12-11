@@ -193,3 +193,18 @@ for (const [label, field, input] of [
     }
   });
 }
+
+test('History back arrow follows the page direction', async ({ boardPage: page, board, user }) => {
+  for (const [language, direction, transform] of [['ar', 'rtl', 'matrix(-1, 0, 0, 1, 0, 0)'], ['en', 'ltr', 'none']]) {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': language } });
+    await page.goto(`/b/${board.boardId}/history`);
+    await expect(page.locator('html')).toHaveCSS('direction', direction);
+    const back = page.locator('.js-history-back');
+    const arrow = back.locator('.history-back-arrow');
+    await expect(back).toBeVisible();
+    await expect(arrow).toHaveAttribute('aria-hidden', 'true');
+    await expect(arrow).toHaveCSS('transform', transform);
+    await back.click();
+    await expect(page.locator('.board-wrapper')).toBeVisible();
+  }
+});

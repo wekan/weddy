@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Mirror the History back arrow on right-to-left pages. Chromium and
+  macOS WebKit verified the arrow direction and return to the board in
+  Arabic and English.
+
 - Position import and export checkmarks according to the page direction.
   Chromium and macOS WebKit verified the checked Trello people option in
   Arabic and English.

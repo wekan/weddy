@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 12 shared activity and notification cases passed in macOS WebKit
+  on both apps. They cover card and board activity, working-time fields,
+  mention selection and delivery, muted boards and explicit list watching,
+  and preserving Markdown and emoji when editing comments.
+
 - Seven shared attachment and link cases passed in macOS WebKit on
   both apps. They cover attachment controls and existing files, native
   PDF and isolated Office previews, clickable description links, image

@@ -22,6 +22,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   including field IDs, choice bindings, comment keys and enum values.
   [REST definitions reject malformed OpenProject dropdown metadata](https://github.com/wekan/caddy-wekan-plugin/commit/00b4ad66a053b71385da4fbcfa4b8a05d3ded495),
   including invalid links, weights and weighting flags.
+  [Board import validates this metadata before writing records](https://github.com/wekan/caddy-wekan-plugin/commit/f97fcf015a14b830a1ce7d73e5d4fc62f9a09419).
+  The import regression verifies that invalid settings leave no imported
+  board and that valid metadata still survives export and reimport.
 
 - [Check the stored dropdown options before saving a REST rename](https://github.com/wekan/caddy-wekan-plugin/commit/2c92788038f9e9bee077b618204100b98e92e9fa).
   If another edit changes the option array first, the rename returns HTTP

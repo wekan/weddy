@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear creator names in CSV exports](https://github.com/wekan/caddy-wekan-plugin/commit/5ca509f236bcbb61f281fffbc1ecf3dceeac2248).
+  Shared Chromium coverage verified that the original creator survives the CSV
+  round trip in Weddy and [WeLite](https://github.com/wekan/welite/commit/257acc6b553bd98677eae77719979eac31785290),
+  and that the Creator column is blank when people are excluded.
+
 - [Verify Linear project, cycle and estimate round trips](https://github.com/wekan/welite/commit/eb1aecb9eeab994faaf67786ed8bb07eb53256b8).
   Shared Chromium coverage checks numeric estimates and cycle names on unassigned issues.
 

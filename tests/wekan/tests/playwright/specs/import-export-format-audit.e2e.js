@@ -2270,8 +2270,8 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project',
-      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website`,
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator',
+      `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website,Alex Example`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
@@ -2285,6 +2285,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const open = cards.find(card => card.title === expected.title);
     const child = cards.find(card => card.title === 'Child task');
     expect(open.description).toBe('Two of them, DN50');
+    expect(open.requestedBy).toBe('Alex Example');
     expect(child.parentId).toBe(open._id);
     const board = db.findOne('boards', { _id: boardId });
     expect(open.labelIds.map(id => board.labels.find(l => l._id === id).name).sort()).toEqual([expected.label, 'UI'].sort());
@@ -2293,14 +2294,14 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const Papa = require('papaparse');
     db.updateOne('cards', { _id: child._id }, { $set: { description: '=1+1' } });
     const href = `/api/boards/${boardId}/export/linear`;
-    const exportResponse = await page.request.get(`${href}?fields=description,dates,labels,subtasks,custom-fields`);
+    const exportResponse = await page.request.get(`${href}?fields=description,dates,labels,subtasks,custom-fields,people`);
     expect(exportResponse.status()).toBe(200);
     expect(exportResponse.headers()['content-type']).toContain('text/csv');
     const parsed = Papa.parse(await exportResponse.text(), { header: true, skipEmptyLines: true });
     expect(parsed.errors).toEqual([]);
     expect(parsed.data.find(row => row.ID === open._id)).toMatchObject({
       Team: 'Engineering', Status: 'In Progress', Description: 'Two of them, DN50',
-      Priority: 'High', 'Due Date': '2026-10-10', Estimate: '2.5', Project: 'Website', 'Cycle Name': 'October cycle',
+      Priority: 'High', 'Due Date': '2026-10-10', Estimate: '2.5', Project: 'Website', Creator: 'Alex Example', 'Cycle Name': 'October cycle',
       Created: '2026-09-20T08:30:00.000Z', Started: '2026-09-22T11:00:00.000Z',
     });
     expect(parsed.data.find(row => row.ID === child._id)).toMatchObject({
@@ -2315,7 +2316,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const selected = await page.request.get(`${href}?fields=description`);
     expect(selected.status()).toBe(200);
     for (const row of Papa.parse(await selected.text(), { header: true, skipEmptyLines: true }).data) {
-      expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '', Created: '', Started: '' });
+      expect(row).toMatchObject({ Priority: 'No priority', Labels: '', 'Due Date': '', 'Parent issue': '', Created: '', Started: '', Creator: '' });
     }
     const sprints = db.find('scrumSprints', { boardId });
     expect(sprints.map(row => row.name).sort()).toEqual(['Invalid cycle', 'October cycle', 'Reversed cycle']);

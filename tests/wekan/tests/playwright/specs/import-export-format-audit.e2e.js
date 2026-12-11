@@ -261,7 +261,8 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'active', ...dates });
     db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Release', state: 'released', ...dates });
     try {
-      db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
+      db.updateOne('cards', { _id: parent._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId], backlogRank: 40 } } });
+      db.updateOne('cards', { _id: child._id }, { $set: { scrum: { backlogRank: 5 } } });
       const response = await page.request.get(href, { params: { fields: 'scrum' } });
       expect(response.status()).toBe(200);
       const planning = (await response.json())._embedded;
@@ -270,11 +271,14 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
       expect(planning.elements.find(row => row.subject === 'Epic parent')._links).toMatchObject({
         sprint: { href: '/api/v3/sprints/1' }, version: { href: '/api/v3/versions/1' },
       });
+      expect(planning.elements.find(row => row.subject === 'Epic parent').position).toBe(2);
+      expect(planning.elements.find(row => row.subject === 'Child item').position).toBe(1);
       const omitted = await page.request.get(href, { params: { fields: 'description' } });
       expect(omitted.status()).toBe(200);
       const withoutPlanning = (await omitted.json())._embedded;
       expect(withoutPlanning).not.toHaveProperty('sprints');
       expect(withoutPlanning).not.toHaveProperty('versions');
+      for (const row of withoutPlanning.elements) expect(row).not.toHaveProperty('position');
     } finally {
       db.deleteMany('scrumSprints', { _id: sprintId });
       db.deleteMany('scrumReleases', { _id: releaseId });

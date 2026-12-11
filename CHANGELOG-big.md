@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject backlog order in Weddy and WeLite](https://github.com/wekan/welite/commit/1f6ba70fbe51a3e9e81e6c27c9015928d906dfa1).
+  Shared Chromium coverage checks positions and Scrum field selection.
+
 - [Verify Scrum release array export parity](https://github.com/wekan/welite/commit/e13beb18135ea74d5795f8f0e27e8b9f3a992616).
   Shared Chromium coverage checks Linear, OpenProject and GitLab exports.
 

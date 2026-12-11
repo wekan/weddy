@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All ten shared board and global search cases passed in macOS WebKit
+  on both apps. They cover query matching, board access, Enter navigation
+  through board results, and localized search in Latin, Veps and Corsican.
+
 - All 12 shared activity and notification cases passed in macOS WebKit
   on both apps. They cover card and board activity, working-time fields,
   mention selection and delivery, muted boards and explicit list watching,

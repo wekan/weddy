@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify requester and assigner changes in Card History. Chromium and
+  macOS WebKit passed recording, named summaries, undo, redo and restore.
+
 - Verified the upstream linked String Template spec against Meteor in
   Chromium. The linked card refreshed its source title, left inaccessible
   placement tokens unresolved, and kept the private list and swimlane out

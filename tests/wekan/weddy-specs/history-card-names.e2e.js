@@ -154,3 +154,41 @@ for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['a
     }
   });
 }
+
+for (const [field, group, role, setting] of [
+  ['requesters', 'members', 'requester', 'allowsRequestedBy'],
+  ['assigners', 'assignees', 'assigner', 'allowsAssignedBy'],
+]) {
+  test(`Card History records and restores ${field} changes`, async ({ page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId } = db.findOne('cards', { boardId });
+    const rows = { boardId, cardId, group, 'newContent.field': field };
+    db.updateOne('boards', { _id: boardId }, { $set: { [setting]: true } });
+    db.updateOne('cards', { _id: cardId }, { $set: { [field]: [] } });
+    await loginWithToken(page, user.id, user.token);
+    const read = () => db.findOne('cards', { _id: cardId })[field];
+    try {
+      for (const [action, value] of [['add', [user.id]], ['remove', []]]) {
+        const response = await page.request.post(`/b/${boardId}/cards/${cardId}/people`, {
+          form: { field: `${role}-${action}`, value: user.id },
+        });
+        expect(response.ok()).toBe(true);
+        expect(read()).toEqual(value);
+      }
+      const added = db.findOne('changeHistory', { ...rows, 'newContent.value': [user.id] });
+      const removed = db.findOne('changeHistory', { ...rows, 'newContent.value': [] });
+      expect(added?.previousContent.value).toEqual([]);
+      expect(removed?.previousContent.value).toEqual([user.id]);
+      await replayCardSet(page, boardId, read, [user.id], []);
+      await page.goto(`/b/${boardId}/history?card=${cardId}`);
+      await expect(page.locator(`.js-history-row[data-id="${added._id}"] .history-content`)).toContainText(user.username);
+      await page.locator(`.js-history-select[value="${added._id}"]`).check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(read).toEqual([user.id]);
+      await expect.poll(() => db.findOne('changeHistory', { ...rows, restoredFromId: added._id }))
+        .toMatchObject({ changeType: 'restored', newContent: { field, value: [user.id] } });
+    } finally {
+      db.deleteMany('changeHistory', rows);
+    }
+  });
+}

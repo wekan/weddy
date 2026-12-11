@@ -19,7 +19,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   above its combined limit, such as a maximum of 1,000 repeated twice.
   Remaining shared coverage also
   includes additional History row types,
-  TrayBleed's refusal and portable regex cases. Completed History summaries, replay and keyboard recovery
+  TrayBleed's refusal and portable regex cases. Completed History summaries, requester and assigner replay, and keyboard recovery
   are recorded in [CHANGELOG-big.md](CHANGELOG-big.md), along with verified
   minicard badge coverage, including comment tooltips.
 - **WeKan's pages as Go Pug templates.** See the

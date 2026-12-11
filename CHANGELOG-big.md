@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All six selected-column CSV and TSV export cases passed in macOS WebKit
+  on Weddy and WeLite. They cover default columns, board access and the
+  export menu's column checkboxes.
+
 - macOS WebKit verified board exports without archived items and the
   export popup's JSON option on Weddy and WeLite.
 

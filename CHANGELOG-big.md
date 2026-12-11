@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify member notification settings in both apps](https://github.com/wekan/welite/commit/788a2afd1fc2a219511723046fb624fb4fe9d583).
+  WebKit checks email schedules, inherited defaults, and the member's
+  webhook identity preference.
+
 - [Verify the REST card lifecycle in both apps](https://github.com/wekan/welite/commit/5fee41c372fa80df8523751e8abd1d9a6b3805ea).
   The shared fixture checks login, board and card reads, card creation,
   editing and deletion, and access checks.

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Wrike finish-to-start dependencies](https://github.com/wekan/caddy-wekan-plugin/commit/06a35f337dff6f467a78e98fc6adc5f39faca076).
+  The export fixture now expects the dependency cells. Both apps passed
+  the workbook round trip with and without dependencies in macOS WebKit.
+
 - [Preserve Linear modification timestamps in CSV](https://github.com/wekan/caddy-wekan-plugin/commit/afdf231fa2b296eec75d98df7fbf7965d435bacb).
   Shared Chromium coverage verified UTC conversion and omission when dates
   are excluded.

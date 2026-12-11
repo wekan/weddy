@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Return card not found for out-of-scope REST deletion](https://github.com/wekan/caddy-wekan-plugin/commit/652bdd67f858f647445843e53c8f1cfb52c65020).
+  A mismatched list returns JSON 404 and preserves the card and checklist.
+  A valid deletion removes both, and repeated deletion returns 404.
+
 - [Return not found for missing REST dependency and token targets](https://github.com/wekan/caddy-wekan-plugin/commit/ad923c1ef9b845e7b6e52021442774a07977fb6a).
   Missing dependencies and token deletion for unknown users return JSON
   404. Token deletion responses omit the token value.

@@ -107,3 +107,20 @@ test('History restores a swimlane color changed from the board', async ({ page, 
     db.deleteMany('changeHistory', scope);
   }
 });
+
+test('History shows when a card due date is set, changed and cleared', async ({ boardPage: page, board, user }) => {
+  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
+  const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
+  for (const dueAt of ['2027-01-02T10:00:00Z', '2027-02-03T11:00:00Z', null]) {
+    const response = await page.request.put(url, {
+      headers: { Authorization: `Bearer ${user.token}` }, data: { dueAt },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
+  const details = page.locator('.history-content').filter({ hasText: ' → ' });
+  await expect(details).toHaveCount(3);
+  await expect(details.nth(0)).toHaveText(/.+ → —/);
+  await expect(details.nth(1)).toHaveText(/[^—]+ → [^—]+/);
+  await expect(details.nth(2)).toHaveText(/— → .+/);
+});

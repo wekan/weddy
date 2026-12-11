@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show card date transitions in History](https://github.com/wekan/welite/commit/877fdee30b5cdf3c69d6ba16c6a3f892eaa84100).
+  WebKit checks the summary when a due date is set, changed or cleared.
+
 - [Show spent-time transitions in History](https://github.com/wekan/welite/commit/15f62676cebb557d352f0af505c9193860d92b53).
   WebKit checks a fractional value corrected to zero, plus undo and redo.
 

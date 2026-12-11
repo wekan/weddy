@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify list deletion undo in both apps](https://github.com/wekan/welite/commit/a721126a69a4e78cfe7ea1b2feab8dd06e8d5e88).
+  WebKit verifies the restored list and its History entry, and checks
+  that Ctrl+Z in a text field does not undo the board change.
+
 - [Verify scoped import popup dismissal](https://github.com/wekan/welite/commit/3f2717174c8f7b7175b86f3fb9ea358c7fb5cc8f).
   The shared WebKit fixture closes the card import popup without adding
   a card, then reopens it and completes the import.

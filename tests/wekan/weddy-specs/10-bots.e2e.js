@@ -118,6 +118,24 @@ test('Bots records one event for simultaneous stop requests', async ({ boardPage
   }
 });
 
+test('Bots preserves completed and failed runs when Stop arrives late', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  for (const status of ['done', 'failed']) {
+    const id = db.uid('run');
+    const finishedAt = new Date('2026-01-02T03:05:00Z');
+    db.insertOne('botRuns', { _id: id, boardId: board.boardId, cardId: card._id,
+      status, updatedAt: finishedAt, finishedAt,
+      events: [{ status, text: 'Finished by runner', at: finishedAt }] });
+    try {
+      const before = db.findOne('botRuns', { _id: id });
+      expect(await page.evaluate(runId => Meteor.callAsync('botStop', runId), id)).toBe(status);
+      expect(db.findOne('botRuns', { _id: id })).toEqual(before);
+    } finally {
+      db.deleteMany('botRuns', { _id: id });
+    }
+  }
+});
+
 test('Bots displays a pending question and translated run status', async ({ boardPage: page, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const id = db.uid('run');

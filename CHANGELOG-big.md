@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify late Stop preserves finished bot runs](https://github.com/wekan/welite/commit/4fff31348fdd40969c3c07fa1ab621892ed61260).
+  Chromium verified completed and failed runs in both apps.
+
 - [Verify simultaneous bot stop requests in both apps](https://github.com/wekan/welite/commit/121841f58f627c334905a9483cd2da4d3e5dbb39).
   All eight requests returned stopped and left one event in Chromium.
 

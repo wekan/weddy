@@ -26,7 +26,7 @@ test('Card History restores a removed attachment and its original bytes', async 
     expect(removal?.previousContent).toMatchObject({ name, deleted: false });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const row = page.locator(`.js-history-row[data-id="${removal._id}"]`);
-    await expect(row.locator('.history-content')).toContainText(name);
+    await expect(row.locator('.history-content')).toContainText(`${name} — Removed`);
     await row.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('changeHistory', {

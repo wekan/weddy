@@ -159,32 +159,37 @@ test('History shows the name added to and removed from card labels', async ({ bo
   await expect(details).toHaveText([`${label.name} → —`, `— → ${label.name}`]);
 });
 
-test('Card History shows and restores overtime changes', async ({ boardPage: page, board, user }) => {
-  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
-  const rows = { boardId: board.boardId, cardId, 'newContent.field': 'isOvertime' };
-  const path = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
-  db.updateOne('cards', { _id: cardId }, { $set: { isOvertime: false } });
-  try {
-    for (const isOvertime of [true, false]) {
-      const result = await page.request.put(path, {
-        headers: { Authorization: `Bearer ${user.token}` }, data: { isOverTime: isOvertime },
-      });
-      expect(result.ok()).toBe(true);
+for (const [label, field, input] of [
+  ['overtime', 'isOvertime', 'isOverTime'],
+  ['due completion', 'dueComplete', 'dueComplete'],
+]) {
+  test(`Card History shows and restores ${label} changes`, async ({ boardPage: page, board, user }) => {
+    const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
+    const rows = { boardId: board.boardId, cardId, 'newContent.field': field };
+    const path = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
+    db.updateOne('cards', { _id: cardId }, { $set: { [field]: false } });
+    try {
+      for (const value of [true, false]) {
+        const result = await page.request.put(path, {
+          headers: { Authorization: `Bearer ${user.token}` }, data: { [input]: value },
+        });
+        expect(result.ok()).toBe(true);
+      }
+      const enabled = db.findOne('changeHistory', { ...rows, 'newContent.value': true });
+      const disabled = db.findOne('changeHistory', { ...rows, 'newContent.value': false });
+      expect(enabled?.previousContent.value).toBe(false);
+      expect(disabled?.previousContent.value).toBe(true);
+      await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
+      const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
+      await expect(row(enabled._id).locator('.history-content')).toHaveText('No → Yes');
+      await expect(row(disabled._id).locator('.history-content')).toHaveText('Yes → No');
+      for (const [entry, value] of [[enabled, true], [disabled, false]]) {
+        await row(entry._id).locator('.js-history-select').check();
+        await page.locator('.js-history-restore').click();
+        await expect.poll(() => db.findOne('cards', { _id: cardId })[field]).toBe(value);
+      }
+    } finally {
+      db.deleteMany('changeHistory', rows);
     }
-    const enabled = db.findOne('changeHistory', { ...rows, 'newContent.value': true });
-    const disabled = db.findOne('changeHistory', { ...rows, 'newContent.value': false });
-    expect(enabled?.previousContent.value).toBe(false);
-    expect(disabled?.previousContent.value).toBe(true);
-    await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
-    const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
-    await expect(row(enabled._id).locator('.history-content')).toHaveText('No → Yes');
-    await expect(row(disabled._id).locator('.history-content')).toHaveText('Yes → No');
-    for (const [entry, value] of [[enabled, true], [disabled, false]]) {
-      await row(entry._id).locator('.js-history-select').check();
-      await page.locator('.js-history-restore').click();
-      await expect.poll(() => db.findOne('cards', { _id: cardId }).isOvertime).toBe(value);
-    }
-  } finally {
-    db.deleteMany('changeHistory', rows);
-  }
-});
+  });
+}

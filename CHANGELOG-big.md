@@ -15,8 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Verify overtime changes in Card History. Chromium and macOS WebKit
-  passed REST changes in both directions, the displayed Yes/No transitions,
+- Verify overtime and due-completion changes in Card History. Chromium and
+  macOS WebKit passed REST changes in both directions, the displayed Yes/No transitions,
   and restoration of both saved values.
 
 - Trello imports retain card membership for mapped people. Chromium and

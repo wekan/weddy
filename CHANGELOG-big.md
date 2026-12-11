@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify blank Linear status imports](https://github.com/wekan/welite/commit/78838a706802a8faaa1a9a110ecc85293caabe13).
+  Chromium verified the No status list and exported status in both apps.
+
 - [Verify recovery for malformed Linear estimates](https://github.com/wekan/welite/commit/3879a60f92b6bb86a3d9cb04be0b5d28f9a358be).
   Both apps report the malformed value and export the imported issue with
   a blank estimate.

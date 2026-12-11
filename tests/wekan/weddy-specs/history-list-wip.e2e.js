@@ -35,8 +35,14 @@ for (const source of ['REST', 'board methods']) {
 
       await page.goto(`/b/${boardId}/history?list=${listId}`);
       const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
-      await expect(entry.locator('.history-content')).toHaveText(
+      await expect(entry.locator('.history-content')).toContainText(
         `3 · ${words['enable-wip-limit']}: ${words.yes} · ${words['soft-wip-limit']}: ${words.no}`,
+      );
+      const changed = db.findOne('changeHistory', { ...history, 'newContent.value.value': 8 });
+      const summary = page.locator(`.js-history-row[data-id="${changed._id}"] .history-content`);
+      await expect(summary).toHaveText(
+        `3 · ${words['enable-wip-limit']}: ${words.yes} · ${words['soft-wip-limit']}: ${words.no} → ` +
+        `8 · ${words['enable-wip-limit']}: ${words.no} · ${words['soft-wip-limit']}: ${words.yes}`,
       );
       await entry.locator('.js-history-select').check();
       await page.locator('.js-history-restore').click();

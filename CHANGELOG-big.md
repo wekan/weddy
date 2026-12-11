@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show WIP limit transitions in History](https://github.com/wekan/welite/commit/b54100969e01fe5220b7ef85f3f25c1cfd3db47b).
+  WebKit checks the previous and new count, enabled setting, and soft limit.
+
 - [Show color transitions in History](https://github.com/wekan/welite/commit/e372dd6b6e2428a2355bf6fc4e86799ac8b0e01e).
   WebKit checks setting, clearing and restoring colors in both apps.
 

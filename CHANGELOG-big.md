@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject work-package effort fields](https://github.com/wekan/welite/commit/7c308d41a82126dd2973e9af4d0451d4e96db5d8).
+  Shared Chromium coverage checks estimate, progress, story points and spent time.
+
 - [Verify OpenProject custom-field export in Weddy and WeLite](https://github.com/wekan/welite/commit/5fa9f130d9fb5323d37af9884d39e239c9818c69).
   Shared Chromium coverage checks field schema, value types and selection.
 

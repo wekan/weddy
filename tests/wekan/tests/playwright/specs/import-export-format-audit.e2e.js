@@ -217,7 +217,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
         { type: 'blocks', _links: { from: { href: '/api/v3/work_packages/11' }, to: { href: '/api/v3/work_packages/12' } } },
       ] } } },
     }),
-    wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' }, sprint: { href: '/api/v3/sprints/9' } },
+    wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' }, sprint: { href: '/api/v3/sprints/9' }, version: { href: '/api/v3/versions/404' } },
       body: { _embedded: { relations: [
         { type: 'blocked', _links: { from: { href: '/api/v3/work_packages/12' }, to: { href: '/api/v3/work_packages/11' } } },
       ] } } }),
@@ -244,6 +244,9 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(child.scrum.backlogRank).toBe(1);
     expect(blocked.scrum?.backlogRank).toBeUndefined();
     expect(blocked.scrum?.sprintId).toBeUndefined();
+    expect(blocked.scrum?.releaseId).toBeUndefined();
+    expect(db.find('recoveryEvents', { boardIds: boardId }).map(event => event.detail).join('\n'))
+      .toMatch(/\/_embedded\/elements\/2\/_links\/version:? untitled version was not imported/);
     expect(db.find('scrumSprints', { boardId }).map(row => row.name)).toEqual(['Sprint']);
     expect(child.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[blocked._id, 'blocks']]);
     expect(blocked.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[child._id, 'is-blocked-by']]);

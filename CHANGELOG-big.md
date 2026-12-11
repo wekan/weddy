@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [List the due-date key in keyboard shortcut help](https://github.com/wekan/caddy-wekan-plugin/commit/bb454c3e4eb2927c3af34d435172bdd21dca4cc4).
+  Chromium and macOS WebKit verified opening the help from the header
+  or pressing `?` with keyboard shortcuts enabled.
+
 - [Honor the due-date shortcut while a card is opening](https://github.com/wekan/caddy-wekan-plugin/commit/6c0a0c03eb5ea1288209a8ecae279a46ca649849).
   Chromium and macOS WebKit verified that the editor opens for the requested
   card after a delayed response and closes with the card details.

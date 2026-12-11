@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Both shared advanced date filter cases passed in macOS WebKit on Weddy
+  and WeLite. They verify native date conditions combined with custom
+  fields and rule matching, and a bounded card modification date query.
+
 - Five shared Scrum board-copy and move cases passed in macOS WebKit on
   both apps. They verify remapping or omitting Scrum planning during
   board duplication and preserving the correct list category when a

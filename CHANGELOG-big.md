@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject collection and completed sprint import parity](https://github.com/wekan/welite/commit/d83814d84c934e746df9612387c6929181af806b).
+  Shared Chromium coverage checks top-level work packages and skipped sprint snapshots.
+
 - [Verify OpenProject story-point round trips](https://github.com/wekan/welite/commit/6c7570dd06d920e2077efce417fb54e6edd4665c).
   Shared Chromium coverage checks positive, zero and missing values.
 

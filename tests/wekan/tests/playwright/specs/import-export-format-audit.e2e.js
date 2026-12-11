@@ -204,7 +204,7 @@ test('zenkit: API entries import stages, checklists, fields and hierarchy', asyn
 
 test('openproject: parent hierarchy and relations link the imported cards', async ({ loggedInPage: page }) => {
   const wp = (id, subject, extra = {}) => ({ id, subject, _links: { status: { title: 'Open' }, ...extra.links }, ...extra.body });
-  const doc = { _embedded: { elements: [
+  const doc = { elements: [
     wp(10, 'Epic parent', { links: { sprint: { href: '/api/v3/sprints/7' }, version: { href: '/api/v3/versions/8' } }, body: { position: 40, storyPoints: 5, customField1: 42, customField2: false, description: { raw: 'Parent notes' }, dueDate: '2026-10-10',
       _embedded: { activities: [{ _type: 'Activity::Comment', comment: { raw: 'Parent comment' },
         _links: { user: { title: 'op-user' } } }] } } }),
@@ -214,12 +214,13 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
         { type: 'blocks', _links: { from: { href: '/api/v3/work_packages/11' }, to: { href: '/api/v3/work_packages/12' } } },
       ] } } },
     }),
-    wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' } },
+    wp(12, 'Blocked item', { links: { parent: { href: '/api/v3/work_packages/404' }, sprint: { href: '/api/v3/sprints/9' } },
       body: { _embedded: { relations: [
         { type: 'blocked', _links: { from: { href: '/api/v3/work_packages/12' }, to: { href: '/api/v3/work_packages/11' } } },
       ] } } }),
-  ], schemas: [{ customField1: { name: 'Batch size' }, customField2: { name: 'Reviewed' } }], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
-    _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } }],
+  ], _embedded: { schemas: [{ customField1: { name: 'Batch size' }, customField2: { name: 'Reviewed' } }], sprints: [{ id: 7, name: 'Sprint', startDate: '2026-10-01', finishDate: '2026-10-08',
+    _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:in_planning' } } },
+    { id: 9, name: 'Completed sprint', _links: { status: { href: 'urn:openproject-org:api:v3:sprints:status:completed' } } }],
   versions: [{ id: 8, name: 'Release', status: 'closed', endDate: '2026-10-08' }] } };
   let boardId;
   try {
@@ -241,6 +242,8 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(parent.scrum.backlogRank).toBe(2);
     expect(child.scrum.backlogRank).toBe(1);
     expect(blocked.scrum?.backlogRank).toBeUndefined();
+    expect(blocked.scrum?.sprintId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId }).map(row => row.name)).toEqual(['Sprint']);
     expect(child.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[blocked._id, 'blocks']]);
     expect(blocked.cardDependencies.map(d => [d.cardId, d.type])).toEqual([[child._id, 'is-blocked-by']]);
     await expect(page.locator('.minicard')).toHaveCount(3);

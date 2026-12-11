@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify accessibility of the default board and opened card](https://github.com/wekan/welite/commit/5d03a61aa7ea46cf4a361123b1ebf227e0324ebf).
+  The shared WebKit test runs axe and checks that Enter and Space toggle
+  the Activities section.
+
 - [Verify accessible board header controls](https://github.com/wekan/welite/commit/fa36ca8e514f03dc5d4d69800702d95cad5cb64b).
   The shared WebKit axe scan checks the signed-in banner, default header
   contrast, and header control targets.

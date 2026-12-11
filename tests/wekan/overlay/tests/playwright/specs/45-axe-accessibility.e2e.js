@@ -89,13 +89,13 @@ test.describe('axe-core: no violations in the default theme', () => {
     expect(violations, `card details\n${describe(violations)}`).toEqual([]);
     // The section headings are real buttons in real headings: Enter and Space fold
     // a section, and the button says whether it is open.
-    const toggle = boardPage.locator('h3.js-toggle-card-section[data-section="labels"] .card-details-section-toggle');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const toggle = boardPage.locator('h3.js-toggle-card-section[data-section="activities"] .card-details-section-toggle');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await toggle.focus();
     await boardPage.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await boardPage.keyboard.press('Space');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await boardPage.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   // WCAG 2.2, 2.4.11 Focus Not Obscured (Minimum), which axe has no rule for:

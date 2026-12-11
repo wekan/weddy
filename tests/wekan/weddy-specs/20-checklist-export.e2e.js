@@ -165,3 +165,30 @@ test('#4755: a checklist item gets a due date from the calendar and the time pic
     db.deleteMany('checklists', { cardId: card });
   }
 });
+
+test('Checklist assignee controls follow the card language direction', async ({ boardPage: page, board, user }) => {
+  const card = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('cl');
+  const itemId = db.uid('it');
+  db.insertOne('checklists', { _id: checklistId, cardId: card, boardId: board.boardId, title: 'Owner', sort: 0 });
+  db.insertOne('checklistItems', { _id: itemId, checklistId, cardId: card, title: 'A task', sort: 0, isFinished: false });
+  try {
+    for (const [language, direction] of [['ar', 'rtl'], ['en', 'ltr']]) {
+      db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': language } });
+      await page.goto(`/b/${board.boardId}/${board.slug}/${card}`);
+      await expect(page.locator('html')).toHaveCSS('direction', direction);
+      const item = page.locator(`.js-checklist[data-checklist="${checklistId}"] .js-checklist-item`);
+      const assignee = item.locator('.js-checklist-item-assignee');
+      const [row, control] = await Promise.all([item.boundingBox(), assignee.boundingBox()]);
+      const startGap = direction === 'rtl' ? row.x + row.width - control.x - control.width : control.x - row.x;
+      const endGap = direction === 'rtl' ? control.x - row.x : row.x + row.width - control.x - control.width;
+      expect(endGap).toBeLessThan(startGap);
+      await assignee.click();
+      await expect(page.locator(`.js-pop-over .js-set-checklist-item-assignee[data-user-id="${user.id}"]`))
+        .toHaveCSS('text-align', 'start');
+    }
+  } finally {
+    db.deleteMany('checklistItems', { _id: itemId });
+    db.deleteMany('checklists', { _id: checklistId });
+  }
+});

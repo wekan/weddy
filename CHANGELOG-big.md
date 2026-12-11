@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Align checklist assignee controls with the page direction. Chromium and
+  macOS WebKit verified the control at the end of the item row and menu
+  text aligned to the start in Arabic and English.
+
 - Verify overtime and due-completion changes in Card History. Chromium and
   macOS WebKit passed REST changes in both directions, the displayed Yes/No transitions,
   and restoration of both saved values.

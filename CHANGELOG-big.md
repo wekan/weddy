@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Persist REST card sort and validate title edits](https://github.com/wekan/caddy-wekan-plugin/commit/6ab9e8a329a6f7c906d940751e2cca2cfb8c0893).
+  JSON and form clients can clear a title or set sort to zero. Invalid
+  titles and edits outside the active card's scope are rejected.
+
 - [Align REST card assignment scope and errors](https://github.com/wekan/caddy-wekan-plugin/commit/f432632ea73db256576192f235cc82be8ae77a33).
   The shared HTTP checks cover stale assignee and member removal, repeated
   deletes without duplicate activity, and invalid card or user scope.

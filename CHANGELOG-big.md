@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show comment text in minicard badge tooltips](https://github.com/wekan/caddy-wekan-plugin/commit/bb94eb9f4c8085a469bb095ca5b68e608d2188df).
+  Both apps passed the shared Chromium and macOS WebKit cases for administrators
+  and read-only members. Multiple comments show a localized count.
+
 - [Verify custom date ranges and recency presets in macOS WebKit](https://github.com/wekan/welite/commit/1cecc49611253ff1f26c2e0777596831a2e240c4). Both
   shared filter cases passed in both apps.
 

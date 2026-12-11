@@ -21,7 +21,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Remaining shared coverage also
   includes additional History row types,
   TrayBleed's refusal and portable regex cases. Completed History summaries, replay and keyboard recovery
-  are recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
+  are recorded in [CHANGELOG-big.md](CHANGELOG-big.md), along with verified
+  minicard badge coverage, including comment tooltips.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

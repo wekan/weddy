@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify list deletion redo and repeated undo](https://github.com/wekan/weddy/commit/d85a601b55531a66b39ca7033f5d4183abe41e0e).
+  WebKit checks both apps record each replay in History and still target
+  the original deletion on the next undo.
+
 - [Verify list deletion undo in both apps](https://github.com/wekan/welite/commit/a721126a69a4e78cfe7ea1b2feab8dd06e8d5e88).
   WebKit verifies the restored list and its History entry, and checks
   that Ctrl+Z in a text field does not undo the board change.

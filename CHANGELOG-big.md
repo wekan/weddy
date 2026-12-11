@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Encode browser thumbnails as WebP](https://github.com/wekan/caddy-wekan-plugin/commit/e7dce73a30b788652deea86ab9b7fd4d5f0905a2).
+  Build with the pure-Go encoder and retain PNG or JPEG output for inline
+  Excel previews. Local HTTP tests verify thumbnail size and alpha.
+
 - [Preview generic PNG, JPEG, BMP and ICO uploads](https://github.com/wekan/caddy-wekan-plugin/commit/aca0381b392e99613ebd98bbfba2c25aa6e7c68d).
   HTTP tests verify thumbnails for each format with `application/octet-stream` uploads.
   [Board and card Excel tests](https://github.com/wekan/caddy-wekan-plugin/commit/0dcbdce037636cb5338be9f8600720c826e18d43)

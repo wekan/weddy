@@ -46,7 +46,7 @@ else CADDY=("${CADDY_REF:-latest}"); fi
 PLATFORMS_FILE="${WEDDY_PLATFORMS_FILE:-$SRC/weddy/releases/platforms.txt}"
 # The version Weddy reports (`weddy version`), and xcaddy's own defaults kept: no
 # debug symbols, no build paths, and its storage-module tags.
-export XCADDY_GO_BUILD_FLAGS="-trimpath -ldflags='-w -s -X github.com/caddyserver/caddy/v2.CustomVersion=Weddy-$VERSION' -tags=nobadger,nomysql,nopgx"
+export XCADDY_GO_BUILD_FLAGS="-trimpath -ldflags='-w -s -X github.com/caddyserver/caddy/v2.CustomVersion=Weddy-$VERSION' -tags=nobadger,nomysql,nopgx,nodynamic"
 export CGO_ENABLED=0 GOTELEMETRY=off
 
 : > "$OUT/failed.txt"

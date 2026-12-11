@@ -8,47 +8,24 @@
  * tests/attachmentRangeStreaming.test.cjs pins the parser and the source.
  */
 
-const fs = require('fs');
-const path = require('path');
 const { test, expect } = require('../fixtures');
 const db = require('../helpers/db');
 
 test.describe('#6745 attachment downloads honour Range', () => {
   let attachmentId;
-  let storedPath;
-  let bytes;
+  const bytes = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 256));
 
-  test.beforeEach(async ({ board }) => {
-    attachmentId = `range${Date.now()}`;
-    // build.sh mounts the running server's files directory at /wekan-files in
-    // the browser container. A direct local run keeps the bundle fallback.
-    const filesPath = process.env.WEKAN_FILES_PATH || path.join(
-      __dirname, '..', '..', '..', '.build', 'bundle', 'files');
-    storedPath = path.join(filesPath, 'attachments', attachmentId);
-    bytes = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 256));
-    fs.mkdirSync(path.dirname(storedPath), { recursive: true });
-    fs.writeFileSync(storedPath, bytes);
-    db.insertOne('attachments', {
-      _id: attachmentId,
-      name: 'clip.mp4',
-      size: bytes.length,
-      type: 'video/mp4',
-      meta: {
-        boardId: board.boardId,
-        cardId: db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' }),
-      },
-      versions: {
-        original: {
-          path: storedPath, name: 'clip.mp4', size: bytes.length,
-          type: 'video/mp4', extension: 'mp4', storage: 'fs',
-        },
-      },
+  test.beforeEach(async ({ boardPage: page, board }) => {
+    const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+    const name = 'range-clip.mp4';
+    const scope = { name, 'meta.cardId': cardId };
+    await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
+    await page.locator('.card-attachmentGallery .js-add-attachment').click();
+    await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
+      name, mimeType: 'video/mp4', buffer: bytes,
     });
-  });
-
-  test.afterEach(() => {
-    fs.rmSync(storedPath, { force: true });
-    db.deleteOne('attachments', { _id: attachmentId });
+    await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
+    attachmentId = db.findOne('attachments', scope)._id;
   });
 
   test('a range is answered 206 with just those bytes', async ({ boardPage }) => {

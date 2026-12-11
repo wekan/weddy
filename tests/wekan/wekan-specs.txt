@@ -424,8 +424,6 @@ checklist-item-reorder.e2e.js: #6723 third-position drop follows placeholder (ha
 07-attachments-links.e2e.js: paste image listener is attached to the card description editor
 07-attachments-links.e2e.js: copy-link row copies a valid URL to the clipboard
 69-comment-card-boundary.e2e.js: DDP cannot attach a comment to a foreign private-board card
-attachment-range-streaming.e2e.js: a range is answered 206 with just those bytes
-attachment-range-streaming.e2e.js: negative: an unsatisfiable range is 416, a stale If-Range gets the whole file
 unassigned-attach-bleed.e2e.js: an unassigned assigned-only member can no longer upload to or delete from the card
 07-attachments-links.e2e.js: attachment panel button opens from card details
 07-attachments-links.e2e.js: file input for attachments is present in the DOM

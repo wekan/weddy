@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify attachment byte ranges in both apps](https://github.com/wekan/welite/commit/ff29b331b551218c0cb3569c59da7ef828b8d250).
+  WebKit uploads a card attachment through the UI and verifies bounded and
+  suffix ranges, unsatisfiable ranges, and stale If-Range fallback.
+
 - [Save Calendar view choices per board](https://github.com/wekan/welite/commit/0d7b934e48708d2dceebfb6931c218093a9d5af8).
   WebKit checks Calendar and Swimlanes menu selections, reopening the board,
   isolation from a second board, and refusal of an unknown view.

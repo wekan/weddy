@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support bounded exact repeats of variable-width String Template groups](https://github.com/wekan/caddy-wekan-plugin/commit/9213fb9a3f92f37fe077ed45789f9ee519ce9720).
+  The fallback preserves the last iteration of groups whose bodies have no nested captures.
+
 - [Support open-ended repeats over exact literals](https://github.com/wekan/caddy-wekan-plugin/commit/9bdd51ce9e19443ee8237841d27c07df8778e5c8).
   Greedy and lazy String Template replacements retain the last captured block.
 

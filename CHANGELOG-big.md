@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Accept JSON-encoded custom-field settings in REST form submissions](https://github.com/wekan/caddy-wekan-plugin/commit/d5d63d751edb1a2680ecc116c3e082ce97c669e0).
   The focused regression verifies creation and updates through forms,
   and object validation for both form and JSON requests.
+  [Forms with repeated settings fields are rejected on create and update](https://github.com/wekan/caddy-wekan-plugin/commit/7f6e4f5124fad132de0c3c0510d588bf38cbcd18),
+  leaving the stored settings intact.
 
 - [Validate Jira and OpenProject Boolean settings on REST custom-field creation and updates](https://github.com/wekan/caddy-wekan-plugin/commit/ad28c7b7b5e83ccbc0a5a42cf6074ef926369f56).
   The REST test verifies that malformed flags are rejected and leave

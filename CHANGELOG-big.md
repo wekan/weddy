@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Linear triage timestamps in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/f84ed90d414030615d91a18a0e697c76261bd70b).
+  Shared Chromium coverage verified UTC normalization and custom-field selection.
+
 - [Preserve Linear project IDs in CSV round trips](https://github.com/wekan/caddy-wekan-plugin/commit/bc26bb0aa688ff3bd05ff90119262a742b71757f).
   Shared Chromium coverage verified leading zeros and omission when custom fields are excluded.
 

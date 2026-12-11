@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep cards in archived swimlanes out of Bots columns](https://github.com/wekan/caddy-wekan-plugin/commit/15eb6d0151bedc1c314f61a7a06263be6733ddc2).
+  The shared Chromium case verifies older cards whose own archive flag
+  is unset in both apps.
+
 - [Verify moving cards between lists in the Bots view](https://github.com/wekan/welite/commit/a640887f51342eb23a3c9877da9d0b5118daccd7).
   Chromium verified the saved destination, preserved swimlane, and position
   after existing destination cards in both apps.

@@ -29,6 +29,24 @@ test('Bots displays live board cards in their list columns', async ({ boardPage:
   await expect(page.locator(`.js-bots-drop[data-list-id="${board.listIds[1]}"]`)).toBeVisible();
 });
 
+test('Bots hides legacy cards from archived swimlanes', async ({ boardPage: page, board, user }) => {
+  const lane = db.uid('swim');
+  const id = db.uid('card');
+  db.insertOne('swimlanes', { _id: lane, boardId: board.boardId, title: 'Archived lane',
+    archived: true, type: 'swimlane', sort: 30, createdAt: new Date() });
+  db.insertOne('cards', { _id: id, boardId: board.boardId, listId: board.listIds[0],
+    swimlaneId: lane, title: 'Hidden legacy card', archived: false, type: 'cardType-card',
+    sort: 30, userId: user.id, createdAt: new Date() });
+  try {
+    await page.goto(`/b/${board.boardId}/${board.slug}/rules?view=bots`);
+    await expect(page.locator('.bots-card-title').filter({ hasText: 'Alpha Card' })).toBeVisible();
+    await expect(page.locator(`.js-bots-card[data-card-id="${id}"]`)).toHaveCount(0);
+  } finally {
+    db.deleteMany('cards', { _id: id });
+    db.deleteMany('swimlanes', { _id: lane });
+  }
+});
+
 test('Bots moves a card between list columns', async ({ boardPage: page, board, user }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const existingId = db.uid('card');

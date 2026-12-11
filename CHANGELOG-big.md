@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Manage Scrum meeting features in Admin Panel](https://github.com/wekan/caddy-wekan-plugin/commit/f2ce2fcfe9e700d59d38154891917ededd124a28).
+  Site admins can turn the standup timer and retrospective action on or off
+  under Settings / Features.
+
 - [Configure Scrum meeting helpers per board](https://github.com/wekan/caddy-wekan-plugin/commit/40d1d3d47906bf26d7dc647286eb193bf0d3daac).
   Board admins can switch the standup timer and retrospective action on or off
   and set the timer to 1–15 minutes per person.

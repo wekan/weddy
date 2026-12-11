@@ -18,7 +18,6 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   its lines are in both. Verify the upstream linked String Template
   client-store assertions. The Go regex compiler rejects nested finite counts
   above its combined limit, such as a maximum of 1,000 repeated twice.
-  Add Admin Panel editing controls for the instance-wide meeting switches.
   Remaining shared coverage also
   includes additional History row types,
   TrayBleed's refusal, and portable regex cases. Completed History summaries

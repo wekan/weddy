@@ -2276,7 +2276,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       'ENG-3,Engineering,Canceled issue,,Canceled,No priority,,,,9,Canceled cycle,,,,,,2026-10-05',
       'ENG-4,Engineering,Reversed dates,,In Progress,No priority,,,,10,Reversed cycle,2026-11-08,2026-11-01,,,,',
       ['ENG-6', 'Engineering', 'Archived issue', '', 'In Progress', ...Array(22).fill(''), '2026-09-26T14:00:00+02:00'].join(','),
-      ['ENG-5', 'Engineering', 'Invalid dates', '', 'In Progress', 'Higher', '', 'not-a-due-date', '', '11', 'Invalid cycle', 'invalid', '2026-11-01', ...Array(13).fill(''), 'not-a-timestamp'].join(','),
+      ['ENG-5', 'Engineering', 'Invalid dates', '', 'In Progress', 'Higher', '', 'not-a-due-date', '', '11', 'Invalid cycle', 'invalid', '2026-11-01', ...Array(6).fill(''), 'not-an-estimate', ...Array(6).fill(''), 'not-a-timestamp'].join(','),
     ].join('\r\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -2346,11 +2346,12 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(recovery).toMatch(/\/rows?\/\d+\/Updated:? Linear date "not-a-timestamp" is not an ISO 8601 date/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Due Date:? Linear date "not-a-due-date" is not an ISO 8601 date/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Priority:? Linear priority "Higher" is not one of Urgent, High, Medium, Low/);
+    expect(recovery).toMatch(/\/rows?\/\d+\/Estimate:? Linear estimate "not-an-estimate" is not a number/);
     const invalid = cards.find(card => card.title === 'Invalid dates');
     const priority = db.findOne('customFields', { boardIds: boardId, name: 'Priority' });
     expect((invalid.customFields || []).some(field => field._id === priority._id)).toBe(false);
     expect(parsed.data.find(row => row.Title === 'Invalid dates')).toMatchObject({
-      'Due Date': '', Priority: 'No priority',
+      'Due Date': '', Priority: 'No priority', Estimate: '',
     });
     expect(recovery).toMatch(/\/cycles\/Engineering#10:? reversed planned dates were omitted/);
     expect(recovery).toMatch(/\/cycles\/Engineering#11:? invalid planned dates were omitted/);

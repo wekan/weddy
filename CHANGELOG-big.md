@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recovery for malformed Linear estimates](https://github.com/wekan/welite/commit/3879a60f92b6bb86a3d9cb04be0b5d28f9a358be).
+  Both apps report the malformed value and export the imported issue with
+  a blank estimate.
+
 - [Verify recovery for unsupported Linear priorities](https://github.com/wekan/welite/commit/1ebd105822cbcd064eca6a390adabdedf8d29868).
   Both apps report the unsupported value and import the card without it.
 

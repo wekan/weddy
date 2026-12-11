@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support REST list swimlane binding and sharing](https://github.com/wekan/caddy-wekan-plugin/commit/ad46651e3ba3b34f1ddf089d1f9297fd932fc8a7).
+  Omitted swimlanes use the default on creation. Empty or null values
+  share a list across swimlanes. Binding a list moves its cards.
+
 - [Return card not found for out-of-scope REST deletion](https://github.com/wekan/caddy-wekan-plugin/commit/652bdd67f858f647445843e53c8f1cfb52c65020).
   A mismatched list returns JSON 404 and preserves the card and checklist.
   A valid deletion removes both, and repeated deletion returns 404.

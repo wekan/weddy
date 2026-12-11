@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Generate Sun raster attachment thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/539426840544ff714412904c2349774c83270013).
   Support true-color, indexed and byte-encoded images with the same filename
   and MIME aliases as WeLite.
+  HTTP tests verify previews, fallback for a malformed image, and unchanged
+  original downloads. Board and card Excel exports include valid previews.
 
 - [Verify minicard description badge visibility](https://github.com/wekan/welite/commit/8227526fbc5199521f69c8b19a8e44dec46f4e05).
   Shared Chromium coverage checks the badge and text settings, an empty

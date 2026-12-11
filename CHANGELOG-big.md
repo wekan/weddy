@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify multiline board, card and inline list creation](https://github.com/wekan/welite/commit/5ada7dbfa73240f0f3bddd30ace4c6855d83d8be).
+  Seven shared cases passed in Chromium and macOS WebKit in both apps,
+  including localized card controls in Finnish, French, Japanese and Hebrew.
+
 - [Show spent time as a duration on open cards](https://github.com/wekan/caddy-wekan-plugin/commit/fe436f89cb7cea19c4e6bd9a3af18940d4f4874d).
   The shared spent-time test passed in Chromium and macOS WebKit,
   displaying a fractional-hour value as `2m5s`.

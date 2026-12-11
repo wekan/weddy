@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show REST label deletion author and source in History](https://github.com/wekan/caddy-wekan-plugin/commit/fd544abd9e24a8c7e8cfedd33c029d467a575dcc).
+  The History page shows the deleted label, author, and source.
+
 - [Replay REST board label deletions through History](https://github.com/wekan/caddy-wekan-plugin/commit/8f40f54b749ac7c0977ad51073b7568eb21b1885).
   Undo and restore reinsert the label at its original position and restore
   its card assignments. Redo removes it again. The shared HTTP case covers

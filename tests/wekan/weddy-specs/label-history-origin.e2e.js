@@ -22,6 +22,16 @@ test('#6973: REST label deletion records the label and its assignments', async (
   expect(history).toMatchObject({ entityType: 'board', changeType: 'removed', userId: user.id, source: 'rest' });
   expect(rowHashIsValid({ ...history, createdAt: new Date(history.createdAt) })).toBe(true);
   expect(history.previousContent).toEqual({ label, index: 0, cardIds: [card._id] });
+  const panel = await request.get('/b/' + board.boardId + '/history', {
+    headers: { Cookie: 'meteor_login_token=' + user.token },
+  });
+  expect(panel.status()).toBe(200);
+  const markup = await panel.text();
+  const row = markup.match(/<tr[^>]*>[^]*?<\/tr>/g).find(html => html.includes(label.name));
+  expect(row).toContain('history-author');
+  expect(row).toContain(user.username);
+  expect(row).toContain('history-source');
+  expect(row).toContain('REST API');
   const replay = async (method, id) => {
     const response = await request.post('/_methods/changeHistory.' + method, {
       headers: { Cookie: 'meteor_login_token=' + user.token }, data: [id],

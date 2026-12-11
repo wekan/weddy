@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Bound String Template fallback for optional consuming sequences](https://github.com/wekan/caddy-wekan-plugin/commit/33c6efc8dcd3b7ce196315cc7c4a182b3d8116f9).
+  The fallback uses the minimum consuming width to preserve greedy and lazy captures.
+
 - [Support open-ended repeats of optional literal ranges](https://github.com/wekan/caddy-wekan-plugin/commit/484a496822cbbca28f790e5dd15be91ffbaf3afa).
   The String Template fallback retains captures from optional atoms with finite consuming widths.
 

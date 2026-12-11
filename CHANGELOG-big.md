@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include sync fields in REST card lists](https://github.com/wekan/caddy-wekan-plugin/commit/441b9acb50914f41e59deec639ffd632ff4cc1df).
+  Shared HTTP coverage verifies timestamps, labels, members and custom
+  fields, with admin-only values concealed from regular members.
+
 - [Include related counts in REST card lists](https://github.com/wekan/caddy-wekan-plugin/commit/715b456cdfe25984ecc99e5a5fb612b110490859).
   The shared REST test verifies comments, checklist completion, and live
   attachments for list and swimlane clients on both prototypes.

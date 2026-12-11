@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep Problems pagination offsets 64-bit](https://github.com/wekan/caddy-wekan-plugin/commit/0221b09390c3459d3c3756474708f83117eaeded).
+  This fixes an integer overflow during 32-bit compilation. A local ARMv7
+  build with the WeKan plugin and WebP encoder passed.
+
 - [Encode browser thumbnails as WebP](https://github.com/wekan/caddy-wekan-plugin/commit/e7dce73a30b788652deea86ab9b7fd4d5f0905a2).
   Build with the pure-Go encoder and retain PNG or JPEG output for inline
   Excel previews. Local HTTP tests verify thumbnail size and alpha.

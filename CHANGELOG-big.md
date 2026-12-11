@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify recovery for unsupported Linear CSV columns](https://github.com/wekan/welite/commit/8f6989ed0ce8c09015bf8dea6f738f19a906411b).
+  Chromium verified that both apps identify the unsupported column and
+  import recognized fields.
+
 - [Verify recovery for untitled Linear CSV rows](https://github.com/wekan/welite/commit/0e46d606c812e72a25eaf02eee3f472491aa80d5).
   Both apps report the skipped row and still import the titled issues.
 

@@ -2270,7 +2270,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
   try {
     await navigateInApp(page, '/import/linear');
     await page.locator('#import-textarea').fill([
-      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged,Initiatives,SLA Status,Updated,Archived',
+      'ID,Team,Title,Description,Status,Priority,Labels,Due Date,Parent issue,Cycle Number,Cycle Name,Cycle Start,Cycle End,Project Milestone ID,Project Milestone,Completed,Canceled,Created,Started,Estimate,Project,Creator,Project ID,Triaged,Initiatives,SLA Status,Updated,Archived,Extra',
       `ENG-1,Engineering,${expected.title},"Two of them, DN50",In Progress,High,"${expected.label}, UI",2026-10-10,,7,October cycle,2026-10-01,2026-10-08,m1,October release,,,2026-09-20T08:30:00Z,2026-09-22T11:00:00Z,2.5,Website,Alex Example,000123,2026-09-21T09:30:00+02:00,"Customer onboarding, Accessibility",Breached,2026-09-25T12:15:00+02:00`,
       'ENG-2,Engineering,Child task,,Done,No priority,,,ENG-1,8,Completed cycle,,,,,2026-10-04,',
       ',Engineering,Issue without an ID,,In Progress,,,,ENG-1',
@@ -2347,6 +2347,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const sprints = db.find('scrumSprints', { boardId });
     expect(sprints.map(row => row.name).sort()).toEqual(['Invalid cycle', 'October cycle', 'Reversed cycle']);
     const recovery = db.find('recoveryEvents', { boardIds: boardId }).map(event => event.detail).join('\n');
+    expect(recovery).toMatch(/\/columns\/Extra:? Linear column "Extra" has no WeKan place and is not imported/);
     expect(recovery).toMatch(/\/row\/6:? a Linear row without a title is not imported/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Updated:? Linear date "not-a-timestamp" is not an ISO 8601 date/);
     expect(recovery).toMatch(/\/rows?\/\d+\/Due Date:? Linear date "not-a-due-date" is not an ISO 8601 date/);

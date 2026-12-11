@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Run the full shared card drag-sort spec](https://github.com/wekan/welite/commit/cff0fcbb60a8216d470f1c94c3a1bf3744884c79).
+  All ten cases passed together through the normal Chromium manifests.
+
 - [Verify long-list scrolling during a card drag](https://github.com/wekan/welite/commit/e05dd016b9aee973b2a0e885c8ff80efcef55bd2).
   Chromium verified edge scrolling and a persisted drop in both apps.
 

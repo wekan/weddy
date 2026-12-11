@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify keyboard focus in the Board View popup](https://github.com/wekan/welite/commit/67fa00356e087369ff14ae144e241bd54d9e16b1).
+  WebKit checks that the first option receives unobscured focus and Escape
+  restores focus to the opener.
+
 - [Verify default board keyboard focus](https://github.com/wekan/welite/commit/86ea3c764ca1659589850e2180e29702efb70a36).
   WebKit checks that the centers of the focused board controls are unobscured
   while tabbing through the page.

@@ -98,6 +98,21 @@ test.describe('axe-core: no violations in the default theme', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('Board View popup moves keyboard focus inside and restores it on Escape', async ({ boardPage }) => {
+    const opener = boardPage.locator('.js-toggle-board-view').first();
+    await opener.press('Enter');
+    const popup = boardPage.getByRole('dialog');
+    const firstView = popup.locator('.js-board-view-entry').first();
+    await expect(firstView).toBeFocused();
+    expect(await firstView.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    })).toBe(true);
+    await boardPage.keyboard.press('Escape');
+    await expect(popup).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
   // WCAG 2.2, 2.4.11 Focus Not Obscured (Minimum), which axe has no rule for:
   // tabbing through a board, each control that takes focus is not hidden
   // behind the header, a sticky bar or a popup - the element at the middle of

@@ -147,6 +147,7 @@ jobs:
             echo "| [wekan/caddy-wekan-plugin](https://github.com/wekan/caddy-wekan-plugin) | \`${WEKAN_PLUGIN_COMMIT}\` |"
             echo "| [wekan/caddy-rclone-plugin](https://github.com/wekan/caddy-rclone-plugin) | \`${RCLONE_PLUGIN_COMMIT}\` |"
             echo "| [wekan/caddy-ferretdb-plugin](https://github.com/wekan/caddy-ferretdb-plugin) | \`${FERRETDB_PLUGIN_COMMIT}\` |"
+            echo "| [WeKan Office viewer](https://github.com/wekan/wekan/commit/${OFFICE_REF}) | \`${OFFICE_REF}\` |"
             echo "| [wekan/FerretDB](https://github.com/wekan/FerretDB) \`main-v1\` | \`${FERRETDB_COMMIT}\` |"
             echo ""
             echo "\`${WITH_HISTORY}\` is the source with every part's git history; \`${WITHOUT_HISTORY}\` is the same without it, and the binaries are built from it. Every file has a \`.sha256\` and a keyless cosign signature."

@@ -31,7 +31,7 @@
 # same commit hashes. Prints, and under GitHub Actions also writes to GITHUB_ENV and
 # GITHUB_OUTPUT: SOURCE_REF, CADDY_COMMIT, CADDY_SHORT, CADDY_VERSION,
 # GITEA_PLUGIN_COMMIT, WEKAN_PLUGIN_COMMIT, RCLONE_PLUGIN_COMMIT,
-# FERRETDB_PLUGIN_COMMIT, FERRETDB_COMMIT, WEDDY_COMMIT, PATCHES_APPLIED.
+# FERRETDB_PLUGIN_COMMIT, FERRETDB_COMMIT, WEDDY_COMMIT, OFFICE_REF, PATCHES_APPLIED.
 set -euo pipefail
 
 ROOT="$(cd "${1:?usage: apply-patches.sh <weddy-root> <dest-dir> [caddy-ref]}" && pwd)"
@@ -127,8 +127,8 @@ git -C "$office_repo" archive "$OFFICE_REF" \
 bash "$ROOT/releases/stage-office.sh" "$office_source/npm-packages/office-open-xml-viewer" \
   "$DEST/caddy-wekan-plugin/web/static"
 
-out="$(printf 'SOURCE_REF=%s\nCADDY_COMMIT=%s\nCADDY_SHORT=%s\nCADDY_VERSION=%s\nGITEA_PLUGIN_COMMIT=%s\nWEKAN_PLUGIN_COMMIT=%s\nRCLONE_PLUGIN_COMMIT=%s\nFERRETDB_PLUGIN_COMMIT=%s\nFERRETDB_COMMIT=%s\nWEDDY_COMMIT=%s\nPATCHES_APPLIED=%s\n' \
-  "$REF" "$COMMIT" "$SHORT" "$CADDY_VERSION" "$GITEA_PLUGIN_COMMIT" "$WEKAN_PLUGIN_COMMIT" "$RCLONE_PLUGIN_COMMIT" "$FERRETDB_PLUGIN_COMMIT" "$FERRETDB_COMMIT" "$WEDDY_COMMIT" "$applied")"
+out="$(printf 'SOURCE_REF=%s\nCADDY_COMMIT=%s\nCADDY_SHORT=%s\nCADDY_VERSION=%s\nGITEA_PLUGIN_COMMIT=%s\nWEKAN_PLUGIN_COMMIT=%s\nRCLONE_PLUGIN_COMMIT=%s\nFERRETDB_PLUGIN_COMMIT=%s\nFERRETDB_COMMIT=%s\nWEDDY_COMMIT=%s\nOFFICE_REF=%s\nPATCHES_APPLIED=%s\n' \
+  "$REF" "$COMMIT" "$SHORT" "$CADDY_VERSION" "$GITEA_PLUGIN_COMMIT" "$WEKAN_PLUGIN_COMMIT" "$RCLONE_PLUGIN_COMMIT" "$FERRETDB_PLUGIN_COMMIT" "$FERRETDB_COMMIT" "$WEDDY_COMMIT" "$OFFICE_REF" "$applied")"
 printf '%s\n' "$out"
 [ -z "${GITHUB_ENV:-}" ] || printf '%s\n' "$out" >> "$GITHUB_ENV"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
@@ -147,6 +147,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "| wekan/caddy-wekan-plugin | \`${WEKAN_PLUGIN_COMMIT}\` |"
     echo "| wekan/caddy-rclone-plugin | \`${RCLONE_PLUGIN_COMMIT}\` |"
     echo "| wekan/caddy-ferretdb-plugin | \`${FERRETDB_PLUGIN_COMMIT}\` |"
+    echo "| WeKan Office viewer | \`${OFFICE_REF}\` |"
     echo "| wekan/FerretDB | \`${FERRETDB_COMMIT}\` |"
   } >> "$GITHUB_STEP_SUMMARY"
 fi

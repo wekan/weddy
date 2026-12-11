@@ -44,6 +44,7 @@ t "Caddy: master by default, on branch weddy" 'grep -qx "SOURCE_REF=master" <<<"
 t "Caddy: the patch is a commit, with its own author" '[ "$(git -C "$S/caddy" log -1 --format="%s|%an")" = "Fix Caddy.|Patch Author" ]'
 t "Caddy: version from the nearest tag" 'grep -qx "CADDY_VERSION=2.11.7" <<<"$out" && grep -qx "PATCHES_APPLIED=1" <<<"$out"'
 t "the plugin commits are reported" 'grep -q "^RCLONE_PLUGIN_COMMIT=[0-9a-f]\{40\}$" <<<"$out"'
+t "the pinned Office source commit is reported" 'grep -q "^OFFICE_REF=[0-9a-f]\{40\}$" <<<"$out"'
 sleep 1
 # Resolve a relative asset checkout before the assembler changes directories.
 ( cd "$WEDDY_WEKAN_REPO"; WEDDY_WEKAN_REPO=. run "$WORK/s2" >/dev/null 2>&1 )

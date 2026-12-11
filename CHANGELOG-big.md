@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify undo and redo of attachment restorations](https://github.com/wekan/welite/commit/212884ed461d7d33c8ddf3956061504bad5ab255).
+  WebKit checks that undo hides the attachment and redo restores the exact
+  original bytes in Weddy and WeLite.
+
 - [Verify keyboard focus in the Board View popup](https://github.com/wekan/welite/commit/67fa00356e087369ff14ae144e241bd54d9e16b1).
   WebKit checks that the first option receives unobscured focus and Escape
   restores focus to the opener.

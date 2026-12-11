@@ -35,6 +35,14 @@ test('Card History restores a removed attachment and its original bytes', async 
     const download = await page.request.get(`/cdn/storage/attachments/${id}/original/${name}`);
     expect(download.status()).toBe(200);
     expect(await download.body()).toEqual(bytes);
+    const replay = method => page.evaluate(([method, boardId]) =>
+      Meteor.callAsync('changeHistory.' + method, boardId), [method, boardId]);
+    expect(await replay('undoLast')).toMatchObject({ undone: true });
+    expect((await page.request.get(`/cdn/storage/attachments/${id}/original/${name}`)).status()).toBe(404);
+    expect(await replay('redoLast')).toMatchObject({ redone: true });
+    const replayed = await page.request.get(`/cdn/storage/attachments/${id}/original/${name}`);
+    expect(replayed.status()).toBe(200);
+    expect(await replayed.body()).toEqual(bytes);
   } finally {
     db.deleteMany('changeHistory', { boardId, cardId, entityType: 'attachment' });
     db.deleteMany('attachments', scope);

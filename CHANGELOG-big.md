@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify interrupted Scrum import recovery in WebKit](https://github.com/wekan/welite/commit/c19e4d61200c298ced5a76d9efd8a18b7d8ebb8b).
+  The shared case checks that a newer card edit blocks recovery and that
+  recovery succeeds once the conflict is cleared.
+
 - [Verify Pivotal Tracker CSV in macOS WebKit](https://github.com/wekan/welite/commit/9e78e1f0607463340df53b17b63dc4492469e6f8).
   The shared stories import case passed in Weddy and WeLite.
 

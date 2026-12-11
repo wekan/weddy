@@ -16,12 +16,12 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Hide empty card detail sections and their separators](https://github.com/wekan/caddy-wekan-plugin/commit/867e82e78fd02595baece7a3ca00229c622d1bc7).
-  The shared Chromium case for #6696 passed in both apps.
+  The shared case for #6696 passed in both apps on Chromium and macOS WebKit.
 
 - [Verify legacy archived swimlanes (#6927)](https://github.com/wekan/welite/commit/dd2198bf4870871f60ffc883278797629995acf7).
-  The shared Chromium case confirms
-  that a card whose swimlane was archived stays out of the first active
-  swimlane before, during and after opening the archive sidebar.
+  Chromium and macOS WebKit confirmed in both apps that the card stays out
+  of the first active swimlane before, during and after opening the archive
+  sidebar.
 
 - [Keep the inline Add List form open after saving](https://github.com/wekan/caddy-wekan-plugin/commit/ed71694cd81a7f60e3e2a5764a8c6eb301aea5ed).
   Escape closes it before or after creating a list. The shared

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify finite nullable ranges in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/5a8a27ccab3f3bbca17bbe91b0b2b0e5fd62e787).
+  The regression covers greedy, lazy, and anchored non-capturing ranges with nullable bodies.
+
 - [Preserve nested captures in open-ended consuming repeats](https://github.com/wekan/caddy-wekan-plugin/commit/01bca88cf13c77d2b780a9f3703173a0680d5946).
   The fallback retains optional inner captures from earlier participating iterations.
 

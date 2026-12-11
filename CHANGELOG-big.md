@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show both checklist titles in rename History](https://github.com/wekan/welite/commit/9513b77a015c34e3932bad44e17ab66dafc1c2c4).
+  WebKit checks checklist and item title transitions after card and REST edits.
+
 - [Show both filenames in attachment rename History](https://github.com/wekan/welite/commit/05eb720b58fdd5b48c8dde92a83f026495be34ac).
   WebKit checks the previous and new filenames in both apps.
 

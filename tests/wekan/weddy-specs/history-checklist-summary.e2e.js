@@ -200,6 +200,9 @@ for (const source of ['the card', 'REST']) {
           boardId, cardId, entityId: entity.id, 'newContent.field': 'title', 'newContent.value': entity.title,
         });
         expect(row).not.toBeNull();
+        const previous = entity.collection === 'checklists' ? 'Tasks' : 'Draft';
+        await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`))
+          .toContainText(`${previous} → ${entity.title}`);
         await page.locator(`.js-history-select[value="${row._id}"]`).check();
       }
       await page.locator('.js-history-restore').click();

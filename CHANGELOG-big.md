@@ -35,6 +35,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [The mixed edit case](https://github.com/wekan/caddy-wekan-plugin/commit/8c39741dcb62d8b9d55e3bb150ed92f00fa6bd2d)
   also verifies that a new option can appear first and a renamed option
   keeps its ID in the submitted position.
+  [Board JSON export retains the edited order, IDs, and OpenProject metadata](https://github.com/wekan/caddy-wekan-plugin/commit/ba3cce7c69821db7a5bd45063512038c7aaf3408).
   [Card editor saves preserve each retained option's BSON field order and types](https://github.com/wekan/caddy-wekan-plugin/commit/649c09abdad0cd127c9cabf0d685f6d8115327fa),
   including exact 64-bit values.
   [The clear-and-add regression](https://github.com/wekan/caddy-wekan-plugin/commit/802856a1b1dbd29b9db4ac6eb563187d7826ece2)

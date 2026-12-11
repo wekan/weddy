@@ -29,10 +29,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Admin Panel settings**: Implement the remaining settings panes.
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and payment methods beyond links, PayPal.Me, bank transfer, cash, cheque and custom manual instructions still need editing controls.
-- **LDAP, CAS and SAML login**: OAuth2/OIDC is done with WeKan's OAUTH2_*
-  settings; these three need a directory server or an identity provider to test
-  against, which the development sandbox does not have - build them with WeKan's
-  LDAP_*, CAS_* and SAML_* settings and a test server of each.
+- **LDAP, CAS and SAML login**: Build and verify each integration with
+  WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
 - **The rest of WeKan's REST API**: Extend custom-field and sprint mappings to
   export formats still missing them, and sprint and release mappings to import
   formats still missing them. Close the remaining Scrum gaps,

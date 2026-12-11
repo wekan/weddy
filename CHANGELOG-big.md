@@ -21,6 +21,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [Validate cursor directories](https://github.com/wekan/caddy-wekan-plugin/commit/7f1bb4039df21c4918df556bf156e87414a7680c).
   HTTP tests confirm that truncated and mislabeled cursor previews fall
   back to byte-for-byte original downloads.
+  [Excel tests](https://github.com/wekan/caddy-wekan-plugin/commit/d94d1467c7fdd03f50065f953ca79c70c340de6b)
+  verify exact cursor colors and transparency and skip both malformed cases.
 
 - [Preview generic uploads of legacy raster images](https://github.com/wekan/caddy-wekan-plugin/commit/3d410eb480af06f8f2ce6c344983c8d1c518fef3).
   Match WeLite by generating thumbnails for valid TGA, PCX, WBMP, QOI, PAM

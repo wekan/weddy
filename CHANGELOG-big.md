@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card checkbox custom fields in Chromium](https://github.com/wekan/welite/commit/b3fc0df3120ec044c1c3f57d8e498eb13910a491).
+  Toggling, editing and removing the field passed in Weddy and WeLite.
+
 - [Run the shared card dependency REST suite in Weddy](https://github.com/wekan/welite/commit/add145614182558bc08b611b910a784ecf948b6f).
   Chromium verified dependency CRUD, validation and authentication in both apps.
 

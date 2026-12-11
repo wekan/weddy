@@ -589,6 +589,7 @@ rtl-list-resize.e2e.js
 03-cards-operations.e2e.js: Cards – operations › cards can be sorted by newest/earliest without error
 03-cards-operations.e2e.js: Cards – operations › copying a card to an empty board shows an error or empty list selector without crashing
 03-cards-operations.e2e.js: Cards – operations › custom fields panel opens from card details
+03-cards-operations.e2e.js: Cards – operations › checkbox custom fields toggle and can be removed from a card
 03-cards-operations.e2e.js: Cards – operations › currency custom fields save and offer an X beside Save
 03-cards-operations.e2e.js: Cards – operations › a date custom field tooltip names the field, not "Starts on"
 03-cards-operations.e2e.js: Cards – operations › custom field layout toggle switches and persists its layout

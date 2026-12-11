@@ -108,3 +108,22 @@ test('Custom field controls follow the card language direction', async ({ boardP
     await expect(page.locator('.js-pop-over .js-select-field').filter({ hasText: 'RTL field' })).toHaveCSS('text-align', 'start');
   }
 });
+
+test('Minicard completion and comment authors use spacing in the page direction', async ({ boardPage: page, board, user }) => {
+  const { boardId, slug } = board;
+  const card = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsDueCompleteOnMinicard: true } });
+  db.insertOne('card_comments', { _id: db.uid('comment'), boardId, cardId: card,
+    userId: user.id, text: 'Direction fixture', createdAt: new Date() });
+  for (const [language, direction, start, end] of [['ar', 'rtl', 'right', 'left'], ['en', 'ltr', 'left', 'right']]) {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': language } });
+    await page.goto(`/b/${boardId}/${slug}/${card}`);
+    await expect(page.locator('html')).toHaveCSS('direction', direction);
+    const complete = page.locator(`.js-minicard[data-card-id="${card}"] .minicard-complete-toggle`);
+    const author = page.locator('.js-card-details .comment-member');
+    for (const target of [complete, author]) {
+      await expect(target).toHaveCSS(`margin-${end}`, /^[1-9]/);
+      await expect(target).toHaveCSS(`margin-${start}`, '0px');
+    }
+  }
+});

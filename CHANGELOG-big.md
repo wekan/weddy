@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Follow the page direction for minicard completion spacing, comment and
+  activity author spacing, and cover menu labels. Chromium and macOS WebKit
+  verified minicard completion and comment author spacing in Arabic and English.
+
 - Align custom field settings, copy controls and picker text with the
   page direction. Chromium and macOS WebKit verified Arabic and English.
 

@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Guard REST board view settings updates with revisions](https://github.com/wekan/caddy-wekan-plugin/commit/f49b2966a00acff6f6a20f7e5d082800f48766c5).
+  Reads and successful writes return a board ETag. Competing writes with
+  the same ETag can no longer overwrite each other.
+
 - [Require current revisions for REST board, list and swimlane edits](https://github.com/wekan/caddy-wekan-plugin/commit/43cb2c698c2c83d9a2f973ba8135a7731d4dbae5).
   Resource reads expose an ETag and revision. Stale writes return HTTP 412.
 

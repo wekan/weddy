@@ -22,4 +22,22 @@ test('#6973: REST label deletion records the label and its assignments', async (
   expect(history).toMatchObject({ entityType: 'board', changeType: 'removed', userId: user.id, source: 'rest' });
   expect(rowHashIsValid({ ...history, createdAt: new Date(history.createdAt) })).toBe(true);
   expect(history.previousContent).toEqual({ label, index: 0, cardIds: [card._id] });
+  const replay = async (method, id) => {
+    const response = await request.post('/_methods/changeHistory.' + method, {
+      headers: { Cookie: 'meteor_login_token=' + user.token }, data: [id],
+    });
+    const data = await response.json();
+    expect(response.status(), JSON.stringify(data)).toBe(200);
+    return data.result;
+  };
+  expect(await replay('undoLast', board.boardId)).toMatchObject({ undone: true, entityId: label._id });
+  expect(db.findOne('boards', { _id: board.boardId }).labels).toEqual([label, existing]);
+  expect(db.findOne('cards', { _id: card._id }).labelIds).toEqual(expect.arrayContaining([label._id, existing._id]));
+  expect(db.findOne('changeHistory', { restoredFromId: history._id })).toMatchObject({ source: 'web' });
+  expect(await replay('redoLast', board.boardId)).toMatchObject({ redone: true, entityId: label._id });
+  expect(db.findOne('boards', { _id: board.boardId }).labels).toEqual([existing]);
+  expect(db.findOne('cards', { _id: card._id }).labelIds).toEqual([existing._id]);
+  expect(await replay('restore', history._id)).toMatchObject({ restored: 1 });
+  expect(db.findOne('boards', { _id: board.boardId }).labels).toEqual([label, existing]);
+  expect(db.findOne('cards', { _id: card._id }).labelIds).toContain(label._id);
 });

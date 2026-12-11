@@ -17,7 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Replay REST board label deletions through History](https://github.com/wekan/caddy-wekan-plugin/commit/8f40f54b749ac7c0977ad51073b7568eb21b1885).
   Undo and restore reinsert the label at its original position and restore
-  its card assignments. Redo removes it again.
+  its card assignments. Redo removes it again. The shared HTTP case covers
+  the three History methods on Weddy and WeLite.
 
 - [Verify REST board membership role updates](https://github.com/wekan/caddy-wekan-plugin/commit/5a59c8d3d5c8158dea68d80a9c4662a8358fc167).
   The regression covers both a repeat add that preserves an active membership

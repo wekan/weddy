@@ -39,9 +39,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   formats still missing them. Close the remaining Scrum gaps,
   and support imports from API sources and inbound e-mail. Extend the Admin
   Panel to manage OAuth providers and passwordless login as their backend
-  support becomes available. Completed REST work, including Jira and
-  OpenProject custom-field settings validation on create, update and board
-  import, is recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
+  support becomes available.
 - **Meteor collection writes**: Extend client collection-write compatibility
   to the remaining fields and collections under WeKan's allow rules. Keep
   HTTP 403 for writes without a matching allow rule. The implemented writes

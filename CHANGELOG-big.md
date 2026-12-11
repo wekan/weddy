@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show voting and planning poker transitions in History](https://github.com/wekan/caddy-wekan-plugin/commit/5b43a99c37f55fed1a0438b6902bd7c63ce46c36).
+  Chromium verifies previous and new questions and estimates in both apps.
+
 - [Show cleared card descriptions in History](https://github.com/wekan/caddy-wekan-plugin/commit/6342716a3333aea10ffcf261c90879f597a72889).
   Chromium checks both the transition to an empty description and restoring
   a cleared value in Weddy and WeLite.

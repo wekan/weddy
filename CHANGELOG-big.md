@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify member notification method updates](https://github.com/wekan/welite/commit/687ba738b2b21c29f15137ae76d68d44cd07feee).
+  WebKit checks partial updates, clearing individual fields, and resetting
+  a channel in both apps.
+
 - [Verify member notification settings in both apps](https://github.com/wekan/welite/commit/788a2afd1fc2a219511723046fb624fb4fe9d583).
   WebKit checks email schedules, inherited defaults, and the member's
   webhook identity preference.

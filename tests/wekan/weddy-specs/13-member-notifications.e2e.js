@@ -50,3 +50,14 @@ test('a member sets their own notification delivery and leaves their name out of
   await expect.poll(() => db.findOne('users', { _id: user.id })?.profile?.webhookHideIdentity).toBe(true);
   await expect(page.locator('form.js-member-webhook input[name="hideIdentity"]')).toBeChecked();
 });
+
+test('member delivery method patches and clears saved preferences', async ({ loggedInPage: page, user }) => {
+  const update = settings => page.evaluate(settings =>
+    Meteor.callAsync('setNotificationDelivery', 'member', null, 'email', settings), settings);
+  const delivery = () => db.findOne('users', { _id: user.id }).profile?.notificationDelivery?.email;
+  await update({ grouping: 'board', parts: ['card'] });
+  await update({ grouping: null, schedule: 'daily', dailyTime: '09:30' });
+  expect(delivery()).toEqual({ parts: ['card'], schedule: 'daily', dailyTime: '09:30' });
+  await update(null);
+  expect(delivery()).toBeUndefined();
+});

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include selected board descriptions in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/614f792357d828578a8ce19ee75219b9ef0f39fd).
+  Preserve the board description as raw project text when selected.
+
 - [Include the project title in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/9069836eda8a74085c4d912621de280face6f017).
   Write the board title in the project self link.
 

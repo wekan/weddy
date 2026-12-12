@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify unanchored word boundaries in card views](https://github.com/wekan/wekan/commit/6416655e8c7340445c7fd8aa252d09076ba54cc3).
+  Chromium checks that word boundaries still see the original text after a match.
+
 - [Verify original prefixes in unanchored String Template matches](https://github.com/wekan/wekan/commit/cc374cf5ef).
   Chromium checks before-match substitutions across successive captures.
 

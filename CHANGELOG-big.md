@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card members and assignees who are active destination board members when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/f41531ee8ddb776c64d00dd5fbde9658e1f0ca57).
+
 - [Accept date-only card dates on existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/c8b09e4551667657b454e306ed8131bd519e1ae4).
 
 - [Preserve checklist due and completion dates and minicard visibility on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/0592bba9b81ed9f51b51028090be980725c3015e).

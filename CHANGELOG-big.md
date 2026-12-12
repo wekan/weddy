@@ -61,6 +61,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Match WeKan OpenProject elapsed-time precision](https://github.com/wekan/caddy-wekan-plugin/commit/958b7efaf01f2226ac0778bbf9be34c4bb461267).
   Export spent time rounded to four decimal places in hours.
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/dbee296012d78b659431b64ed637197439f46196)
+  preserves the same precision.
 
 - [Render Portable Float Map attachment previews](https://github.com/wekan/caddy-wekan-plugin/commit/2811a201d7022e32421a2cb62404f5ba64886d05).
   Weddy renders grayscale and RGB PFM thumbnails and embeds previews in

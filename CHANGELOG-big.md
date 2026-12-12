@@ -17,6 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Export OpenProject work package label links](https://github.com/wekan/caddy-wekan-plugin/commit/8b9f63e7ef21341b21cc9f43a199f32c4fa90ee7).
   Preserve distinct OpenProject label names in the native link collection.
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/cb9dcc64679a36e8ff8c417bd56eb546fd2dd698)
+  restores each native work package label once.
 
 - [Export OpenProject category links from card labels](https://github.com/wekan/caddy-wekan-plugin/commit/c81a31598a1945a568881afd52a99a79af8310f4).
   Preserve distinct categories in order and include the legacy singular link

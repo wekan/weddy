@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify closed Jira sprint history in Weddy and WeLite](https://github.com/wekan/welite/commit/e03dfb6e9a3dc55c10aff94f1728e4bcafd5d859).
+  Both apps reconstruct partial snapshots on import and preserve closed and
+  current sprint assignments. WeLite also verifies its native export and
+  sprint report for a reconstructed snapshot.
+
 - [Verify Pivotal Tracker export of OpenProject sprint dates](https://github.com/wekan/caddy-wekan-plugin/commit/01deab69f59f69160f097ff20f78f69452b7f35d).
 
 - [Verify GitLab and Linear export of OpenProject planning assignments](https://github.com/wekan/caddy-wekan-plugin/commit/58a19e29ffc9617322344f00dff15e107ab1e93a).

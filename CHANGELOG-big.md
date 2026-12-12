@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve named and empty checklists across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/bc5e5d5d630084a8357237a635e36e9e73f094be).
+
 - [Transfer card watchers through Jira JSON with People selected](https://github.com/wekan/caddy-wekan-plugin/commit/2287ea6a3ed3592fd3ae59c86e7717d7a2030f48).
   [Watcher compatibility](https://github.com/wekan/caddy-wekan-plugin/commit/9cb3859c226d9df9a4fd9f693ebb042ad7c04a8e) accepts Jira user keys and display names and exports a single watcher list.
 

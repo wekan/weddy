@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Deduplicate OpenProject phase and priority labels on reimport](https://github.com/wekan/caddy-wekan-plugin/commit/e843225f00dd23f2ad292f349e493e600e5221a6).
+  Reuse matching portable labels when native phase or priority links are present.
+
 - [Preserve titled OpenProject observed versions](https://github.com/wekan/caddy-wekan-plugin/commit/b7cecd082677089cab940da0dcc298f1af6b8d54).
   Map titled observed-version links to card labels and export distinct titles.
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/46cb189b0a6f5d71d2aebebe7fc68bcb8eb6c030)

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep empty OpenProject checklists during import](https://github.com/wekan/caddy-wekan-plugin/commit/d9319ce143e0bec7e834419af6fcd9872a36212c).
+
 - [Preserve OpenProject checklist item assignees](https://github.com/wekan/caddy-wekan-plugin/commit/55e64e03babb8b84dba4e9a48380f631c92caccb).
 
 - [Preserve checklist item deadlines in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/34013b17bff73e548d0dd2eca7d5182ed00f9242).

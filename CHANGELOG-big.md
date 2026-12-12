@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support wide wildcard repeats in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/11a9a88fc15e41674625285867290d16c45b8f71).
+
 - [Support wide repeats of POSIX character classes](https://github.com/wekan/caddy-wekan-plugin/commit/00e111bfd4de34f2e5e9f40e4347401013271333).
 
 - [Support wide repeats of octal escapes](https://github.com/wekan/caddy-wekan-plugin/commit/7adea469b5c943c5319ae181417acb2753af42db).

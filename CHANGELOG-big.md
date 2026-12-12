@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Scrum categories on lists created by scoped imports when Scrum is selected](https://github.com/wekan/caddy-wekan-plugin/commit/fd555549cbe92b504bea41fffa0e279651a8a869).
+
 - [Preserve WIP limit values and settings on lists created by scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/88b6b1fbe3dbc12ae1e03504bb16aa8e4eb4cac9).
 
 - [Restore parent and dependency links between cards in the same scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/6e08fd6f9076c3b72d2ad6997cab946959af1d39).

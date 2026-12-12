@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Mark renumbered OpenProject parent links](https://github.com/wekan/caddy-wekan-plugin/commit/3534673539b4e0019db942a287119c8858bfb6db).
+  Keep temporary work package IDs distinct from source parent references.
+
 - [Preserve OpenProject relation direction and types](https://github.com/wekan/caddy-wekan-plugin/commit/4bcacfc3abb446fe645709ac622a9cad02414d2b).
   Keep blocking, duplicate, and related work package links in their original
   direction and fold reciprocal records.

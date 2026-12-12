@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify nested variable-width captures in card views](https://github.com/wekan/wekan/commit/5e991e498b).
+  Chromium checks named and numbered captures across repeated matches.
+
 - [Verify mixed cross-line and single-line captures](https://github.com/wekan/wekan/commit/76d33e7da2c14bbbcb4b78c00b5ec37d925f80b2).
   Chromium checks both alternatives in the same global String Template replacement.
 

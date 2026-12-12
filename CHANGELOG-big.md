@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card swimlanes in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/5f3037e9cdd1cabf667e55db8b5836e47c8864d3).
+
 - [Preserve card colors in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/0718f4610420346ef4096765317c4951ae7c25b0).
 
 - [Preserve card end dates and due completion in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/df97fb65d906427a1c3313908ce3b1fb7df8a0fa).

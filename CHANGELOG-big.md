@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify full input context in global line replacements](https://github.com/wekan/caddy-wekan-plugin/commit/e08974ac23ce6827522713c9fc0498d24a726b16).
+
 - [Verify CRLF input in global line alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/127547ecf048c252581ed7c01917a6c2efd45bd1).
 
 - [Verify global replacements across wide multiline alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/684b15dcd3acee851d1c324eb0bca679da9f69ee).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card colors across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/48f7c8b5a51a52e9a23da878ecae4f52c8cb2b89).
+
 - [Preserve blocked status and reason across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/e3af9bc16a699ad24ef11195fbf292c28c931d8d).
 
 - [Preserve Story and Task card kinds and split completion in Jira JSON](https://github.com/wekan/caddy-wekan-plugin/commit/3fc24f3adb708dae87a1817a72a22e7dadf2d30c).

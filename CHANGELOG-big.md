@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify unanchored variable-width alternatives in card views](https://github.com/wekan/wekan/commit/3700c88f6231008b921b33fa1da51a82ee941d78).
+  Chromium checks capture numbering across successive matches.
+
 - [Match wide fixed repeats inside grouped alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/484d04a5cef7318607b9a7dd8b12fcc83e1d8f72).
   Chromium verifies the named capture in minicards and card details.
 

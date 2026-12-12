@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify named captures in wide repeat alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/c7391eff5a31787dd765a92b631e6bee7e71d062).
+
 - [Preserve named delimiter captures alongside wide repeats](https://github.com/wekan/caddy-wekan-plugin/commit/1c295deca03682bcf2f89b6ca73796911c863f75).
 
 - [Support literal pipes in wide repeat alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/9343d4c346dd41526bda51fbeb7082ecd763349a).

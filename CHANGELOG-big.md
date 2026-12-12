@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support wide repeats of escaped regex punctuation](https://github.com/wekan/caddy-wekan-plugin/commit/78974c812aab91aa1598168d7fda2532372ea9ac).
+
 - [Support wide standalone literal repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/e04331b70bb86b7c67ab893fb0c7945f91ef2ca4).
 
 - [Support wide standalone exact literal repeats](https://github.com/wekan/caddy-wekan-plugin/commit/57418390c2c5dc690c43cbe9c176b8a180b96d68).

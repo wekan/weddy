@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify caseless Unicode regex alternatives in card views](https://github.com/wekan/wekan/commit/acff028ba99d94f76fe3b6c330fccfa9b282b590).
+  Chromium checks that minicards and card details preserve Kelvin sign and
+  long s in String Template captures.
+
 - [Verify wide String Template repeats in card views](https://github.com/wekan/wekan/commit/523d5106aa).
   Shared Chromium tests check named captures from wide fixed-width and
   nullable repeats on minicards and in card details.

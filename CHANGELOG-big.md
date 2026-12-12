@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include the project title in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/9069836eda8a74085c4d912621de280face6f017).
+  Write the board title in the project self link.
+
 - [Mark renumbered OpenProject parent links](https://github.com/wekan/caddy-wekan-plugin/commit/3534673539b4e0019db942a287119c8858bfb6db).
   Keep temporary work package IDs distinct from source parent references.
 

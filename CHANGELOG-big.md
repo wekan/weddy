@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Bound lazy nullable literal ranges by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/9150bebaf2d395924347a90e9899b88fb395348b).
+
 - [Verify wide String Template captures in board and card HTML](https://github.com/wekan/caddy-wekan-plugin/commit/667537aa90b33b9bc487042b559326d513f0b740).
 
 - [Cap wide nullable String Template repeat ranges to the subject](https://github.com/wekan/caddy-wekan-plugin/commit/2cc24e4f223031880370769a7dda06dc1405bc5a).

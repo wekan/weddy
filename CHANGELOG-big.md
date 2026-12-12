@@ -19,6 +19,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   Import reminder timestamps and include them in exports with Dates selected.
   [HTTP coverage](https://github.com/wekan/caddy-wekan-plugin/commit/1f6547d9ff897977e631fd17a6644f8b8b9223e9)
   verifies inclusion with Dates and omission when Dates is excluded.
+  [Existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/40c20fa1087cfc8b6a08f26f6ec74a7ecd17e746)
+  preserve reminder timestamps under the same field selection.
 
 - [Restore OpenProject project descriptions on import](https://github.com/wekan/caddy-wekan-plugin/commit/793f9cb73b85a3322d45cfaf58a78b9517869ce6).
   Keep the raw project description as the new board description.

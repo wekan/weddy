@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support mixed wide nested and standalone repeat sequences](https://github.com/wekan/caddy-wekan-plugin/commit/9eb844caffa02410e440f35f52cdbc68adfa43e3).
+
 - [Support several wide standalone repeats in a String Template](https://github.com/wekan/caddy-wekan-plugin/commit/75cdb9b6c97eb7b88b246886f301e98a88117828).
 
 - [Verify wide Unicode-delimited repeats in card HTML](https://github.com/wekan/caddy-wekan-plugin/commit/b8dff6b38ecf563e2541a54bf5d2b8fd37e7ae60).

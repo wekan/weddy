@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve the completion marker for split cards in OpenProject imports and exports](https://github.com/wekan/caddy-wekan-plugin/commit/cee910004a3006c31283b45c861648934d93540b).
+
 - [Export story and task kinds to OpenProject](https://github.com/wekan/caddy-wekan-plugin/commit/4f85d27f32605a28e1298b622d8190efe1918409).
   Preserve card kind metadata on exported work packages.
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/9f2191d4720c50403f9c3f619e374ac0251b2611) restores Story and Task card kinds.

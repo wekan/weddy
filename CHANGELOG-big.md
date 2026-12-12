@@ -16,6 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Preserve archived cards in Jira JSON when requested with `archived=true`](https://github.com/wekan/caddy-wekan-plugin/commit/dae9f065f5815943cf7d78a44805b4651d41dbf6).
+  The [board export menu](https://github.com/wekan/caddy-wekan-plugin/commit/e0528f37aed7070a1cda00447f4cebc648da7719) offers Jira export with archived items.
   [HTTP coverage](https://github.com/wekan/caddy-wekan-plugin/commit/5e5c6afd9619ddbd8c7d12e00d354e3cb606859a) verifies archive state and list names through export and reimport.
 
 - [Restore Jira parent links from subtask lists even when the child has an empty parent object](https://github.com/wekan/caddy-wekan-plugin/commit/916fe65c782e3f0724c457b06df0591bb0c7e074).

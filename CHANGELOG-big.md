@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match fixed literal repeats at the 10,000-character subject limit](https://github.com/wekan/caddy-wekan-plugin/commit/c66a9625d12cf968c074c9c09563c65030db2884).
+
 - [Support large bounded and open literal repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/1fd32addfba0ecaeb7c75959f9fbd98c265a97ab).
 
 - [Support more than 1,000 fixed literal iterations in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/cbf76408b758ad3377d9886f4b301250f44bbc18).

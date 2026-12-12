@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify wide String Template captures in board and card HTML](https://github.com/wekan/caddy-wekan-plugin/commit/667537aa90b33b9bc487042b559326d513f0b740).
+
 - [Cap wide nullable String Template repeat ranges to the subject](https://github.com/wekan/caddy-wekan-plugin/commit/2cc24e4f223031880370769a7dda06dc1405bc5a).
 
 - [Match fixed literal repeats at the 10,000-character subject limit](https://github.com/wekan/caddy-wekan-plugin/commit/c66a9625d12cf968c074c9c09563c65030db2884).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify planned dates on standalone OpenProject releases and sprints](https://github.com/wekan/caddy-wekan-plugin/commit/196ab31befb30ef4d28faea6753526c872cd7f77).
+
 - [Import unassigned OpenProject releases and sprints](https://github.com/wekan/caddy-wekan-plugin/commit/4115e03870d93722d3930023e33aa7f18f824047).
 
 - [Preserve OpenProject version lock status and sharing through import and export](https://github.com/wekan/caddy-wekan-plugin/commit/5c404f791f81eba695dcd926b9409bd76ebb0e61).

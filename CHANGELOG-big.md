@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Story and Task card kinds and split completion in Jira JSON](https://github.com/wekan/caddy-wekan-plugin/commit/3fc24f3adb708dae87a1817a72a22e7dadf2d30c).
+
 - [Preserve original Scrum backlog ranks across OpenProject import and export](https://github.com/wekan/caddy-wekan-plugin/commit/98e73e53a78b2b09e8c5bf474f5a2071d9ee800a).
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/33da05cc6f8c1add8d95ab159661b414d320e235) accepts source ranks without exported positions and keeps explicitly unranked cards unranked.
 

@@ -17,6 +17,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Export OpenProject target version labels](https://github.com/wekan/caddy-wekan-plugin/commit/0c4dc961a8da7b55996105ba0e97069e4f0b9dc7).
   Use version labels as target links for cards without release assignments.
+  [HTTP import coverage](https://github.com/wekan/caddy-wekan-plugin/commit/ab5998d7b63c796e7b0cd4a3c27c5a5aac990723)
+  verifies that a title-only link resolves to the same release as its ID link
+  and that only one assignment is stored.
 
 - [Deduplicate OpenProject phase and priority labels on reimport](https://github.com/wekan/caddy-wekan-plugin/commit/e843225f00dd23f2ad292f349e493e600e5221a6).
   Reuse matching portable labels when native phase or priority links are present.

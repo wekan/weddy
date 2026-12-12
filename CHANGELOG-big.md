@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export all matching OpenProject target versions](https://github.com/wekan/caddy-wekan-plugin/commit/a97ec051cf03adc0a61358587f11a43f0439a646).
+  Work packages retain their primary version and include the remaining mapped versions in assignment order.
+
 - [Verify REST card history pagination across unchanged rows](https://github.com/wekan/weddy/commit/3fe7bcfa0adedae44eafa1554cd28aaa1ec06720).
 
 - [Preserve signed six-digit years in REST card date history](https://github.com/wekan/caddy-wekan-plugin/commit/7b160e7094f586559b0c075cf603763ffbef931c).

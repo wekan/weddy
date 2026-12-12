@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify anchored branch-local captures in card views](https://github.com/wekan/wekan/commit/8c9a4802bf1cd411df65dce7ea8020a20595e87f).
+  Chromium checks that anchors around a noncapturing group apply to every branch.
+
 - [Verify nested variable-width captures in card views](https://github.com/wekan/wekan/commit/5e991e498b).
   Chromium checks named and numbered captures across repeated matches.
 

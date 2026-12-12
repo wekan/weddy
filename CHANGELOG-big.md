@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore OpenProject target version assignments on import](https://github.com/wekan/caddy-wekan-plugin/commit/326d104612ebea1c531cb54bc6dfbe0d3c1823d9).
+  Preserve assignment order, remove duplicates, and honor an explicit empty version list.
+
 - [Export all matching OpenProject target versions](https://github.com/wekan/caddy-wekan-plugin/commit/a97ec051cf03adc0a61358587f11a43f0439a646).
   Work packages retain their primary version and include the remaining mapped versions in assignment order.
 

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve checklist item deadlines in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/34013b17bff73e548d0dd2eca7d5182ed00f9242).
+
 - [Preserve checklist titles, item order and completion in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/a4ca5ab03e89dc75a7ba58fea2f8b7dab256426f).
 
 - [Preserve card received timestamps in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/f84df2d5799dfaf5b9452c6a64d028ea78ab0669).

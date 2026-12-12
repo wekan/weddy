@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify wide Unicode-delimited repeats in card HTML](https://github.com/wekan/caddy-wekan-plugin/commit/b8dff6b38ecf563e2541a54bf5d2b8fd37e7ae60).
+
 - [Support Unicode delimiters around wide repeats](https://github.com/wekan/caddy-wekan-plugin/commit/6e34e2b6757f916e2dcb32bc57a3015d3c474869).
 
 - [Support wide nested repeats between literal delimiters](https://github.com/wekan/caddy-wekan-plugin/commit/4b50f90ca647311a5d965853ae89ea2958b08984).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Allow padded hexadecimal escapes in wide repeats](https://github.com/wekan/caddy-wekan-plugin/commit/1bb72441582e1049e373c7ae21bb120575e9e79a).
+
 - [Support wide repeats of hexadecimal Unicode escapes](https://github.com/wekan/caddy-wekan-plugin/commit/f2fb04edae231db14d05039e8a62f3668bec8ec8).
 
 - [Support wide repeats of Unicode literals and properties](https://github.com/wekan/caddy-wekan-plugin/commit/9964d3ffb618db3e9d2371ef1c4d2edd1ee0bc5c).

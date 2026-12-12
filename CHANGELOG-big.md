@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify wide String Template repeats in card views](https://github.com/wekan/wekan/commit/523d5106aa).
+  Shared Chromium tests check named captures from wide fixed-width and
+  nullable repeats on minicards and in card details.
+
 - [Verify escaped pipes in global captured alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/eda816455b9aafb1677d1f1d32c470649eeea4ae).
 
 - [Verify global replacements across wide named alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/5c9c88c801c70addee64c2ab34876ba1072a3f77).

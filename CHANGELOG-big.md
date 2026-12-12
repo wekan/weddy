@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card received timestamps in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/f84df2d5799dfaf5b9452c6a64d028ea78ab0669).
+
 - [Preserve list WIP limits in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/09ed6f5abded5dc73123c9ced1c2b4e917bb0380).
 
 - [Preserve list colors in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/f474a3965ad61816683048dfdf591d5d37262d55).

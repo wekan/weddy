@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify original prefixes in unanchored String Template matches](https://github.com/wekan/wekan/commit/cc374cf5ef).
+  Chromium checks before-match substitutions across successive captures.
+
 - [Verify unanchored variable-width alternatives in card views](https://github.com/wekan/wekan/commit/3700c88f6231008b921b33fa1da51a82ee941d78).
   Chromium checks capture numbering across successive matches.
 

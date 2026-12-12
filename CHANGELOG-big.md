@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject export metadata against WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/85c55213dc5f45add2618269479622cd8dbade13).
+  Regenerate the shared fixture with WeKan's formatter and compare JSON
+  values, preserving array order and testing planning and estimate round trips.
+
 - [Preserve OpenProject completion with Dates selected](https://github.com/wekan/caddy-wekan-plugin/commit/38e187703be24aaa4b7d5eb3649a854d360cd98d).
   Preserve both explicit completion values and omit the field when Dates is
   excluded.

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card colors and Story or Task kinds when importing into an existing board](https://github.com/wekan/caddy-wekan-plugin/commit/fdbb3ce45dab3c78f265ebe2b72a7c17a729bb40).
+
 - [Preserve card completion on scoped imports when Dates is selected](https://github.com/wekan/caddy-wekan-plugin/commit/46f9113ec2569465de578d02c41c1cfddcb67ca4).
 
 - [Preserve scoped checklist assignees who are active destination board members when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/510e1f9f19590a4c007b7e43127bb1860469d421).

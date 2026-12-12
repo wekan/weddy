@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify line-prefix alternatives in card views](https://github.com/wekan/wekan/commit/057eb6c1d8e7ed89f73c0e445e478d7bd8d62cc8).
+  Chromium checks that String Template replacement preserves unmatched suffixes.
+
 - [Verify lazy line-end alternatives in card views](https://github.com/wekan/wekan/commit/3b9c9d0465729a4f22a7efcda4e26e345a195f04).
   Chromium checks String Template captures from multiline input.
 

@@ -16,6 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Record destination board IDs on scoped checklist imports and skip items whose card disagrees with their checklist](https://github.com/wekan/caddy-wekan-plugin/commit/45ac4b35c6f7985d09a07440455e65b85bc990ed).
+  [HTTP coverage](https://github.com/wekan/caddy-wekan-plugin/commit/8e6813d3058a24471858df45c4dfec736ea22196) verifies matching and mismatched items in the same import.
 
 - [Preserve card members and assignees who are active destination board members when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/f41531ee8ddb776c64d00dd5fbde9658e1f0ca57).
 

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve scoped checklist assignees who are active destination board members when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/510e1f9f19590a4c007b7e43127bb1860469d421).
+
 - [Preserve checklist item due dates on scoped imports when Dates is selected](https://github.com/wekan/caddy-wekan-plugin/commit/ad3eb475a70014a3aa35e1924a4d4b4d0c4a0a68).
 
 - [Preserve archived cards in Jira JSON when requested with `archived=true`](https://github.com/wekan/caddy-wekan-plugin/commit/dae9f065f5815943cf7d78a44805b4651d41dbf6).

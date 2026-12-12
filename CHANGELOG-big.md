@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support wide standalone exact literal repeats](https://github.com/wekan/caddy-wekan-plugin/commit/57418390c2c5dc690c43cbe9c176b8a180b96d68).
+
 - [Bound lazy nullable literal ranges by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/9150bebaf2d395924347a90e9899b88fb395348b).
 
 - [Verify wide String Template captures in board and card HTML](https://github.com/wekan/caddy-wekan-plugin/commit/667537aa90b33b9bc487042b559326d513f0b740).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify compact timezone offsets in Jira sprint imports](https://github.com/wekan/caddy-wekan-plugin/commit/0892e916d2f8fd38547ecaf5ee659c0d81bcaaee).
+
 - [Resolve closed Jira sprint dates across issue references](https://github.com/wekan/caddy-wekan-plugin/commit/352649a9c969bc1bcfcc677ae28943cefcf42ead).
 
 - [Verify closed Jira sprint history in Weddy and WeLite](https://github.com/wekan/welite/commit/e03dfb6e9a3dc55c10aff94f1728e4bcafd5d859).

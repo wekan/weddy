@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify cross-line suffix alternatives in card views](https://github.com/wekan/wekan/commit/fbd853919e8e80def6199a06eb0bccb6c1692bfb).
+  Chromium checks a String Template capture spanning a line break.
+
 - [Preserve empty String Template matches after consuming matches](https://github.com/wekan/caddy-wekan-plugin/commit/d6030e12cfa99740fb2c851717d398df9833c8f7).
   Chromium verifies nullable line-end captures in minicards and card details.
 

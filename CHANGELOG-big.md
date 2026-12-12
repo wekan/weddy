@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify CRLF line alternatives in card views](https://github.com/wekan/wekan/commit/b13550e0576a4486c71abab643bc0cd1b3a2a82d).
+  Chromium checks separate String Template captures from CRLF input.
+
 - [Verify cross-line suffix alternatives in card views](https://github.com/wekan/wekan/commit/fbd853919e8e80def6199a06eb0bccb6c1692bfb).
   Chromium checks a String Template capture spanning a line break.
 

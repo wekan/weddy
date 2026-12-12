@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify absolute line-end alternatives in card views](https://github.com/wekan/wekan/commit/bd987859a64d7546cc58752e5847af5731249a6f).
+  Chromium checks that the absolute-end branch matches only the final line.
+
 - [Verify Unicode property line alternatives in card views](https://github.com/wekan/wekan/commit/fc3744c59a4b35fa7678dac470b38c9046aab140).
   Chromium checks multiline String Template letter and digit captures.
 

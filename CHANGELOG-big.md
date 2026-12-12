@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify lazy line-end alternatives in card views](https://github.com/wekan/wekan/commit/3b9c9d0465729a4f22a7efcda4e26e345a195f04).
+  Chromium checks String Template captures from multiline input.
+
 - [Verify line-anchored bracket alternatives in card views](https://github.com/wekan/wekan/commit/fb2198e8f734ca0134cbe49bb2afc10e52bdbda1).
   Chromium checks String Template captures from multiline input.
 

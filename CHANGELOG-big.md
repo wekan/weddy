@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore checklist item links to cards included in the same scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/8643707ce11124ad3b9af1f203985ba4a3fcd2e7).
+
 - [Record destination board IDs on scoped checklist imports and skip items whose card disagrees with their checklist](https://github.com/wekan/caddy-wekan-plugin/commit/45ac4b35c6f7985d09a07440455e65b85bc990ed).
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/30bc0b47a5febbb553fdc79b3bed25999e085353) restores items that identify their card through the checklist alone.
   [HTTP coverage](https://github.com/wekan/caddy-wekan-plugin/commit/8e6813d3058a24471858df45c4dfec736ea22196) verifies matching and mismatched items in the same import.

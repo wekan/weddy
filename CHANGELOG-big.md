@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card completion on scoped imports when Dates is selected](https://github.com/wekan/caddy-wekan-plugin/commit/46f9113ec2569465de578d02c41c1cfddcb67ca4).
+
 - [Preserve scoped checklist assignees who are active destination board members when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/510e1f9f19590a4c007b7e43127bb1860469d421).
   [Regression coverage](https://github.com/wekan/caddy-wekan-plugin/commit/7203b2f783fffe363dbcb4e6c26750e0f02b6da2) verifies that assignees outside the destination board are omitted.
 

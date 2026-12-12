@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export OpenProject watchers](https://github.com/wekan/caddy-wekan-plugin/commit/8bf305de1cb1432ff7cf979b4cf4c0b3c475661a).
+  Include each watcher once when People is selected.
+
 - [Restore recurrence from OpenProject work packages](https://github.com/wekan/caddy-wekan-plugin/commit/7da0a104fe35a856db530625d93beb7813578c61).
   Import daily, weekly, and monthly recurrence and ignore unsupported intervals.
   [Existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/87b8f04be61dbb7339a533362caabbb31767a5d7)

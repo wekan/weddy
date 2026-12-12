@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve OpenProject reminder dates](https://github.com/wekan/caddy-wekan-plugin/commit/f7268fe361f59ece7976fadd91414c669fac8dc3).
+  Import reminder timestamps and include them in exports with Dates selected.
+
 - [Restore OpenProject project descriptions on import](https://github.com/wekan/caddy-wekan-plugin/commit/793f9cb73b85a3322d45cfaf58a78b9517869ce6).
   Keep the raw project description as the new board description.
 

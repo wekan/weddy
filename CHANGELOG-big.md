@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify OpenProject checklist item due dates follow the Dates selection](https://github.com/wekan/caddy-wekan-plugin/commit/b228e47565f4d6a5fa9f6c86374b63db7bf6bc6c).
+
 - [Keep original card titles when importing WeKan Jira JSON](https://github.com/wekan/caddy-wekan-plugin/commit/daccbc107b87cdbf05f471208356bb3d05665514).
 
 - [Restore original board lists from WeKan Jira JSON exports](https://github.com/wekan/caddy-wekan-plugin/commit/7ce6d9124595bdf220a925a0e78a4e5f6f0354eb).

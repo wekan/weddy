@@ -16,6 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Preserve label colors across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/55c04c914bbf0af08f358e9906a3b09c37ff51bc).
+  [Export](https://github.com/wekan/caddy-wekan-plugin/commit/7ce4049cb8c26325dc28d92c1c71e3dd02fcd14d) includes unused board labels when Labels is selected and omits the color catalog otherwise.
 
 - [Preserve named and empty checklists across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/bc5e5d5d630084a8357237a635e36e9e73f094be).
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/5a0d81819da432223a51cdb8aaf87943628d0f11) restores item due dates and maps assignees to board members.

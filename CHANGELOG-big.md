@@ -18,6 +18,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Cap wide nullable String Template repeat ranges to the subject](https://github.com/wekan/caddy-wekan-plugin/commit/2cc24e4f223031880370769a7dda06dc1405bc5a).
 
 - [Match fixed literal repeats at the 10,000-character subject limit](https://github.com/wekan/caddy-wekan-plugin/commit/c66a9625d12cf968c074c9c09563c65030db2884).
+  Focused tests in both apps verify named captures at that limit.
 
 - [Support large bounded and open literal repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/1fd32addfba0ecaeb7c75959f9fbd98c265a97ab).
 

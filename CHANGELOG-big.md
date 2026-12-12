@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve OpenProject completion with Dates selected](https://github.com/wekan/caddy-wekan-plugin/commit/38e187703be24aaa4b7d5eb3649a854d360cd98d).
+  Preserve both explicit completion values and omit the field when Dates is
+  excluded.
+
 - [Include selected board descriptions in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/614f792357d828578a8ce19ee75219b9ef0f39fd).
   Preserve the board description as raw project text when selected.
 

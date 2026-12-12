@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match wide fixed repeats inside grouped alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/484d04a5cef7318607b9a7dd8b12fcc83e1d8f72).
+  Chromium verifies the named capture in minicards and card details.
+
 - [Verify CRLF line alternatives in card views](https://github.com/wekan/wekan/commit/b13550e0576a4486c71abab643bc0cd1b3a2a82d).
   Chromium checks separate String Template captures from CRLF input.
 

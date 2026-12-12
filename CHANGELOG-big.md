@@ -18,6 +18,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 - [Export OpenProject category links from card labels](https://github.com/wekan/caddy-wekan-plugin/commit/c81a31598a1945a568881afd52a99a79af8310f4).
   Preserve distinct categories in order and include the legacy singular link
   when exactly one category is present.
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/abf11e3c61f0d9b5839ca2813a9f5a9883fc14dd)
+  prefers the category collection and restores each distinct category once.
 
 - [Export OpenProject project phase links](https://github.com/wekan/caddy-wekan-plugin/commit/e4599903e99729cf33e95f83a44153bc46409390).
   Use the sole distinct project phase label as the native work package link.

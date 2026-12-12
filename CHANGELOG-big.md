@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support literal pipes in wide repeat alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/9343d4c346dd41526bda51fbeb7082ecd763349a).
+
 - [Support absolute anchors in wide repeat sequences](https://github.com/wekan/caddy-wekan-plugin/commit/faa68566591a68b454e4649c14375f12ae4d6a8f).
 
 - [Support wide repeats in alternative branches](https://github.com/wekan/caddy-wekan-plugin/commit/976ff64078d1c988bd42fb43e3fc47ae658ed5f1).

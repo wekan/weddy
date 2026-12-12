@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match existing list titles only on active lists during scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/1fd288a4d7546938070f8902ab9e4364c740ce38).
+
 - [Preserve Scrum categories on lists created by scoped imports when Scrum is selected](https://github.com/wekan/caddy-wekan-plugin/commit/fd555549cbe92b504bea41fffa0e279651a8a869).
 
 - [Preserve WIP limit values and settings on lists created by scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/88b6b1fbe3dbc12ae1e03504bb16aa8e4eb4cac9).

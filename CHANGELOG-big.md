@@ -16,6 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Restore parent and dependency links between cards in the same scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/6e08fd6f9076c3b72d2ad6997cab946959af1d39).
+  [Legacy dependencies](https://github.com/wekan/caddy-wekan-plugin/commit/4376c52704f6cafaaa534fc90c50b26ebd3dcf1b) stored as card IDs are restored as Related to links.
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/e8b83c78091b6d45644ee8b0a1c5907a0d192151) preserves valid dependency colors and icons.
 
 - [Restore checklist item links to cards included in the same scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/8643707ce11124ad3b9af1f203985ba4a3fcd2e7).

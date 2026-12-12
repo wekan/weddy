@@ -17,6 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Restore recurrence from OpenProject work packages](https://github.com/wekan/caddy-wekan-plugin/commit/7da0a104fe35a856db530625d93beb7813578c61).
   Import daily, weekly, and monthly recurrence and ignore unsupported intervals.
+  [Existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/87b8f04be61dbb7339a533362caabbb31767a5d7)
+  preserve those intervals when Dates is selected.
 
 - [Include card recurrence in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/a4c51a52bf3094ab7b8829812b2e3db521aae086).
   Preserve recurrence intervals when Dates is selected.

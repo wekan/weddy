@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve unassigned board labels in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/0e676748e047ff4c42734c786f75f2557876d125).
+
 - [Preserve card labels and their colors in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/70aab871fed969d5a24a566ded87fbb37c69dfcb).
 
 - [Keep empty OpenProject checklists during import](https://github.com/wekan/caddy-wekan-plugin/commit/d9319ce143e0bec7e834419af6fcd9872a36212c).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve numbered captures alongside wide repeats](https://github.com/wekan/caddy-wekan-plugin/commit/eab1d027bedcffb467593e15542aaf22ba4e1df9).
+
 - [Support mixed wide nested and standalone repeat sequences](https://github.com/wekan/caddy-wekan-plugin/commit/9eb844caffa02410e440f35f52cdbc68adfa43e3).
 
 - [Support several wide standalone repeats in a String Template](https://github.com/wekan/caddy-wekan-plugin/commit/75cdb9b6c97eb7b88b246886f301e98a88117828).

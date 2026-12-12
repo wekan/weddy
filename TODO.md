@@ -33,7 +33,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
 - **The rest of WeKan's REST API**: Align OpenProject exports with current
-  WeKan output for priority links, relation direction,
+  WeKan output for relation direction
   and round-trip metadata. Regenerate the reference from WeKan's formatter
   and retain coverage for planning fields and native estimate round trips.
   Extend custom-field and sprint mappings to export formats still missing

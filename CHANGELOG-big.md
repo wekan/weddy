@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export OpenProject priority links](https://github.com/wekan/caddy-wekan-plugin/commit/a1dc0694c8d29105e46ec9a404de21658c1eda2b).
+  Use the sole distinct priority label for the work package link and keep
+  all original labels for round trips.
+
 - [Match WeKan OpenProject elapsed-time precision](https://github.com/wekan/caddy-wekan-plugin/commit/958b7efaf01f2226ac0778bbf9be34c4bb461267).
   Export spent time rounded to four decimal places in hours.
 

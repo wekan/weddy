@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve OpenProject relation direction and types](https://github.com/wekan/caddy-wekan-plugin/commit/4bcacfc3abb446fe645709ac622a9cad02414d2b).
+  Keep blocking, duplicate, and related work package links in their original
+  direction and fold reciprocal records.
+
 - [Export OpenProject priority links](https://github.com/wekan/caddy-wekan-plugin/commit/a1dc0694c8d29105e46ec9a404de21658c1eda2b).
   Use the sole distinct priority label for the work package link and keep
   all original labels for round trips.

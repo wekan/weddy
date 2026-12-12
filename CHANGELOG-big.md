@@ -16,6 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Use active lists and swimlanes for fallback card placement on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/38ba29a70aa3288463ded952bcc06d4fce044820).
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/fd77085e84d2b0a91ec5257a5801275536cbc6ef) reports an error when a card has no active destination list or swimlane.
 
 - [Match existing list titles only on active lists during scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/1fd288a4d7546938070f8902ab9e4364c740ce38).
 

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve checklist due and completion dates and minicard visibility on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/0592bba9b81ed9f51b51028090be980725c3015e).
+
 - [Preserve both checklist visibility settings in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/2a9ff6f53b9541029fa06951fd56fce2315cc36f).
 
 - [Preserve blocked status and reason in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/949602cf149f5f6ccbc861fb5ced22a6bbd1a3b1).

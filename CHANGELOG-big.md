@@ -17,6 +17,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Export OpenProject blocked status and reason](https://github.com/wekan/caddy-wekan-plugin/commit/03fba3382457df1ee973235709d255e8501e0055).
   Preserve blocked card metadata and anonymize mentions in the reason when enabled.
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/e949a5b8091402136abdb7568e7b904f7a999d04)
+  restores the blocked status and reason.
 
 - [Export OpenProject target version labels](https://github.com/wekan/caddy-wekan-plugin/commit/0c4dc961a8da7b55996105ba0e97069e4f0b9dc7).
   Use version labels as target links for cards without release assignments.

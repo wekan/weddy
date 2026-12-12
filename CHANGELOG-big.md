@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify distinct enclosing capture spans in card views](https://github.com/wekan/wekan/commit/cdee27432faa9a1c975cd6f1d0eee7c504bae4bf).
+  Chromium checks that only the outer capture includes the prefix and suffix.
+
 - [Verify literal-wrapped branch captures in card views](https://github.com/wekan/wekan/commit/46b37f08a2873b72c47777081157e284b7e7b163).
   Chromium checks the whole match and both enclosing and branch-local captures.
 

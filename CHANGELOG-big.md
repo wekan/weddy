@@ -17,6 +17,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Export story and task kinds to OpenProject](https://github.com/wekan/caddy-wekan-plugin/commit/4f85d27f32605a28e1298b622d8190efe1918409).
   Preserve card kind metadata on exported work packages.
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/9f2191d4720c50403f9c3f619e374ac0251b2611) restores Story and Task card kinds.
 
 - [Export OpenProject blocked status and reason](https://github.com/wekan/caddy-wekan-plugin/commit/03fba3382457df1ee973235709d255e8501e0055).
   Preserve blocked card metadata and anonymize mentions in the reason when enabled.

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support more than 1,000 fixed literal iterations in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/cbf76408b758ad3377d9886f4b301250f44bbc18).
+
 - [Support wider fixed-width literal repeats in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/f190ca5061b1c9b3a05a010fad0f988b2ec0c794).
 
 - [Verify the planned-end fallback for malformed Jira sprint completion dates](https://github.com/wekan/caddy-wekan-plugin/commit/f3f0aeec28cd4c2c2812b30eb6c0a50634daf5a4).

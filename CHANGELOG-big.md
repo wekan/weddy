@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Resolve closed Jira sprint dates across issue references](https://github.com/wekan/caddy-wekan-plugin/commit/352649a9c969bc1bcfcc677ae28943cefcf42ead).
+
 - [Verify closed Jira sprint history in Weddy and WeLite](https://github.com/wekan/welite/commit/e03dfb6e9a3dc55c10aff94f1728e4bcafd5d859).
   Both apps reconstruct partial snapshots on import and preserve closed and
   current sprint assignments. WeLite also verifies its native export and

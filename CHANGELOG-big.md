@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve watchers in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/1c192c7350aa75b7e77fe3d3003ef13c385ed00b).
+  Keep each destination-board watcher once when People is selected.
+
 - [Export OpenProject watchers](https://github.com/wekan/caddy-wekan-plugin/commit/8bf305de1cb1432ff7cf979b4cf4c0b3c475661a).
   Include each watcher once when People is selected.
 

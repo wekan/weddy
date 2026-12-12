@@ -15,6 +15,11 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render Portable Float Map attachment previews](https://github.com/wekan/caddy-wekan-plugin/commit/2811a201d7022e32421a2cb62404f5ba64886d05).
+  Weddy renders grayscale and RGB PFM thumbnails and embeds previews in
+  board and card Excel exports. Tests cover both byte orders, scale, and
+  rejection of truncated files.
+
 - [Verify distinct enclosing capture spans in card views](https://github.com/wekan/wekan/commit/cdee27432faa9a1c975cd6f1d0eee7c504bae4bf).
   Chromium checks that only the outer capture includes the prefix and suffix.
 

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export OpenProject project phase links](https://github.com/wekan/caddy-wekan-plugin/commit/e4599903e99729cf33e95f83a44153bc46409390).
+  Use the sole distinct project phase label as the native work package link.
+
 - [Preserve OpenProject reminder dates](https://github.com/wekan/caddy-wekan-plugin/commit/f7268fe361f59ece7976fadd91414c669fac8dc3).
   Import reminder timestamps and include them in exports with Dates selected.
   [HTTP coverage](https://github.com/wekan/caddy-wekan-plugin/commit/1f6547d9ff897977e631fd17a6644f8b8b9223e9)

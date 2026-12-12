@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve card end dates and due completion in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/df97fb65d906427a1c3313908ce3b1fb7df8a0fa).
+
 - [Preserve OpenProject card update timestamps during import](https://github.com/wekan/caddy-wekan-plugin/commit/424a655406ad834439d7864f1ed3af7529500b5e).
 
 - [Include card update timestamps in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/6c3d10b40618c9b1c7f57887dcf4f1deb604721c).

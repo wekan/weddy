@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve archived cards in Jira JSON when requested with `archived=true`](https://github.com/wekan/caddy-wekan-plugin/commit/dae9f065f5815943cf7d78a44805b4651d41dbf6).
+
 - [Restore Jira parent links from subtask lists even when the child has an empty parent object](https://github.com/wekan/caddy-wekan-plugin/commit/916fe65c782e3f0724c457b06df0591bb0c7e074).
 
 - [Verify OpenProject checklist item due dates follow the Dates selection](https://github.com/wekan/caddy-wekan-plugin/commit/b228e47565f4d6a5fa9f6c86374b63db7bf6bc6c).

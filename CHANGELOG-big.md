@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Prefer work-package-local OpenProject versions and sprints for title-only links](https://github.com/wekan/caddy-wekan-plugin/commit/cd43c96a08aa149d3409194e456df61af9259217).
+
 - [Resolve title-only OpenProject planning links against uniquely named resources](https://github.com/wekan/caddy-wekan-plugin/commit/38dff0c8ed794e28e20df5aeafe05e6f720bf012).
 
 - [Import OpenProject versions embedded in work packages](https://github.com/wekan/caddy-wekan-plugin/commit/87d865de83c996b91070b8d43c4a1914fac541c4).

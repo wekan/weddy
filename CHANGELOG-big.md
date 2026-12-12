@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Use active lists and swimlanes for fallback card placement on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/38ba29a70aa3288463ded952bcc06d4fce044820).
+
 - [Match existing list titles only on active lists during scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/1fd288a4d7546938070f8902ab9e4364c740ce38).
 
 - [Preserve Scrum categories on lists created by scoped imports when Scrum is selected](https://github.com/wekan/caddy-wekan-plugin/commit/fd555549cbe92b504bea41fffa0e279651a8a869).

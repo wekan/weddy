@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Refuse explicitly selected archived or deleted destinations on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/90143ff763913282c758c854f38a4c679d1aa855).
+
 - [Use active lists and swimlanes for fallback card placement on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/38ba29a70aa3288463ded952bcc06d4fce044820).
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/fd77085e84d2b0a91ec5257a5801275536cbc6ef) reports an error when a card has no active destination list or swimlane.
 

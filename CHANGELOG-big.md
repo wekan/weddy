@@ -31,6 +31,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [Regression coverage](https://github.com/wekan/caddy-wekan-plugin/commit/7203b2f783fffe363dbcb4e6c26750e0f02b6da2) verifies that assignees outside the destination board are omitted.
 
 - [Preserve checklist item due dates on scoped imports when Dates is selected](https://github.com/wekan/caddy-wekan-plugin/commit/ad3eb475a70014a3aa35e1924a4d4b4d0c4a0a68).
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/b642c6f139c029794263bd9b7c68d8656d87292e) accepts date-only deadlines as well as timestamps.
 
 - [Preserve archived cards in Jira JSON when requested with `archived=true`](https://github.com/wekan/caddy-wekan-plugin/commit/dae9f065f5815943cf7d78a44805b4651d41dbf6).
   The [board export menu](https://github.com/wekan/caddy-wekan-plugin/commit/e0528f37aed7070a1cda00447f4cebc648da7719) offers Jira export with archived items.

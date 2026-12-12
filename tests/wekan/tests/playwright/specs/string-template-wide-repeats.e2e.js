@@ -1,0 +1,53 @@
+'use strict';
+const { test, expect } = require('../fixtures');
+const db = require('../helpers/db');
+const { openBoard } = require('../helpers/auth');
+
+const cases = [
+  {
+    name: 'String Template preserves the final capture of a wide fixed repeat',
+    regex: '^(?<last>a{2}){1200}!$',
+    flags: 'i',
+    value: 'a'.repeat(2398) + 'AA!',
+    capture: 'last',
+    expected: 'Matched [AA]',
+  },
+  {
+    name: 'String Template retains an inner capture in a wide nullable range',
+    regex: '^(?:(?<inner>a{600})?){1,10000}!$',
+    flags: '',
+    value: 'a'.repeat(600) + '!',
+    capture: 'inner',
+    expected: 'Matched [' + 'a'.repeat(600) + ']',
+  },
+];
+
+for (const fixture of cases) {
+  test(fixture.name, async ({ loggedInPage: page, board }) => {
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const id = db.uid('wideStringTemplate');
+    const format = '$' + JSON.stringify({
+      regex: fixture.regex,
+      flags: fixture.flags,
+      replace: 'Matched [$<' + fixture.capture + '>]',
+    });
+    try {
+      db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
+      db.insertOne('customFields', {
+        _id: id, boardIds: [board.boardId], name: 'Wide template', type: 'stringtemplate',
+        settings: { stringtemplateFormat: format, stringtemplateSeparator: ' / ' },
+        showOnCard: true, showLabelOnMiniCard: true,
+        createdAt: new Date(), modifiedAt: new Date(),
+      });
+      db.updateOne('cards', { _id: card._id }, { $push: { customFields: { _id: id, value: [fixture.value] } } });
+      await openBoard(page, board.boardId, board.slug);
+      const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+      await expect(mini).toContainText(fixture.expected);
+      await mini.locator('.minicard-title').click();
+      const detail = page.locator('.js-card-details .card-details-item-customfield').filter({ hasText: 'Wide template' });
+      await expect(detail).toContainText(fixture.expected);
+    } finally {
+      db.deleteMany('customFields', { _id: id });
+    }
+  });
+}

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support wide standalone repeats before literal suffixes](https://github.com/wekan/caddy-wekan-plugin/commit/707a9798130666e34bc8df9ff0ab4d5557a7e791).
+
 - [Support wide repeats of regex control escapes](https://github.com/wekan/caddy-wekan-plugin/commit/a94cfe467598f1b7b2e5a573efd58d3909722e4d).
 
 - [Support wide wildcard repeats in String Templates](https://github.com/wekan/caddy-wekan-plugin/commit/11a9a88fc15e41674625285867290d16c45b8f71).

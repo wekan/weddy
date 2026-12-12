@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve the completion marker for split cards in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/1cab47b1fb1772b04ef43fdd004dffc101142e70).
+
 - [Preserve card colors and Story or Task kinds when importing into an existing board](https://github.com/wekan/caddy-wekan-plugin/commit/fdbb3ce45dab3c78f265ebe2b72a7c17a729bb40).
 
 - [Preserve card completion on scoped imports when Dates is selected](https://github.com/wekan/caddy-wekan-plugin/commit/46f9113ec2569465de578d02c41c1cfddcb67ca4).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep original card titles when importing WeKan Jira JSON](https://github.com/wekan/caddy-wekan-plugin/commit/daccbc107b87cdbf05f471208356bb3d05665514).
+
 - [Restore original board lists from WeKan Jira JSON exports](https://github.com/wekan/caddy-wekan-plugin/commit/7ce6d9124595bdf220a925a0e78a4e5f6f0354eb).
 
 - [Preserve label colors across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/55c04c914bbf0af08f358e9906a3b09c37ff51bc).

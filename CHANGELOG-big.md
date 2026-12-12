@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include card recurrence in OpenProject exports](https://github.com/wekan/caddy-wekan-plugin/commit/a4c51a52bf3094ab7b8829812b2e3db521aae086).
+  Preserve recurrence intervals when Dates is selected.
+
 - [Verify OpenProject export metadata against WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/85c55213dc5f45add2618269479622cd8dbade13).
   Regenerate the shared fixture with WeKan's formatter and compare JSON
   values, preserving array order and testing planning and estimate round trips.

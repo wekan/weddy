@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve both checklist visibility settings in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/2a9ff6f53b9541029fa06951fd56fce2315cc36f).
+
 - [Preserve blocked status and reason in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/949602cf149f5f6ccbc861fb5ced22a6bbd1a3b1).
 
 - [Preserve the completion marker for split cards in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/1cab47b1fb1772b04ef43fdd004dffc101142e70).

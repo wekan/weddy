@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support wide standalone literal repeat ranges](https://github.com/wekan/caddy-wekan-plugin/commit/e04331b70bb86b7c67ab893fb0c7945f91ef2ca4).
+
 - [Support wide standalone exact literal repeats](https://github.com/wekan/caddy-wekan-plugin/commit/57418390c2c5dc690c43cbe9c176b8a180b96d68).
 
 - [Bound lazy nullable literal ranges by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/9150bebaf2d395924347a90e9899b88fb395348b).

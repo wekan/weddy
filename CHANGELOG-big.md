@@ -16,6 +16,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 # Upcoming weddy release
 
 - [Preserve scoped checklist assignees who are active destination board members when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/510e1f9f19590a4c007b7e43127bb1860469d421).
+  [Regression coverage](https://github.com/wekan/caddy-wekan-plugin/commit/7203b2f783fffe363dbcb4e6c26750e0f02b6da2) verifies that assignees outside the destination board are omitted.
 
 - [Preserve checklist item due dates on scoped imports when Dates is selected](https://github.com/wekan/caddy-wekan-plugin/commit/ad3eb475a70014a3aa35e1924a4d4b4d0c4a0a68).
 

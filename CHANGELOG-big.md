@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify line-anchored bracket alternatives in card views](https://github.com/wekan/wekan/commit/fb2198e8f734ca0134cbe49bb2afc10e52bdbda1).
+  Chromium checks String Template captures from multiline input.
+
 - [Verify caseless Unicode regex alternatives in card views](https://github.com/wekan/wekan/commit/acff028ba99d94f76fe3b6c330fccfa9b282b590).
   Chromium checks that minicards and card details preserve Kelvin sign and
   long s in String Template captures.

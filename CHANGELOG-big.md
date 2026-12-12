@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Pivotal Tracker export of OpenProject sprint dates](https://github.com/wekan/caddy-wekan-plugin/commit/01deab69f59f69160f097ff20f78f69452b7f35d).
+
 - [Verify GitLab and Linear export of OpenProject planning assignments](https://github.com/wekan/caddy-wekan-plugin/commit/58a19e29ffc9617322344f00dff15e107ab1e93a).
 
 - [Preserve unassigned board labels in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/0e676748e047ff4c42734c786f75f2557876d125).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify escaped pipes in global captured alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/eda816455b9aafb1677d1f1d32c470649eeea4ae).
+
 - [Verify global replacements across wide named alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/5c9c88c801c70addee64c2ab34876ba1072a3f77).
 
 - [Verify global replacements across wide literal alternatives](https://github.com/wekan/caddy-wekan-plugin/commit/b86de676ace78a89fe14a4136eb64985fb2f1cfe).

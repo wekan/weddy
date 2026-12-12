@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify GitLab and Linear export of OpenProject planning assignments](https://github.com/wekan/caddy-wekan-plugin/commit/58a19e29ffc9617322344f00dff15e107ab1e93a).
+
 - [Preserve unassigned board labels in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/0e676748e047ff4c42734c786f75f2557876d125).
 
 - [Preserve card labels and their colors in OpenProject transfers](https://github.com/wekan/caddy-wekan-plugin/commit/70aab871fed969d5a24a566ded87fbb37c69dfcb).

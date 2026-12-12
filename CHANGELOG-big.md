@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve original Scrum backlog ranks across OpenProject import and export](https://github.com/wekan/caddy-wekan-plugin/commit/98e73e53a78b2b09e8c5bf474f5a2071d9ee800a).
+
 - [Preserve the completion marker for split cards in OpenProject imports and exports](https://github.com/wekan/caddy-wekan-plugin/commit/cee910004a3006c31283b45c861648934d93540b).
 
 - [Export story and task kinds to OpenProject](https://github.com/wekan/caddy-wekan-plugin/commit/4f85d27f32605a28e1298b622d8190efe1918409).

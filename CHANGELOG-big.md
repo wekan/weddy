@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support Unicode delimiters around wide repeats](https://github.com/wekan/caddy-wekan-plugin/commit/6e34e2b6757f916e2dcb32bc57a3015d3c474869).
+
 - [Support wide nested repeats between literal delimiters](https://github.com/wekan/caddy-wekan-plugin/commit/4b50f90ca647311a5d965853ae89ea2958b08984).
 
 - [Support wide standalone repeats between literal delimiters](https://github.com/wekan/caddy-wekan-plugin/commit/3d8cf9922526e31e3a27495436b9d7b1716437fa).

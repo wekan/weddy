@@ -19,6 +19,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
   [Export](https://github.com/wekan/caddy-wekan-plugin/commit/7ce4049cb8c26325dc28d92c1c71e3dd02fcd14d) includes unused board labels when Labels is selected and omits the color catalog otherwise.
 
 - [Preserve named and empty checklists across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/bc5e5d5d630084a8357237a635e36e9e73f094be).
+  [Import](https://github.com/wekan/caddy-wekan-plugin/commit/52a45c278305db34273a2d27c0ee2b44c392f04c) falls back to Jira subtasks when portable checklists are invalid.
   [Import](https://github.com/wekan/caddy-wekan-plugin/commit/5a0d81819da432223a51cdb8aaf87943628d0f11) restores item due dates and maps assignees to board members.
 
 - [Transfer card watchers through Jira JSON with People selected](https://github.com/wekan/caddy-wekan-plugin/commit/2287ea6a3ed3592fd3ae59c86e7717d7a2030f48).

@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore OpenProject project descriptions on import](https://github.com/wekan/caddy-wekan-plugin/commit/793f9cb73b85a3322d45cfaf58a78b9517869ce6).
+  Keep the raw project description as the new board description.
+
 - [Preserve watchers in existing-board imports](https://github.com/wekan/caddy-wekan-plugin/commit/1c192c7350aa75b7e77fe3d3003ef13c385ed00b).
   Keep each destination-board watcher once when People is selected.
 

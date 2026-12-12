@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve empty String Template matches after consuming matches](https://github.com/wekan/caddy-wekan-plugin/commit/d6030e12cfa99740fb2c851717d398df9833c8f7).
+  Chromium verifies nullable line-end captures in minicards and card details.
+
 - [Verify absolute line-end alternatives in card views](https://github.com/wekan/wekan/commit/bd987859a64d7546cc58752e5847af5731249a6f).
   Chromium checks that the absolute-end branch matches only the final line.
 

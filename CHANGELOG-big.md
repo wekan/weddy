@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export OpenProject blocked status and reason](https://github.com/wekan/caddy-wekan-plugin/commit/03fba3382457df1ee973235709d255e8501e0055).
+  Preserve blocked card metadata and anonymize mentions in the reason when enabled.
+
 - [Export OpenProject target version labels](https://github.com/wekan/caddy-wekan-plugin/commit/0c4dc961a8da7b55996105ba0e97069e4f0b9dc7).
   Use version labels as target links for cards without release assignments.
   [HTTP import coverage](https://github.com/wekan/caddy-wekan-plugin/commit/ab5998d7b63c796e7b0cd4a3c27c5a5aac990723)

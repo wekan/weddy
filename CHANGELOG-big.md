@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Transfer card watchers through Jira JSON with People selected](https://github.com/wekan/caddy-wekan-plugin/commit/2287ea6a3ed3592fd3ae59c86e7717d7a2030f48).
+
 - [Preserve card dates and recurrence across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/40679ad9d94165d9424a758db4e4b893dae21796).
 
 - [Preserve explicit due-date completion across Jira JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/de38f48fc6e88c3b98efab2346aab78ad65c45f7).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Reconstruct Jira active commitments from Data Lake history](https://github.com/wekan/caddy-wekan-plugin/commit/493068b886b3dbbce24f330c027a6009a852250d). Active Jira sprint imports combine Data Lake activation, membership, and status history with issue changelogs. The shared macOS WebKit round trip verified completion from board columns, saved commitment rows, and local sprint provenance.
+
 - [Reconstruct active Jira sprint commitments from changelogs](https://github.com/wekan/caddy-wekan-plugin/commit/5f0a4cefecd695d1b7f6ab7184b7b26276d63d29). Jira imports reconstruct a partial start snapshot from issue changelogs at the recorded activation time. A macOS WebKit round trip verified that issues added after activation are excluded from the saved commitment.
 
 - [Restore saved active Jira sprint commitments](https://github.com/wekan/caddy-wekan-plugin/commit/f8d959a3e1217ec2e9750d166d00239d29f16684). Portable Jira JSON preserves active sprints with saved start snapshots. A macOS WebKit round trip verified the activation time, card membership, and commitment estimates.

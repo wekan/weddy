@@ -929,6 +929,7 @@ jira-scrum-import.e2e.js: Jira unassigned future and closed sprints survive boar
 jira-scrum-import.e2e.js: Jira imports sprint snapshots for issues unchanged at the boundary when changelogs are unavailable
 jira-scrum-import.e2e.js: Jira imports sprint completion from a status-category change date
 jira-scrum-import.e2e.js: Jira imports historical sprint status IDs into archived lists when needed
+jira-scrum-import.e2e.js: Jira active sprint commitment survives board JSON export and import
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies
 
 weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions

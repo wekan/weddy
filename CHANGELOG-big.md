@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira status, priority, and undated completion](https://github.com/wekan/caddy-wekan-plugin/commit/777e65daa587edd1445bb105e86498dd0e55a296). A focused macOS WebKit round trip verified these values through a local list rename, export and reimport in both apps.
+
 - [Preserve Jira dropdown catalogs and assignments](https://github.com/wekan/caddy-wekan-plugin/commit/47087fe255e66c6bcc3ab413906d66a2267297b9). A focused macOS WebKit round trip in both apps verified option order, unused options, and single- and multi-select assignments.
 
 - [Import Jira boards through REST and preserve ordered containers](https://github.com/wekan/caddy-wekan-plugin/commit/423e935bd8720db9a628199ccd932294cb00f468). A focused macOS WebKit round trip verified empty lists and swimlanes and empty-list export scope in both apps.

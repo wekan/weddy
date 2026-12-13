@@ -12,6 +12,10 @@ test('empty Jira projects retain identity, category and status metadata', async 
       defaultWorkflow: 'Default workflow', issueTypeMappings: [{ issueTypeId: '7', workflow: 'Delivery workflow' }] },
     issueTypeScheme: { id: '99', name: 'Engineering issue types', description: 'Project scheme',
       defaultIssueTypeId: '7', isDefault: false, issueTypeIds: ['7', '9'] },
+    issueTypes: [{ id: '7', name: 'Initiative', description: 'Portfolio objectives',
+      subtask: false, hierarchyLevel: 2, avatarId: '10325', entityId: '9d7dd6f7-e8b6-4247-954b-7b2c9b2a5ba2',
+      scope: { type: 'PROJECT', project: { id: '10010' } } }, { id: '9', name: 'Subtask', subtask: true, hierarchyLevel: -1 }],
+    hierarchy: [{ level: 1, name: 'Epic', issueTypes: [{ id: '12', name: 'Delivery epic', avatarId: '10324' }] }],
     priorities: [{ id: '1', name: 'Urgent', statusColor: '#ff0000' }, { id: '2', name: 'Normal', isDefault: true }],
     roles: [{ id: '20', name: 'Reviewers', description: 'Reviews changes',
       type: 'DEFAULT', admin: false, default: true, roleConfigurable: true }],
@@ -63,10 +67,17 @@ test('empty Jira projects retain identity, category and status metadata', async 
     await expect(roles.locator('li')).toHaveAttribute('title', 'Reviews changes');
     const workflow = sidebar.locator('.jira-project-workflow-scheme');
     await workflow.locator('summary').click();
-    await expect(workflow.locator('li')).toHaveText('7 · Delivery workflow');
+    await expect(workflow.locator('li')).toHaveText('Initiative · Delivery workflow');
     const scheme = sidebar.locator('.jira-project-scheme-details');
     await scheme.locator('summary').click();
-    await expect(scheme.locator('li')).toHaveText(['7', '9']);
+    await expect(scheme.locator('li')).toHaveText(['Initiative', 'Subtask']);
+    const issueTypes = sidebar.locator('.jira-project-issue-types');
+    await issueTypes.locator('summary').click();
+    await expect(issueTypes.locator('li').first()).toHaveAttribute('title', 'Portfolio objectives');
+    await expect(issueTypes.locator('.jira-project-issue-type-scope')).toHaveText('(Project ID · 10010)');
+    const hierarchy = sidebar.locator('.jira-project-hierarchy');
+    await hierarchy.locator('summary').click();
+    await expect(hierarchy.getByText('Delivery epic', { exact: true })).toBeVisible();
 
     await expect(sidebar.locator('.jira-project-category')).toHaveAttribute('title', category.description);
     const exported = async suffix => {

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve the OpenProject source parent path when the local parent is renumbered](https://github.com/wekan/caddy-wekan-plugin/commit/0da8bfb1d1b561d155fff947cf8ef4419b818855). The shared parent and relation round-trip cases passed on macOS WebKit in Weddy and WeLite.
+
 - [Preserve OpenProject milestone dates and completion through JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/31431efc50509b14f11f2bd21b3ff28d4dce9b49). The shared milestone and target-version case passed on macOS WebKit against Weddy and WeLite.
 
 - [Accept OpenProject JSON through the board import REST API](https://github.com/wekan/caddy-wekan-plugin/commit/e6371ebb4471ed2817f44a4f732a4d8ffa5c8531). The shared relation round-trip case verified relation types and direction on macOS WebKit against Weddy and WeLite.

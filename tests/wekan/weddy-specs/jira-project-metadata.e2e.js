@@ -4,7 +4,14 @@ const db = require('../tests/playwright/helpers/db');
 
 test('empty Jira projects retain identity, category and status metadata', async ({ loggedInPage: page, request, user }) => {
   const identity = { key: 'DEMO', id: '10010', projectTypeKey: 'software',
-    previousKeys: ['OLDTEAM'], simplified: false, leadDisplayName: 'Casey Patel' };
+    previousKeys: ['OLDTEAM'], simplified: false, leadDisplayName: 'Casey Patel',
+    url: 'https://projects.example.test/demo',
+    insight: { totalIssueCount: 0, lastIssueUpdateTime: '2021-04-22T05:37:05.000+0000' },
+    prioritySchemeId: '51', priorityCatalogName: 'Engineering priorities',
+    priorities: [{ id: '1', name: 'Urgent', statusColor: '#ff0000' }, { id: '2', name: 'Normal', isDefault: true }],
+    roles: [{ id: '20', name: 'Reviewers', description: 'Reviews changes',
+      type: 'DEFAULT', admin: false, default: true, roleConfigurable: true }],
+  };
   const category = { id: '36', name: 'Research', description: 'Internal programs' };
   const statuses = [{ id: '18', name: 'Released', category: 'done',
     categoryName: 'Done', description: 'Release shipped' }];
@@ -39,6 +46,17 @@ test('empty Jira projects retain identity, category and status metadata', async 
     }
     await expect(sidebar.locator('.jira-project-identity')).toHaveText('Jira · DEMO (OLDTEAM)');
     await expect(sidebar.locator('.jira-project-lead')).toHaveText('Casey Patel');
+    await expect(sidebar.locator('.jira-project-homepage')).toHaveAttribute('href', identity.url);
+    await expect(sidebar.locator('.jira-project-issue-count')).toHaveText('Issues · 0');
+    await expect(sidebar.locator('.jira-project-last-issue-update time'))
+      .toHaveAttribute('datetime', identity.insight.lastIssueUpdateTime);
+    const priorities = sidebar.locator('.jira-project-priorities');
+    await priorities.locator('summary').click();
+    await expect(priorities.locator('li')).toHaveText(['Urgent', 'Normal (Default)']);
+    const roles = sidebar.locator('.jira-project-roles');
+    await roles.locator('summary').click();
+    await expect(roles.locator('li')).toHaveAttribute('title', 'Reviews changes');
+
     await expect(sidebar.locator('.jira-project-category')).toHaveAttribute('title', category.description);
     const exported = async suffix => {
       const response = await request.get(`/api/boards/${id}/export${suffix}`, {
@@ -57,6 +75,14 @@ test('empty Jira projects retain identity, category and status metadata', async 
     expect(dates.board).not.toHaveProperty('projectIdentity');
     expect(dates.board).not.toHaveProperty('projectCategory');
     expect(dates).not.toHaveProperty('jiraProjectStatuses');
+    const unsafe = await importBoard({
+      board: { name: 'Invalid Jira homepage', projectIdentity: {
+        key: 'SAFE', url: 'https://username:password@example.test/private',
+        insight: { totalIssueCount: -1, lastIssueUpdateTime: 'invalid' },
+      } },
+      issues: [],
+    }, 'jira');
+    expect(db.findOne('boards', { _id: unsafe }).jiraProjectIdentity).toEqual({ key: 'SAFE' });
   } finally {
     db.cleanup({ boardIds: ids });
   }

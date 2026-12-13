@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira project activity and catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/08cf17fae93f34d20459864549d708ee6268528a). Jira project transfers retain the homepage, issue count, last issue update, priorities, and role metadata. The board sidebar exposes these details on empty projects. The shared macOS WebKit round trip also verified omission of credential-bearing URLs and invalid activity values.
+
 - [Preserve Jira project identity and category in board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/3d0c6874f37822389038d77c29d7e08f2b355f0a). Empty Jira projects retain the project key, previous keys, lead display name, category, and status catalog through Jira and native JSON transfers. The board sidebar shows the project identity and category. The shared macOS WebKit round trip also verified field selection and removal of private source account details.
 
 - [Export issue component assignments as Jira components](https://github.com/wekan/caddy-wekan-plugin/commit/5d88bad8522c78be761bb5202dc583b3b641f3b3). Jira JSON exports write recognized issue component assignments to the Jira components field with their source IDs. Labels-only exports retain the board component catalog and unassigned component labels. The shared macOS WebKit regression passed in both apps.

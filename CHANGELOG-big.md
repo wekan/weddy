@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify direct Jira import people modes in both apps](https://github.com/wekan/welite/commit/a202d36b6b4ac5b0e4dd4311048941df48c0a5ab). The shared macOS WebKit test covers assigning Jira people to the importing user, creating disabled placeholders, and mapping Jira identities to existing accounts.
+
 - [Choose the Jira Scrum estimate field during import](https://github.com/wekan/caddy-wekan-plugin/commit/6c0d53f88a4d11f3cdccd60f505041c36778e916). The Jira import form accepts a Scrum estimate field and unit. The shared macOS WebKit round trip verified that zero and fractional estimates survive Jira and native export and reimport, and board copy. Invalid estimates are rejected before creating a board.
 
 - [Preserve Jira Data Lake historical sprint estimates](https://github.com/wekan/caddy-wekan-plugin/commit/1eeb727c3c99fb91840d862014a337837c2def66). Closed Jira sprint imports preserve Data Lake estimates at sprint start and close, including zero and cleared values. The shared macOS WebKit round trip verified the snapshot rows and totals after export and reimport.

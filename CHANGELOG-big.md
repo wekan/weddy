@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Scrum History reports with authenticated exports](https://github.com/wekan/weddy/commit/85f6344c3ef894f428806497d5fb2437d1ea96f2). All four shared daily and sprint scope tests passed on macOS WebKit in Weddy and WeLite. Another 45 cases passed for checkpoint rollback, conflict handling and member access in 15 locales.
+
 - Verified 69 shared History cases on macOS WebKit in Weddy and WeLite. They cover keyboard undo after list deletion, restoration of date-valued custom fields without changing text values, and retrying or forgetting unanswered History requests in 67 locales.
 
 - [Read attachment images through the shared storage reader in Excel and PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/fcbd0b28601ef202ec101f478ce1e5fede63c5a8). Image export can open filesystem, GridFS, and configured cloud attachments. [An HTTP regression test](https://github.com/wekan/caddy-wekan-plugin/commit/b425e4d32ee44de9c5cc298e34b30e7dc7fefdc5) verified the original image bytes in the Excel workbook and an embedded image in the PDF, using a local rclone remote.

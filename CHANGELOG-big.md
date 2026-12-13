@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve dependencies in scoped issue imports](https://github.com/wekan/caddy-wekan-plugin/commit/e4c5bfbffa4f6efed8d26f6afb1ae6eeafdb3fcf). Verified on macOS WebKit that scoped Jira imports preserve the direction of blocking dependencies between imported cards, skip links to missing issues, and respect the Dependencies field selection.
+
 - [Accept Jira API snapshots in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/ee60993f586d6b321867b7cc35cb3bc5a07594e2). Import Jira API snapshots into an existing board scope. A macOS WebKit round trip verified card placement, comment replies and reactions, and local split completion.
 
 - [Preserve Jira comment threads in board and scoped transfers](https://github.com/wekan/caddy-wekan-plugin/commit/d0eb61a6aaa1385edcccaed17000cc60a7f24679). Jira JSON preserves comment replies and reactions through board reimport and imports into an existing board. The complete shared Jira and OpenProject field round trips passed on macOS WebKit, including empty-list export scope and local split completion.

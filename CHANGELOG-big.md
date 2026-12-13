@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve WeKan sprint provenance through Jira exports](https://github.com/wekan/caddy-wekan-plugin/commit/fbf4d606b4e42481a1213aad6b24e25b090dda88). Jira board exports assign local sprints a transfer ID without colliding with existing Jira IDs. A macOS WebKit round trip for planned sprints verified that the restored records retain their original Jira or WeKan provenance.
+
 - [Preserve snapshot-only Jira lists and archived cards](https://github.com/wekan/caddy-wekan-plugin/commit/8aed079d9e479bce95cb82fe22ae57b8cbf3bcf9). Jira board transfers retain empty lists and archived cards referenced by sprint snapshots, including historical estimates and archive state. The shared macOS WebKit round trip also verified omission of unused declarations and unrelated archived cards.
 
 - [Round-trip historical Jira sprint snapshot lists](https://github.com/wekan/caddy-wekan-plugin/commit/5872b7b2f295784a8d2fa2efcd7a5ae81a720325). Jira board transfers preserve the historical status catalog and archived lists referenced by sprint snapshots. The shared macOS WebKit round trip verified that restored rows refer to local archived lists and retain completion.

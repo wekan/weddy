@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Import OpenProject JSON and API snapshots into a selected board scope](https://github.com/wekan/caddy-wekan-plugin/commit/8ccc93115325ebb4deee8f6ec9d851bca2988120). The shared undated completion case passed on macOS WebKit in Weddy and WeLite.
+
 - [Preserve OpenProject scalar schema types and explicitly cleared values](https://github.com/wekan/caddy-wekan-plugin/commit/7bd56f36918bb741a150a6be82cb1757f64cb8b1). The full shared cleared-scalar case passed on macOS WebKit in Weddy and WeLite.
 
 - [Preserve cleared estimates, remaining time and progress in OpenProject JSON](https://github.com/wekan/caddy-wekan-plugin/commit/deb3b84821afb668ab015c2adf8b4f2dbffd41f9). A focused round-trip check also verified nonzero remaining duration on macOS WebKit.

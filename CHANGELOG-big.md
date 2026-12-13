@@ -15,6 +15,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Validate the list and swimlane of a scoped card import destination](https://github.com/wekan/caddy-wekan-plugin/commit/5d731db65e25f311c5593f972abc71f1c336a670).
+
+- [Preserve fractional WIP limits in OpenProject imports and exports](https://github.com/wekan/caddy-wekan-plugin/commit/e6b2652577cba35aaaf657b4360ae720fe868ae7).
+
 - [Update the WeKan test MongoDB driver to 7.10.0](https://github.com/wekan/weddy/commit/5569e85d3e1251b1facb53f08943a43224d16b34)
   for the OIDC host validation advisory. Thanks to xet7.
 

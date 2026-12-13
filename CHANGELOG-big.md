@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Import Jira boards through REST and preserve ordered containers](https://github.com/wekan/caddy-wekan-plugin/commit/423e935bd8720db9a628199ccd932294cb00f468). A focused macOS WebKit round trip verified empty lists and swimlanes and empty-list export scope in both apps.
+
 - [Preserve WeKan board fields through OpenProject JSON transfers](https://github.com/wekan/caddy-wekan-plugin/commit/8760c93c79482e86665dda0f60d05f6127e4e8f9). The shared macOS WebKit round trip verified mixed dropdowns, list color inheritance, scoped labels and comment threads with reactions in both apps.
 
 - [Preserve OpenProject work-package values through board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/e099bb4752396a6e14fd7d023c8b3b5f1ebbc2a2). The shared macOS WebKit test verified exact source timestamps, second-level effort, scheduling values and source links in both apps.

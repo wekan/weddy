@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open the card custom field editor through the Popup API](https://github.com/wekan/caddy-wekan-plugin/commit/01a0edd797233dbd804b485722cc41e8f00b5e31). A macOS WebKit check verified that renaming an imported Jira estimate preserves its estimate metadata.
+
 - [Select Dates and Custom Fields independently when importing Jira](https://github.com/wekan/caddy-wekan-plugin/commit/ee48ac74d6025a81d0511310941b44470e121347). The shared spent-time and estimate-selection case passed on macOS WebKit.
 
 - The shared Jira vote total and affected-version import, export and reimport case passed on macOS WebKit against Weddy and WeLite.

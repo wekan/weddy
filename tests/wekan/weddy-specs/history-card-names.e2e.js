@@ -4,6 +4,14 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
+async function replaceCardFields(request, path, headers, data) {
+  const current = await request.get(path, { headers });
+  expect(current.status()).toBe(200);
+  const etag = current.headers().etag;
+  expect(etag).toBeTruthy();
+  return request.put(path, { headers: { ...headers, 'If-Match': etag }, data });
+}
+
 test('Card History shows board label and active member names', async ({ page, user, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId });
   const labelId = db.uid('label');
@@ -71,10 +79,9 @@ for (const source of ['the card', 'REST']) {
       await loginWithToken(page, user.id, user.token);
       async function toggle(id, labelIds) {
         if (source === 'REST') {
-          const response = await page.request.put(`/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
-            headers: { Authorization: `Bearer ${user.token}` },
-            data: { labelIds },
-          });
+          const response = await replaceCardFields(page.request,
+            `/api/boards/${boardId}/lists/${listId}/cards/${cardId}`,
+            { Authorization: `Bearer ${user.token}` }, { labelIds });
           expect(response.status()).toBe(200);
           return;
         }
@@ -122,9 +129,8 @@ for (const [field, source] of [['members', 'the card'], ['members', 'REST'], ['a
       const url = source === 'REST'
         ? `/api/boards/${boardId}/lists/${listId}/cards/${cardId}/${field}/${user.id}`
         : `/b/${boardId}/cards/${cardId}/members/${user.id}`;
-      const replace = value => page.request.put(`/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
-        headers, data: { [field]: value },
-      });
+      const replace = value => replaceCardFields(page.request,
+        `/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, headers, { [field]: value });
       const response = source === 'REST replacement'
         ? await replace([user.id])
         : await page.request.post(url, { headers });

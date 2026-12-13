@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore saved active Jira sprint commitments](https://github.com/wekan/caddy-wekan-plugin/commit/f8d959a3e1217ec2e9750d166d00239d29f16684). Portable Jira JSON preserves active sprints with saved start snapshots. A macOS WebKit round trip verified the activation time, card membership, and commitment estimates.
+
 - [Preserve WeKan sprint provenance through Jira exports](https://github.com/wekan/caddy-wekan-plugin/commit/fbf4d606b4e42481a1213aad6b24e25b090dda88). Jira board exports assign local sprints a transfer ID without colliding with existing Jira IDs. A macOS WebKit round trip for planned sprints verified that the restored records retain their original Jira or WeKan provenance.
 
 - [Preserve snapshot-only Jira lists and archived cards](https://github.com/wekan/caddy-wekan-plugin/commit/8aed079d9e479bce95cb82fe22ae57b8cbf3bcf9). Jira board transfers retain empty lists and archived cards referenced by sprint snapshots, including historical estimates and archive state. The shared macOS WebKit round trip also verified omission of unused declarations and unrelated archived cards.

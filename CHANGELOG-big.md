@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira list flow and container appearance](https://github.com/wekan/caddy-wekan-plugin/commit/6c0d7cdce50f828af820f5c6b01124ce18f4a493). The shared macOS WebKit round trip verified list categories, policy text, split settings, WIP limits, and list and swimlane colors.
+
 - [Preserve Jira status, priority, and undated completion](https://github.com/wekan/caddy-wekan-plugin/commit/777e65daa587edd1445bb105e86498dd0e55a296). A focused macOS WebKit round trip verified these values through a local list rename, export and reimport in both apps.
 
 - [Preserve Jira dropdown catalogs and assignments](https://github.com/wekan/caddy-wekan-plugin/commit/47087fe255e66c6bcc3ab413906d66a2267297b9). A focused macOS WebKit round trip in both apps verified option order, unused options, and single- and multi-select assignments.

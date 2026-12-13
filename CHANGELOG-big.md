@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira dropdown catalogs and assignments](https://github.com/wekan/caddy-wekan-plugin/commit/47087fe255e66c6bcc3ab413906d66a2267297b9). A focused macOS WebKit round trip in both apps verified option order, unused options, and single- and multi-select assignments.
+
 - [Import Jira boards through REST and preserve ordered containers](https://github.com/wekan/caddy-wekan-plugin/commit/423e935bd8720db9a628199ccd932294cb00f468). A focused macOS WebKit round trip verified empty lists and swimlanes and empty-list export scope in both apps.
 
 - [Preserve WeKan board fields through OpenProject JSON transfers](https://github.com/wekan/caddy-wekan-plugin/commit/8760c93c79482e86665dda0f60d05f6127e4e8f9). The shared macOS WebKit round trip verified mixed dropdowns, list color inheritance, scoped labels and comment threads with reactions in both apps.

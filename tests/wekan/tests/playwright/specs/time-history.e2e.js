@@ -4,6 +4,14 @@ const db = require('../helpers/db');
 const BoardPage = require('../pages/BoardPage');
 const CardPage = require('../pages/CardPage');
 
+async function updateCard(request, endpoint, headers, data) {
+  const card = await request.get(endpoint, { headers });
+  expect(card.status()).toBe(200);
+  const etag = card.headers().etag;
+  expect(etag).toBeTruthy();
+  return request.put(endpoint, { headers: { ...headers, 'If-Match': etag }, data });
+}
+
 test('move dialog records reason and one reversible position', async ({ boardPage: page, board }) => {
   const source = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   await new BoardPage(page).clickCard(source.listId, source.title);
@@ -38,7 +46,7 @@ test('History replays fractional spent time and zero without rounding', async ({
   const headers = { Authorization: `Bearer ${user.token}` };
   const hours = 1.2345678901234567;
   for (const spentTime of [hours, 0]) {
-    const response = await page.request.put(endpoint, { headers, data: { spentTime } });
+    const response = await updateCard(page.request, endpoint, headers, { spentTime });
     expect(response.status()).toBe(200);
     await expect.poll(() => db.getCard(cardId).spentTime).toBe(spentTime);
   }
@@ -66,14 +74,14 @@ test(`REST time corrections, move reasons, retained activity and report authors 
   const headers = { Authorization: `Bearer ${user.token}` };
   const endpoint = `/api/boards/${board.boardId}/lists/${source.listId}/cards/${source._id}`;
   for (const spentTime of [4, 2, 0]) {
-    const response = await page.request.put(endpoint, { headers, data: { spentTime } });
+    const response = await updateCard(page.request, endpoint, headers, { spentTime });
     expect(response.status()).toBe(200);
   }
   expect(db.getCard(source._id).spentTime).toBe(0);
   const changes = db.find('changeHistory', { entityId: source._id, 'newContent.field': 'spentTime' });
   expect(changes).toHaveLength(3);
   expect(changes.every(row => row.userId === user.id)).toBe(true);
-  const invalid = await page.request.put(endpoint, { headers, data: { spentTime: -1 } });
+  const invalid = await updateCard(page.request, endpoint, headers, { spentTime: -1 });
   expect(invalid.status()).toBe(400);
   await page.locator('.js-toggle-board-view').first().click();
   await page.locator('.js-open-time-view').click();
@@ -88,7 +96,7 @@ test(`REST time corrections, move reasons, retained activity and report authors 
     expect(response.status()).toBe(200);
     expect((await response.body()).length).toBeGreaterThan(500);
   }
-  const moved = await page.request.put(endpoint, { headers, data: { listId: board.listIds[1], moveReason: 'Awaiting delivery' } });
+  const moved = await updateCard(page.request, endpoint, headers, { listId: board.listIds[1], moveReason: 'Awaiting delivery' });
   expect(moved.status()).toBe(200);
   const move = db.findOne('changeHistory', { entityId: source._id, group: 'position' });
   expect(move.newContent.lastMoveReason).toBe('Awaiting delivery');

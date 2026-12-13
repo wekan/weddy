@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify full-precision spent-time History](https://github.com/wekan/welite/commit/b572f6469eb7ea6b07e57e718f2831349aed6176). The shared tests now send the current card revision on REST updates. Four macOS WebKit cases passed in both apps, covering fractional hours and zero, corrections and move reasons, and report exports in English, Arabic, and Japanese Hiragana.
+
 - [Verify template-list History with multiple cards](https://github.com/wekan/weddy/commit/7712cf79ec17dbde5d9bf918a6a3ee086afd52bd). The shared macOS WebKit test passed in both apps. It verifies that one undo or redo replays the list and both cards, leaves a card in another list untouched, and records the two archive transitions for each affected card.
 
 - [Verify Scrum History reports with authenticated exports](https://github.com/wekan/weddy/commit/85f6344c3ef894f428806497d5fb2437d1ea96f2). All four shared daily and sprint scope tests passed on macOS WebKit in Weddy and WeLite. Another 45 cases passed for checkpoint rollback, conflict handling and member access in 15 locales.

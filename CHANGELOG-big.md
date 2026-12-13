@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Retain undated closed Jira sprints](https://github.com/wekan/caddy-wekan-plugin/commit/def59e3e011397202fbfe122d608d1f16a90e7a4). Undated closed Jira sprint catalog entries keep their name, goal, and source identity through export and reimport. A macOS WebKit round trip verified that their lifecycle dates and snapshots remain absent.
+
 - [Preserve Jira closed sprint catalog metadata](https://github.com/wekan/caddy-wekan-plugin/commit/63ce2aa6a8401722378d8029252f242cec8b4db7). Jira board transfers preserve explicitly catalog-only closed sprints, including separate planned and actual start dates and completion dates. A macOS WebKit round trip verified that their snapshots remain absent.
 
 - [Preserve unassigned future Jira sprints](https://github.com/wekan/caddy-wekan-plugin/commit/6f771a2d4082c6e870c58d51c658f4b7467225b0). Jira board transfers retain future sprints with no issue assignments. A macOS WebKit round trip verified duplicate source IDs and omission when Scrum is excluded.

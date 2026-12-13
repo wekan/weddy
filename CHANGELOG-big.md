@@ -15,6 +15,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Update the WeKan test MongoDB driver to 7.10.0](https://github.com/wekan/weddy/commit/5569e85d3e1251b1facb53f08943a43224d16b34)
+  for the OIDC host validation advisory. Thanks to xet7.
+
 - [Refuse explicitly selected archived or deleted destinations on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/90143ff763913282c758c854f38a4c679d1aa855).
 
 - [Use active lists and swimlanes for fallback card placement on scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/38ba29a70aa3288463ded952bcc06d4fce044820).

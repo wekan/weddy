@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open scoped card exports through the Popup API](https://github.com/wekan/caddy-wekan-plugin/commit/98bcea448d35b58da8323de2cc7e5d9baf71b832). The shared JSON export case passed against Weddy and WeLite on macOS WebKit.
+
 - [Preserve explicitly selected empty lists and swimlanes in external exports and include enabled hard WIP limits in Kanboard columns](https://github.com/wekan/caddy-wekan-plugin/commit/ac9eea4159d6fe3d4efd7b05fce4b722459725a3).
 
 - [Use the available card width for checklist text](https://github.com/wekan/caddy-wekan-plugin/commit/c2e884961af233c99916c7b535d5fc32ffb5ac10). The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.

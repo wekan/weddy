@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Retain Jira source status and priority in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/ebfcb07858a9b24344b079a872af0fabf8a370c8). The HTTP regression verified both source values after importing cards into an existing board.
+
 - [Preserve Jira worklogs in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/57e60e2523b4ee49ce43d54fd4336fd0b47c145e). Scoped Jira imports preserve manual worklogs and the remaining spent time when Dates is selected. People and Comments control imported worklog authors and notes.
 
 - [Read native Jira dropdown types from field schema](https://github.com/wekan/caddy-wekan-plugin/commit/dd90c5efe3220026b4c231fc7c8b318efdb101a6). Native Jira JSON uses its field schema to import single- and multi-select choices. The shared macOS WebKit test verified destination option IDs, repeat imports, and protection for fields shared across boards.

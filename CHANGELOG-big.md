@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify the Jira Scrum import toggle](https://github.com/wekan/wekan/commit/b97a26fb88549a272f5d454c17ce4ac885850a3f). The shared macOS WebKit test exercised the visible toggle and verified that clearing it omits Jira issue types and list categories.
+
 - [Preserve unassigned Jira releases](https://github.com/wekan/caddy-wekan-plugin/commit/82880fcbbdcb29dfc86a499f973788f04e0de584). Jira board transfers retain unassigned releases, source provenance, and precise local release timestamps. The shared macOS WebKit test also verified omission when Scrum is excluded.
 
 - [Honor field selections in Jira board imports](https://github.com/wekan/caddy-wekan-plugin/commit/12e6c8e0d1bc8211c3e2ddad7a7204db08ced6a4). Two shared macOS WebKit tests verified independent Jira import selection for Description, Dates, People, Labels, Comments, Custom Fields, Checklists, Subtasks, and Dependencies.

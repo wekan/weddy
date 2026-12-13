@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Read existing cloud attachments through configured rclone remotes](https://github.com/wekan/caddy-wekan-plugin/commit/cf33433b11c1aa70874b0c68335961dabc85a2b6). Weddy reads recorded object keys for S3, Azure Blob, Google Cloud Storage, and WebDAV. Tests exercised the reader with real rclone and a local backing directory, including nested keys, missing objects, and temporary-file cleanup.
+
 - [Verify card dependency restoration through History](https://github.com/wekan/weddy/commit/3ad3119523cac4cafac3831a1c11de053279276f). The shared macOS WebKit test passed in Weddy and WeLite. It checks dependency summaries, restoration of a changed dependency and its removal, and the History rows written by both restores.
 
 - [Verify custom field, voting and archive History](https://github.com/wekan/weddy/commit/b975449b25382b1ecc862d69bea4a39d9043b7d5). Four shared macOS WebKit tests passed in Weddy and WeLite. They cover custom field undo, redo and restore, vote and poker summaries without voter lists, and restoration of archived and unarchived card states. Custom field REST edits use the current card revision.

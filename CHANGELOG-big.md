@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira sprint activation dates](https://github.com/wekan/caddy-wekan-plugin/commit/65a1d7dad4b4c75ad0839029c06b73164fe268c2). Closed Jira sprints with assigned issues retain both planned and actual start dates. The macOS WebKit round trip also verified that the start snapshot uses the actual activation time.
+
 - [Preserve partial boundaries for unassigned Jira sprints](https://github.com/wekan/caddy-wekan-plugin/commit/4da52d8040e6017989d3e868f13da880ce63e88f). Unassigned closed Jira sprints keep partial snapshots at known start and completion boundaries. The shared macOS WebKit round trip also verified start-only, undated, and catalog-only sprints and stable catalog ordering.
 
 - [Retain undated closed Jira sprints](https://github.com/wekan/caddy-wekan-plugin/commit/def59e3e011397202fbfe122d608d1f16a90e7a4). Undated closed Jira sprint catalog entries keep their name, goal, and source identity through export and reimport. A macOS WebKit round trip verified that their lifecycle dates and snapshots remain absent.

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve unassigned future Jira sprints](https://github.com/wekan/caddy-wekan-plugin/commit/6f771a2d4082c6e870c58d51c658f4b7467225b0). Jira board transfers retain future sprints with no issue assignments. A macOS WebKit round trip verified duplicate source IDs and omission when Scrum is excluded.
+
 - [Verify the Jira Scrum import toggle](https://github.com/wekan/wekan/commit/b97a26fb88549a272f5d454c17ce4ac885850a3f). The shared macOS WebKit test exercised the visible toggle and verified that clearing it omits Jira issue types and list categories.
 
 - [Preserve unassigned Jira releases](https://github.com/wekan/caddy-wekan-plugin/commit/82880fcbbdcb29dfc86a499f973788f04e0de584). Jira board transfers retain unassigned releases, source provenance, and precise local release timestamps. The shared macOS WebKit test also verified omission when Scrum is excluded.

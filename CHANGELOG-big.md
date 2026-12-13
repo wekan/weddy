@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify template-list History with multiple cards](https://github.com/wekan/weddy/commit/7712cf79ec17dbde5d9bf918a6a3ee086afd52bd). The shared macOS WebKit test passed in both apps. It verifies that one undo or redo replays the list and both cards, leaves a card in another list untouched, and records the two archive transitions for each affected card.
+
 - [Verify Scrum History reports with authenticated exports](https://github.com/wekan/weddy/commit/85f6344c3ef894f428806497d5fb2437d1ea96f2). All four shared daily and sprint scope tests passed on macOS WebKit in Weddy and WeLite. Another 45 cases passed for checkpoint rollback, conflict handling and member access in 15 locales.
 
 - Verified 69 shared History cases on macOS WebKit in Weddy and WeLite. They cover keyboard undo after list deletion, restoration of date-valued custom fields without changing text values, and retrying or forgetting unanswered History requests in 67 locales.

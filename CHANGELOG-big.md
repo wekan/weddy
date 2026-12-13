@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Respect field selection during OpenProject board imports](https://github.com/wekan/caddy-wekan-plugin/commit/b849c2403777462acce02f89798485c3fbfd0b12). The shared macOS WebKit test verified Description, Dates, Custom Fields, People, Subtasks and Labels in both apps.
+
 - [Preserve public OpenProject journal changes in board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/afd873b596c6240981c56c7275a4c6880d2dbdd1). The shared macOS WebKit test verified public activity, native backup restoration, and locally edited comments in Weddy and WeLite.
 
 - [Merge unselected OpenProject list and version choices during scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/81c6e08c2308bcb5382359a138394bd551390a4b). The shared macOS WebKit test passed in Weddy and WeLite.

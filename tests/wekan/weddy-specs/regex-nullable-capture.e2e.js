@@ -3,19 +3,20 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
-for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false] of [
+for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false, value = 'a'.repeat(601) + 'b'] of [
   ['anchored greedy', '^((?<part>a{600,601}b)?){1,}!$', '', ''],
   ['anchored lazy', '^((?<part>a{600,601}b)?){1,}?!$', '', ''],
   ['unanchored greedy', '((?<part>a{600,601}b)?){1,}!', 'prefix ', ' suffix'],
   ['unanchored without a delimiter', '((?<part>a{600,601}b)?){1,}', '', '! suffix'],
   ['two consuming required iterations', '((?<part>a{600,601}b)?){2,}', '', ' suffix', 'a'.repeat(600) + 'b'],
   ['empty required iteration', '((?<part>a{600,601}b)?){2,}', '', ' suffix', '', true],
+  ['lazy alternatives of different widths', '((?<part>a{600}b|c{601}d)?){2,}?', '', ' suffix',
+    'a'.repeat(600) + 'b', false, 'c'.repeat(601) + 'd'],
 ]) {
   test(`String Template renders ${mode} captures of an open-ended nullable repeat`, async ({ boardPage: page, board }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
     const id = db.uid('nullable-template');
-    const value = 'a'.repeat(601) + 'b';
     const expected = prefix + 'Matched [' + (empty ? '/' : value + '/' + value) + ']' + suffix;
     const stringtemplateFormat = '$' + JSON.stringify({
       regex,

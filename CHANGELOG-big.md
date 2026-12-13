@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit suite now covers capture rendering with lazy open-ended nullable repeats containing alternatives of different widths. All seven cases passed in Weddy and WeLite.
+
 - [Clear stale captures when a required nullable iteration is empty](https://github.com/wekan/caddy-wekan-plugin/commit/1d5e242afab21f6ec530c469d1486c42975883e9). All six shared macOS WebKit tests passed in both apps, including the case where the second required iteration produces empty captures.
 
 - [Preserve consuming captures after multiple required repeat iterations](https://github.com/wekan/caddy-wekan-plugin/commit/e1a267d69d8343c07330dd1300bf31e83d01af2b). Five shared macOS WebKit tests passed in both apps, including an unanchored repeat with two consuming required iterations and no delimiter.

@@ -16,6 +16,10 @@ test('empty Jira projects retain identity, category and status metadata', async 
       subtask: false, hierarchyLevel: 2, avatarId: '10325', entityId: '9d7dd6f7-e8b6-4247-954b-7b2c9b2a5ba2',
       scope: { type: 'PROJECT', project: { id: '10010' } } }, { id: '9', name: 'Subtask', subtask: true, hierarchyLevel: -1 }],
     hierarchy: [{ level: 1, name: 'Epic', issueTypes: [{ id: '12', name: 'Delivery epic', avatarId: '10324' }] }],
+    fieldScheme: { id: '77', name: 'Engineering fields', description: 'Project fields', fieldsCount: 2, isDefault: false,
+      fields: [{ id: 'customfield_51', restrictedToWorkTypes: ['7'], allowedOperations: ['REMOVE', 'CHANGE_REQUIRED'],
+        parameters: { description: 'Project risk', isRequired: false, rendererType: 'jira-text-renderer' },
+        workTypeParameters: [{ workTypeId: '7', isRequired: true }] }, { id: 'summary' }] },
     priorities: [{ id: '1', name: 'Urgent', statusColor: '#ff0000' }, { id: '2', name: 'Normal', isDefault: true }],
     roles: [{ id: '20', name: 'Reviewers', description: 'Reviews changes',
       type: 'DEFAULT', admin: false, default: true, roleConfigurable: true }],
@@ -78,6 +82,12 @@ test('empty Jira projects retain identity, category and status metadata', async 
     const hierarchy = sidebar.locator('.jira-project-hierarchy');
     await hierarchy.locator('summary').click();
     await expect(hierarchy.getByText('Delivery epic', { exact: true })).toBeVisible();
+    const fields = sidebar.locator('.jira-project-field-scheme-details');
+    await fields.locator('summary').click();
+    await expect(fields.locator('.jira-project-field-work-types li')).toHaveText('Initiative');
+    await expect(fields.locator('.jira-project-field-operations li')).toHaveText(['REMOVE', 'CHANGE_REQUIRED']);
+    await expect(fields.locator('.jira-project-field-parameters')).toHaveText('Project risk · jira-text-renderer');
+    await expect(fields.locator('.jira-project-field-overrides li')).toHaveText('Initiative *');
 
     await expect(sidebar.locator('.jira-project-category')).toHaveAttribute('title', category.description);
     const exported = async suffix => {
@@ -103,10 +113,12 @@ test('empty Jira projects retain identity, category and status metadata', async 
         insight: { totalIssueCount: -1, lastIssueUpdateTime: 'invalid' },
         workflowScheme: { name: 'Draft workflow', draft: true },
         issueTypeScheme: { id: 'invalid', name: 'Invalid scheme' },
+        fieldScheme: { id: '77', name: 'Incomplete fields', fieldsCount: 2, fields: [{ id: 'summary' }] },
       } },
       issues: [],
     }, 'jira');
-    expect(db.findOne('boards', { _id: unsafe }).jiraProjectIdentity).toEqual({ key: 'SAFE' });
+    expect(db.findOne('boards', { _id: unsafe }).jiraProjectIdentity).toEqual({ key: 'SAFE',
+      fieldScheme: { id: '77', name: 'Incomplete fields', fieldsCount: 2 } });
   } finally {
     db.cleanup({ boardIds: ids });
   }

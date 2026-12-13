@@ -4,7 +4,7 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
 for (const [mode, quantifier, replacement, expectedCapture] of [
-  ['greedy inner', '{1,}', '$<part>', value => value],
+  ['greedy outer and inner', '{1,}', '$1/$<part>', value => value + '/' + value],
   ['lazy outer and inner', '{1,}?', '$1/$<part>', value => value + '/' + value],
 ]) {
   test(`String Template renders ${mode} captures of an open-ended nullable repeat`, async ({ boardPage: page, board }) => {

@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Read attachment images through the shared storage reader in Excel and PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/fcbd0b28601ef202ec101f478ce1e5fede63c5a8). Image export can open filesystem, GridFS, and configured cloud attachments. The rclone-backed Excel image check and the existing Excel and PDF export tests passed.
+- [Read attachment images through the shared storage reader in Excel and PDF exports](https://github.com/wekan/caddy-wekan-plugin/commit/fcbd0b28601ef202ec101f478ce1e5fede63c5a8). Image export can open filesystem, GridFS, and configured cloud attachments. [An HTTP regression test](https://github.com/wekan/caddy-wekan-plugin/commit/b425e4d32ee44de9c5cc298e34b30e7dc7fefdc5) verified the original image bytes in the Excel workbook and an embedded image in the PDF, using a local rclone remote.
 
 - [Verify Azure Blob and Google Cloud Storage attachment round trips](https://github.com/wekan/caddy-wekan-plugin/commit/dbb3ba460a0ee7446593d844c51dbdb3affdade7). Tests passed against Azurite and fake-gcs-server on macOS, with a remote prefix, byte-for-byte readback, and filesystem fallback on transfer failure.
 

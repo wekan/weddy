@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve public OpenProject journal changes in board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/afd873b596c6240981c56c7275a4c6880d2dbdd1). The shared macOS WebKit test verified public activity, native backup restoration, and locally edited comments in Weddy and WeLite.
+
 - [Merge unselected OpenProject list and version choices during scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/81c6e08c2308bcb5382359a138394bd551390a4b). The shared macOS WebKit test passed in Weddy and WeLite.
 
 - [Report unavailable OpenProject planning catalogs and show version details](https://github.com/wekan/caddy-wekan-plugin/commit/0ea32944ad07ff6baf80e13898e8a5d745cde2f4). The shared macOS WebKit test verified unassigned planning records through board JSON import and export, plus omission when Scrum is excluded.

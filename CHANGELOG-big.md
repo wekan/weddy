@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Azure Blob and Google Cloud Storage attachment round trips](https://github.com/wekan/caddy-wekan-plugin/commit/dbb3ba460a0ee7446593d844c51dbdb3affdade7). Tests passed against Azurite and fake-gcs-server on macOS, with a remote prefix, byte-for-byte readback, and filesystem fallback on transfer failure.
+
 - [Verify cloud attachments against WebDAV](https://github.com/wekan/caddy-wekan-plugin/commit/dbb3ba460a0ee7446593d844c51dbdb3affdade7). The round-trip test passed against a local WebDAV server with a configured remote prefix. It confirmed byte-for-byte readback and filesystem fallback on transfer failure.
 
 - [Store uploads in the configured default cloud backend](https://github.com/wekan/caddy-wekan-plugin/commit/08aa31c79484254024f1e8b1e7540cd8d6732d63). Weddy records the object key after a successful transfer and retains the local copy if the transfer fails. Tests verified upload and readback against a local S3 server, filesystem fallback, and existing GridFS uploads.

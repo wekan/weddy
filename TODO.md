@@ -24,10 +24,6 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,
   Admin Panel, Member Settings, templates, rules, import and export.
-- **Attachments**:
-  - Verify cloud attachment uploads and downloads against Azure Blob and
-    Google Cloud Storage servers.
-
 - **Admin Panel settings**: Implement the remaining settings panes.
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and payment methods beyond links, PayPal.Me, bank transfer, cash, cheque and custom manual instructions still need editing controls.

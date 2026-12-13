@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep same-name OpenProject scalar fields distinct during scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/2bdcaf117cb2c824c97fbfcd4a9c74f450217f9c). The shared scalar case passed in Weddy and WeLite on macOS WebKit, including exact source timestamp text when Dates is selected.
+
 - [Import OpenProject JSON and API snapshots into a selected board scope](https://github.com/wekan/caddy-wekan-plugin/commit/8ccc93115325ebb4deee8f6ec9d851bca2988120). The shared undated completion case passed on macOS WebKit in Weddy and WeLite.
 
 - [Preserve OpenProject scalar schema types and explicitly cleared values](https://github.com/wekan/caddy-wekan-plugin/commit/7bd56f36918bb741a150a6be82cb1757f64cb8b1). The full shared cleared-scalar case passed on macOS WebKit in Weddy and WeLite.

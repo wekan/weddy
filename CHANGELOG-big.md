@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open the custom field editor on board pages and align Jira worklog output and invalid time errors](https://github.com/wekan/caddy-wekan-plugin/commit/dbe896c0405512d5e90c641f64309e4591cf10e0). All three shared Jira time cases passed on macOS WebKit against Weddy and WeLite.
+
 - [Open the card custom field editor through the Popup API](https://github.com/wekan/caddy-wekan-plugin/commit/01a0edd797233dbd804b485722cc41e8f00b5e31). A macOS WebKit check verified that renaming an imported Jira estimate preserves its estimate metadata.
 
 - [Select Dates and Custom Fields independently when importing Jira](https://github.com/wekan/caddy-wekan-plugin/commit/ee48ac74d6025a81d0511310941b44470e121347). The shared spent-time and estimate-selection case passed on macOS WebKit.

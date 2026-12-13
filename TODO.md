@@ -25,8 +25,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   for started ports and the remaining work across card details, board views,
   Admin Panel, Member Settings, templates, rules, import and export.
 - **Attachments**:
-  - Add cloud attachment writes and verify Weddy against S3, Azure Blob,
-    Google Cloud Storage, and WebDAV servers.
+  - Verify cloud attachment uploads and downloads against Azure Blob, Google
+    Cloud Storage, and WebDAV servers.
 
 - **Admin Panel settings**: Implement the remaining settings panes.
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,

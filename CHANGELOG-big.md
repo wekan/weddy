@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore Jira sprint snapshots into existing boards](https://github.com/wekan/caddy-wekan-plugin/commit/801721c008424e79b6a0dc9d5b389ed669dc96ad). Scoped Jira imports restore closed sprint snapshots in an existing board and remap estimates and historical lists without changing the imported cards’ destination. Scrum-only export skips snapshots that need an excluded estimate field. The full shared macOS WebKit round trip passed.
+
 - [Reconstruct Jira closed sprint membership from changelogs](https://github.com/wekan/caddy-wekan-plugin/commit/dd79099ca9ca107c2fb08b175e4e77765265efb5). Closed Jira sprint imports use issue changelogs to recover past membership, status, and estimates at the sprint boundaries. A single-card Jira export carries the referenced sprint and only the exported card’s snapshot rows. The macOS WebKit import and reimport checks passed in both apps.
 
 - [Verify direct Jira import people modes in both apps](https://github.com/wekan/welite/commit/a202d36b6b4ac5b0e4dd4311048941df48c0a5ab). The shared macOS WebKit test covers assigning Jira people to the importing user, creating disabled placeholders, and mapping Jira identities to existing accounts.

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Export active card watchers and named public Jira voters when People is selected](https://github.com/wekan/caddy-wekan-plugin/commit/d938354f8b00d7c2456bd70fc80fddf257f54c71). The shared Jira and OpenProject regression passed on macOS WebKit against Weddy and WeLite.
+
 - [Open scoped card exports through the Popup API](https://github.com/wekan/caddy-wekan-plugin/commit/98bcea448d35b58da8323de2cc7e5d9baf71b832). The shared JSON export case passed against Weddy and WeLite on macOS WebKit.
 
 - [Preserve explicitly selected empty lists and swimlanes in external exports and include enabled hard WIP limits in Kanboard columns](https://github.com/wekan/caddy-wekan-plugin/commit/ac9eea4159d6fe3d4efd7b05fce4b722459725a3).

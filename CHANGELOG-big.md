@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Report unavailable OpenProject planning catalogs and show version details](https://github.com/wekan/caddy-wekan-plugin/commit/0ea32944ad07ff6baf80e13898e8a5d745cde2f4). The shared macOS WebKit test verified unassigned planning records through board JSON import and export, plus omission when Scrum is excluded.
+
 - [Preserve separate OpenProject choice catalogs for same-name fields](https://github.com/wekan/caddy-wekan-plugin/commit/4851aad13e4d460b6b773d9bd86f51c25883fddc). The shared macOS WebKit round trip verified CustomOption and Version catalogs and card selections in Weddy and WeLite.
 
 - [Keep same-name OpenProject scalar fields distinct during scoped import](https://github.com/wekan/caddy-wekan-plugin/commit/2bdcaf117cb2c824c97fbfcd4a9c74f450217f9c). The shared scalar case passed in Weddy and WeLite on macOS WebKit, including exact source timestamp text when Dates is selected.

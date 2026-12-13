@@ -1192,3 +1192,4 @@ rest-ownership-selection.e2e.js: ordinary users cannot request ownership transfe
 rest-people-features.e2e.js: missing records return JSON 404 without changing other records
 rest-people-features.e2e.js: existing records still set and clear each feature and accept empty bodies
 rest-people-features.e2e.js: non-admin and unauthenticated callers cannot probe or update records
+security-import-placement.e2e.js: scoped Jira dropdown import keeps existing options and adds missing board-local options

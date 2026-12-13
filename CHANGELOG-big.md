@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Read native Jira dropdown types from field schema](https://github.com/wekan/caddy-wekan-plugin/commit/dd90c5efe3220026b4c231fc7c8b318efdb101a6). Native Jira JSON uses its field schema to import single- and multi-select choices. The shared macOS WebKit test verified destination option IDs, repeat imports, and protection for fields shared across boards.
+
 - [Merge portable Jira dropdown choices in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/b79958f96621713d3e07d4e00613d093c3c10059). Scoped imports of portable Jira JSON reuse destination dropdown IDs, add missing choices to board-local fields, and retain shared catalogs. A focused macOS WebKit test verified repeated imports and card assignments.
 
 - [Preserve labels in scoped board imports](https://github.com/wekan/caddy-wekan-plugin/commit/9b41df3475495c2311cc51b6feb344cd3b8c420b). Scoped Jira imports reuse matching destination labels, preserve explicit source colors, and reuse newly created label IDs on repeat imports.

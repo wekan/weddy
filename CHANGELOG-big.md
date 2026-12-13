@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve labels in scoped board imports](https://github.com/wekan/caddy-wekan-plugin/commit/9b41df3475495c2311cc51b6feb344cd3b8c420b). Scoped Jira imports reuse matching destination labels, preserve explicit source colors, and reuse newly created label IDs on repeat imports.
+
 - [Preserve dependencies in scoped issue imports](https://github.com/wekan/caddy-wekan-plugin/commit/e4c5bfbffa4f6efed8d26f6afb1ae6eeafdb3fcf). Verified on macOS WebKit that scoped Jira imports preserve the direction of blocking dependencies between imported cards, skip links to missing issues, and respect the Dependencies field selection.
 
 - [Accept Jira API snapshots in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/ee60993f586d6b321867b7cc35cb3bc5a07594e2). Import Jira API snapshots into an existing board scope. A macOS WebKit round trip verified card placement, comment replies and reactions, and local split completion.

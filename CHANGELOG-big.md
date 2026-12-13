@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira comment threads in board and scoped transfers](https://github.com/wekan/caddy-wekan-plugin/commit/d0eb61a6aaa1385edcccaed17000cc60a7f24679). Jira JSON preserves comment replies and reactions through board reimport and imports into an existing board. The complete shared Jira and OpenProject field round trips passed on macOS WebKit, including empty-list export scope and local split completion.
+
 - [Preserve Jira board settings](https://github.com/wekan/caddy-wekan-plugin/commit/6d1b185f56d1f21144d36653ae0cbda08b315d04). Jira JSON preserves board themes, custom theme colors, announcements, list policy and split-list settings, and per-person WIP limits. The macOS WebKit round trip also verified that the commitment list points to its restored local list.
 
 - [Preserve Jira list flow and container appearance](https://github.com/wekan/caddy-wekan-plugin/commit/6c0d7cdce50f828af820f5c6b01124ce18f4a493). The shared macOS WebKit round trip verified list categories, policy text, split settings, WIP limits, and list and swimlane colors.

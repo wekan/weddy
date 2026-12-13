@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve OpenProject milestone dates and completion through JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/31431efc50509b14f11f2bd21b3ff28d4dce9b49). The shared milestone and target-version case passed on macOS WebKit against Weddy and WeLite.
+
 - [Accept OpenProject JSON through the board import REST API](https://github.com/wekan/caddy-wekan-plugin/commit/e6371ebb4471ed2817f44a4f732a4d8ffa5c8531). The shared relation round-trip case verified relation types and direction on macOS WebKit against Weddy and WeLite.
 
 - [Expose the browser attachment session compatibility property](https://github.com/wekan/caddy-wekan-plugin/commit/ef5f6c4c1d50d05e1f00bdae348baa9a416c024d). Both shared Trello JSON and ZIP round-trip cases passed on macOS WebKit against Weddy and WeLite.

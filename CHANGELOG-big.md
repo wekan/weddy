@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor field selections in Jira board imports](https://github.com/wekan/caddy-wekan-plugin/commit/12e6c8e0d1bc8211c3e2ddad7a7204db08ced6a4). Two shared macOS WebKit tests verified independent Jira import selection for Description, Dates, People, Labels, Comments, Custom Fields, Checklists, Subtasks, and Dependencies.
+
 - [Retain Jira source status and priority in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/ebfcb07858a9b24344b079a872af0fabf8a370c8). The HTTP regression verified both source values after importing cards into an existing board.
 
 - [Preserve Jira worklogs in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/57e60e2523b4ee49ce43d54fd4336fd0b47c145e). Scoped Jira imports preserve manual worklogs and the remaining spent time when Dates is selected. People and Comments control imported worklog authors and notes.

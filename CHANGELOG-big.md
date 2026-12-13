@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify unanchored nullable repeats before a punctuation delimiter](https://github.com/wekan/welite/commit/040e0d9c9840ed7266602024eb2a4fdb17a18ced). Three shared macOS WebKit cases passed in both apps, including an unanchored greedy match that preserves its outer and inner captures and the surrounding text.
+
 - [Verify outer captures in anchored open-ended nullable repeats](https://github.com/wekan/welite/commit/dd4f17944c8d97071c505f8aff97535fdc2eb339). Both apps passed the shared macOS WebKit tests for outer and inner captures with greedy and lazy quantifiers.
 
 - [Verify inner captures in open-ended nullable String Templates](https://github.com/wekan/weddy/commit/01f1c15bbfd9f86eef3f03e7dbb91d79a9858e11). Both shared macOS WebKit cases passed, covering the greedy inner capture and both captures of the lazy repeat in minicards and card details.

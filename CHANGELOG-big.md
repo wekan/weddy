@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify container and card History with revision preconditions](https://github.com/wekan/weddy/blob/main/tests/wekan/weddy-specs/history-container-fields.e2e.js). The shared tests now send the current resource revision with each REST update. All 16 cases passed in Weddy and WeLite on macOS WebKit.
+
 - [Verify filenames from legacy attachment History snapshots](https://github.com/wekan/welite/commit/5441b747200457fcdbaf00991475de9017f03647). The shared macOS WebKit spec verified that Weddy and WeLite display the filename and removal label from legacy snapshots, alongside the existing restoration and byte checks.
 
 - [Keep referenced Jira screens in mixed catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/f3f4c8be27a70b7f805b5437720256ed4dcd2f6c). Jira imports retain referenced screen schemes and screens when their catalogs also contain unreferenced entries.

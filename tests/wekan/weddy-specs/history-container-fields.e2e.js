@@ -4,6 +4,15 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 const db = require('../tests/playwright/helpers/db');
 
+async function updateWithRevision(request, path, token, data) {
+  const headers = { Authorization: `Bearer ${token}` };
+  const current = await request.get(path, { headers });
+  expect(current.status()).toBe(200);
+  const etag = current.headers().etag;
+  expect(etag).toBeTruthy();
+  return request.put(path, { headers: { ...headers, 'If-Match': etag }, data });
+}
+
 for (const [entityType, collection, field, firstValue, secondValue] of [
   ['list', 'lists', 'title', 'Review <first>', 'Review final'],
   ['card', 'cards', 'title', 'Review <first>', 'Review final'],
@@ -19,10 +28,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
     const path = entityType === 'card' ? `lists/${listId}/cards` : collection;
     try {
       for (const value of [firstValue, secondValue]) {
-        const response = await page.request.put(`/api/boards/${boardId}/${path}/${entityId}`, {
-          headers: { Authorization: `Bearer ${user.token}` },
-          data: { [field]: value },
-        });
+        const response = await updateWithRevision(page.request, `/api/boards/${boardId}/${path}/${entityId}`, user.token, { [field]: value });
         expect(response.status()).toBe(200);
       }
 
@@ -46,10 +52,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: first._id }))
         .toMatchObject({ changeType: 'restored', newContent: { field, value: firstValue } });
       if (entityType === 'card' && ['color', 'description'].includes(field)) {
-        const response = await page.request.put(`/api/boards/${boardId}/${path}/${entityId}`, {
-          headers: { Authorization: `Bearer ${user.token}` },
-          data: { [field]: '' },
-        });
+        const response = await updateWithRevision(page.request, `/api/boards/${boardId}/${path}/${entityId}`, user.token, { [field]: '' });
         expect(response.status()).toBe(200);
         const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': '' });
         expect(cleared?.previousContent.value).toBe(firstValue);
@@ -113,9 +116,7 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
     const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
     for (const date of ['2027-01-02T10:00:00Z', '2027-02-03T11:00:00Z', null]) {
-      const response = await page.request.put(url, {
-        headers: { Authorization: `Bearer ${user.token}` }, data: { [field]: date },
-      });
+      const response = await updateWithRevision(page.request, url, user.token, { [field]: date });
       expect(response.ok()).toBe(true);
     }
     await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
@@ -133,9 +134,7 @@ test('History shows the name added to and removed from card assignees', async ({
   const { username } = db.findOne('users', { _id: user.id });
   const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
   for (const assignees of [[user.id], []]) {
-    const response = await page.request.put(url, {
-      headers: { Authorization: `Bearer ${user.token}` }, data: { assignees },
-    });
+    const response = await updateWithRevision(page.request, url, user.token, { assignees });
     expect(response.ok()).toBe(true);
   }
   await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
@@ -149,9 +148,7 @@ test('History shows the name added to and removed from card labels', async ({ bo
   db.updateOne('boards', { _id: board.boardId }, { $push: { labels: label } });
   const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
   for (const labelIds of [[label._id], []]) {
-    const response = await page.request.put(url, {
-      headers: { Authorization: `Bearer ${user.token}` }, data: { labelIds },
-    });
+    const response = await updateWithRevision(page.request, url, user.token, { labelIds });
     expect(response.ok()).toBe(true);
   }
   await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
@@ -170,9 +167,7 @@ for (const [label, field, input] of [
     db.updateOne('cards', { _id: cardId }, { $set: { [field]: false } });
     try {
       for (const value of [true, false]) {
-        const result = await page.request.put(path, {
-          headers: { Authorization: `Bearer ${user.token}` }, data: { [input]: value },
-        });
+        const result = await updateWithRevision(page.request, path, user.token, { [input]: value });
         expect(result.ok()).toBe(true);
       }
       const enabled = db.findOne('changeHistory', { ...rows, 'newContent.value': true });

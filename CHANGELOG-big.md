@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Four shared macOS WebKit cases passed against Weddy and WeLite. They cover valid and invalid card copy destinations, list role refusals on checklist REST writes, and audit events for refused cross-board checklist item moves.
+- Four shared browser cases passed against Weddy and WeLite on macOS WebKit and Chromium. They cover valid and invalid card copy destinations, list role refusals on checklist REST writes, and audit events for refused cross-board checklist item moves.
 
 - All eight shared scoped import and export browser cases passed on macOS WebKit and Chromium against Weddy and WeLite HTML5. The cases cover list and swimlane exports and JSON and ZIP placement beside a selected list, swimlane or card.
 

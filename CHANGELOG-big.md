@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Use the available card width for checklist text](https://github.com/wekan/caddy-wekan-plugin/commit/c2e884961af233c99916c7b535d5fc32ffb5ac10). The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
+
 - [Apply card, list and swimlane scope to external downloads and add Mailbox and Evernote export](https://github.com/wekan/caddy-wekan-plugin/commit/2a314b902d62dec6dd97478ec25df9fdd5c1eeaf). All nine shared external-export browser cases passed against Weddy on macOS Chromium and WebKit and against WeLite on macOS WebKit.
 
 - Four shared browser cases passed against Weddy and WeLite on macOS WebKit and Chromium. They cover valid and invalid card copy destinations, list role refusals on checklist REST writes, and audit events for refused cross-board checklist item moves.

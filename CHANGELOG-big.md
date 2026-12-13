@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve WeKan board fields through OpenProject JSON transfers](https://github.com/wekan/caddy-wekan-plugin/commit/8760c93c79482e86665dda0f60d05f6127e4e8f9). The shared macOS WebKit round trip verified mixed dropdowns, list color inheritance, scoped labels and comment threads with reactions in both apps.
+
 - [Preserve OpenProject work-package values through board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/e099bb4752396a6e14fd7d023c8b3b5f1ebbc2a2). The shared macOS WebKit test verified exact source timestamps, second-level effort, scheduling values and source links in both apps.
 
 - [Respect field selection during OpenProject board imports](https://github.com/wekan/caddy-wekan-plugin/commit/b849c2403777462acce02f89798485c3fbfd0b12). The shared macOS WebKit test verified Description, Dates, Custom Fields, People, Subtasks and Labels in both apps.

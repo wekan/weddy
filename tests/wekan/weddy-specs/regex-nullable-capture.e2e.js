@@ -3,18 +3,20 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
-for (const [mode, regex, prefix, suffix, requiredPrefix = ''] of [
+for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false] of [
   ['anchored greedy', '^((?<part>a{600,601}b)?){1,}!$', '', ''],
   ['anchored lazy', '^((?<part>a{600,601}b)?){1,}?!$', '', ''],
   ['unanchored greedy', '((?<part>a{600,601}b)?){1,}!', 'prefix ', ' suffix'],
   ['unanchored without a delimiter', '((?<part>a{600,601}b)?){1,}', '', '! suffix'],
   ['two consuming required iterations', '((?<part>a{600,601}b)?){2,}', '', ' suffix', 'a'.repeat(600) + 'b'],
+  ['empty required iteration', '((?<part>a{600,601}b)?){2,}', '', ' suffix', '', true],
 ]) {
   test(`String Template renders ${mode} captures of an open-ended nullable repeat`, async ({ boardPage: page, board }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
     const id = db.uid('nullable-template');
     const value = 'a'.repeat(601) + 'b';
+    const expected = prefix + 'Matched [' + (empty ? '/' : value + '/' + value) + ']' + suffix;
     const stringtemplateFormat = '$' + JSON.stringify({
       regex,
       replace: 'Matched [$1/$<part>]',
@@ -28,10 +30,10 @@ for (const [mode, regex, prefix, suffix, requiredPrefix = ''] of [
     try {
       await page.reload();
       const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
-      await expect(mini).toContainText(prefix + 'Matched [' + value + '/' + value + ']' + suffix);
+      await expect(mini).toContainText(expected);
       await mini.locator('.minicard-title').click();
       await expect(page.locator('.js-card-details .card-details-item-customfield')
-        .filter({ hasText: 'Nullable template' })).toContainText(prefix + 'Matched [' + value + '/' + value + ']' + suffix);
+        .filter({ hasText: 'Nullable template' })).toContainText(expected);
     } finally {
       db.deleteMany('customFields', { _id: id });
     }

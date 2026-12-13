@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Clear stale captures when a required nullable iteration is empty](https://github.com/wekan/caddy-wekan-plugin/commit/1d5e242afab21f6ec530c469d1486c42975883e9). All six shared macOS WebKit tests passed in both apps, including the case where the second required iteration produces empty captures.
+
 - [Preserve consuming captures after multiple required repeat iterations](https://github.com/wekan/caddy-wekan-plugin/commit/e1a267d69d8343c07330dd1300bf31e83d01af2b). Five shared macOS WebKit tests passed in both apps, including an unanchored repeat with two consuming required iterations and no delimiter.
 
 - [Preserve captures of open repeats with one required iteration](https://github.com/wekan/caddy-wekan-plugin/commit/8966ea94a8ef3ee4e36f30d75ff27ae7732483d4). Four shared macOS WebKit cases passed, including an unanchored greedy match without a punctuation delimiter.

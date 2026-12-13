@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve explicitly selected empty lists and swimlanes in external exports and include enabled hard WIP limits in Kanboard columns](https://github.com/wekan/caddy-wekan-plugin/commit/ac9eea4159d6fe3d4efd7b05fce4b722459725a3).
+
 - [Use the available card width for checklist text](https://github.com/wekan/caddy-wekan-plugin/commit/c2e884961af233c99916c7b535d5fc32ffb5ac10). The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
 
 - [Apply card, list and swimlane scope to external downloads and add Mailbox and Evernote export](https://github.com/wekan/caddy-wekan-plugin/commit/2a314b902d62dec6dd97478ec25df9fdd5c1eeaf). All nine shared external-export browser cases passed against Weddy on macOS Chromium and WebKit and against WeLite on macOS WebKit.

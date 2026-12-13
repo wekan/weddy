@@ -59,3 +59,24 @@ test('Card History restores a removed attachment and its original bytes', async 
     db.deleteMany('attachments', { 'meta.cardId': cardId });
   }
 });
+
+test('Card History shows the filename from a legacy attachment snapshot', async ({ boardPage: page, board, user }) => {
+  const boardId = board.boardId;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const id = db.uid('legacy-attachment-history');
+  const attachmentId = db.uid('legacy-attachment');
+  const name = 'Archived review.pdf';
+  db.insertOne('changeHistory', {
+    _id: id, boardId, cardId, entityId: attachmentId, entityType: 'attachment',
+    group: 'lifecycle', changeType: 'removed', userId: user.id, createdAt: new Date(),
+    previousContent: { deleted: false, document: { _id: attachmentId, name } },
+    newContent: null,
+  });
+  try {
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await expect(page.locator(`.js-history-row[data-id="${id}"] .history-content`))
+      .toHaveText(`${name} — Removed`);
+  } finally {
+    db.deleteMany('changeHistory', { _id: id });
+  }
+});

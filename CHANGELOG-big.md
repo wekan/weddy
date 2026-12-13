@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify filenames from legacy attachment History snapshots](https://github.com/wekan/welite/commit/5441b747200457fcdbaf00991475de9017f03647). The shared macOS WebKit spec verified that Weddy and WeLite display the filename and removal label from legacy snapshots, alongside the existing restoration and byte checks.
+
 - [Keep referenced Jira screens in mixed catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/f3f4c8be27a70b7f805b5437720256ed4dcd2f6c). Jira imports retain referenced screen schemes and screens when their catalogs also contain unreferenced entries.
 
 - [Preserve Jira issue type screen schemes](https://github.com/wekan/caddy-wekan-plugin/commit/cb3cafd4155a103b81f1aca8aa361adcb2857da0). Jira and native JSON transfers preserve issue type screen schemes, including default and issue type mappings, operation screens, tabs, and fields. The sidebar displays the imported scheme and screen details. The shared macOS WebKit round trip also verified omission of unreferenced screen definitions.

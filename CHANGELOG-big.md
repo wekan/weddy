@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Select Dates and Custom Fields independently when importing Jira](https://github.com/wekan/caddy-wekan-plugin/commit/ee48ac74d6025a81d0511310941b44470e121347). The shared spent-time and estimate-selection case passed on macOS WebKit.
+
 - The shared Jira vote total and affected-version import, export and reimport case passed on macOS WebKit against Weddy and WeLite.
 
 - [Preserve public Jira voters represented by imported board accounts](https://github.com/wekan/caddy-wekan-plugin/commit/d898bf40efea549fe636b2d12a433a22a9fbc9bc). HTTP checks on macOS WebKit verified that the imported vote total survives with or without People selected.

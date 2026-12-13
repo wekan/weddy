@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Configure cloud attachment remotes per site](https://github.com/wekan/caddy-wekan-plugin/commit/517131ddebf2d75dbba069c3f99830821db6c078). Each site can select its own rclone remotes and prefixes. Tests verified distinct mappings for two customer sites and confirmed that unconfigured customer sites do not inherit the standalone environment mapping.
+
 - [Read existing cloud attachments through configured rclone remotes](https://github.com/wekan/caddy-wekan-plugin/commit/cf33433b11c1aa70874b0c68335961dabc85a2b6). Weddy reads recorded object keys for S3, Azure Blob, Google Cloud Storage, and WebDAV. Tests exercised the reader with real rclone and a local backing directory, including nested keys, missing objects, and temporary-file cleanup.
 
 - [Verify card dependency restoration through History](https://github.com/wekan/weddy/commit/3ad3119523cac4cafac3831a1c11de053279276f). The shared macOS WebKit test passed in Weddy and WeLite. It checks dependency summaries, restoration of a changed dependency and its removal, and the History rows written by both restores.

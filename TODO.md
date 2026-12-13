@@ -18,8 +18,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   its lines are in both.
   Remaining shared coverage includes additional History row types
   and TrayBleed's refusal. The remaining regex cases include open-ended
-  captures with more complex nullable bodies and ranges beyond the bounded
-  expansion limits.
+  captures with more complex nullable bodies, outer capture parity after a final
+  empty iteration, and ranges beyond the bounded expansion limits.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

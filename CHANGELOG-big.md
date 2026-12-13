@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira issue type screen schemes](https://github.com/wekan/caddy-wekan-plugin/commit/cb3cafd4155a103b81f1aca8aa361adcb2857da0). Jira and native JSON transfers preserve issue type screen schemes, including default and issue type mappings, operation screens, tabs, and fields. The sidebar displays the imported scheme and screen details. The shared macOS WebKit round trip also verified omission of unreferenced screen definitions.
+
 - [Preserve Jira field schemes and issue type overrides](https://github.com/wekan/caddy-wekan-plugin/commit/32684af3b5948f58c510f56acd1a63f6d7d08917). Jira and native JSON transfers preserve field schemes, including allowed operations, issue type restrictions, field parameters, and per-issue-type overrides. The sidebar displays these details. The shared macOS WebKit round trip also verified that incomplete field lists are omitted while their scheme metadata is retained.
 
 - [Preserve Jira issue types and hierarchy](https://github.com/wekan/caddy-wekan-plugin/commit/8cad9d95715d481df6dfd4b2443e44ffeac06f7b). Jira and native JSON transfers preserve the issue type catalog, project scope, and hierarchy. The sidebar displays hierarchy levels and resolves workflow and scheme mappings to issue type names when available. The shared macOS WebKit round trip passed in both apps.

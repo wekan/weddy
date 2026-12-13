@@ -16,6 +16,13 @@ test('empty Jira projects retain identity, category and status metadata', async 
       subtask: false, hierarchyLevel: 2, avatarId: '10325', entityId: '9d7dd6f7-e8b6-4247-954b-7b2c9b2a5ba2',
       scope: { type: 'PROJECT', project: { id: '10010' } } }, { id: '9', name: 'Subtask', subtask: true, hierarchyLevel: -1 }],
     hierarchy: [{ level: 1, name: 'Epic', issueTypes: [{ id: '12', name: 'Delivery epic', avatarId: '10324' }] }],
+    issueTypeScreenScheme: { id: '98', name: 'Engineering screens', description: 'Project screens',
+      issueTypeMappings: [{ issueTypeId: 'default', screenSchemeId: '10' }, { issueTypeId: '7', screenSchemeId: '11' }],
+      screenSchemes: [{ id: '10', name: 'Default scheme', screens: { default: '101' } },
+        { id: '11', name: 'Review scheme', screens: { default: '101', edit: '102' } }],
+      screens: [{ id: '101', name: 'General', tabs: [{ id: '9', name: 'Overview',
+        fields: [{ id: 'summary', name: 'Summary' }, { id: 'customfield_51', name: 'Risk' }] }] },
+        { id: '102', name: 'Review' }] },
     fieldScheme: { id: '77', name: 'Engineering fields', description: 'Project fields', fieldsCount: 2, isDefault: false,
       fields: [{ id: 'customfield_51', restrictedToWorkTypes: ['7'], allowedOperations: ['REMOVE', 'CHANGE_REQUIRED'],
         parameters: { description: 'Project risk', isRequired: false, rendererType: 'jira-text-renderer' },
@@ -88,6 +95,16 @@ test('empty Jira projects retain identity, category and status metadata', async 
     await expect(fields.locator('.jira-project-field-operations li')).toHaveText(['REMOVE', 'CHANGE_REQUIRED']);
     await expect(fields.locator('.jira-project-field-parameters')).toHaveText('Project risk · jira-text-renderer');
     await expect(fields.locator('.jira-project-field-overrides li')).toHaveText('Initiative *');
+    const screens = sidebar.locator('.jira-project-screen-scheme');
+    await screens.locator('summary').click();
+    await expect(screens.locator('li')).toHaveText(['Default · Default scheme', 'Initiative · Review scheme']);
+    const operations = sidebar.locator('.jira-project-screen-operations').filter({ hasText: 'Review scheme' });
+    await operations.locator('summary').click();
+    await expect(operations.locator('li')).toHaveText(['Default · General', 'Edit · Review']);
+    const general = sidebar.locator('.jira-project-screen').filter({ hasText: 'General' });
+    await general.locator('summary').click();
+    await expect(general.getByText('Overview')).toBeVisible();
+    await expect(general.locator('li')).toHaveText(['Summary', 'Risk']);
 
     await expect(sidebar.locator('.jira-project-category')).toHaveAttribute('title', category.description);
     const exported = async suffix => {
@@ -114,11 +131,17 @@ test('empty Jira projects retain identity, category and status metadata', async 
         workflowScheme: { name: 'Draft workflow', draft: true },
         issueTypeScheme: { id: 'invalid', name: 'Invalid scheme' },
         fieldScheme: { id: '77', name: 'Incomplete fields', fieldsCount: 2, fields: [{ id: 'summary' }] },
+        issueTypeScreenScheme: { id: '98', name: 'Unlinked screens',
+          issueTypeMappings: [{ issueTypeId: 'default', screenSchemeId: '10' }],
+          screenSchemes: [{ id: '11', name: 'Unlinked', screens: { default: '102' } }],
+          screens: [{ id: '102', name: 'Unlinked' }] },
       } },
       issues: [],
     }, 'jira');
     expect(db.findOne('boards', { _id: unsafe }).jiraProjectIdentity).toEqual({ key: 'SAFE',
-      fieldScheme: { id: '77', name: 'Incomplete fields', fieldsCount: 2 } });
+      fieldScheme: { id: '77', name: 'Incomplete fields', fieldsCount: 2 },
+      issueTypeScreenScheme: { id: '98', name: 'Unlinked screens',
+        issueTypeMappings: [{ issueTypeId: 'default', screenSchemeId: '10' }] } });
   } finally {
     db.cleanup({ boardIds: ids });
   }

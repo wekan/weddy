@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira board settings](https://github.com/wekan/caddy-wekan-plugin/commit/6d1b185f56d1f21144d36653ae0cbda08b315d04). Jira JSON preserves board themes, custom theme colors, announcements, list policy and split-list settings, and per-person WIP limits. The macOS WebKit round trip also verified that the commitment list points to its restored local list.
+
 - [Preserve Jira list flow and container appearance](https://github.com/wekan/caddy-wekan-plugin/commit/6c0d7cdce50f828af820f5c6b01124ce18f4a493). The shared macOS WebKit round trip verified list categories, policy text, split settings, WIP limits, and list and swimlane colors.
 
 - [Preserve Jira status, priority, and undated completion](https://github.com/wekan/caddy-wekan-plugin/commit/777e65daa587edd1445bb105e86498dd0e55a296). A focused macOS WebKit round trip verified these values through a local list rename, export and reimport in both apps.

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira workflow and issue type schemes](https://github.com/wekan/caddy-wekan-plugin/commit/ee7a03a90e99e18e0f6f0719ea2ade174be42307). Jira and native JSON transfers preserve workflow and issue type scheme metadata, including default workflows, issue type mappings, and scheme membership. The sidebar displays the schemes and their mappings. The shared macOS WebKit round trip also verified omission of draft workflows and invalid scheme IDs.
+
 - [Preserve Jira project activity and catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/08cf17fae93f34d20459864549d708ee6268528a). Jira project transfers retain the homepage, issue count, last issue update, priorities, and role metadata. The board sidebar exposes these details on empty projects. The shared macOS WebKit round trip also verified omission of credential-bearing URLs and invalid activity values.
 
 - [Preserve Jira project identity and category in board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/3d0c6874f37822389038d77c29d7e08f2b355f0a). Empty Jira projects retain the project key, previous keys, lead display name, category, and status catalog through Jira and native JSON transfers. The board sidebar shows the project identity and category. The shared macOS WebKit round trip also verified field selection and removal of private source account details.

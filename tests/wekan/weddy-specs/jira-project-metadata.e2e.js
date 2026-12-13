@@ -8,6 +8,10 @@ test('empty Jira projects retain identity, category and status metadata', async 
     url: 'https://projects.example.test/demo',
     insight: { totalIssueCount: 0, lastIssueUpdateTime: '2021-04-22T05:37:05.000+0000' },
     prioritySchemeId: '51', priorityCatalogName: 'Engineering priorities',
+    workflowScheme: { id: '42', name: 'Engineering workflow', description: 'Project workflow',
+      defaultWorkflow: 'Default workflow', issueTypeMappings: [{ issueTypeId: '7', workflow: 'Delivery workflow' }] },
+    issueTypeScheme: { id: '99', name: 'Engineering issue types', description: 'Project scheme',
+      defaultIssueTypeId: '7', isDefault: false, issueTypeIds: ['7', '9'] },
     priorities: [{ id: '1', name: 'Urgent', statusColor: '#ff0000' }, { id: '2', name: 'Normal', isDefault: true }],
     roles: [{ id: '20', name: 'Reviewers', description: 'Reviews changes',
       type: 'DEFAULT', admin: false, default: true, roleConfigurable: true }],
@@ -33,7 +37,8 @@ test('empty Jira projects retain identity, category and status metadata', async 
     const { leadDisplayName, ...projectIdentity } = identity;
     const id = await importBoard({
       board: { name: 'Empty Jira project', projectCategory: { ...category, self: 'https://example.test/category' },
-        projectIdentity: { ...projectIdentity, lead: { displayName: leadDisplayName, emailAddress: 'private@example.test' } } },
+        projectIdentity: { ...projectIdentity, workflowScheme: { ...identity.workflowScheme,
+          issueTypeMappings: { '7': 'Delivery workflow' } }, lead: { displayName: leadDisplayName, emailAddress: 'private@example.test' } } },
       jiraProjectStatuses: statuses, issues: [],
     }, 'jira');
     checkBoard(id);
@@ -56,6 +61,12 @@ test('empty Jira projects retain identity, category and status metadata', async 
     const roles = sidebar.locator('.jira-project-roles');
     await roles.locator('summary').click();
     await expect(roles.locator('li')).toHaveAttribute('title', 'Reviews changes');
+    const workflow = sidebar.locator('.jira-project-workflow-scheme');
+    await workflow.locator('summary').click();
+    await expect(workflow.locator('li')).toHaveText('7 · Delivery workflow');
+    const scheme = sidebar.locator('.jira-project-scheme-details');
+    await scheme.locator('summary').click();
+    await expect(scheme.locator('li')).toHaveText(['7', '9']);
 
     await expect(sidebar.locator('.jira-project-category')).toHaveAttribute('title', category.description);
     const exported = async suffix => {
@@ -79,6 +90,8 @@ test('empty Jira projects retain identity, category and status metadata', async 
       board: { name: 'Invalid Jira homepage', projectIdentity: {
         key: 'SAFE', url: 'https://username:password@example.test/private',
         insight: { totalIssueCount: -1, lastIssueUpdateTime: 'invalid' },
+        workflowScheme: { name: 'Draft workflow', draft: true },
+        issueTypeScheme: { id: 'invalid', name: 'Invalid scheme' },
       } },
       issues: [],
     }, 'jira');

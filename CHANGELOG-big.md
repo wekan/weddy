@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Accept Jira API snapshots in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/ee60993f586d6b321867b7cc35cb3bc5a07594e2). Import Jira API snapshots into an existing board scope. A macOS WebKit round trip verified card placement, comment replies and reactions, and local split completion.
+
 - [Preserve Jira comment threads in board and scoped transfers](https://github.com/wekan/caddy-wekan-plugin/commit/d0eb61a6aaa1385edcccaed17000cc60a7f24679). Jira JSON preserves comment replies and reactions through board reimport and imports into an existing board. The complete shared Jira and OpenProject field round trips passed on macOS WebKit, including empty-list export scope and local split completion.
 
 - [Preserve Jira board settings](https://github.com/wekan/caddy-wekan-plugin/commit/6d1b185f56d1f21144d36653ae0cbda08b315d04). Jira JSON preserves board themes, custom theme colors, announcements, list policy and split-list settings, and per-person WIP limits. The macOS WebKit round trip also verified that the commitment list points to its restored local list.

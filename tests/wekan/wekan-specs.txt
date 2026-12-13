@@ -401,6 +401,7 @@ card-excel-field-selection.e2e.js
 security-cross-board-export.e2e.js: "Disable all export" refuses every export route, the streaming CSV/TSV first among them
 security-cross-board-export.e2e.js: "Anonymize export users" leaves no real name in the streaming CSV/TSV or the external formats
 external-export-extras.e2e.js
+jira-time-import.e2e.js: Jira keeps votes and affected versions in their original JSON fields
 export-import-round-trip.e2e.js: Jira and OpenProject export card watchers only with people selected
 export-import-round-trip.e2e.js: External JSON exports follow list, swimlane and card scopes
 security-import-placement.e2e.js: an import is refused beside another board's list, swimlane or card, and accepted beside its own

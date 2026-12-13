@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve Jira components in whole-board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/6509d258b9dffee2edfaecf4ad349fef4d3ba708). Whole-board Jira imports retain component labels and their metadata, including components that no issue uses. Card label tooltips show component descriptions. Jira exports omit account references, and native JSON reimport restores component metadata and explicitly mapped accounts.
+
 - [Preserve Jira component metadata in scoped board transfers](https://github.com/wekan/caddy-wekan-plugin/commit/46c78e50f4465cfa9f263d2a1ced19c92df7991a). Scoped imports preserve Jira component metadata on new labels and reuse matching destination labels with their existing metadata. Scoped Jira export and reimport preserve the component details, with a people preview and explicit mapping to active destination board members.
 
 - [Restore Jira sprint snapshots into existing boards](https://github.com/wekan/caddy-wekan-plugin/commit/801721c008424e79b6a0dc9d5b389ed669dc96ad). Scoped Jira imports restore closed sprint snapshots in an existing board and remap estimates and historical lists without changing the imported cards’ destination. Scrum-only export skips snapshots that need an excluded estimate field. The full shared macOS WebKit round trip passed.

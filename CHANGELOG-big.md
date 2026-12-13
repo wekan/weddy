@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- All eight shared scoped import and export browser cases passed on macOS WebKit against Weddy and WeLite HTML5. They also passed against Weddy on macOS Chromium. The cases cover list and swimlane exports and JSON and ZIP placement beside a selected list, swimlane or card.
+- All eight shared scoped import and export browser cases passed on macOS WebKit and Chromium against Weddy and WeLite HTML5. The cases cover list and swimlane exports and JSON and ZIP placement beside a selected list, swimlane or card.
 
 - [Validate the list and swimlane of a scoped card import destination](https://github.com/wekan/caddy-wekan-plugin/commit/5d731db65e25f311c5593f972abc71f1c336a670).
 

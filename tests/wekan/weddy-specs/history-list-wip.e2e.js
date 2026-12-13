@@ -12,8 +12,14 @@ for (const source of ['REST', 'board methods']) {
     const history = { boardId, entityId: listId, entityType: 'list', 'newContent.field': 'wipLimit' };
     const limit = { value: 3, enabled: true, soft: false };
     async function setLimit(wipLimit) {
-      const response = await page.request.put(`/api/boards/${boardId}/lists/${listId}`, {
-        headers: { Authorization: `Bearer ${user.token}` },
+      const path = `/api/boards/${boardId}/lists/${listId}`;
+      const headers = { Authorization: `Bearer ${user.token}` };
+      const current = await page.request.get(path, { headers });
+      expect(current.status()).toBe(200);
+      const etag = current.headers().etag;
+      expect(etag).toBeTruthy();
+      const response = await page.request.put(path, {
+        headers: { ...headers, 'If-Match': etag },
         data: { wipLimit },
       });
       expect(response.status()).toBe(200);

@@ -7,6 +7,7 @@ for (const [mode, regex, prefix, suffix] of [
   ['anchored greedy', '^((?<part>a{600,601}b)?){1,}!$', '', ''],
   ['anchored lazy', '^((?<part>a{600,601}b)?){1,}?!$', '', ''],
   ['unanchored greedy', '((?<part>a{600,601}b)?){1,}!', 'prefix ', ' suffix'],
+  ['unanchored without a delimiter', '((?<part>a{600,601}b)?){1,}', '', '! suffix'],
 ]) {
   test(`String Template renders ${mode} captures of an open-ended nullable repeat`, async ({ boardPage: page, board }) => {
     const { boardId } = board;
@@ -22,7 +23,7 @@ for (const [mode, regex, prefix, suffix] of [
       _id: id, boardIds: [boardId], name: 'Nullable template', type: 'stringtemplate',
       showOnCard: true, showLabelOnMiniCard: true, settings: { stringtemplateFormat },
     });
-    db.updateOne('cards', { _id: card._id }, { $push: { customFields: { _id: id, value: [prefix + value + '!' + suffix] } } });
+    db.updateOne('cards', { _id: card._id }, { $push: { customFields: { _id: id, value: [prefix + value + (mode === 'unanchored without a delimiter' ? '' : '!') + suffix] } } });
     try {
       await page.reload();
       const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);

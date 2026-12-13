@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve captures of open repeats with one required iteration](https://github.com/wekan/caddy-wekan-plugin/commit/8966ea94a8ef3ee4e36f30d75ff27ae7732483d4). Four shared macOS WebKit cases passed, including an unanchored greedy match without a punctuation delimiter.
+
 - [Verify unanchored nullable repeats before a punctuation delimiter](https://github.com/wekan/welite/commit/040e0d9c9840ed7266602024eb2a4fdb17a18ced). Three shared macOS WebKit cases passed in both apps, including an unanchored greedy match that preserves its outer and inner captures and the surrounding text.
 
 - [Verify outer captures in anchored open-ended nullable repeats](https://github.com/wekan/welite/commit/dd4f17944c8d97071c505f8aff97535fdc2eb339). Both apps passed the shared macOS WebKit tests for outer and inner captures with greedy and lazy quantifiers.

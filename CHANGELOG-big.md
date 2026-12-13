@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify list WIP History with REST revisions](https://github.com/wekan/weddy/commit/422dbf4558008915791de9697472d2d689bcaf91). Both shared macOS WebKit tests passed in Weddy and WeLite. They verify the previous and current limit, enabled and soft flags, and restoration after edits through REST and board methods.
+
 - [Verify card people and label History](https://github.com/wekan/weddy/commit/6bec6100c0116aa01732b16903e360fd7fb85f46). All 10 shared macOS WebKit tests passed in Weddy and WeLite. They cover named labels and members, modifications to labels, members, assignees, requesters and assigners, and History undo, redo and restore. REST replacements use current revision preconditions.
 
 - [Verify container and card History with revision preconditions](https://github.com/wekan/weddy/blob/main/tests/wekan/weddy-specs/history-container-fields.e2e.js). The shared tests now send the current resource revision with each REST update. All 16 cases passed in Weddy and WeLite on macOS WebKit.

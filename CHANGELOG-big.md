@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Round-trip historical Jira sprint snapshot lists](https://github.com/wekan/caddy-wekan-plugin/commit/5872b7b2f295784a8d2fa2efcd7a5ae81a720325). Jira board transfers preserve the historical status catalog and archived lists referenced by sprint snapshots. The shared macOS WebKit round trip verified that restored rows refer to local archived lists and retain completion.
+
 - [Restore archived lists for historical Jira sprint statuses](https://github.com/wekan/caddy-wekan-plugin/commit/bfba7f867b11736b331b54e9054a5558cb035b71). Jira sprint imports reconstruct archived lists from historical status names and issue-type-specific status IDs. A focused macOS WebKit import verified that snapshot rows point to the restored lists and retain completion.
 
 - [Use unchanged Jira issue observations in sprint snapshots](https://github.com/wekan/caddy-wekan-plugin/commit/bc178d8624925387edaa7af261116dc3f6e4dc1f). When Jira changelogs are unavailable, partial sprint snapshots use issues whose update timestamps precede the boundary and whose status is visible. The shared macOS WebKit regression verified snapshot membership and completion.

@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Verify inner captures in open-ended nullable String Templates](https://github.com/wekan/weddy/commit/01f1c15bbfd9f86eef3f03e7dbb91d79a9858e11). The shared macOS WebKit test passed in both apps for a long variable-width named group rendered on the minicard and in card details.
+- [Verify inner captures in open-ended nullable String Templates](https://github.com/wekan/weddy/commit/01f1c15bbfd9f86eef3f03e7dbb91d79a9858e11). Both shared macOS WebKit cases passed, covering the greedy inner capture and both captures of the lazy repeat in minicards and card details.
 
 - [Verify full-precision spent-time History](https://github.com/wekan/welite/commit/b572f6469eb7ea6b07e57e718f2831349aed6176). The shared tests now send the current card revision on REST updates. All 147 shared macOS WebKit cases passed in both apps, covering fractional hours and zero, move reasons, retained activity, exact timestamps, and time reports and their exports across 143 locale cases.
 

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Apply card, list and swimlane scope to external downloads and add Mailbox and Evernote export](https://github.com/wekan/caddy-wekan-plugin/commit/2a314b902d62dec6dd97478ec25df9fdd5c1eeaf). All nine shared external-export browser cases passed against Weddy on macOS Chromium and WebKit and against WeLite on macOS WebKit.
+
 - Four shared browser cases passed against Weddy and WeLite on macOS WebKit and Chromium. They cover valid and invalid card copy destinations, list role refusals on checklist REST writes, and audit events for refused cross-board checklist item moves.
 
 - All eight shared scoped import and export browser cases passed on macOS WebKit and Chromium against Weddy and WeLite HTML5. The cases cover list and swimlane exports and JSON and ZIP placement beside a selected list, swimlane or card.

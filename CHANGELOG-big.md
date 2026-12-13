@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preserve cleared estimates, remaining time and progress in OpenProject JSON](https://github.com/wekan/caddy-wekan-plugin/commit/deb3b84821afb668ab015c2adf8b4f2dbffd41f9). A focused round-trip check also verified nonzero remaining duration on macOS WebKit.
+
 - [Preserve the OpenProject source parent path when the local parent is renumbered](https://github.com/wekan/caddy-wekan-plugin/commit/0da8bfb1d1b561d155fff947cf8ef4419b818855). The shared parent and relation round-trip cases passed on macOS WebKit in Weddy and WeLite.
 
 - [Preserve OpenProject milestone dates and completion through JSON import and export](https://github.com/wekan/caddy-wekan-plugin/commit/31431efc50509b14f11f2bd21b3ff28d4dce9b49). The shared milestone and target-version case passed on macOS WebKit against Weddy and WeLite.

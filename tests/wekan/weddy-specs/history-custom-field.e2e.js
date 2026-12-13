@@ -17,8 +17,13 @@ test('Card History replays and restores a REST custom field edit', async ({ boar
   db.updateOne('cards', { _id: cardId }, { $set: { customFields: [{ _id: fieldId, value: null }] } });
   const value = () => db.findOne('cards', { _id: cardId }).customFields.find(f => f._id === fieldId).value;
   const edit = async value => {
-    const response = await page.request.post(`${base}/lists/${listId}/cards/${cardId}/customFields/${fieldId}`, {
-      headers, data: { value },
+    const cardPath = `${base}/lists/${listId}/cards/${cardId}`;
+    const current = await page.request.get(cardPath, { headers });
+    expect(current.status()).toBe(200);
+    const etag = current.headers().etag;
+    expect(etag).toBeTruthy();
+    const response = await page.request.post(`${cardPath}/customFields/${fieldId}`, {
+      headers: { ...headers, 'If-Match': etag }, data: { value },
     });
     expect(response.status()).toBe(200);
   };

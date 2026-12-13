@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep referenced Jira screens in mixed catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/f3f4c8be27a70b7f805b5437720256ed4dcd2f6c). Jira imports retain referenced screen schemes and screens when their catalogs also contain unreferenced entries.
+
 - [Preserve Jira issue type screen schemes](https://github.com/wekan/caddy-wekan-plugin/commit/cb3cafd4155a103b81f1aca8aa361adcb2857da0). Jira and native JSON transfers preserve issue type screen schemes, including default and issue type mappings, operation screens, tabs, and fields. The sidebar displays the imported scheme and screen details. The shared macOS WebKit round trip also verified omission of unreferenced screen definitions.
 
 - [Preserve Jira field schemes and issue type overrides](https://github.com/wekan/caddy-wekan-plugin/commit/32684af3b5948f58c510f56acd1a63f6d7d08917). Jira and native JSON transfers preserve field schemes, including allowed operations, issue type restrictions, field parameters, and per-issue-type overrides. The sidebar displays these details. The shared macOS WebKit round trip also verified that incomplete field lists are omitted while their scheme metadata is retained.

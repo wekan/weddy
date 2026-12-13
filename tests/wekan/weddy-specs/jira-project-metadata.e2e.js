@@ -118,6 +118,16 @@ test('empty Jira projects retain identity, category and status metadata', async 
     expect(jira.board.projectIdentity).toEqual(identity);
     expect(jira.board.projectCategory).toEqual(category);
     expect(jira.jiraProjectStatuses).toEqual(statuses);
+    const mixedCatalog = structuredClone(jira);
+    mixedCatalog.board.projectIdentity.issueTypeScreenScheme.screenSchemes.unshift({
+      id: '12', name: 'Unused scheme', screens: { default: '103' },
+    });
+    mixedCatalog.board.projectIdentity.issueTypeScreenScheme.screens.unshift({
+      id: '103', name: 'Unused screen',
+    });
+    const mixedId = await importBoard(mixedCatalog, 'jira');
+    expect(db.findOne('boards', { _id: mixedId }).jiraProjectIdentity.issueTypeScreenScheme)
+      .toEqual(identity.issueTypeScreenScheme);
     checkBoard(await importBoard(jira, 'jira'));
     checkBoard(await importBoard(await exported(''), 'wekan'));
     const dates = await exported('/jira?fields=dates');

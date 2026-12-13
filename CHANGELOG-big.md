@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Choose the Jira Scrum estimate field during import](https://github.com/wekan/caddy-wekan-plugin/commit/6c0d53f88a4d11f3cdccd60f505041c36778e916). The Jira import form accepts a Scrum estimate field and unit. The shared macOS WebKit round trip verified that zero and fractional estimates survive Jira and native export and reimport, and board copy. Invalid estimates are rejected before creating a board.
+
 - [Preserve Jira Data Lake historical sprint estimates](https://github.com/wekan/caddy-wekan-plugin/commit/1eeb727c3c99fb91840d862014a337837c2def66). Closed Jira sprint imports preserve Data Lake estimates at sprint start and close, including zero and cleared values. The shared macOS WebKit round trip verified the snapshot rows and totals after export and reimport.
 
 - [Reconstruct Jira active commitments from Data Lake history](https://github.com/wekan/caddy-wekan-plugin/commit/493068b886b3dbbce24f330c027a6009a852250d). Active Jira sprint imports combine Data Lake activation, membership, and status history with issue changelogs. The shared macOS WebKit round trip verified completion from board columns, saved commitment rows, and local sprint provenance.

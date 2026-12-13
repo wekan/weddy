@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit String Template tests verified the final named capture across a 10,000-character input on minicards and in card details. All eight cases passed in Weddy and WeLite.
+
 - The shared macOS WebKit suite now covers capture rendering with lazy open-ended nullable repeats containing alternatives of different widths. All seven cases passed in Weddy and WeLite.
 
 - [Clear stale captures when a required nullable iteration is empty](https://github.com/wekan/caddy-wekan-plugin/commit/1d5e242afab21f6ec530c469d1486c42975883e9). All six shared macOS WebKit tests passed in both apps, including the case where the second required iteration produces empty captures.

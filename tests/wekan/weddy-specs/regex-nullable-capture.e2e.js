@@ -40,3 +40,31 @@ for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false, val
     }
   });
 }
+
+test('String Template renders the final named capture at the subject limit', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const id = db.uid('wide-template');
+  const value = 'a'.repeat(9999) + 'A';
+  const stringtemplateFormat = '$' + JSON.stringify({
+    regex: '^(?<last>a{1}){10000}$',
+    flags: 'i',
+    replace: 'Final capture [$<last>]',
+  });
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
+  db.insertOne('customFields', {
+    _id: id, boardIds: [boardId], name: 'Wide template', type: 'stringtemplate',
+    showOnCard: true, showLabelOnMiniCard: true, settings: { stringtemplateFormat },
+  });
+  db.updateOne('cards', { _id: card._id }, { $push: { customFields: { _id: id, value: [value] } } });
+  try {
+    await page.reload();
+    const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+    await expect(mini).toContainText('Final capture [A]');
+    await mini.locator('.minicard-title').click();
+    await expect(page.locator('.js-card-details .card-details-item-customfield')
+      .filter({ hasText: 'Wide template' })).toContainText('Final capture [A]');
+  } finally {
+    db.deleteMany('customFields', { _id: id });
+  }
+});

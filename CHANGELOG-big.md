@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify custom field, voting and archive History](https://github.com/wekan/weddy/commit/b975449b25382b1ecc862d69bea4a39d9043b7d5). Four shared macOS WebKit tests passed in Weddy and WeLite. They cover custom field undo, redo and restore, vote and poker summaries without voter lists, and restoration of archived and unarchived card states. Custom field REST edits use the current card revision.
+
 - Verified all 10 shared checklist and comment History tests in Weddy and WeLite on macOS WebKit. The tests cover checklist visibility, titles and completion, comment restoration with original authorship, and comment undo and redo.
 
 - [Verify list WIP History with REST revisions](https://github.com/wekan/weddy/commit/422dbf4558008915791de9697472d2d689bcaf91). Both shared macOS WebKit tests passed in Weddy and WeLite. They verify the previous and current limit, enabled and soft flags, and restoration after edits through REST and board methods.

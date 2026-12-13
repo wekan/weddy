@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Use unchanged Jira issue observations in sprint snapshots](https://github.com/wekan/caddy-wekan-plugin/commit/bc178d8624925387edaa7af261116dc3f6e4dc1f). When Jira changelogs are unavailable, partial sprint snapshots use issues whose update timestamps precede the boundary and whose status is visible. The shared macOS WebKit regression verified snapshot membership and completion.
+
 - [Use Jira category change dates in sprint snapshots](https://github.com/wekan/caddy-wekan-plugin/commit/d62c026bff059a4a6f2893a82e57df64739597ea). Closed Jira sprint snapshots can use a Done category change date when resolution is unavailable. The shared macOS WebKit regression verified completion before and after the sprint boundary.
 
 - [Preserve Jira sprint activation dates](https://github.com/wekan/caddy-wekan-plugin/commit/65a1d7dad4b4c75ad0839029c06b73164fe268c2). Closed Jira sprints with assigned issues retain both planned and actual start dates. The macOS WebKit round trip also verified that the start snapshot uses the actual activation time.

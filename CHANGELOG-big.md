@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Merge portable Jira dropdown choices in scoped imports](https://github.com/wekan/caddy-wekan-plugin/commit/b79958f96621713d3e07d4e00613d093c3c10059). Scoped imports of portable Jira JSON reuse destination dropdown IDs, add missing choices to board-local fields, and retain shared catalogs. A focused macOS WebKit test verified repeated imports and card assignments.
+
 - [Preserve labels in scoped board imports](https://github.com/wekan/caddy-wekan-plugin/commit/9b41df3475495c2311cc51b6feb344cd3b8c420b). Scoped Jira imports reuse matching destination labels, preserve explicit source colors, and reuse newly created label IDs on repeat imports.
 
 - [Preserve dependencies in scoped issue imports](https://github.com/wekan/caddy-wekan-plugin/commit/e4c5bfbffa4f6efed8d26f6afb1ae6eeafdb3fcf). Verified on macOS WebKit that scoped Jira imports preserve the direction of blocking dependencies between imported cards, skip links to missing issues, and respect the Dependencies field selection.

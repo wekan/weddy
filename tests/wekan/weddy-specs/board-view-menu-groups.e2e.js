@@ -46,3 +46,16 @@ test('board view menus honor saved ordering within each group', async ({ boardPa
   expect(index('cal')).toBeLessThan(index('velocity'));
   expect(index('velocity')).toBeLessThan(index('sprints'));
 });
+
+test('board view menus hide saved entries and omit empty groups', async ({ boardPage: page, board }) => {
+  const hidden = Object.fromEntries(['product-backlog', 'sprints', 'sprint-report', 'velocity',
+    'release-burndown', 'epic-progress', 'time'].map(view =>
+    ['board-view-' + view, { showOnPrivate: false, showOnPublic: true }]));
+  db.updateOne('boards', { _id: board.boardId }, { $set: { boardViewSettings: hidden } });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  const menu = page.locator('.js-pop-over .pop-over-list');
+  await expect(menu.locator('.js-open-cal-view')).toBeVisible();
+  await expect(menu.locator('.js-open-time-view, .js-open-sprints-view')).toHaveCount(0);
+  await expect(menu.locator('.board-view-group-heading', { hasText: /^Scrum$/ })).toHaveCount(0);
+});

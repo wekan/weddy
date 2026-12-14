@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor saved visibility in the Board View menu](https://github.com/wekan/caddy-wekan-plugin/commit/96d1e9b77a006af4863d9061af4a13398217e913). Shared macOS WebKit coverage verifies that hidden views disappear for board members and headings disappear when their group has no visible views.
+
 - [Honor saved view order within Board View menu groups](https://github.com/wekan/caddy-wekan-plugin/commit/c2e9075755ffc7fad892eb616764b5a8dc95226c). Shared macOS WebKit coverage verifies that a board can reorder its calendar and Scrum views within their groups while the heading order remains fixed.
 
 - [Group available views in the Board View menu](https://github.com/wekan/caddy-wekan-plugin/commit/f61c31d604d62fbd7e5f8147317ff09e30f72c9c). The headings use WeKan translations. Shared macOS WebKit coverage verifies heading order, view placement and that clicking a heading leaves the menu open.

@@ -135,12 +135,23 @@ test('restores and deletes a supported WeKan preset and keeps other owners priva
 
 });
 
-test('Saved parent-card filter restores through the preset picker', async ({ boardPage: page, board }) => {
+test('Saved parent-card filter restores through the preset picker', async ({ boardPage: page, board, user }) => {
   const scope = { boardId: board.boardId };
   const parent = db.findOne('cards', { ...scope, title: 'Alpha Card' });
   const second = db.findOne('cards', { ...scope, title: 'Beta Card' });
   db.updateOne('cards', { _id: second._id }, { $set: { parentId: parent._id } });
   db.updateOne('cards', { ...scope, title: 'Gamma Card' }, { $set: { parentId: second._id } });
+  db.insertOne('savedCardFilters', {
+    _id: db.uid('preset'), boardId: board.boardId, ownerId: user.id, name: 'Two parents from WeKan',
+    state: {
+      version: 2,
+      sets: { parentId: [parent._id, second._id] },
+      texts: { title: '', text: '', lists: '', advanced: '' }, labelMode: 'or', due: null,
+      dateRange: { field: 'createdAt', from: '', to: '', includeMissing: false },
+      movementDate: { field: 'createdAt', from: '', to: '', includeMissing: false },
+      dateRecency: { createdAt: '', modifiedAt: '' }, columnAge: { listId: '', days: 7 }, providers: {},
+    },
+  });
   await page.goto(`/b/${board.boardId}/${board.slug}?parent=${parent._id}`);
   const preset = page.locator('.js-board-filter-presets');
   if (!(await preset.isVisible())) await page.locator('.js-open-filter-view:visible').first().click();
@@ -160,4 +171,13 @@ test('Saved parent-card filter restores through the preset picker', async ({ boa
   await expect(cards).toHaveCount(2);
   await expect(cards.filter({ hasText: 'Beta Card' })).toBeVisible();
   await expect(cards.filter({ hasText: 'Gamma Card' })).toBeVisible();
+
+  await page.locator('.js-toggle-parent-filter[aria-pressed=true]').first().click();
+  await expect(cards).toHaveCount(1);
+  await select.selectOption({ label: 'Two parents from WeKan' });
+  await preset.locator('.js-apply-filter-preset').click();
+  await expect(page.locator('.js-toggle-parent-filter[aria-pressed=true]')).toHaveCount(2);
+  await expect(cards.filter({ hasText: 'Beta Card' })).toBeVisible();
+  await expect(cards.filter({ hasText: 'Gamma Card' })).toBeVisible();
+  await expect(cards).toHaveCount(2);
 });

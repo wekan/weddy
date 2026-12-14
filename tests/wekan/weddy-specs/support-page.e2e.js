@@ -23,7 +23,11 @@ test('Support content follows public and signed-in visibility', async ({ request
     await boardPage.locator('.pop-over a[href="/support"]').click();
     await expect(boardPage.locator('.support-page-content')).toContainText(text);
 
-    set({ supportPageEnabled: false });
+    set({ supportPagePublic: true, supportPageText: '' });
+    await boardPage.reload();
+    await expect(boardPage.locator('.support-page-content')).toContainText('Support info has not been added yet');
+
+    set({ supportPageEnabled: false, supportPageText: text });
     await boardPage.reload();
     await expect(boardPage.locator('.support-page-content')).not.toContainText(text);
     await boardPage.goto('/');

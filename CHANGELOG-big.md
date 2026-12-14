@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show document extensions when thumbnails are unavailable](https://github.com/wekan/caddy-wekan-plugin/commit/fbbfb8c7b7800b03813c7ed92a4ac173785fb43b). The shared macOS WebKit test passed in both apps for PDF, DXF and legacy Office attachment tiles and download links.
+
 - Verify all nine committed raster attachment tests on macOS WebKit in both apps, including private download behavior, thumbnail fallbacks and Excel embedding. The test manifests name these cases explicitly.
 
 - [Preview BMP attachments uploaded as image/x-bmp](https://github.com/wekan/caddy-wekan-plugin/commit/79a24ca93b9a4acaa46ec1139d32ca7a18192a09). The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across generic and legacy BMP MIME types.

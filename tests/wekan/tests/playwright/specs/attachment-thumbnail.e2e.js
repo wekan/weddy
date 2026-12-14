@@ -400,3 +400,25 @@ test('standard PNG JPEG GIF and BMP uploads preserve their Excel previews', asyn
   const files = unzipSync(new Uint8Array(await workbook.body()));
   expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name))).toHaveLength(4);
 });
+
+test('documents without rendered thumbnails show their extension on the card', async ({ boardPage: page, board }) => {
+  const cleanups = [
+    ['damaged.pdf', 'application/pdf'],
+    ['damaged.dxf', 'image/vnd.dxf'],
+    ['damaged.doc', 'application/msword'],
+    ['damaged.xls', 'application/vnd.ms-excel'],
+    ['damaged.ppt', 'application/vnd.ms-powerpoint'],
+  ].map(([name, type]) => seed(board, db.uid('document'), name, type, Buffer.from('Incomplete document')));
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    for (const ext of ['pdf', 'dxf', 'doc', 'xls', 'ppt']) {
+      const row = page.locator('.attachment-item', { hasText: `damaged.${ext}` });
+      await expect(row.locator('.attachment-document-fallback')).toHaveText(ext);
+      await expect(row.locator('.attachment-document-fallback')).toBeVisible();
+      await expect(row.locator('.js-download')).toBeVisible();
+    }
+  } finally {
+    cleanups.forEach(cleanup => cleanup());
+  }
+});

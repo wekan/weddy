@@ -455,6 +455,14 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
     expect(await replayWithoutDeadline.json()).toMatchObject({ result: 1 });
     expect(db.findOne('cards', filter).poker).toMatchObject({ five: [], estimation: 5 });
     expect(db.find('changeHistory', scope).map(row => row._id)).toEqual([rows[0]._id]);
+    db.updateOne('cards', filter, { $set: { 'poker.end': end, 'poker.five': [user.id] } });
+    await page.reload();
+    await page.getByRole('button', { name: 'Replay', exact: true }).click();
+    await expect(page.locator('.js-poker-vote-five')).toBeVisible();
+    const restarted = db.findOne('cards', filter).poker;
+    expect(restarted.five).toEqual([]);
+    expect(restarted).not.toHaveProperty('end');
+    expect(restarted).not.toHaveProperty('estimation');
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', filter, { $unset: { poker: '' } });

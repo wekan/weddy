@@ -610,6 +610,30 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       return { text, story: csv.data[0] };
     };
     expect((await download()).story).toMatchObject({ Iteration: '37', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 10, 2026' });
+    await test.step('Reserve imported iteration numbers before numbering local sprints', async () => {
+      const earlierId = db.uid('pivotal-local');
+      const earlier = db.findOne('cards', { boardId, title: 'Beta Card' });
+      db.insertOne('scrumSprints', {
+        _id: earlierId, boardId, name: 'Local iteration', state: 'planned',
+        plannedStart: new Date('2026-09-01'), plannedEnd: new Date('2026-09-02'),
+      });
+      try {
+        db.updateOne('scrumSprints', { _id: sprintId }, { $set: { 'provenance.recordId': '1' } });
+        db.updateOne('cards', { _id: earlier._id }, { $set: { 'scrum.sprintId': earlierId } });
+        const response = await request.get(`/api/boards/${boardId}/export/pivotal`, {
+          headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'scrum' },
+        });
+        expect(response.status()).toBe(200);
+        const csv = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
+        expect(csv.errors).toEqual([]);
+        expect(csv.data.find(story => story.Title === card.title).Iteration).toBe('1');
+        expect(csv.data.find(story => story.Title === earlier.title).Iteration).toBe('2');
+      } finally {
+        db.updateOne('scrumSprints', { _id: sprintId }, { $set: { 'provenance.recordId': '37' } });
+        db.updateOne('cards', { _id: earlier._id }, { $unset: { 'scrum.sprintId': '' } });
+        db.deleteOne('scrumSprints', { _id: earlierId });
+      }
+    });
     await test.step('Keep partial iteration dates and omit cancelled iterations', async () => {
       db.updateOne('scrumSprints', { _id: sprintId }, { $unset: { plannedStart: '' } });
       expect((await download()).story).toMatchObject({ Iteration: '37', 'Iteration Start': '', 'Iteration End': 'Oct 10, 2026' });

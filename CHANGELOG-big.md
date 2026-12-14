@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo checklist item removal](https://github.com/wekan/caddy-wekan-plugin/commit/c3a8de6cd6271d471f89b187620b8916db03eafd). The shared macOS WebKit test passed in both apps and verifies that undo brings back the original item and its recorded details.
+
 - [Restore removed checklist items from History](https://github.com/wekan/caddy-wekan-plugin/commit/15bfad4f620c532cfd5daf5cca4913400fa9319e). Restore retains the original item and its details when the parent checklist still exists. The shared macOS WebKit test passed in both apps and confirmed that retrying does not duplicate the item.
 
 - The shared macOS WebKit test passed in both apps and verifies that removing a checklist item through REST retains its title, order, completion, deadline and assignee in History.

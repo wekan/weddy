@@ -516,6 +516,16 @@ test('History retains the details of a removed checklist item', async ({ page, b
     });
     const retry = await page.request.post('/_methods/changeHistory.restore', { data: [[row._id]] });
     expect(await retry.json()).toMatchObject({ result: { restored: 0 } });
+    const removedAgain = await page.request.delete(`/api/boards/${boardId}/cards/${cardId}/checklists/${checklistId}/items/${itemId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(removedAgain.status()).toBe(200);
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({
+      checklistId, cardId, title: 'Signed review', sort: 3, isFinished: true,
+      dueAt: dueAt.toISOString(), assigneeId: user.id,
+    });
   } finally {
     db.deleteMany('changeHistory', { boardId, cardId, entityId: itemId });
     db.deleteOne('checklistItems', { _id: itemId });

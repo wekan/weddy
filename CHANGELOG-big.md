@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record removed checklists and their items in History](https://github.com/wekan/caddy-wekan-plugin/commit/acd91675125a1e2e23c3a5672d93e12fa21d74ad). Shared macOS WebKit tests passed in both apps for REST and collection method removal.
+
 - [Redo comment removal from History](https://github.com/wekan/caddy-wekan-plugin/commit/f5f951046dbf0ffdf5af4c72917bd6946ac9d2c8). Redo preserves comments edited after undo. All five shared macOS WebKit comment History tests passed in both apps.
 
 - [Undo comment removal from History](https://github.com/wekan/caddy-wekan-plugin/commit/7cbf939fd9e155e3191b1806eeb71384eded9df9). Undo restores the original comment and author. All five shared macOS WebKit comment History tests passed in both apps.

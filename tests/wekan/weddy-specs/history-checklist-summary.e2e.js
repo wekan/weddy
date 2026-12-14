@@ -540,3 +540,51 @@ test('History retains the details of a removed checklist item', async ({ page, b
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+for (const entryPoint of ['REST', 'collection method']) {
+  test(`History retains a removed checklist and its items through ${entryPoint}`, async ({ page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+    const checklistId = db.uid('checklist');
+    const itemId = db.uid('checklist-item');
+    const scope = { boardId, cardId, entityId: checklistId, entityType: 'checklist', changeType: 'removed' };
+    const dueAt = new Date('2026-10-01T10:20:00.000Z');
+    try {
+      db.insertOne('checklists', {
+        _id: checklistId, boardId, cardId, title: 'Release checklist', sort: 2, dueAt,
+        showChecklistAtMinicard: true,
+      });
+      db.insertOne('checklistItems', {
+        _id: itemId, boardId, cardId, checklistId, title: 'Signed review', sort: 3,
+        isFinished: true, dueAt, assigneeId: user.id, modifiedAt: new Date(),
+      });
+      await loginWithToken(page, user.id, user.token);
+      if (entryPoint === 'REST') {
+        const response = await page.request.delete(`/api/boards/${boardId}/cards/${cardId}/checklists/${checklistId}`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        expect(response.status()).toBe(200);
+      } else {
+        const response = await page.request.post('/_methods/%2Fchecklists%2Fremove', { data: [{ _id: checklistId }] });
+        expect(await response.json()).toMatchObject({ result: 1 });
+      }
+      expect(db.findOne('checklists', { _id: checklistId })).toBeNull();
+      expect(db.findOne('checklistItems', { _id: itemId })).toBeNull();
+      const row = db.findOne('changeHistory', scope);
+      expect(row?.previousContent.document).toMatchObject({
+        _id: checklistId, boardId, cardId, title: 'Release checklist', sort: 2,
+        dueAt: dueAt.toISOString(), showChecklistAtMinicard: true,
+        items: [{
+          _id: itemId, boardId, cardId, checklistId, title: 'Signed review', sort: 3,
+          isFinished: true, dueAt: dueAt.toISOString(), assigneeId: user.id,
+        }],
+      });
+      await page.goto(`/b/${boardId}/history?card=${cardId}`);
+      await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toContainText('Release checklist');
+    } finally {
+      db.deleteMany('changeHistory', scope);
+      db.deleteOne('checklistItems', { _id: itemId });
+      db.deleteOne('checklists', { _id: checklistId });
+    }
+  });
+}

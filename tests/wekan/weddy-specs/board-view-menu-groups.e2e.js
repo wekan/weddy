@@ -122,3 +122,14 @@ test('a hidden personal view falls back to the board default', async ({ boardPag
   await expect(page.locator('.time-view')).toBeVisible();
   expect(db.findOne('users', { _id: user.id }).profile.boardViews[board.boardId]).toBe('board-view-cal');
 });
+
+test('choosing Time in the menu remembers it for that board', async ({ boardPage: page, board, user }) => {
+  const url = `/b/${board.boardId}/${board.slug}`;
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-time-view').click();
+  await expect(page.locator('.time-view')).toBeVisible();
+  await expect.poll(() => db.findOne('users', { _id: user.id }).profile.boardViews?.[board.boardId])
+    .toBe('board-view-time');
+  await page.goto(url);
+  await expect(page.locator('.time-view')).toBeVisible();
+});

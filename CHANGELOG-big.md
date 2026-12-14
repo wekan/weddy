@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Remember Time as a personal board view](https://github.com/wekan/caddy-wekan-plugin/commit/208c79af6c77e11bbd0288d4d55ddff863f9ea34). Shared macOS WebKit coverage verifies that choosing Time saves it for the current board and that a plain board link reopens it.
+
 - [Fall back to the board default when a personal view is hidden](https://github.com/wekan/weddy/commit/c9727c560a4003cd136d5138f2b1b963e4f6e29b). The shared macOS WebKit regression verifies that a visible personal view takes precedence and that hiding it leaves the preference saved for later use.
 
 - [Use saved audience defaults when opening board links](https://github.com/wekan/caddy-wekan-plugin/commit/2bdff418c135201461129cdc442669a9fe60616d). Shared macOS WebKit coverage verifies that a member without a saved preference opens Time, a signed-out visitor opens Calendar on the same board, and explicit view and card links still work.

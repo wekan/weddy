@@ -18,12 +18,15 @@ for (const language of ['ht', 'mg', 'ga', 'gd', 'ig']) {
   });
 }
 
-test('All Boards export links deliver one workbook and one file per board in the ZIP', async ({ loggedInPage: page, user }) => {
+test('All Boards export links deliver one workbook and one file per board in the ZIP', async ({ loggedInPage: page, user, user2 }) => {
   const db = require('../tests/playwright/helpers/db');
   const { unzipSync, strFromU8 } = require('fflate');
   const ExcelJS = require('../node_modules/@wekanteam/exceljs');
   const titles = ['Workbook Alpha', 'Workbook Beta'];
   const boards = titles.map(title => db.seedBoard({ ownerId: user.id, title }));
+  const privateTitle = 'Private Workbook';
+  const foreign = db.seedBoard({ ownerId: user2.id, title: privateTitle });
+  db.updateOne('boards', { _id: foreign.boardId }, { $set: { permission: 'private' } });
   try {
     await navigateInApp(page, '/');
     const control = page.locator('.js-export-all-boards');
@@ -45,13 +48,15 @@ test('All Boards export links deliver one workbook and one file per board in the
     await workbook.xlsx.load(await download('Excel'));
     expect(workbook.worksheets.map(sheet => sheet.name).filter(name => titles.includes(name)).sort())
       .toEqual(titles);
+    expect(workbook.getWorksheet(privateTitle)).toBeUndefined();
 
     const archive = unzipSync(await download('Markdown'));
+    expect(Object.values(archive).some(bytes => strFromU8(bytes).startsWith('# ' + privateTitle + '\n'))).toBe(false);
     for (const title of titles) {
       const entries = Object.values(archive).filter(bytes => strFromU8(bytes).startsWith('# ' + title + '\n'));
       expect(entries).toHaveLength(1);
     }
   } finally {
-    db.cleanup({ boardIds: boards.map(board => board.boardId) });
+    db.cleanup({ boardIds: [...boards, foreign].map(board => board.boardId) });
   }
 });

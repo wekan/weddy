@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify cover Restore preserves a replacement cover](https://github.com/wekan/weddy/commit/625fe3322e4197fcbadcdac2c98c17508859bd97) when the saved image has been deleted. The shared macOS WebKit test passed in both apps.
+
 - [Show cover filenames in card History](https://github.com/wekan/caddy-wekan-plugin/commit/5d48ddd82cbbd284a7b9bff1e5ebed615d970790). The shared macOS WebKit test passed in both apps for setting, clearing, and restoring a cover.
 
 - [Undo, redo and restore card covers](https://github.com/wekan/caddy-wekan-plugin/commit/0f918affaff141389d648605174cb79d3d820a85). The shared macOS WebKit cover regression passed in both apps.

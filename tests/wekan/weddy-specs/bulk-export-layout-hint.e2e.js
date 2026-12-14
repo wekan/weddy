@@ -102,3 +102,21 @@ test('All Boards export links deliver one workbook and one file per board in the
     db.cleanup({ boardIds: [...boards, shared, member, assigned, restricted, foreign].map(board => board.boardId) });
   }
 });
+
+test('Disabling exports hides the bulk menu and refuses both download formats', { tag: '@site-wide' }, async ({ boardPage: page }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const settings = db.findOne('settings', {});
+  try {
+    db.updateOne('settings', { _id: settings._id }, { $set: { disableAllExport: true } });
+    await navigateInApp(page, '/');
+    await expect(page.locator('.js-export-all-boards')).toHaveCount(0);
+    for (const format of ['excel', 'markdown']) {
+      const result = await page.request.get('/api/export-all-boards/' + format);
+      expect(result.status()).toBe(403);
+    }
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, settings.disableAllExport === undefined
+      ? { $unset: { disableAllExport: '' } }
+      : { $set: { disableAllExport: settings.disableAllExport } });
+  }
+});

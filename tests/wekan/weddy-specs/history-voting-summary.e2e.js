@@ -399,6 +399,7 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     await page.reload();
     await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
+    db.updateOne('cards', filter, { $set: { 'poker.end': end } });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     db.updateOne('cards', filter, { $set: { 'vote.end': newerEnd } });
     const savedVoteEnd = rows.find(row => row.newContent.field === 'vote.end' && row.newContent.isDate);

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Card History test verifies native undo and redo for Show List on Minicard. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3c468136f85e07cc00559fc6eba19359f3d6576c).
+
 - Card History records changes to Show List on Minicard, displays the previous and current values, and restores a selected value. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/be83302028902619be9fa04fcb430b1efa3c7e26).
 
 - The shared tests verify that repeated REST and board-method copies give each copied list a distinct List Sync credential identity. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/7e65d742ebb1957fafb9ae29d79c5496c06a9d0f).

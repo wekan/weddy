@@ -528,6 +528,33 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
   }
 });
 
+test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage: page }) => {
+  const input = {
+    name: 'Taiga planning fixture',
+    milestones: [{ name: 'Sprint', slug: 'sprint', closed: false }],
+    user_stories: [{ ref: 1, subject: 'Taiga story', status: 'New', milestone: 'Sprint', backlog_order: 0 }],
+  };
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/taiga');
+    await page.locator('#import-textarea').fill(JSON.stringify(input));
+    await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const card = db.findOne('cards', { boardId, title: 'Taiga story' });
+    expect(card).toBeTruthy();
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(card.scrum?.backlogRank).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('OpenProject import can omit Scrum while keeping work packages', async ({ loggedInPage: page }) => {
   const input = { _embedded: {
     sprints: [{ id: 1, name: 'Sprint' }],

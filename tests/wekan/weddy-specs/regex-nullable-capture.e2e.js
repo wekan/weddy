@@ -41,7 +41,7 @@ for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false, val
   });
 }
 
-for (const [mode, regex, value, captured, replacement = '$<last>', matches = true] of [
+for (const [mode, regex, value, captured, replacement = '$<last>', matches = true, flags = 'i'] of [
   ['subject limit', '^(?<last>a{1}){10000}$', 'a'.repeat(9999) + 'A', 'A'],
   ['wide nullable range', '^(?:(?<last>a{600})?){1,10000}!$', 'a'.repeat(599) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide greedy range with a suffix', '^(?<last>a{2}){1199,1200}A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
@@ -79,6 +79,9 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     '^(?:(?<left>a{30}(?<inner>b{31})?)?(?<right>c{32})?){2,}?!$',
     'a'.repeat(30) + 'b'.repeat(31) + 'a'.repeat(30) + '!', 'a'.repeat(30) + '//',
     '$<left>/$<inner>/$<right>'],
+  ['global matches with different nested captures',
+    '(?:(?<left>a{3}(?<inner>b)?)?(?<right>c{3})?){2,}?!', 'aaaB!ccc!', 'Final capture [aaaB/B/]Final capture [//ccc]',
+    '$<left>/$<inner>/$<right>', true, 'gi'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {
@@ -87,7 +90,7 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     const id = db.uid('wide-template');
     const stringtemplateFormat = '$' + JSON.stringify({
       regex,
-      flags: 'i',
+      flags,
       replace: 'Final capture [' + replacement + ']',
     });
     db.updateOne('boards', { _id: boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
@@ -99,7 +102,7 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     try {
       await page.reload();
       const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
-      const rendered = matches ? 'Final capture [' + captured + ']' : value;
+      const rendered = !matches ? value : flags.includes('g') ? captured : 'Final capture [' + captured + ']';
       await expect(mini).toContainText(rendered);
       await mini.locator('.minicard-title').click();
       await expect(page.locator('.js-card-details .card-details-item-customfield')

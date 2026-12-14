@@ -180,3 +180,39 @@ test('generic JFIF and JPE attachments get thumbnails and Excel previews', async
   const files = unzipSync(new Uint8Array(await workbook.body()));
   expect(Object.keys(files).filter(name => /^xl\/media\//.test(name)).length).toBeGreaterThan(0);
 });
+
+test('BMP uploads get previews with generic and Windows bitmap MIME types', async ({ boardPage: page, board }) => {
+  const { unzipSync } = require('fflate');
+  const bmp = Buffer.alloc(58);
+  bmp.write('BM');
+  bmp.writeUInt32LE(bmp.length, 2);
+  bmp.writeUInt32LE(54, 10);
+  bmp.writeUInt32LE(40, 14);
+  bmp.writeUInt32LE(1, 18);
+  bmp.writeUInt32LE(1, 22);
+  bmp.writeUInt16LE(1, 26);
+  bmp.writeUInt16LE(24, 28);
+  bmp.writeUInt32LE(4, 34);
+  bmp[56] = 255;
+
+  const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
+  for (const [name, mimeType] of [['generic.BMP', 'application/octet-stream'], ['windows.bmp', 'image/x-ms-bmp']]) {
+    const scope = { 'meta.cardId': cardId, name };
+    await page.locator('.card-attachmentGallery .js-add-attachment').click();
+    await page.locator('.js-pop-over input.js-attach-file').setInputFiles({ name, mimeType, buffer: bmp });
+    await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
+    const { _id: id } = db.findOne('attachments', scope);
+    const base = `/cdn/storage/attachments/${id}`;
+    expect((await page.request.get(`${base}/thumbnail`)).status(), name).toBe(200);
+    const original = await page.request.get(`${base}/original/${name}`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(bmp);
+  }
+  const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
+  expect(workbook.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await workbook.body()));
+  expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name)).length).toBeGreaterThan(0);
+  expect(Object.keys(files).filter(name => /^xl\/drawings\/drawing\d+\.xml$/.test(name))
+    .map(name => Buffer.from(files[name]).toString()).join('')).toMatch(/<xdr:pic[\s>][\s\S]*<xdr:pic[\s>]/);
+});

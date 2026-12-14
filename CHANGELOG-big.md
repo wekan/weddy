@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep guest-voting updates out of Planning Poker question History](https://github.com/wekan/caddy-wekan-plugin/commit/3a03c36bd8e8cae0e318ee68accf542d1f10e7d2). All five shared macOS WebKit voting History tests passed in both apps.
+
 - [Verify History replay when clearing vote questions](https://github.com/wekan/weddy/commit/8be1b261e868e6702b27cdc85040614853e4d53e). Saving an empty question hides voting, and undo restores the question with its ballots. All five shared macOS WebKit voting History tests passed in both apps.
 
 - [Verify History replay of the first saved vote question](https://github.com/wekan/weddy/commit/9bef9f1136280c8a2255b7b9ea7d33701109574b). Undo hides voting and redo brings it back while retaining ballots. All five shared macOS WebKit voting History tests passed in both apps.

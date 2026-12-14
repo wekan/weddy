@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Persist per-user dismissal of instance announcements](https://github.com/wekan/caddy-wekan-plugin/commit/2087023b9ca1c4d4cf7182df4856d96f9081acc8). The focused test passed in both apps on macOS WebKit and verifies dismissal persists after reload, applies only to the current user, and clears when the notice changes.
+
 - [Configure instance announcements from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/a925f179df08cf5b1494e5fb30286923bc6fd2b7). The focused test passed in both apps on macOS WebKit and verifies admin-only saves, Markdown rendering for signed-in members, and removal when disabled.
 
 - [Verify unsupported logo files leave the selection intact](https://github.com/wekan/weddy/commit/72e9f3bd6af66edc7933d3fad6a4c76118e57c99). The focused test passed in both apps on macOS WebKit and checks that rejecting a text file leaves the selected PNG available to save.

@@ -265,9 +265,11 @@ test('Appearance saves local logo images', async ({ page, browser, adminUser }) 
   }
 });
 
-test('Site admins can enable and disable an instance announcement', async ({ page, adminUser, boardPage }) => {
+test('Site admins can enable and disable an instance announcement', async ({ browser, baseURL, adminUser, boardPage }) => {
   const { loginWithToken } = require('../tests/playwright/helpers/auth');
   const before = db.findOne('announcements', {});
+  const adminContext = await browser.newContext({ baseURL });
+  const page = await adminContext.newPage();
   try {
     expect((await boardPage.request.post('/admin/settings/announcement', {
       form: { enabled: 'on', body: 'Denied notice' }, maxRedirects: 0,
@@ -280,12 +282,26 @@ test('Site admins can enable and disable an instance announcement', async ({ pag
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.goto('/');
     await expect(boardPage.locator('.site-announcement strong')).toHaveText('Scheduled maintenance');
+    await boardPage.locator('.js-dismiss-site-announcement').click();
+    await expect(boardPage.locator('.site-announcement')).toHaveCount(0);
+    await boardPage.reload();
+    await expect(boardPage.locator('.site-announcement')).toHaveCount(0);
+    await page.goto('/admin/settings/appearance');
+    await expect(page.locator('.site-announcement')).toContainText('Scheduled maintenance');
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=body]').fill('**Updated maintenance**');
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await expect.poll(() => db.findOne('announcements', {})).toMatchObject({ enabled: true, body: '**Updated maintenance**' });
+    await boardPage.goto('/');
+    await expect(boardPage.locator('.site-announcement strong')).toHaveText('Updated maintenance');
+
     await page.goto('/admin/settings/appearance');
     await form.locator('[name=enabled]').uncheck();
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.reload();
     await expect(boardPage.locator('.site-announcement')).toHaveCount(0);
   } finally {
+    await adminContext.close();
     const after = db.findOne('announcements', {});
     if (after) db.deleteMany('announcements', { _id: after._id });
     if (before) db.insertOne('announcements', before);

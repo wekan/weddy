@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Card History test verifies that redo preserves a newer cover and succeeds when retried after the conflict is cleared. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/18f623632d781ea8f4f7f36061edbe54e6aa56dc).
+
 - The shared Card History test verifies that undoing a cover change preserves a newer cover and can be retried after the conflict is cleared. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/628ee88ad8ee84f6ba74e0a18f77e2ec4a5d2d48).
 
 - The shared Card History test verifies that restoration skips a cover attachment belonging to another card and preserves the current cover. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/268bfe913877155acc2c22ed3a8fddc321ea29c6).

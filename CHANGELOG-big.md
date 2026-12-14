@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- WeLite shared-storage imports assign a fresh List Sync credential identity to each new list, including imports without Scrum data. The shared macOS WebKit regression verifies that importing the same board twice creates distinct, nonempty identities and leaves both lists detached. [Shared test](https://github.com/wekan/weddy/commit/ba3b7724d984522df54c2200864fc62c4db03683).
+
 - All eight shared List Sync copy and import tests passed in macOS WebKit on both apps. Coverage includes card, list and swimlane copies, invalid REST copy options, reuse of matching lists and source detachment on board import. [Shared tests](https://github.com/wekan/weddy/commit/198909d815c1b628935c07de4cc193f3d1db2315).
 
 - Lazy String Template ranges with a greedy optional literal-alternative body can cap long required counts by subject width while preserving the final empty iteration. All 17 shared wide-repeat regressions passed in macOS WebKit on both apps, including the case with 1,200 required iterations. [Shared test](https://github.com/wekan/weddy/commit/70102d7e74282f32ded44bf1bd769ff653ba7f5a).

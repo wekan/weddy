@@ -643,7 +643,7 @@ for (const [source, input, title] of [
     'ID,Title,Status,Cycle Number,Cycle Name,Project Milestone ID,Project Milestone,Cycle Start,Cycle End\nAPP-1,Linear issue,Todo,4,Cycle 4,ship,Ship,2026-10-01,invalid\nAPP-2,Second Linear issue,Todo,4,Cycle 4,ship,Ship,,2026-10-10',
     'Linear issue'],
 ]) {
-  test(`${source} import method can omit Scrum planning`, async ({ loggedInPage: page }) => {
+  test(`${source} import method can omit Scrum planning`, async ({ loggedInPage: page, request, user }) => {
     const boards = [];
     try {
       const imported = await page.evaluate(({ input, source }) =>
@@ -670,6 +670,14 @@ for (const [source, input, title] of [
         const [sprint] = db.find('scrumSprints', { boardId: plannedBoard });
         expect(new Date(sprint.plannedStart)).toEqual(new Date('2026-10-01T00:00:00Z'));
         expect(new Date(sprint.plannedEnd)).toEqual(new Date('2026-10-10T00:00:00Z'));
+        const exported = await request.get(`/api/boards/${plannedBoard}/export/linear?fields=scrum`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        expect(exported.status()).toBe(200);
+        const csv = require('papaparse').parse(await exported.text(), { header: true, skipEmptyLines: true });
+        expect(csv.errors).toEqual([]);
+        expect(csv.data).toHaveLength(2);
+        expect(csv.data.map(issue => issue['Cycle Number'])).toEqual(['4', '4']);
         expect(db.findOne('cards', { boardId: plannedBoard, title: 'Second Linear issue' }).scrum?.sprintId).toBe(sprint._id);
       }
       if (source !== 'taiga') {

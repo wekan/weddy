@@ -394,3 +394,43 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
     if (importedIds.length) db.cleanup({ boardIds: importedIds });
   }
 });
+
+test('REST board copy detaches copied lists from List Sync', async ({ request, board, user }) => {
+  const { boardId, listIds } = board;
+  const source = db.findOne('lists', { _id: listIds[0] });
+  const card = db.findOne('cards', { boardId, listId: source._id });
+  const sourceState = {
+    syncCredentialIncarnation: 'source-incarnation',
+    syncRevision: 'source-revision',
+    syncSource: { type: 'jira', projectKey: 'DEMO' },
+    importSyncStatus: { sourceKey: 'original-source', statusId: '42' },
+  };
+  const binding = { syncExternalId: 'DEMO-123', syncSourceKey: 'original-source', syncSourceType: 'jira' };
+  let copiedBoardId;
+  try {
+    db.updateOne('lists', { _id: source._id }, { $set: sourceState });
+    db.updateOne('cards', { _id: card._id }, { $set: binding });
+    const response = await request.post(`/api/boards/${boardId}/copy`, {
+      headers: { Authorization: 'Bearer ' + user.token },
+      data: { title: 'Detached List Sync board copy' },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    copiedBoardId = await response.json();
+    expect(typeof copiedBoardId).toBe('string');
+    expect(copiedBoardId).not.toBe(boardId);
+    const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: source.title });
+    expect(copiedList.syncCredentialIncarnation).toEqual(expect.any(String));
+    expect(copiedList.syncCredentialIncarnation).not.toBe('');
+    expect(copiedList.syncCredentialIncarnation).not.toBe(sourceState.syncCredentialIncarnation);
+    for (const field of ['syncRevision', 'syncSource', 'importSyncStatus']) {
+      expect(copiedList).not.toHaveProperty(field);
+    }
+    const copiedCard = db.findOne('cards', { boardId: copiedBoardId, listId: copiedList._id, title: card.title });
+    expect(copiedCard?._id).toBeTruthy();
+    for (const field of Object.keys(binding)) expect(copiedCard).not.toHaveProperty(field);
+    expect(db.findOne('lists', { _id: source._id })).toMatchObject(sourceState);
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject(binding);
+  } finally {
+    if (typeof copiedBoardId === 'string' && copiedBoardId !== boardId) db.cleanup({ boardIds: [copiedBoardId] });
+  }
+});

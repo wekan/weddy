@@ -315,8 +315,11 @@ test('Taiga download includes typed custom attributes only when selected', async
     const first = { ...story(included), ref: 999, subject: 'Earlier story', backlog_order: -1 };
     included.user_stories.push(first, { ref: 1000, subject: 'Unassigned story', status: first.status,
       milestone: 'Missing sprint' });
+    included.user_stories.push({ ref: 1001, subject: 'Ambiguous sprint story', status: first.status,
+      milestone: 'shared-slug' });
     included.milestones = [
-      { name: 'Closed first', closed: true },
+      { name: 'Closed first', slug: 'shared-slug', closed: true },
+      { name: 'Closed second', slug: 'shared-slug', closed: true },
       { name: 'Closed first', closed: false },
       { name: 'Open first', slug: 'open-first-original', closed: false, estimated_start: '2026-10-01', estimated_finish: '2026-10-09' },
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
@@ -329,6 +332,9 @@ test('Taiga download includes typed custom attributes only when selected', async
     const report = await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     expect(report.join(' ')).toContain('unknown sprint "Missing sprint"');
+    expect(report.join(' ')).toContain('unknown sprint "shared-slug"');
+    const ambiguous = db.findOne('cards', { boardId: importedId, title: 'Ambiguous sprint story' });
+    expect(ambiguous.scrum?.sprintId).toBeUndefined();
     const unassigned = db.findOne('cards', { boardId: importedId, title: 'Unassigned story' });
     expect(unassigned.scrum?.sprintId).toBeUndefined();
     const importedField = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });

@@ -79,16 +79,20 @@ test('History replays a vote question without changing current ballots', async (
 test('History replays a Planning Poker estimate without changing current ballots', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
-  const rowId = db.uid('poker-history');
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
   const poker = () => db.findOne('cards', { _id: cardId }).poker;
   try {
-    db.updateOne('cards', { _id: cardId }, { $set: { poker: { question: 'Estimate', estimation: 3.5, zero: [user.id] } } });
-    db.insertOne('changeHistory', {
-      ...scope, _id: rowId, changeType: 'edited', userId: user.id, createdAt: new Date(), undone: false,
-      previousContent: { field: 'poker', value: { estimation: 0, zero: ['historical-voter'] } },
-      newContent: { field: 'poker', value: { estimation: 3.5 } },
-    });
+    db.updateOne('cards', { _id: cardId }, { $set: { poker: { question: 'Estimate', estimation: 0, zero: [user.id] } } });
+    const save = async estimate => (await page.request.post('/_methods/cards.setPokerEstimation', {
+      data: [cardId, estimate],
+    })).json();
+    expect(await save(null)).toMatchObject({ error: 'Match.Error' });
+    expect(await save(3.5)).toHaveProperty('result');
+    expect(poker()).toMatchObject({ estimation: 3.5, zero: [user.id] });
+    const recorded = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
+    expect(recorded.previousContent.value).toEqual({ estimation: 0 });
+    expect(recorded.newContent.value).toEqual({ estimation: 3.5 });
+    const rowId = recorded._id;
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();

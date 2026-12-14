@@ -6,7 +6,10 @@ const db = require('../tests/playwright/helpers/db');
 test('copying a description code block stays on the card and copies its text', async ({ boardPage: page, board, context }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: async value => { window.copiedCode = value; } },
+      value: { writeText: async value => {
+        if (window.rejectCodeCopy) throw new Error('Clipboard unavailable');
+        window.copiedCode = value;
+      } },
     });
   });
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
@@ -16,9 +19,15 @@ test('copying a description code block stays on the card and copies its text', a
   const copy = viewer.getByRole('button', { name: 'Copy to clipboard' });
   const pages = context.pages().length;
   const url = page.url();
+  const status = page.locator('.js-copy-code-status');
   await copy.click();
+  await expect(status).toHaveText('Copied!');
   await expect.poll(() => page.evaluate(() => window.copiedCode)).toBe(await viewer.locator('pre > code').textContent());
   expect((await page.evaluate(() => window.copiedCode)).trimEnd()).toBe('echo hello\n  echo world');
+  await page.evaluate(() => { window.rejectCodeCopy = true; });
+  await copy.click();
+  await expect(status).toHaveText('Error');
+  await expect(copy).toBeEnabled();
   expect(context.pages()).toHaveLength(pages);
   expect(page.url()).toBe(url);
   await expect(page.locator('.js-new-description-input')).toHaveCount(0);

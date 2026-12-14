@@ -1250,7 +1250,8 @@ test('Asana task relationships survive export and reimport without duplicate sub
       { gid: 'parent', name: 'Parent', memberships: [{ section: { gid: 'first', name: 'Incoming' } }], subtasks: [
         { gid: 'child', name: 'Child' }, { gid: 'embedded', name: 'Checklist only', completed: true },
       ] },
-      { gid: 'child', name: 'Child', actual_time_minutes: '75', completed: true, completed_at: '2026-11-18T08:00:00Z',
+      { gid: 'child', name: 'Child', notes: 'Task notes', permalink_url: 'https://app.asana.com/0/project/child',
+        actual_time_minutes: '75', completed: true, completed_at: '2026-11-18T08:00:00Z',
         memberships: [{ section: { gid: 'second', name: 'Incoming' } }], parent: { gid: 'parent' },
         dependencies: [{ gid: 'blocker' }], custom_fields: [
           { gid: 'estimate', name: 'Estimate', resource_subtype: 'number', number_value: 0 },
@@ -1269,6 +1270,7 @@ test('Asana task relationships survive export and reimport without duplicate sub
     const parent = db.findOne('cards', { boardId, title: 'Parent' });
     const child = db.findOne('cards', { boardId, title: 'Child' });
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
+    expect(child.description).toBe('Task notes\n\nSource: https://app.asana.com/0/project/child');
     expect(child.spentTime).toBe(1.25);
     expect(child.dueComplete).toBe(true);
     expect(new Date(child.endAt).toISOString()).toBe('2026-11-18T08:00:00.000Z');
@@ -1298,7 +1300,7 @@ test('Asana task relationships survive export and reimport without duplicate sub
     verifyRelationships(boardId);
     const response = await page.request.get(`/api/boards/${boardId}/export/asana`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'subtasks,checklists,dependencies,custom-fields,dates' },
+      params: { fields: 'subtasks,checklists,dependencies,custom-fields,dates,description' },
     });
     expect(response.status()).toBe(200);
     const exported = await response.json();

@@ -20,7 +20,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   [CHANGELOG-big.md](CHANGELOG-big.md).
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation in nullable bodies, and ranges that exceed the current
-  expansion budget after accounting for the input length.
+  expansion budget after accounting for the input length. One remaining case is a
+  wide nullable repeat around nested alternation with branches of 700–702
+  characters repeated two or three times, plus a competing 600-character branch.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

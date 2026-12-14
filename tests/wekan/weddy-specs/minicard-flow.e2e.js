@@ -147,7 +147,7 @@ test('minicards show the forecast icon when enough finished cards exist', async 
   await expect(badge).toHaveCount(0);
 });
 
-test('minicards show the default dependency icon and count', async ({ boardPage: page, board, user }) => {
+test('minicards show the dependency icon and count', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
   const targetId = db.findCardIdByTitle({ boardId, title: 'Beta Card' });
@@ -163,6 +163,18 @@ test('minicards show the default dependency icon and count', async ({ boardPage:
   const icon = badge.locator('.fa-link');
   await expect(icon).toBeVisible();
   await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('🔗︎'));
+
+  for (const name of ['chain-broken', 'arrow-right', 'long-arrow-right', 'ban', 'lock',
+    'check', 'bug', 'bolt', 'exclamation-triangle', 'flag', 'random',
+    'sitemap', 'share-alt', 'code-fork', 'tasks']) {
+    const changed = await page.request.put(`${url}/${targetId}`, { headers, data: { icon: name } });
+    expect(changed.status()).toBe(200);
+    await page.reload();
+    const customIcon = badge.locator(`.fa-${name}`);
+    await expect(customIcon).toBeVisible();
+    await expect.poll(() => customIcon.evaluate(element => getComputedStyle(element, '::before').content))
+      .toMatch(/^".+"$/u);
+  }
 
   const removed = await page.request.delete(`${url}/${targetId}`, { headers });
   expect(removed.status()).toBe(200);

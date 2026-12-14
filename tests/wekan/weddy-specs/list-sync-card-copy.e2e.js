@@ -138,6 +138,34 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   }
 });
 
+test('Cross-board REST list copy reuses and repositions a matching list', async ({ request, board, user }) => {
+  const { boardId, listIds } = board;
+  const source = db.findOne('lists', { _id: listIds[0] });
+  const card = db.findOne('cards', { boardId, listId: source._id });
+  const destination = db.seedBoard({ ownerId: user.id });
+  const [first, matching] = destination.listIds;
+  try {
+    db.updateOne('lists', { _id: first }, { $set: { title: 'Unrelated list', sort: 0 } });
+    db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing' } });
+    db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content' } });
+    const response = await request.post(`/api/boards/${boardId}/lists/${source._id}/copy`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { toBoardId: destination.boardId, toSwimlaneId: destination.swimlaneId, position: 0 },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    expect(await response.json()).toEqual({ _id: matching });
+    const list = db.findOne('lists', { _id: matching });
+    expect(list.sort).toBeLessThan(0);
+    expect(list.syncCredentialIncarnation).toBe('keep-existing');
+    expect(db.find('lists', { boardId: destination.boardId, title: source.title })).toHaveLength(1);
+    const copied = db.findOne('cards', { boardId: destination.boardId, listId: matching, description: 'Local content' });
+    expect(copied.swimlaneId).toBe(destination.swimlaneId);
+    expect(copied).not.toHaveProperty('syncExternalId');
+  } finally {
+    db.cleanup({ boardIds: [destination.boardId] });
+  }
+});
+
 test('Cross-board swimlane copy isolates List Sync credentials and card bindings', async ({ boardPage: page, board, user }) => {
   const { boardId, swimlaneId, listIds } = board;
   const listId = listIds[0];

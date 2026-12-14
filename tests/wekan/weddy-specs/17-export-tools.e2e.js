@@ -1193,7 +1193,10 @@ test('Asana task relationships survive export and reimport without duplicate sub
         { gid: 'child', name: 'Child' }, { gid: 'embedded', name: 'Checklist only', completed: true },
       ] },
       { gid: 'child', name: 'Child', parent: { gid: 'parent' },
-        dependencies: [{ gid: 'blocker' }] },
+        dependencies: [{ gid: 'blocker' }], custom_fields: [
+          { gid: 'estimate', name: 'Estimate', resource_subtype: 'number', number_value: 0 },
+          { gid: 'reference', name: 'Reference', resource_subtype: 'text', text_value: 'TASK-1' },
+        ] },
       { gid: 'blocker', name: 'Blocker', dependents: [{ gid: 'child' }] },
       { gid: 'reverse-only', name: 'Reverse only', dependents: [{ gid: 'child' }] },
     ],
@@ -1206,6 +1209,11 @@ test('Asana task relationships survive export and reimport without duplicate sub
     const child = db.findOne('cards', { boardId, title: 'Child' });
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
     expect(child.parentId).toBe(parent._id);
+    for (const [name, type, value] of [['Estimate', 'number', 0], ['Reference', 'text', 'TASK-1']]) {
+      const field = db.findOne('customFields', { boardIds: boardId, name });
+      expect(field).toMatchObject({ type });
+      expect(child.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value }));
+    }
     const reverse = db.findOne('cards', { boardId, title: 'Reverse only' });
     expect(child.cardDependencies).toHaveLength(2);
     expect(child.cardDependencies).toEqual(expect.arrayContaining([
@@ -1221,7 +1229,7 @@ test('Asana task relationships survive export and reimport without duplicate sub
     verifyRelationships(boardId);
     const response = await page.request.get(`/api/boards/${boardId}/export/asana`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'subtasks,checklists,dependencies' },
+      params: { fields: 'subtasks,checklists,dependencies,custom-fields' },
     });
     expect(response.status()).toBe(200);
     const exported = await response.json();

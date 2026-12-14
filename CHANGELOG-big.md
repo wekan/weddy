@@ -19,7 +19,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Show checklist item assignment changes in History](https://github.com/wekan/caddy-wekan-plugin/commit/21d1de3df97a190bda90d5ece229a992580a03b8). History shows the board member’s username and uses Nobody for a cleared assignment. The shared macOS WebKit test passed in both apps.
 
-- [Restore, undo and redo checklist and item deadlines from History](https://github.com/wekan/caddy-wekan-plugin/commit/7769644bebe9395d2c519d304f7b841aebdb26f3). The shared macOS WebKit test passed in both apps. Restoring a saved deadline brings the date back, and restoring a cleared deadline removes it again.
+- [Restore, undo and redo checklist and item deadlines from History](https://github.com/wekan/caddy-wekan-plugin/commit/7769644bebe9395d2c519d304f7b841aebdb26f3). The shared macOS WebKit test passed in both apps. Restoring a saved deadline brings the date back, and restoring a cleared deadline removes it again. The shared tests cover deadline edits through card details and REST in both apps.
 
 - [Record checklist and item deadline edits in History](https://github.com/wekan/caddy-wekan-plugin/commit/b937ba8f1f49087689048bff9dd7a1d7b9be5c49). The shared macOS WebKit test passed in both apps for setting and clearing deadlines from card details.
 

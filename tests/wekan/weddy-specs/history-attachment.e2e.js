@@ -64,6 +64,14 @@ test('Card History restores a removed attachment and its original bytes', async 
     const undoDelete = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
     expect(await undoDelete.json()).toMatchObject({ result: { undone: true } });
     expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
+    db.updateOne('attachments', { _id: id }, { $set: { name: renamed } });
+    const redoConflict = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect((await redoConflict.json()).result?.redone).not.toBe(true);
+    expect(db.findOne('attachments', { _id: id })).toMatchObject({ name: renamed });
+    const renamedAfterUndo = await page.request.get(`/cdn/storage/attachments/${id}/original/${renamed}`);
+    expect(renamedAfterUndo.status()).toBe(200);
+    expect(await renamedAfterUndo.body()).toEqual(bytes);
+    db.updateOne('attachments', { _id: id }, { $set: { name } });
     const redoDelete = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
     expect(await redoDelete.json()).toMatchObject({ result: { redone: true } });
     expect((await page.request.get(fileURL)).status()).toBe(404);

@@ -215,8 +215,10 @@ for (const action of ['skip mapping', 'default import', 'mapped import']) {
       await navigateInApp(page, '/import/trello');
       await page.locator('#import-zip-file').setInputFiles({
         name: 'boards.zip', mimeType: 'application/zip',
-        buffer: Buffer.from(zipSync(Object.fromEntries(documents.map(doc =>
-          [doc.name + '.json', strToU8(JSON.stringify(doc))])))),
+        buffer: Buffer.from(zipSync({
+          ...Object.fromEntries(documents.map(doc => [doc.name + '.json', strToU8(JSON.stringify(doc))])),
+          'export-metadata.json': strToU8(JSON.stringify({ name: 'Unrelated export metadata', version: 1 })),
+        })),
       });
       if (action === 'mapped import') {
         await page.locator('.js-trello-people').click();

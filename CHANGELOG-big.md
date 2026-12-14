@@ -17,7 +17,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - A shared macOS WebKit regression verified that a malformed board.json in a multi-board Trello ZIP shows an import error and leaves no partial board.
 
-- [List all boards imported from a Trello ZIP](https://github.com/wekan/caddy-wekan-plugin/commit/1ff99c00de6e483cf678365478d863b8166af260). Shared macOS WebKit tests verified a named link for each imported board after standard import, import without mapping, or import with an explicit member mapping. The standard import test also opened both destinations and checked their imported cards.
+- [List all boards imported from a Trello ZIP](https://github.com/wekan/caddy-wekan-plugin/commit/1ff99c00de6e483cf678365478d863b8166af260). Shared macOS WebKit tests verified a named link for each imported board after standard import, import without mapping, or import with an explicit member mapping. The standard import test also opened both destinations and checked their imported cards. All three cases passed with unrelated JSON metadata in the archive.
 
 - A shared macOS WebKit regression verified that importing a multi-board Trello ZIP without member mapping imports every board and preserves each board’s placeholder card assignments.
 

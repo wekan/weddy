@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Validate advanced expressions before applying saved filters](https://github.com/wekan/caddy-wekan-plugin/commit/57efeb0a). The shared macOS WebKit tests verify preset ownership, board access and rejection of invalid expressions in English, Central Kurdish and Yiddish.
+- [Validate advanced expressions before applying saved filters](https://github.com/wekan/caddy-wekan-plugin/commit/57efeb0a). The shared macOS WebKit suite passed all 135 checks in both apps, covering preset ownership, board access and rejection of invalid expressions in 67 locales.
 
 - Verify saving, applying, replacing and deleting localized board filter presets. All 67 locale cases passed in both apps on macOS WebKit.
 

@@ -450,6 +450,15 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     db.updateOne('cards', filter, { $set: { 'vote.end': newerEnd } });
     const savedVoteEnd = rows.find(row => row.newContent.field === 'vote.end' && row.newContent.isDate);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const labels = {
+      'vote.end': 'Change vote end date',
+      'poker.end': 'Change Planning Poker vote end date',
+    };
+    for (const row of rows) {
+      const rendered = page.locator(`.js-history-row[data-id="${row._id}"]`);
+      await expect(rendered).toContainText(labels[row.newContent.field]);
+      await expect(rendered).not.toContainText(user.id);
+    }
     await page.locator(`.js-history-row[data-id="${savedVoteEnd._id}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => new Date(db.findOne('cards', filter).vote.end).getTime()).toBe(end.getTime());

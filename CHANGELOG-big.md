@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Planning Poker views after Restore](https://github.com/wekan/weddy/commit/e3d563fa04510ae3b735170ab63960cc1132d097). The shared macOS WebKit tests verify that restoring a saved enabled setting brings back the minicard badge and card section.
+
 - [Verify Planning Poker views after History replay](https://github.com/wekan/weddy/commit/db038df4636cedd5caa0d6b34ec75cd90c50a40b). The shared macOS WebKit tests verify that undo hides the minicard badge and card section and redo brings both back.
 
 - [Show enabled Planning Poker on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/060a072258b943e7f8513ea788e324338019d296). The shared macOS WebKit tests verify that enabling Planning Poker shows the localized badge and card section in both apps.

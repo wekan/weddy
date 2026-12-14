@@ -297,3 +297,14 @@ test('New cards get a list-entry timestamp from the server', async ({ boardPage:
   await page.goto(`/b/${board.boardId}/${board.slug}?columnAgeList=${card.listId}&columnAgeDays=1`);
   await expect(page.locator('.js-minicard', { hasText: title })).toBeVisible();
 });
+
+test('Invalid list ages cannot replace a saved preset', async ({ boardPage: page, board }) => {
+  const name = 'Validated age';
+  const save = days => page.request.post(`/b/${board.boardId}/filter-presets`, {
+    form: { name, query: new URLSearchParams({ columnAgeList: board.listIds[0], columnAgeDays: days }).toString() },
+  });
+  expect((await save('30')).ok()).toBe(true);
+  for (const days of ['0', '1.5', '365001']) expect((await save(days)).status()).toBe(400);
+  const preset = db.findOne('savedCardFilters', { boardId: board.boardId, name });
+  expect(preset.state.columnAge).toEqual({ listId: board.listIds[0], days: 30 });
+});

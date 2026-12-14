@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Reject invalid list ages when saving filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/cf94b865865d610c7dd7674e7ee56c3730e370aa). An invalid age leaves the saved preset intact. The focused macOS WebKit test passed in both apps with zero, fractional and above-limit ages.
+
 - [Refresh list-entry time when undo or redo changes a card’s list](https://github.com/wekan/caddy-wekan-plugin/commit/f98e93ff7fab66076db21248824dfdd4ff7cf353). The focused History browser regression passed in both apps on macOS WebKit, verifying a fresh entry timestamp after both undo and redo.
 
 - Run the shared list-age filter regression. It passed in both apps on macOS WebKit, covering old cards, unknown entry dates, title edits, moves and clearing the filter.

@@ -39,7 +39,11 @@ test('A REST card copy leaves source synchronization state on the original', asy
   const sourceList = db.findOne('lists', { _id: source.listId });
   const incarnation = db.uid('sync-incarnation');
   const credentialId = db.uid('sync-credential');
-  db.updateOne('lists', { _id: sourceList._id }, { $set: { syncCredentialIncarnation: incarnation } });
+  const sourceSettings = {
+    syncCredentialIncarnation: incarnation, syncRevision: credentialId,
+    syncSource: { type: 'jira', projectKey: 'DEMO' },
+  };
+  db.updateOne('lists', { _id: sourceList._id }, { $set: sourceSettings });
   db.insertOne('listSyncCredentials', {
     _id: credentialId, listId: sourceList._id, sourceKey: syncState.syncSourceKey, incarnation,
   });
@@ -51,6 +55,9 @@ test('A REST card copy leaves source synchronization state on the original', asy
   const copiedBoardId = await boardCopy.json();
   try {
     const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: sourceList.title });
+    expect(copiedList).not.toHaveProperty('syncSource');
+    expect(copiedList).not.toHaveProperty('syncRevision');
+    expect(db.findOne('lists', { _id: sourceList._id })).toMatchObject(sourceSettings);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
     expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);

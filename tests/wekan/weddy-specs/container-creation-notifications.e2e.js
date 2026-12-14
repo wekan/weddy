@@ -260,6 +260,7 @@ test('card label changes notify watchers and name the label', async ({ boardPage
     $push: { members: { userId: user2.id, isActive: true }, labels: label },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }] },
   });
+  db.updateOne('cards', { _id: card._id }, { $set: { watchers: [user2.id, user.id] } });
   const route = '/b/' + board.boardId + '/cards/' + card._id + '/labels/' + label._id;
   for (const activityType of ['addedLabel', 'removedLabel']) {
     const status = await page.evaluate(async url => (await fetch(url, { method: 'POST' })).status, route);

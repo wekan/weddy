@@ -294,8 +294,13 @@ test('Removing Planning Poker records enablement without retaining ballots in Hi
     db.updateOne('cards', { _id: cardId }, { $set: { poker: { question, estimation: 8, five: [user.id] } } });
     await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
     const remove = page.locator('.card-details-group-poker').getByRole('button', { name: 'Delete', exact: true });
-    page.once('dialog', dialog => dialog.dismiss());
+    const confirmation = new Promise(resolve => page.once('dialog', async dialog => {
+      const message = dialog.message();
+      await dialog.dismiss();
+      resolve(message);
+    }));
     await remove.click();
+    expect(await confirmation).toContain('Deleting is permanent.');
     expect(readPoker()).toMatchObject({ question, estimation: 8, five: [user.id] });
     page.once('dialog', dialog => dialog.accept());
     await remove.click();

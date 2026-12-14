@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Explain permanent Planning Poker removal](https://github.com/wekan/caddy-wekan-plugin/commit/26374f6a5900ad629179740ee1ab51152ca266c1). The confirmation uses WeKan's translated deletion warning. The focused macOS WebKit test passed in both apps.
+
 - [Remove Planning Poker from the card](https://github.com/wekan/caddy-wekan-plugin/commit/e4bff79eb1a3bf6087021175e0c297ba71b5f2b4). The focused macOS WebKit test passed in both apps and covers canceling, confirming, and replaying the recorded removal.
 
 - [Verify guest access preserves the Planning Poker deadline](https://github.com/wekan/weddy/commit/d771ef7a7ab9a92689a9e9a900b8c9d814d03625). The focused macOS WebKit test passed in both apps.

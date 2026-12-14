@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- History shows both swimlane names when a card moves within a shared list. A macOS WebKit regression exercises the REST move and verifies that the History row includes the move reason.
+- History shows both swimlane names when a card moves between swimlanes. When the list changes too, the row pairs each swimlane with its list. Shared macOS WebKit tests verify both REST moves and the displayed move reason.
 
 - New card composers preserve unfinished titles when closed or reloaded in the same tab, and saving clears only the submitted draft. Shared macOS WebKit tests verify list and account separation. Drafts also persist on the server by account, list, swimlane and composer position. Shared macOS WebKit tests restore and clear a draft from a fresh browser context. Both apps also open, edit and clear Meteor-compatible draft documents in shared FerretDB while preserving other accounts’ drafts.
 

@@ -150,3 +150,42 @@ test('An outdated Trello preview cannot display errors after a source change', a
   await page.waitForLoadState('networkidle');
   await expect(warning).toBeHidden();
 });
+
+test('A late Trello preview cannot replace the current member list', async ({ loggedInPage: page }) => {
+  await navigateInApp(page, '/import/trello');
+  const text = page.locator('#import-textarea');
+  const preview = page.locator('.js-trello-people');
+  const fields = page.locator('.js-trello-mapping-fields');
+
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let started;
+  const pending = new Promise(resolve => { started = resolve; });
+  let requests = 0;
+  await page.route(/preview=1/, async route => {
+    const isOld = ++requests === 1;
+    if (isOld) {
+      started();
+      await gate;
+    }
+    await route.fulfill({
+      json: { people: [{ id: isOld ? 'old' : 'new', name: isOld ? 'Old Member' : 'New Member' }] },
+    });
+  });
+  const oldResponse = page.waitForResponse(response => response.url().includes('preview=1') &&
+    response.request().postData().includes('old board'));
+  await text.fill('{"name":"old board"}');
+  await preview.click();
+  await pending;
+  try {
+    await text.fill('{"name":"new board"}');
+    await preview.click();
+    await expect(fields.getByRole('textbox', { name: 'New Member' })).toBeVisible();
+  } finally {
+    release();
+  }
+  await (await oldResponse).finished();
+  await page.waitForLoadState('networkidle');
+  await expect(fields.getByRole('textbox', { name: 'New Member' })).toBeVisible();
+  await expect(fields.getByRole('textbox', { name: 'Old Member' })).toHaveCount(0);
+});

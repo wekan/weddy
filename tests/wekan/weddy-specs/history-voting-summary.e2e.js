@@ -109,6 +109,18 @@ test('History undoes and redoes the first saved vote question', async ({ boardPa
     expect(readVote()).toMatchObject({ question, positive: [user.id] });
     await page.reload();
     await expect(page.locator('.card-details-group-vote')).toContainText(question);
+    const cleared = await page.request.post('/_methods/cards.setVoteQuestion', {
+      data: [cardId, '', true, false],
+    });
+    expect(await cleared.json()).toMatchObject({ result: 1 });
+    expect(readVote()).toMatchObject({ question: '', positive: [user.id] });
+    await page.reload();
+    await expect(page.locator('.card-details-group-vote')).toHaveCount(0);
+
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(readVote()).toMatchObject({ question, positive: [user.id] });
+    await page.reload();
+    await expect(page.locator('.card-details-group-vote')).toContainText(question);
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });

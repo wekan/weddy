@@ -692,6 +692,10 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         'Owned By': 'External owner',
         secondOwner: 'Other external owner',
         Comment: 'Ready for review (Alex - 10/1/2026)',
+        Task: 'Review requirements',
+        secondTask: 'Publish notes',
+        'Task Status': 'completed',
+        secondStatus: 'not completed',
       },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', Estimate: '-1', Priority: 'p9 - Invalid', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
       { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
@@ -700,7 +704,8 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       { ...reversed.story, Id: '40-1', Title: 'Release with deadline', Type: 'release', Deadline: '10/10/2026' },
     ];
     const columns = Object.keys(stories[0]);
-    const csvRows = [columns.map(column => column === 'secondOwner' ? 'Owned By' : column),
+    const repeatedHeaders = { secondOwner: 'Owned By', secondTask: 'Task', secondStatus: 'Task Status' };
+    const csvRows = [columns.map(column => repeatedHeaders[column] ?? column),
       ...stories.map(story => columns.map(column => story[column] ?? ''))];
     await page.locator('#import-textarea').fill(Papa.unparse(csvRows));
     await page.locator('.js-import-members-mode[data-mode="me"]').click();
@@ -719,6 +724,12 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(new Date(restored.dueAt)).toEqual(end);
     const comment = db.findOne('card_comments', { cardId: restored._id, text: 'Ready for review' });
     expect(new Date(comment.createdAt)).toEqual(start);
+    const checklist = db.findOne('checklists', { cardId: restored._id, title: 'Tasks' });
+    const tasks = db.find('checklistItems', { checklistId: checklist._id });
+    expect(tasks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ title: 'Review requirements', isFinished: true }),
+      expect.objectContaining({ title: 'Publish notes', isFinished: false }),
+    ]));
     expect(restored.scrum.sprintId).toBeTruthy();
     const iteration = db.findOne('scrumSprints', { boardId: importedId, _id: restored.scrum.sprintId });
     expect(iteration).toMatchObject({ state: 'planned', provenance: { system: 'pivotal', recordId: '37' } });

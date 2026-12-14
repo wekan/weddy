@@ -82,3 +82,27 @@ test('public board view menus distinguish visitors from members', async ({ board
     await visitor.close();
   }
 });
+
+test('board links open the audience default and allow an explicit view', async ({ boardPage: member, browser, board, baseURL, user }) => {
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    permission: 'public',
+    defaultPrivateBoardView: 'board-view-time',
+    defaultPublicBoardView: 'board-view-cal',
+  } });
+  db.updateOne('users', { _id: user.id }, { $unset: { 'profile.boardViews': '', 'profile.boardView': '' } });
+  const visitor = await browser.newPage({ baseURL });
+  const url = `/b/${board.boardId}/${board.slug}`;
+  try {
+    await member.goto(url);
+    await expect(member.locator('.time-view')).toBeVisible();
+    await visitor.goto(url);
+    await expect(visitor.locator('#calendar-view')).toBeVisible();
+    await member.goto(`${url}?view=swimlanes`);
+    await expect(member.locator('.js-minicard').first()).toBeVisible();
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    await member.goto(`${url}/${card._id}`);
+    await expect(member.locator('.js-card-details')).toBeVisible();
+  } finally {
+    await visitor.close();
+  }
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Use saved audience defaults when opening board links](https://github.com/wekan/caddy-wekan-plugin/commit/2bdff418c135201461129cdc442669a9fe60616d). Shared macOS WebKit coverage verifies that a member without a saved preference opens Time, a signed-out visitor opens Calendar on the same board, and explicit view and card links still work.
+
 - [Honor saved visibility in the Board View menu](https://github.com/wekan/caddy-wekan-plugin/commit/96d1e9b77a006af4863d9061af4a13398217e913). Shared macOS WebKit coverage verifies that hidden views disappear for board members and headings disappear when their group has no visible views. [A separate regression verifies that signed-out visitors and members of the same public board see their respective view settings.](https://github.com/wekan/weddy/commit/5aff4f8fd705cbe4918e08cc15396d1a0e528ca5)
 
 - [Honor saved view order within Board View menu groups](https://github.com/wekan/caddy-wekan-plugin/commit/c2e9075755ffc7fad892eb616764b5a8dc95226c). Shared macOS WebKit coverage verifies that a board can reorder its calendar and Scrum views within their groups while the heading order remains fixed.

@@ -582,6 +582,15 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
 });
 
 for (const [source, input, title] of [
+  ['openproject', { _embedded: {
+    sprints: [{ id: 1, name: 'Sprint' }],
+    versions: [{ id: 2, name: 'Version' }],
+    elements: [{ id: 3, subject: 'Work package', _links: {
+      status: { title: 'New' },
+      sprint: { href: '/api/v3/sprints/1' },
+      version: { href: '/api/v3/versions/2' },
+    } }],
+  } }, 'Work package'],
   ['gitlab', [{ id: 1, iid: 1, title: 'GitLab issue', state: 'opened',
     iteration: { id: 4, title: 'Cycle 4' }, milestone: { id: 5, title: 'Ship' } }], 'GitLab issue'],
   ['taiga', {

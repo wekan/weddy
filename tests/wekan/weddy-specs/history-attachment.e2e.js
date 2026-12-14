@@ -39,6 +39,21 @@ test('Card History restores a removed attachment and its original bytes', async 
     const redoUpload = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
     expect(await redoUpload.json()).toMatchObject({ result: { redone: true } });
     expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
+    const undoAgain = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undoAgain.json()).toMatchObject({ result: { undone: true } });
+    await page.reload();
+    const uploadEntry = page.locator(`.js-history-row[data-id="${upload._id}"]`);
+    await uploadEntry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('changeHistory', {
+      boardId, cardId, entityId: id, restoredFromId: upload._id,
+    })).toMatchObject({
+      group: 'lifecycle', changeType: 'restored',
+      previousContent: { deleted: true, name }, newContent: { deleted: false, name },
+    });
+    expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
+    const retry = await page.request.post('/_methods/changeHistory.restore', { data: [[upload._id]] });
+    expect(await retry.json()).toMatchObject({ result: { restored: 0 } });
     const response = await page.request.delete(`/api/attachment/delete/${id}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });

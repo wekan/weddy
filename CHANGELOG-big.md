@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore undone attachment uploads from History](https://github.com/wekan/caddy-wekan-plugin/commit/f07a778ad557f1da343887099de0b211ef33776a). Both shared macOS WebKit tests passed in both apps, including restoring the original bytes and retrying an already applied restore.
+
 - [Verify upload undo preserves renamed attachments](https://github.com/wekan/weddy/commit/182f9f46f6658bbb0738155b65a32d15be9ff981). Both shared macOS WebKit attachment History tests passed in both apps.
 
 - [Undo and redo attachment uploads](https://github.com/wekan/caddy-wekan-plugin/commit/db52645a2d8e3085a77785e031bff89f807e25bc). Both shared macOS WebKit attachment History tests passed in both apps, including redo restoring the original bytes.

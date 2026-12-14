@@ -968,3 +968,35 @@ test('Git issue imports convert time estimates to numeric hours', async ({ logge
     }
   }
 });
+
+test('GitLab issue weight survives import and selected export, including zero', async ({ loggedInPage: page, user }) => {
+  const fixtures = [
+    { id: 1, title: 'Heavy issue', weight: 5 },
+    { id: 2, title: 'Zero weight issue', weight: 0 },
+    { id: 3, title: 'Unweighted issue' },
+  ];
+  const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'gitlab'), fixtures);
+  const boardId = typeof imported === 'string' ? imported : imported.boardId;
+  expect(boardId).toBeTruthy();
+  try {
+    const field = db.findOne('customFields', { boardIds: boardId, name: 'Weight' });
+    expect(field).toMatchObject({ type: 'number' });
+    for (const fields of ['custom-fields', 'dates']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/gitlab`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+      });
+      expect(response.status()).toBe(200);
+      const issues = await response.json();
+      for (const fixture of fixtures) {
+        const card = db.findOne('cards', { boardId, title: fixture.title });
+        const issue = issues.find(item => item.title === fixture.title);
+        expect(issue).toBeTruthy();
+        expect(card.customFields ?? []).toEqual(fixture.weight === undefined ? [] : [{ _id: field._id, value: fixture.weight }]);
+        if (fields === 'custom-fields' && fixture.weight !== undefined) expect(issue.weight).toBe(fixture.weight);
+        else expect(issue).not.toHaveProperty('weight');
+      }
+    }
+  } finally {
+    db.cleanup({ boardIds: [boardId] });
+  }
+});

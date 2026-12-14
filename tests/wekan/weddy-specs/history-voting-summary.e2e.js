@@ -390,7 +390,7 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
   const filter = { _id: cardId };
-  const end = new Date(Date.now() - 86400000);
+  const end = new Date('2020-06-17T13:45:00Z');
   const cardUrl = `/b/${boardId}/${slug}/${cardId}`;
   try {
     db.updateOne('cards', filter, { $set: {
@@ -448,6 +448,7 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     db.updateOne('cards', filter, { $set: { 'poker.end': end } });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     db.updateOne('cards', filter, { $set: { 'vote.end': newerEnd } });
+    db.updateOne('boards', { _id: boardId }, { $set: { dateFormatOverride: true, dateFormat: 'DD-MM-YYYY-date-only' } });
     const savedVoteEnd = rows.find(row => row.newContent.field === 'vote.end' && row.newContent.isDate);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const labels = {
@@ -457,6 +458,7 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     for (const row of rows) {
       const rendered = page.locator(`.js-history-row[data-id="${row._id}"]`);
       await expect(rendered).toContainText(labels[row.newContent.field]);
+      await expect(rendered).toContainText(row.newContent.value === null ? '17-06-2020 → —' : '— → 17-06-2020');
       await expect(rendered).not.toContainText(user.id);
     }
     await page.locator(`.js-history-row[data-id="${savedVoteEnd._id}"] .js-history-select`).check();
@@ -468,6 +470,7 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     });
     expect(db.findOne('cards', filter).vote.positive).toEqual([user.id]);
   } finally {
+    db.updateOne('boards', { _id: boardId }, { $unset: { dateFormatOverride: '', dateFormat: '' } });
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', filter, { $unset: { vote: '', poker: '' } });
   }

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Apply date display preferences in History](https://github.com/wekan/caddy-wekan-plugin/commit/5cfb6b362608ace3662c1e09c4ef6176d682a719). The focused macOS WebKit test passed in both apps and verifies that the board’s date-only format applies to saved and cleared voting deadlines.
+
 - [Verify card ballot changes stay out of History](https://github.com/wekan/weddy/commit/233172a2abd9e38a226d5d981a40fa8971aed538). The focused macOS WebKit test passed in both apps and covers casting, switching and retracting a ballot through the card UI.
 
 - [Verify deadline labels in voting History](https://github.com/wekan/weddy/commit/c3362945b9a2d0e1ea0d2e7964feeffe0f325c76). The focused macOS WebKit test passed in both apps and verifies that setting or clearing each deadline produces a distinct card vote or Planning Poker label without exposing voter IDs.

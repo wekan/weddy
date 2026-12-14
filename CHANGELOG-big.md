@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Report code-copy success and failure](https://github.com/wekan/caddy-wekan-plugin/commit/471caf46b4b2f636aff099a183f7b76f0a020142). The card description announces the outcome and permits another attempt if copying fails. Shared macOS WebKit coverage exercises both clipboard API outcomes.
+- [Report code-copy success and failure](https://github.com/wekan/caddy-wekan-plugin/commit/471caf46b4b2f636aff099a183f7b76f0a020142). The card description announces the outcome and permits another attempt if copying fails. Shared macOS WebKit coverage exercises both clipboard API outcomes. [A separate test copies and pastes a code block using the real WebKit clipboard.](https://github.com/wekan/weddy/commit/f17e40601e217833f0d3fb0befd3cafa962af77d)
 
 - [Copy code blocks from card descriptions](https://github.com/wekan/caddy-wekan-plugin/commit/0dbd2c7bbb4e6083033fe1e354ed79f2e05d697b). Shared macOS WebKit coverage checks the text sent to the clipboard API, including indentation, and verifies that copying leaves the card open without entering edit mode or opening a tab.
 

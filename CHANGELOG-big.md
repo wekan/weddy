@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- New card composers preserve unfinished titles when closed or reloaded in the same tab, and saving clears only the submitted draft. Shared macOS WebKit tests verify list and account separation. Drafts also persist on the server by account, list, swimlane and composer position. Shared macOS WebKit tests restore and clear a draft from a fresh browser context.
+- New card composers preserve unfinished titles when closed or reloaded in the same tab, and saving clears only the submitted draft. Shared macOS WebKit tests verify list and account separation. Drafts also persist on the server by account, list, swimlane and composer position. Shared macOS WebKit tests restore and clear a draft from a fresh browser context. Both apps also open, edit and clear Meteor-compatible draft documents in shared FerretDB while preserving other accounts’ drafts.
 
 - Verify checklist text wrapping in card details. The shared macOS WebKit test opens a real card at desktop and mobile widths and checks that checklist paragraphs fill the item title and wrap long words without horizontal overflow.
 

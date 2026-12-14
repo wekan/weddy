@@ -77,3 +77,31 @@ test('draft titles restore in a fresh browser context', async ({ boardPage: page
     await context.close();
   }
 });
+
+test('the composer updates and clears a Meteor draft in the shared store', async ({ boardPage: page, board, user, user2 }) => {
+  const bp = new BoardPage(page);
+  const [list] = board.listIds;
+  const fieldName = `newCardTitle:${board.swimlaneId}:top`;
+  const selectors = [
+    { _id: db.uid('draft'), userId: user.id },
+    { _id: db.uid('draft'), userId: user2.id },
+  ];
+  try {
+    db.insertMany('unsaved-edits', selectors.map((selector, index) => ({
+      ...selector, docId: list, fieldName, value: index ? 'Other member draft' : 'Meteor draft',
+      createdAt: new Date(), modifiedAt: new Date(),
+    })));
+    await bp.openAddCardTop(list);
+    const form = bp.list(list).locator('form.js-card-composer');
+    const title = form.locator('.js-card-title');
+    await expect(title).toHaveValue('Meteor draft');
+    await title.fill('Edited Meteor draft');
+    await expect.poll(() => db.findOne('unsaved-edits', selectors[0])?.value).toBe('Edited Meteor draft');
+    await form.locator('button[type="submit"]').click();
+    await expect(bp.minicard(list, 'Edited Meteor draft')).toBeVisible();
+    await expect.poll(() => db.find('unsaved-edits', selectors[0]).length).toBe(0);
+    expect(db.findOne('unsaved-edits', selectors[1]).value).toBe('Other member draft');
+  } finally {
+    db.deleteMany('unsaved-edits', { _id: { $in: selectors.map(selector => selector._id) } });
+  }
+});

@@ -220,6 +220,14 @@ test('minicards show the dependency icon and count', async ({ boardPage: page, b
       .toMatch(/^".+"$/u);
   }
 
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsDependenciesOnMinicard: false } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsDependenciesOnMinicard: true } });
+  await page.reload();
+  await expect(badge).toHaveText('1');
+  await expect(badge.locator('.fa-tasks')).toBeVisible();
+
   const removed = await page.request.delete(`${url}/${targetId}`, { headers });
   expect(removed.status()).toBe(200);
   await page.reload();

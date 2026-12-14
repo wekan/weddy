@@ -287,7 +287,9 @@ for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlan
       });
       await loginWithToken(page, user.id, user.token);
       await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
-      await expect(page.locator(`.js-history-row[data-id="${rowId}"] .history-content`)).toHaveText(/^— → .+$/);
+      const row = page.locator(`.js-history-row[data-id="${rowId}"]`);
+      await expect(row.locator('.history-content')).toHaveText(/^— → .+$/);
+      await expect(row.locator('.history-group')).toHaveText('Removed');
     } finally {
       db.deleteOne('changeHistory', { _id: rowId });
     }

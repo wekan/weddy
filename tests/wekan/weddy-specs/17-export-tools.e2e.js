@@ -820,6 +820,8 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(withoutPeople.status()).toBe(200);
     const privateCSV = Papa.parse(await withoutPeople.text(), { header: true, skipEmptyLines: true });
     expect(privateCSV.errors).toEqual([]);
+    expect(privateCSV.meta.fields).not.toContain('Task');
+    expect(privateCSV.meta.fields).not.toContain('Task Status');
     expect(privateCSV.data).toMatchObject([
       { Title: card.title, 'Requested By': '', 'Owned By': '', Estimate: '', Priority: '' },
     ]);

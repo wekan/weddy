@@ -422,40 +422,46 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
     _id: sourceState.syncRevision, listId: source._id, sourceKey: binding.syncSourceKey,
     incarnation: sourceState.syncCredentialIncarnation, runAsUserId: user.id,
   };
-  let copiedBoardId;
+  const copiedBoardIds = [];
+  const incarnations = new Set([sourceState.syncCredentialIncarnation]);
   try {
     db.insertOne('listSyncCredentials', credential);
     db.updateOne('lists', { _id: source._id }, { $set: sourceState });
     db.updateOne('cards', { _id: card._id }, { $set: binding });
-    const properties = { title: 'Detached List Sync board copy' };
-    const response = transport === 'REST'
-      ? await page.request.post(`/api/boards/${boardId}/copy`, {
-          headers: { Authorization: 'Bearer ' + user.token }, data: properties,
-        })
-      : await page.request.post('/_methods/copyBoard', { data: [boardId, properties] });
-    expect(response.status(), await response.text()).toBe(200);
-    const result = await response.json();
-    copiedBoardId = transport === 'REST' ? result : result.result;
-    expect(typeof copiedBoardId).toBe('string');
-    expect(copiedBoardId).not.toBe(boardId);
-    const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: source.title });
-    expect(copiedList.syncCredentialIncarnation).toEqual(expect.any(String));
-    expect(copiedList.syncCredentialIncarnation).not.toBe('');
-    expect(copiedList.syncCredentialIncarnation).not.toBe(sourceState.syncCredentialIncarnation);
-    for (const field of Object.keys(sourceState).filter(key => key !== 'syncCredentialIncarnation')) {
-      expect(copiedList).not.toHaveProperty(field);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const properties = { title: 'Detached List Sync board copy' };
+      const response = transport === 'REST'
+        ? await page.request.post(`/api/boards/${boardId}/copy`, {
+            headers: { Authorization: 'Bearer ' + user.token }, data: properties,
+          })
+        : await page.request.post('/_methods/copyBoard', { data: [boardId, properties] });
+      expect(response.status(), await response.text()).toBe(200);
+      const result = await response.json();
+      const copiedBoardId = transport === 'REST' ? result : result.result;
+      expect(typeof copiedBoardId).toBe('string');
+      expect(copiedBoardId).not.toBe(boardId);
+      expect(copiedBoardIds).not.toContain(copiedBoardId);
+      copiedBoardIds.push(copiedBoardId);
+      const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: source.title });
+      expect(copiedList.syncCredentialIncarnation).toEqual(expect.any(String));
+      expect(copiedList.syncCredentialIncarnation).not.toBe('');
+      expect(incarnations.has(copiedList.syncCredentialIncarnation)).toBe(false);
+      incarnations.add(copiedList.syncCredentialIncarnation);
+      for (const field of Object.keys(sourceState).filter(key => key !== 'syncCredentialIncarnation')) {
+        expect(copiedList).not.toHaveProperty(field);
+      }
+      expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);
+      expect(db.find('listSyncCredentials', { listId: source._id }))
+        .toEqual([expect.objectContaining(credential)]);
+      const copiedCard = db.findOne('cards', { boardId: copiedBoardId, listId: copiedList._id, title: card.title });
+      expect(copiedCard?._id).toBeTruthy();
+      for (const field of Object.keys(binding)) expect(copiedCard).not.toHaveProperty(field);
     }
-    expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);
-    expect(db.find('listSyncCredentials', { listId: source._id }))
-      .toEqual([expect.objectContaining(credential)]);
-    const copiedCard = db.findOne('cards', { boardId: copiedBoardId, listId: copiedList._id, title: card.title });
-    expect(copiedCard?._id).toBeTruthy();
-    for (const field of Object.keys(binding)) expect(copiedCard).not.toHaveProperty(field);
     expect(db.findOne('lists', { _id: source._id })).toMatchObject(sourceState);
     expect(db.findOne('cards', { _id: card._id })).toMatchObject(binding);
   } finally {
     db.deleteMany('listSyncCredentials', { _id: credential._id });
-    if (typeof copiedBoardId === 'string' && copiedBoardId !== boardId) db.cleanup({ boardIds: [copiedBoardId] });
+    if (copiedBoardIds.length) db.cleanup({ boardIds: copiedBoardIds });
   }
 });
 

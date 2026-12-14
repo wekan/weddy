@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show a readable message for private Support pages](https://github.com/wekan/caddy-wekan-plugin/commit/dbbc35e0041589b33bfc932d695bf93d0aa648f7). The shared Support tests passed in both apps on macOS WebKit. Signed-out responses show the sign-in message and omit the private title and text.
+
 - [Show a message when Support content is empty](https://github.com/wekan/caddy-wekan-plugin/commit/2363cbbd3d90969423ef713bb9be9f049640a62f). The shared Support tests passed in both apps on macOS WebKit.
 
 - [Edit Support settings from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/d45beb087f33c07014cb59322a563503f3fe97d7). Site admins can set enablement, public visibility, the title and content. Both shared Support tests passed in both apps on macOS WebKit.

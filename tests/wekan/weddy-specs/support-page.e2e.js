@@ -6,9 +6,10 @@ const db = require('../tests/playwright/helpers/db');
 test('Support content follows public and signed-in visibility', async ({ request, boardPage }) => {
   const before = db.findOne('settings', {}) || {};
   const text = `Support-${db.uid('text')}`;
+  const title = `Support-${db.uid('title')}`;
   const set = fields => db.updateOne('settings', {}, { $set: fields });
   try {
-    set({ supportPageEnabled: true, supportPagePublic: true, supportPageText: text });
+    set({ supportPageEnabled: true, supportPagePublic: true, supportPageText: text, supportTitle: title });
     const pub = await request.get('/support', { maxRedirects: 0 });
     expect(pub.status()).toBe(200);
     expect(await pub.text()).toContain(text);
@@ -16,7 +17,10 @@ test('Support content follows public and signed-in visibility', async ({ request
     set({ supportPagePublic: false });
     const guest = await request.get('/support', { maxRedirects: 0 });
     expect(guest.status()).toBe(200);
-    expect(await guest.text()).not.toContain(text);
+    const guestHtml = await guest.text();
+    expect(guestHtml).toContain('Support info is only for logged in users.');
+    expect(guestHtml).not.toContain(text);
+    expect(guestHtml).not.toContain(title);
     expect(guest.headers()['cache-control']).toContain('no-store');
     await boardPage.goto('/');
     await boardPage.locator('.js-open-header-member-menu').first().click();
@@ -38,6 +42,7 @@ test('Support content follows public and signed-in visibility', async ({ request
       supportPageEnabled: before.supportPageEnabled ?? false,
       supportPagePublic: before.supportPagePublic ?? false,
       supportPageText: before.supportPageText ?? '',
+      supportTitle: before.supportTitle ?? '',
     });
   }
 });

@@ -1192,6 +1192,9 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     const withoutScrum = await exportWith('dates');
     expect(withoutScrum.status()).toBe(200);
     expect((await withoutScrum.json()).data.some(task => task.resource_subtype === 'milestone')).toBe(false);
+    const exportedBlocker = exported.data.find(task => task.name === 'Direct blocker');
+    exportedBlocker.dependencies = [{ gid: milestone.gid }];
+    exportedBlocker.parent = { gid: milestone.gid };
     const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), exported);
     const newId = typeof reimported === 'string' ? reimported : reimported.boardId;
     expect(newId).toBeTruthy();
@@ -1200,7 +1203,10 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
       .toMatchObject({ state: 'cancelled' });
     const newRelease = db.findOne('scrumReleases', { boardId: newId, name: 'Ship' });
     expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
-    expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);
+    const newDirectBlocker = db.findOne('cards', { boardId: newId, title: 'Direct blocker' });
+    expect(newDirectBlocker.scrum.releaseId).toBe(newRelease._id);
+    expect(newDirectBlocker.parentId || '').toBe('');
+    expect(newDirectBlocker.cardDependencies ?? []).toEqual([]);
     const newLater = db.findOne('scrumReleases', { boardId: newId, name: 'Later' });
     const newBlocker = db.findOne('cards', { boardId: newId, title: 'Reverse blocker' });
     expect(newBlocker.scrum.releaseId).toBe(newRelease._id);

@@ -169,8 +169,9 @@ test('unassigned Jira versions survive a board export and reimport', async ({ lo
     boards.push(id);
     return id;
   };
-  const download = async (id, fields) => {
-    const response = await request.get(`/api/boards/${id}/export/jira?fields=${fields}`, {
+  const download = async (id, fields, scope = {}) => {
+    const query = new URLSearchParams({ fields, ...scope });
+    const response = await request.get(`/api/boards/${id}/export/jira?${query}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });
     expect(response.status()).toBe(200);
@@ -180,19 +181,28 @@ test('unassigned Jira versions survive a board export and reimport', async ({ lo
     const id = await importBoard({
       board: { name: 'Jira release catalog' },
       jiraProjectVersions: versions,
-      issues: [{ key: 'REL-1', fields: { summary: 'Unassigned issue' } }],
+      issues: [
+        { key: 'REL-1', fields: { summary: 'Unassigned issue' } },
+        { key: 'REL-2', fields: { summary: 'Assigned issue', fixVersions: [{ id: '10050', name: 'Shipped' }] } },
+      ],
     });
     const first = await download(id, 'scrum');
     const checkVersions = document => {
       expect(document.jiraProjectVersions).toHaveLength(versions.length);
       expect(document.jiraProjectVersions).toEqual(expect.arrayContaining(versions));
-      expect(document.issues).toHaveLength(1);
-      expect(document.issues[0].fields.fixVersions).toBeUndefined();
+      expect(document.issues).toHaveLength(2);
+      expect(document.issues.find(({ fields }) => fields.summary.endsWith('Unassigned issue')).fields.fixVersions).toBeUndefined();
     };
     checkVersions(first);
+    const card = db.findOne('cards', { boardId: id, title: '[REL-2] Assigned issue' });
+    const scoped = await download(id, 'scrum', { cardId: card._id });
+    expect(scoped.jiraProjectVersions).toBeUndefined();
+    expect(scoped.issues).toHaveLength(1);
+    expect(scoped.issues[0].fields).toMatchObject({ summary: card.title, fixVersions: [versions[1]] });
     expect((await download(id, 'description')).jiraProjectVersions).toBeUndefined();
     checkVersions(await download(await importBoard(first), 'scrum'));
   } finally {
+    for (const boardId of boards) db.deleteMany('scrumReleases', { boardId });
     db.cleanup({ boardIds: boards });
   }
 });

@@ -175,6 +175,14 @@ test('card member search stays full width while filtering columns', async ({ boa
     await search.fill('pIcKeR pErSoN 0');
     await expect(list.locator('li:visible')).toHaveCount(1);
     expect((await popup.boundingBox()).width).toBe(width);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(list).toHaveCSS('column-count', 'auto');
+    await search.fill('No matching board member');
+    await expect(list.locator('li:visible')).toHaveCount(0);
+    await search.fill('');
+    await expect(list.locator('li:visible')).toHaveCount(users.length + 1);
+    await search.fill('Picker Person 0');
+    await expect(list.locator('li:visible')).toHaveCount(1);
     await list.locator('.js-select-member:visible').click();
     await expect.poll(() => db.findOne('cards', { _id: card._id }).members).toContain(users[0]._id);
   } finally {

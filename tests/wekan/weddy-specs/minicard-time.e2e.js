@@ -61,3 +61,25 @@ test('linked minicards show spent time only while the source card is readable', 
     db.cleanup({ boardIds: [sourceBoard.boardId] });
   }
 });
+
+test('minicard timer badges show active Flowtime and Pomodoro counts', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const started = new Date();
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsFlowtimeOnMinicard: true, allowsPomodoroOnMinicard: true,
+  } });
+  db.updateOne('cards', selector, { $set: {
+    flowStartAt: started, flowInterruptions: 2,
+    pomodoroStartAt: started, pomodoroPhase: 'work', pomodoroCount: 3,
+  } });
+  await page.reload();
+  const mini = page.locator('.js-minicard[data-card-id="' + card._id + '"]');
+  await expect(mini.locator('.minicard-flowtime')).toHaveText('2 interruptions');
+  await expect(mini.locator('.minicard-pomodoro')).toHaveText('3 completed');
+
+  db.updateOne('cards', selector, { $unset: { flowStartAt: '', pomodoroPhase: '' } });
+  await page.reload();
+  await expect(mini).toBeVisible();
+  await expect(mini.locator('.minicard-flowtime, .minicard-pomodoro')).toHaveCount(0);
+});

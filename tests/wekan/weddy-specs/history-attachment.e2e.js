@@ -252,6 +252,9 @@ test('Board History records setting and clearing an attachment background', asyn
     expect(db.findOne('boards', { _id: boardId }).backgroundImageURL ?? '').toBe('');
     const saved = db.find('changeHistory', scope).find(row => row.newContent.value === imageURL);
     await page.goto(`/b/${boardId}/history`);
+    await expect(page.locator(`.js-history-row[data-id="${saved._id}"] .history-content`)).toHaveText('— → background.png');
+    const clearing = db.find('changeHistory', scope).find(row => row.newContent.value === '');
+    await expect(page.locator(`.js-history-row[data-id="${clearing._id}"] .history-content`)).toHaveText('background.png → —');
     await page.locator(`.js-history-row[data-id="${saved._id}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('boards', { _id: boardId }).backgroundImageURL).toBe(imageURL);

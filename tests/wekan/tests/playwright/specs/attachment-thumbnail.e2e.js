@@ -315,7 +315,7 @@ test('legacy JPEG MIME type supports thumbnails and Excel previews', async ({ bo
   expect(Object.keys(files).filter(name => /^xl\/media\//.test(name)).length).toBeGreaterThan(0);
 });
 
-test('invalid uploads with legacy image MIME types remain downloadable without previews', async ({ boardPage: page, board }) => {
+test('invalid uploads with image MIME types remain downloadable without previews', async ({ boardPage: page, board }) => {
   const { unzipSync } = require('fflate');
   const bytes = Buffer.from('Incomplete image data');
   const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
@@ -325,6 +325,10 @@ test('invalid uploads with legacy image MIME types remain downloadable without p
     ['broken.tiff', 'image/x-tiff'],
     ['broken.png', 'image/x-png'],
     ['broken.jpg', 'image/jpg'],
+    ['standard.bmp', 'image/bmp'],
+    ['standard.png', 'image/png'],
+    ['standard.jpg', 'image/jpeg'],
+    ['standard.gif', 'image/gif'],
   ]) {
     const scope = { 'meta.cardId': cardId, name };
     await page.locator('.card-attachmentGallery .js-add-attachment').click();

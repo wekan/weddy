@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Planning Poker voter privacy for non-members](https://github.com/wekan/weddy/commit/4591a77ddadab4345e6f163438c498394162a1fd). The focused macOS WebKit test passed in both apps and verifies that non-members can see counts without seeing voter names.
+
 - [Show voters on finished Planning Poker rounds](https://github.com/wekan/caddy-wekan-plugin/commit/f99d6580d5dc4103f1105b3901fdca2c68fbc42c). Active board members can see voter names after the round ends. The focused macOS WebKit test passed in both apps.
 
 - [Verify empty Planning Poker results](https://github.com/wekan/weddy/commit/780e632e3319ee20303d0ce2dcdca80fa6211092). The focused macOS WebKit test passed in both apps and verifies that finishing a round without ballots shows zero counts and no winner.

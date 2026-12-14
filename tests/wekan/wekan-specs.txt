@@ -487,6 +487,7 @@ tray-bleed.e2e.js: a client cannot add a notification entry, but can still mark 
 wip-limit-group-selection.e2e.js
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
+filter-own-assignee-6948.e2e.js
 checklist-text-history.e2e.js
 weddy-specs/history-dependencies.e2e.js
 weddy-specs/history-voting-summary.e2e.js

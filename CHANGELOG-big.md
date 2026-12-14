@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Keep assignee username filters after refreshing a board](https://github.com/wekan/caddy-wekan-plugin/commit/fd2d2918172cd0034cd04774702adb19a81a0cd4). Both apps resolve the signed-in member and other active members by username, and clear unknown assignee filters. All three WeKan regression cases passed in both apps on macOS WebKit.
+
 - [Offer to save unsaved card descriptions on Escape](https://github.com/wekan/caddy-wekan-plugin/commit/e07401498df24ce22aba87f4af6f68dcb5a0bec1). Members can enable the prompt in Change Settings. The focused macOS WebKit test passed in both apps and verifies both discarding a draft and saving it across a reload.
 
 - [Verify member list card counts in mobile mode](https://github.com/wekan/welite/commit/29d080997146af0de5272a37968b3fd644ac3810). The focused test passed in both apps on macOS WebKit and checks compact and expanded list headers.

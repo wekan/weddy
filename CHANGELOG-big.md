@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify History replay when clearing vote questions](https://github.com/wekan/weddy/commit/8be1b261e868e6702b27cdc85040614853e4d53e). Saving an empty question hides voting, and undo restores the question with its ballots. All five shared macOS WebKit voting History tests passed in both apps.
+
 - [Verify History replay of the first saved vote question](https://github.com/wekan/weddy/commit/9bef9f1136280c8a2255b7b9ea7d33701109574b). Undo hides voting and redo brings it back while retaining ballots. All five shared macOS WebKit voting History tests passed in both apps.
 
 - [Save vote questions with History](https://github.com/wekan/caddy-wekan-plugin/commit/83a9bf646a60a64090f01b243d3ca814e84d2d67). The `cards.setVoteQuestion` method preserves ballots and records question edits. All four shared macOS WebKit voting History tests passed in both apps.

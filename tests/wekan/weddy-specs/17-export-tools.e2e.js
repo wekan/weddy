@@ -628,6 +628,14 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         expect(csv.errors).toEqual([]);
         expect(csv.data.find(story => story.Title === card.title).Iteration).toBe('1');
         expect(csv.data.find(story => story.Title === earlier.title).Iteration).toBe('2');
+        const scoped = await request.get(`/api/boards/${boardId}/export/pivotal`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          params: { fields: 'scrum', cardId: earlier._id },
+        });
+        expect(scoped.status()).toBe(200);
+        const scopedCsv = Papa.parse(await scoped.text(), { header: true, skipEmptyLines: true });
+        expect(scopedCsv.errors).toEqual([]);
+        expect(scopedCsv.data).toEqual([expect.objectContaining({ Title: earlier.title, Iteration: '2' })]);
       } finally {
         db.updateOne('scrumSprints', { _id: sprintId }, { $set: { 'provenance.recordId': '37' } });
         db.updateOne('cards', { _id: earlier._id }, { $unset: { 'scrum.sprintId': '' } });

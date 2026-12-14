@@ -306,6 +306,16 @@ test('Checklist minicard visibility can be changed and restored from History', a
     await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(false);
     await page.goto(boardUrl);
     await expect(minicard).toHaveCount(0);
+    for (const [action, result, visible] of [
+      ['undoLast', 'undone', true], ['redoLast', 'redone', false],
+    ]) {
+      const response = await page.request.post('/_methods/changeHistory.' + action, { data: [boardId] });
+      expect(response.status()).toBe(200);
+      expect((await response.json()).result[result]).toBe(true);
+      await page.reload();
+      if (visible) await expect(minicard).toContainText('Review draft');
+      else await expect(minicard).toHaveCount(0);
+    }
     const row = db.findOne('changeHistory', { ...scope, 'newContent.value': true });
     expect(row.previousContent).toEqual({ field: 'showChecklistAtMinicard', value: false });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);

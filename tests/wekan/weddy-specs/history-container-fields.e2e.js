@@ -132,6 +132,12 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     }
     const clear = await updateWithRevision(page.request, url, user.token, { [field]: null });
     expect(clear.ok()).toBe(true);
+    for (const [method, key, date] of [['undoLast', 'undone', second], ['redoLast', 'redone', null]]) {
+      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ result: { [key]: true } });
+      await expect.poll(readDate).toBe(date);
+    }
     await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
     const scope = { boardId: board.boardId, cardId, group: 'dates' };
     const dated = db.findOne('changeHistory', { ...scope, changeType: 'added', 'newContent.field': field, 'newContent.value': Date.parse(first) });

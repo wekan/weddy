@@ -478,11 +478,14 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'planned', ...dates });
     db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Version', state: 'planned', ...dates });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
-    const response = await request.get(`/api/boards/${boardId}/export/openproject?fields=scrum`, {
-      headers: { Authorization: `Bearer ${user.token}` },
-    });
-    expect(response.status()).toBe(200);
-    const { _embedded: embedded } = await response.json();
+    const download = async () => {
+      const response = await request.get(`/api/boards/${boardId}/export/openproject?fields=scrum`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      return (await response.json())._embedded;
+    };
+    const embedded = await download();
     const [sprint] = embedded.sprints;
     const [version] = embedded.versions;
     expect(sprint.name).toBe('Sprint');
@@ -491,6 +494,13 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     expect(version.name).toBe('Version');
     expect(version).not.toHaveProperty('startDate');
     expect(version).not.toHaveProperty('endDate');
+    db.updateOne('scrumSprints', { _id: sprintId }, { $unset: { plannedEnd: '' } });
+    db.updateOne('scrumReleases', { _id: releaseId }, { $unset: { plannedStart: '' } });
+    const partial = await download();
+    expect(partial.sprints[0]).toMatchObject({ startDate: '2026-11-10' });
+    expect(partial.sprints[0]).not.toHaveProperty('finishDate');
+    expect(partial.versions[0]).toMatchObject({ endDate: '2026-11-01' });
+    expect(partial.versions[0]).not.toHaveProperty('startDate');
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

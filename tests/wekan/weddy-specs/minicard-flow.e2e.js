@@ -361,3 +361,37 @@ test('an opened card can score and clear WSJF components', async ({ boardPage: p
   await expect(badge).toHaveCount(0);
   expect(db.findOne('cards', selector).flow.wsjf).toEqual({ businessValue: 8, timeCriticality: 5, riskReduction: 3 });
 });
+
+test('an opened card refuses a second open Expedite and frees the slot when cleared', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const alpha = { boardId, title: 'Alpha Card' };
+  const beta = { boardId, title: 'Beta Card' };
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsClassOfServiceOnCard: true, allowsClassOfServiceOnMinicard: true } });
+  db.updateOne('cards', alpha, { $set: { flow: { classOfService: 'expedite' } } });
+  await page.reload();
+  const open = async filter => {
+    const card = db.findOne('cards', filter);
+    await page.locator(`.js-minicard[data-card-id="${card._id}"] .minicard-title`).click();
+  };
+  await open(beta);
+  const select = page.locator('.js-card-flow-class');
+  const dialog = page.waitForEvent('dialog').then(async alert => {
+    const message = alert.message();
+    await alert.accept();
+    return message;
+  });
+  await select.selectOption('expedite');
+  expect(await dialog).toContain('Expedite');
+  await expect(select).toHaveValue('');
+  expect(db.findOne('cards', beta).flow?.classOfService).toBeUndefined();
+
+  await page.locator('.js-close-card-details').click();
+  await open(alpha);
+  await expect(select).toHaveValue('expedite');
+  await select.selectOption('');
+  await expect.poll(() => db.findOne('cards', alpha).flow?.classOfService).toBeUndefined();
+  await page.locator('.js-close-card-details').click();
+  await open(beta);
+  await select.selectOption('expedite');
+  await expect.poll(() => db.findOne('cards', beta).flow?.classOfService).toBe('expedite');
+});

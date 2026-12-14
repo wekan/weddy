@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit Class of Service in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/a76c623f6692b1ce8f1311239742149fb98960a3). Shared macOS WebKit coverage verifies editing all four Flow fields together, refusing a second open Expedite card, and freeing the Expedite slot by clearing the first card.
+
 - [Edit WSJF components in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/6119bccc8d46dc2cee3c8bc4024c03a616c8a885). Shared macOS WebKit coverage verifies score recalculation on the card and minicard, clearing an individual component, and rejection of off-scale values.
 
 - [Edit MoSCoW priority in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/01e80a0c784b4657f50d3ac131297278f29b007b). Shared macOS WebKit coverage verifies all four priorities, clearing the priority, minicard updates, and rejection of an invalid value.

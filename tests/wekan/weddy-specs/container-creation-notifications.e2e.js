@@ -273,9 +273,14 @@ test('card label changes notify watchers and name the label', async ({ boardPage
     expect(count(user.id)).toBe(0);
   }
   db.updateOne('boards', { _id: board.boardId }, { $set: { labels: [{ ...label, name: 'Renamed label' }] } });
+  const watcherNotices = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
+  const before = watcherNotices().map(note => note.activity).sort();
   const rejected = await page.request.post('/b/' + board.boardId + '/cards/' + card._id + '/labels/' + db.uid('missing-label'));
   expect(rejected.status()).toBe(404);
-  expect(db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: { $in: ['addedLabel', 'removedLabel'] } })).toHaveLength(2);
+  expect(db.find('activities', {
+    boardId: board.boardId, cardId: card._id, activityType: { $in: ['addedLabel', 'removedLabel'] },
+  })).toHaveLength(2);
+  expect(watcherNotices().map(note => note.activity).sort()).toEqual(before);
   await loginWithToken(page, user2.id, user2.token);
   await page.locator('.notifications-drawer-toggle').first().click();
   await expect(page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: label.name })).toHaveCount(2);

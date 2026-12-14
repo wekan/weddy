@@ -543,10 +543,16 @@ test('Planning Poker setup can save a deadline', async ({ boardPage: page, board
     }));
     const editor = page.locator('.js-poker-deadline');
     await expect(editor.locator('input')).toHaveValue(localDate);
+    const revisedLocal = '2099-06-16T13:45';
+    const revisedMillis = await page.evaluate(value => new Date(value).getTime(), revisedLocal);
+    await editor.locator('input').fill(revisedLocal);
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(() => new Date(db.findOne('cards', { _id: cardId }).poker.end).getTime()).toBe(revisedMillis);
+    await expect(editor.locator('input')).toHaveValue(revisedLocal);
     await editor.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect.poll(() => db.findOne('cards', { _id: cardId }).poker.end).toBeUndefined();
     expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
-      previousContent: { field: 'poker.end', value: millis, isDate: true },
+      previousContent: { field: 'poker.end', value: revisedMillis, isDate: true },
       newContent: { field: 'poker.end', value: null },
     }));
   } finally {

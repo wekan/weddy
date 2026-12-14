@@ -209,7 +209,7 @@ test('minicards show location, recent activity and Planning Poker icons', async 
   db.updateOne('cards', selector, { $set: {
     locations: [{ name: 'Workshop' }, { name: 'Remote <lab>' }],
     dateLastActivity: new Date(),
-    poker: { question: 'Estimate this' },
+    poker: { question: 'Estimate this', estimation: 8 },
   } });
   await page.reload();
   await expect(mini.locator('.minicard-location, .minicard-last-activity')).toHaveCount(0);
@@ -243,6 +243,13 @@ test('minicards show location, recent activity and Planning Poker icons', async 
   await page.reload();
   await expect(mini.locator('.minicard-last-activity')).toHaveCount(0);
   await expect(mini.locator('.minicard-location')).toHaveText(['Workshop', 'Remote <lab>']);
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsPokerOnMinicard: false } });
+  await page.reload();
+  await expect(mini.locator('.minicard-poker')).toHaveCount(0);
+  await mini.locator('.minicard-title').click();
+  await expect(page.locator('.card-details-group-poker')).toBeVisible();
+  expect(db.findOne('cards', selector).poker).toMatchObject({ question: 'Estimate this', estimation: 8 });
 });
 
 test('minicards distinguish positive and negative vote counts with icons', async ({ boardPage: page, board, user }) => {

@@ -402,6 +402,9 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
   const sourceState = {
     syncCredentialIncarnation: 'source-incarnation',
     syncRevision: 'source-revision',
+    syncCredentialGeneration: 7,
+    syncCredentialFence: 'source-fence',
+    syncWriteBackError: 'Previous write-back failed',
     syncSource: { type: 'jira', projectKey: 'DEMO' },
     importSyncStatus: { sourceKey: 'original-source', statusId: '42' },
   };
@@ -425,7 +428,7 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
     expect(copiedList.syncCredentialIncarnation).toEqual(expect.any(String));
     expect(copiedList.syncCredentialIncarnation).not.toBe('');
     expect(copiedList.syncCredentialIncarnation).not.toBe(sourceState.syncCredentialIncarnation);
-    for (const field of ['syncRevision', 'syncSource', 'importSyncStatus']) {
+    for (const field of Object.keys(sourceState).filter(key => key !== 'syncCredentialIncarnation')) {
       expect(copiedList).not.toHaveProperty(field);
     }
     const copiedCard = db.findOne('cards', { boardId: copiedBoardId, listId: copiedList._id, title: card.title });

@@ -73,25 +73,27 @@ test('preset storage and publication enforce owner, board access and state valid
   db.addBoardMember({ boardId: board.boardId, userId: user2.id });
   await loginWithToken(page, user2.id, user2.token); await openBoard(page, board.boardId, board.slug); await openFilter(page);
   await expect(page.locator('.js-filter-preset-select')).not.toContainText('Private choice');
-  expect((await method(page, 'filterPresets.remove', board.boardId, owned._id)).error).toBe('preset-not-found');
-  expect((await method(page, 'filterPresets.save', board.boardId, 'Invalid', { ...owned.state, version: 99 })).error).toBe('invalid-filter-preset');
-  const direct = await method(page, '/savedCardFilters/update', { _id: owned._id }, { $set: { name: 'Stolen' } });
-  expect(direct.error).toBeTruthy();
+  const endpoint = '/b/' + encodeURIComponent(board.boardId) + '/filter-presets';
+  const list = () => page.request.get(endpoint);
+  const post = form => page.request.post(endpoint, { form });
+  expect(await (await list()).json()).toEqual([]);
+  expect((await post({ operation: 'delete', id: 'wekan:' + owned._id })).status()).toBe(404);
   expect(db.findOne('savedCardFilters', { _id: owned._id }).name).toBe('Private choice');
-  const own = await method(page, 'filterPresets.save', board.boardId, 'Private choice', owned.state);
-  expect(own.value).not.toBe(owned._id);
-  await expect.poll(() => page.evaluate(() => Meteor.connection._stores.savedCardFilters?._getCollection().find().fetch().map(row => row._id) || [])).toEqual([own.value]);
-  // Corrupt stored input must not reset the current filters when applying it.
-  db.updateOne('savedCardFilters', { _id: own.value }, { $set: { 'state.version': 99 } });
-  await expect.poll(() => page.evaluate(id => Meteor.connection._stores.savedCardFilters._getCollection().findOne(id)?.state.version, own.value)).toBe(99);
+  expect((await post({ name: 'Invalid', query: 'advanced=%40unknown' })).status()).toBe(400);
+  expect((await post({ name: 'Private choice', query: 'text=Beta' })).ok()).toBe(true);
+  const own = db.findOne('savedCardFilters', { boardId: board.boardId, ownerId: user2.id });
+  expect((await (await list()).json()).map(row => row.id)).toEqual(['wekan:' + own._id]);
+  db.updateOne('savedCardFilters', { _id: own._id }, { $set: { 'state.version': 99 } });
+  await page.reload(); await openFilter(page);
   await page.locator('.js-field-card-filter').fill('Alpha');
-  await page.locator('.js-filter-preset-select').selectOption(own.value); await page.locator('.js-apply-filter-preset').click();
+  await page.locator('.js-filter-preset-select').selectOption('wekan:' + own._id);
+  await page.locator('.js-apply-filter-preset').click();
   await expect(page.locator('.js-filter-preset-message')).toContainText('Could not');
   await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');
   const boardDoc = db.findOne('boards', { _id: board.boardId });
   db.updateOne('boards', { _id: board.boardId }, { $set: { members: boardDoc.members.filter(member => member.userId !== user2.id) } });
-  await expect.poll(() => page.evaluate(() => Meteor.connection._stores.savedCardFilters?._getCollection().find().count() || 0)).toBe(0);
-  expect((await method(page, 'filterPresets.save', board.boardId, 'Denied', owned.state)).error).toBe('not-authorized');
+  expect((await list()).status()).toBe(404);
+  expect((await post({ name: 'Denied', query: 'text=Beta' })).status()).toBe(404);
 });
 
 
@@ -106,8 +108,13 @@ test(`invalid advanced expressions cannot replace the active filter selection ($
   await expect(page.locator('.js-filter-preset-message')).toHaveText(locale['filter-preset-saved']);
   const stored = db.findOne('savedCardFilters', { boardId: board.boardId, ownerId: user.id });
   const invalid = { ...stored.state, texts: { ...stored.state.texts, text: 'Beta', advanced: "@unknown = '2026-01-01'" } };
-  const saved = await method(page, 'filterPresets.save', board.boardId, 'Invalid expression', invalid);
-  await page.locator('.js-filter-preset-select').selectOption(saved.value);
+  const invalidId = stored._id + '-invalid';
+  db.insertOne('savedCardFilters', { ...stored, _id: invalidId, name: 'Invalid expression', state: invalid });
+  await page.reload(); await openFilter(page);
+  await page.locator('.js-field-card-filter').fill('Alpha');
+  await page.locator('.js-field-card-filter').press('Tab');
+  await expect(page).toHaveURL(/[?&]text=Alpha/);
+  await page.locator('.js-filter-preset-select').selectOption('wekan:' + invalidId);
   await page.locator('.js-apply-filter-preset').click();
   await expect(page.locator('.js-filter-preset-message')).toHaveText(locale['filter-preset-error']);
   await expect(page.locator('.js-field-card-filter')).toHaveValue('Alpha');

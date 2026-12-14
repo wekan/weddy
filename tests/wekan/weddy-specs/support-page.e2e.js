@@ -282,6 +282,7 @@ test('Site admins can enable and disable an instance announcement', async ({ bro
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.goto('/');
     await expect(boardPage.locator('.site-announcement strong')).toHaveText('Scheduled maintenance');
+    const oldVersion = await boardPage.locator('.site-announcement input[name=version]').inputValue();
     await boardPage.locator('.js-dismiss-site-announcement').click();
     await expect(boardPage.locator('.site-announcement')).toHaveCount(0);
     await boardPage.reload();
@@ -294,6 +295,13 @@ test('Site admins can enable and disable an instance announcement', async ({ bro
     await expect.poll(() => db.findOne('announcements', {})).toMatchObject({ enabled: true, body: '**Updated maintenance**' });
     await boardPage.goto('/');
     await expect(boardPage.locator('.site-announcement strong')).toHaveText('Updated maintenance');
+    const stale = await boardPage.request.post('/announcement/dismiss', {
+      form: { version: oldVersion }, maxRedirects: 0,
+    });
+    expect(stale.status()).toBe(303);
+    await boardPage.reload();
+    await expect(boardPage.locator('.site-announcement strong')).toHaveText('Updated maintenance');
+
 
     await page.goto('/admin/settings/appearance');
     await form.locator('[name=enabled]').uncheck();

@@ -159,7 +159,7 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
   });
 }
 
-for (const field of ['assignees', 'labelIds']) {
+for (const field of ['members', 'assignees', 'labelIds']) {
   test(`History shows and restores card ${field === 'labelIds' ? 'labels' : field}`, async ({ boardPage: page, board, user }) => {
     const { boardId } = board;
     const { _id: cardId, listId } = db.findOne('cards', { boardId });

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify overtime and due completion History replay](https://github.com/wekan/weddy/commit/2ee81e07c422668ec63e32899679311aa4d7f764). Shared macOS WebKit tests verified that undo restores both flags to true and redo restores them to false.
+
 - [Verify requester and assigner removal restoration from History](https://github.com/wekan/weddy/commit/6e2d9f058517624f4991958394cb06bd36489c07). Two shared macOS WebKit tests verified that the History rows show the names added or removed and that restoring a removal clears the selection and writes a restoration row.
 
 - [Verify assignee and label restoration from History](https://github.com/wekan/weddy/commit/d05783fe07c7dd1695cb9edd0d82a7dd90c1225c). Two shared macOS WebKit tests verified that selecting an addition or removal row restores the corresponding selection, including an empty selection, and records the restoration.

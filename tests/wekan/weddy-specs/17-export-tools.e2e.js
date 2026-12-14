@@ -782,6 +782,29 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
   }
 });
 
+test('Pivotal estimates without iterations configure points without enabling Scrum', async ({ loggedInPage: page }) => {
+  let importedId;
+  try {
+    await navigateInApp(page, '/import/pivotal');
+    await page.locator('#import-textarea').fill('Title,Current State,Estimate\nSized story,unstarted,2.5');
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    importedId = page.url().match(/\/b\/([^/]+)/)[1];
+
+    const points = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });
+    const imported = db.findOne('boards', { _id: importedId });
+    expect(imported.scrum).toMatchObject({
+      estimateSource: 'customField', estimateCustomFieldId: points._id, estimateUnit: 'points',
+    });
+    expect(imported.scrum.enabled ?? false).toBe(false);
+    expect(db.find('scrumSprints', { boardId: importedId })).toHaveLength(0);
+    const story = db.findOne('cards', { boardId: importedId, title: 'Sized story' });
+    expect(story.customFields).toContainEqual(expect.objectContaining({ _id: points._id, value: 2.5 }));
+  } finally {
+    if (importedId) db.cleanup({ boardIds: [importedId] });
+  }
+});
+
 test('Mailbox and Evernote exports include custom fields only when selected', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

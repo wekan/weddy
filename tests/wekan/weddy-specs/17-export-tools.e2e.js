@@ -771,3 +771,46 @@ test('Businessmap workbook exports selected typed fields and parent IDs', async 
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });
+
+test('Wrike workbook exports selected priority duration and typed fields', async ({ request, board, user }) => {
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    ['priority', 'text', 'urgent'],
+    ['Duration', 'text', '2d'],
+    ['Budget', 'number', 0],
+    ['Approved', 'checkbox', false],
+    ['Workflow', 'text', 'Reserved alias'],
+  ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
+  try {
+    db.insertMany('customFields', fields.map(({ value, ...field }) => ({ ...field, boardIds: [boardId] })));
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: fields.map(({ _id, value }) => ({ _id, value })) } });
+    for (const selection of ['custom-fields', 'dates']) {
+      const response = await request.get(`/api/boards/${boardId}/export/wrike`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields: selection },
+      });
+      expect(response.status()).toBe(200);
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(await response.body());
+      const sheet = book.getWorksheet('Tasks');
+      const header = sheet.getRow(1).values;
+      const row = sheet.getRows(2, sheet.rowCount - 1).find(entry => entry.getCell(header.indexOf('Title')).text === card.title);
+      expect(row).toBeDefined();
+      expect(header.filter(name => name === 'Workflow')).toHaveLength(1);
+      expect(row.getCell(header.indexOf('Workflow')).text).not.toBe('Reserved alias');
+      const selected = selection === 'custom-fields';
+      expect(row.getCell(header.indexOf('Priority')).text).toBe(selected ? 'High' : '');
+      expect(row.getCell(header.indexOf('Duration')).text).toBe(selected ? '2d' : '');
+      if (selected) {
+        expect(row.getCell(header.indexOf('Budget')).value).toBe(0);
+        expect(row.getCell(header.indexOf('Approved')).value).toBe(false);
+      } else {
+        expect(header).not.toContain('Budget');
+        expect(header).not.toContain('Approved');
+      }
+    }
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});

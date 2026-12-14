@@ -152,6 +152,12 @@ test('History replays a Planning Poker question without changing the estimate or
     expect(recorded.previousContent.value).toEqual({ question: previous });
     expect(recorded.newContent.value).toEqual({ question: revised });
     const rowId = recorded._id;
+    const boardUrl = `/b/${boardId}/${board.slug}`;
+    await page.goto(boardUrl);
+    await expect(page.locator('.minicard-poker')).toHaveAttribute('title', 'Planning Poker');
+    await page.goto(`${boardUrl}/${cardId}`);
+    await expect(page.locator('.card-details-group-poker')).toBeVisible();
+
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();

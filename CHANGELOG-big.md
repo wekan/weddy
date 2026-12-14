@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show enabled Planning Poker on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/060a072258b943e7f8513ea788e324338019d296). The shared macOS WebKit tests verify that enabling Planning Poker shows the localized badge and card section in both apps.
+
 - [Undo and redo first-time Planning Poker enablement](https://github.com/wekan/caddy-wekan-plugin/commit/1dc8d1ef150a31d1da5cf9936bf0fe65e4cee52d). Undo removes the enabled setting when it was previously absent and preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
 
 - [Save Planning Poker settings with History](https://github.com/wekan/caddy-wekan-plugin/commit/701cf54ac8b6891cba7bbbd04df085fbd9d9a13b). The `cards.setPokerQuestion` method preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.

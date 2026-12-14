@@ -982,6 +982,24 @@ test('History undoes and redoes a checklist item move', async ({ page, board, us
     expect(db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: from, sort: 3 });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: to, sort: 1 });
+    const move = db.findOne('changeHistory', { ...scope, entityId: moved, changeType: 'moved' });
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    db.updateOne('checklistItems', { _id: moved }, { $set: { sort: 4 } });
+    const restore = async () => (await page.request.post('/_methods/changeHistory.restore', {
+      data: [[move._id]],
+    })).json();
+    expect((await restore()).result?.restored ?? 0).toBe(0);
+    expect(db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: from, sort: 4 });
+    db.updateOne('checklistItems', { _id: moved }, { $set: { sort: 3 } });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const entry = page.locator(`.js-history-row[data-id="${move._id}"]`);
+    await entry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: to, sort: 1 });
+    expect(db.findOne('changeHistory', { ...scope, entityId: moved, restoredFromId: move._id })).toMatchObject({
+      previousContent: { field: 'checklistPosition', value: { checklistId: from, sort: 3 } },
+      newContent: { field: 'checklistPosition', value: { checklistId: to, sort: 1 } },
+    });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteOne('checklistItems', { _id: moved });

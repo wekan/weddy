@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore saved checklist item moves](https://github.com/wekan/caddy-wekan-plugin/commit/cd2ad22cb92a83d4cb53f382e3a139f551ccd47d). The shared macOS WebKit test passed in both apps for preserving newer positions and recording a successful restore.
+
 - [Undo and redo checklist item moves](https://github.com/wekan/caddy-wekan-plugin/commit/caef7b88faf59efc77d51fcb5dc06867a82c6d4d). Shared macOS WebKit tests passed in both apps and confirmed that undo preserves a newer item position.
 
 - [Record checklist item moves in History](https://github.com/wekan/caddy-wekan-plugin/commit/44b9a707ac0f75a3342c36bcb6dbaddca1b38e9c). Shared macOS WebKit tests passed in both apps for recording both locations of a move and position changes in the destination checklist.

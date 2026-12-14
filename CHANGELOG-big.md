@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that minicards show multiple locations in order, display angle brackets as text, and honor the location and recent activity settings independently. [Shared test](https://github.com/wekan/weddy/commit/717d15c404ca0ca668162c40dd791882ebeca247).
+
 - Shared macOS WebKit coverage verifies that hiding completed checklist items preserves the minicard checklist count and completion styling. Turning off the count setting hides the badge. [Shared test](https://github.com/wekan/weddy/commit/d78714473d8694c340f736b89633403f02db3d56).
 
 - Shared macOS WebKit coverage verifies that a subtask on another private board counts toward minicard progress only after the viewer gains access to that board. [Shared test](https://github.com/wekan/weddy/commit/5ac2cd4c322d8cde2207917baf3638b0631edc06).

@@ -1044,10 +1044,14 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
   const cardIds = db.find('cards', { boardId }).map(card => card._id);
   expect(cardIds.length).toBeGreaterThan(1);
   const label = { _id: db.uid('label'), name: 'Bulk label', color: 'green' };
+  const existing = { _id: db.uid('label'), name: 'Existing label', color: 'blue' };
   db.updateOne('boards', { _id: boardId }, {
-    $push: { members: { userId: user2.id, isActive: true }, labels: label },
+    $push: { members: { userId: user2.id, isActive: true }, labels: { $each: [existing, label] } },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
   });
+  for (const cardId of cardIds) {
+    db.updateOne('cards', { _id: cardId }, { $set: { labelIds: [existing._id] } });
+  }
   const notifications = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
   const before = notifications();
   for (const [labels, present] of [
@@ -1061,7 +1065,8 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
     });
     expect(response.status(), await response.text()).toBe(200);
     for (const cardId of cardIds) {
-      expect((db.findOne('cards', { _id: cardId }).labelIds || []).includes(label._id)).toBe(present);
+      expect(db.findOne('cards', { _id: cardId }).labelIds)
+        .toEqual(present ? [existing._id, label._id] : [existing._id]);
     }
     expect(db.find('activities', { boardId, labelId: label._id })).toHaveLength(0);
     expect(notifications()).toEqual(before);

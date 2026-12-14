@@ -692,19 +692,27 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         'Owned By': 'External owner',
         secondOwner: 'Other external owner',
         Comment: 'Ready for review (Alex - 10/1/2026)',
+        Id: '3701',
+        Blocker: 'Wait for #3801',
+        secondBlocker: 'Already resolved #3802',
+        'Blocker Status': 'unresolved',
+        secondBlockerStatus: 'resolved',
         Task: 'Review requirements',
         secondTask: 'Publish notes',
         'Task Status': 'completed',
         secondStatus: 'not completed',
       },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', Estimate: '-1', Priority: 'p9 - Invalid', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
-      { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
-      { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
+      { ...reversed.story, Id: '3801', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
+      { ...reversed.story, Id: '3802', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
       { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted', 'Accepted at': '10/10/2026' },
       { ...reversed.story, Id: '40-1', Title: 'Release with deadline', Type: 'release', Deadline: '10/10/2026' },
     ];
     const columns = Object.keys(stories[0]);
-    const repeatedHeaders = { secondOwner: 'Owned By', secondTask: 'Task', secondStatus: 'Task Status' };
+    const repeatedHeaders = {
+      secondOwner: 'Owned By', secondTask: 'Task', secondStatus: 'Task Status',
+      secondBlocker: 'Blocker', secondBlockerStatus: 'Blocker Status',
+    };
     const csvRows = [columns.map(column => repeatedHeaders[column] ?? column),
       ...stories.map(story => columns.map(column => story[column] ?? ''))];
     await page.locator('#import-textarea').fill(Papa.unparse(csvRows));
@@ -780,6 +788,10 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     const privateCSV = Papa.parse(await withoutPeople.text(), { header: true, skipEmptyLines: true });
     expect(privateCSV.errors).toEqual([]);
     expect(privateCSV.data).toMatchObject([{ Title: card.title, 'Requested By': '', 'Owned By': '' }]);
+    const blocker = db.findOne('cards', { boardId: importedId, title: 'Start only' });
+    expect(restored.cardDependencies).toEqual([
+      expect.objectContaining({ cardId: blocker._id, type: 'is-blocked-by' }),
+    ]);
     for (const title of ['Start only', 'End only']) {
       const story = db.findOne('cards', { boardId: importedId, title });
       expect(story.scrum.sprintId).toBe(combined._id);

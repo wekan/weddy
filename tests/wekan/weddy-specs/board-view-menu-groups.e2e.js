@@ -295,3 +295,33 @@ test('REST advertises the board view keys accepted by its settings endpoint', as
   expect(saved.status()).toBe(200);
   expect(await saved.json()).toMatchObject({ keys, boardViewOrder, boardViewSettings });
 });
+
+test('REST applies a combined board view settings update atomically', async ({ boardPage: page, board, user }) => {
+  const url = `/api/boards/${board.boardId}/boardViewSettings`;
+  const auth = { Authorization: `Bearer ${user.token}` };
+  const initial = await page.request.get(url, { headers: auth });
+  const patch = {
+    autoWidth: true,
+    defaultListWidth: 360,
+    defaultPrivateBoardView: 'board-view-time',
+    boardViewOrder: ['board-view-time', 'board-view-cal'],
+    boardViewSettings: { 'board-view-cal': { showOnPrivate: false } },
+  };
+  const saved = await page.request.put(url, {
+    headers: { ...auth, 'If-Match': initial.headers().etag }, data: patch,
+  });
+  expect(saved.status()).toBe(200);
+  const reopened = await page.request.get(url, { headers: auth });
+  const settings = await reopened.json();
+  expect(settings).toMatchObject({
+    autoWidth: true, defaultListWidth: 360, defaultPrivateBoardView: 'board-view-time',
+    boardViewSettings: { 'board-view-cal': { showOnPrivate: false } },
+  });
+  expect(settings.boardViewOrder.slice(0, 2)).toEqual(patch.boardViewOrder);
+  const invalid = await page.request.put(url, {
+    headers: { ...auth, 'If-Match': reopened.headers().etag },
+    data: { defaultListWidth: 440, boardViewSettings: { 'board-view-time': { showOnPrivate: false } } },
+  });
+  expect(invalid.status()).toBe(400);
+  expect(await (await page.request.get(url, { headers: auth })).json()).toEqual(settings);
+});

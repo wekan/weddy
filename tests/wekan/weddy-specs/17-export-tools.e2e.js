@@ -1165,6 +1165,13 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     db.insertOne('scrumReleases', {
       _id: db.uid('release'), boardId, name: 'Cancelled release', state: 'cancelled',
     });
+    const extraReleaseId = db.uid('release');
+    db.insertOne('scrumReleases', {
+      _id: extraReleaseId, boardId, name: 'Zebra release', state: 'planned',
+    });
+    db.updateOne('cards', { boardId, title: 'Reverse blocker' }, {
+      $set: { 'scrum.releaseIds': [ship._id, extraReleaseId, later._id] },
+    });
     const exportWith = (fields, scope = {}) => page.request.get(`/api/boards/${boardId}/export/asana`, {
       headers: { Authorization: `Bearer ${user.token}` }, params: { fields, ...scope },
     });
@@ -1197,7 +1204,8 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     const newLater = db.findOne('scrumReleases', { boardId: newId, name: 'Later' });
     const newBlocker = db.findOne('cards', { boardId: newId, title: 'Reverse blocker' });
     expect(newBlocker.scrum.releaseId).toBe(newRelease._id);
-    expect(newBlocker.scrum.releaseIds).toEqual([newRelease._id, newLater._id]);
+    const newExtra = db.findOne('scrumReleases', { boardId: newId, name: 'Zebra release' });
+    expect(newBlocker.scrum.releaseIds).toEqual([newRelease._id, newExtra._id, newLater._id]);
     expect(db.find('cards', { boardId: newId }).map(card => card.title).sort())
       .toEqual(db.find('cards', { boardId }).map(card => card.title).sort());
   } finally {

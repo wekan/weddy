@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record checklist and item deadline edits in History](https://github.com/wekan/caddy-wekan-plugin/commit/b937ba8f1f49087689048bff9dd7a1d7b9be5c49). The shared macOS WebKit test passed in both apps for setting and clearing deadlines from card details.
+
 - [Toggle checklist visibility on minicards and restore it from History](https://github.com/wekan/caddy-wekan-plugin/commit/f8cc399f64bf8c84e6d1792f5a7b231fe55fcd22). All eight shared checklist History tests passed in macOS WebKit in both apps, covering checklist and item titles, item completion, visibility and bulk edit summaries. The regression checks that checklist items appear after enabling the option, disappear after disabling it, and return after a History restore. Undo and redo also restore the expected minicard visibility.
 
 - [Label cleared deletion timestamps as Restored in History](https://github.com/wekan/caddy-wekan-plugin/commit/f444e498fd0e63b34dbab70e657aac50f4ecd9c9). The shared macOS WebKit regression passed in both apps. The tests verify both directions for cards, lists and swimlanes.

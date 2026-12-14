@@ -333,3 +333,39 @@ test('Checklist minicard visibility can be changed and restored from History', a
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('History records checklist and item deadline edits', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const at = '2026-10-01T10:20:00.000Z';
+  const scope = { boardId, cardId, group: 'checklists', 'newContent.field': 'dueAt' };
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Deadline checklist', sort: 0 });
+    db.insertOne('checklistItems', { _id: itemId, boardId, cardId, checklistId, title: 'Deadline item', sort: 0 });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const url = `/b/${boardId}/cards/${cardId}/checklists/${checklistId}`;
+    for (const [id, path] of [[checklistId, url], [itemId, `${url}/items/${itemId}`]]) {
+      for (const form of [{ at }, { delete: '1' }]) {
+        const response = await page.request.post(path + '/due', { form });
+        expect(response.status()).toBe(200);
+      }
+      const rows = db.find('changeHistory', { ...scope, entityId: id });
+      expect(rows).toHaveLength(2);
+      expect(rows.find(row => row.newContent.isDate)?.newContent.value).toBe(Date.parse(at));
+      expect(rows.find(row => row.previousContent.isDate)?.previousContent.value).toBe(Date.parse(at));
+    }
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const row of db.find('changeHistory', scope)) {
+      const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
+      await expect(entry.locator('.history-group')).toHaveText(words['card-due']);
+      await expect(entry.locator('.history-content')).toHaveText(row.newContent.isDate ? /^— → .+$/ : /^.+ → —$/);
+    }
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

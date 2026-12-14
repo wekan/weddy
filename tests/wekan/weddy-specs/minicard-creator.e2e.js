@@ -33,3 +33,31 @@ test('minicard creator shows initials or avatar only when enabled', async ({ boa
   await expect(creator).toHaveCount(0);
   expect(db.findOne('cards', { _id: card._id }).userId).toBe(user2.id);
 });
+
+test('linked minicards show the source creator only while the source card is readable', async ({ boardPage: page, board, user, user2 }) => {
+  const sourceBoard = db.seedBoard({ ownerId: user2.id, cardTitlesPerList: [['Source card']] });
+  const source = db.findOne('cards', { boardId: sourceBoard.boardId });
+  const link = db.uid('linked-card');
+  try {
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: { permission: 'private' } });
+    db.updateOne('cards', { _id: source._id }, { $set: { type: 'cardType-card', userId: user2.id } });
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.fullname': 'Linked Author' } });
+    db.addBoardMember({ boardId: sourceBoard.boardId, userId: user.id });
+    db.insertOne('cards', {
+      _id: link, boardId: board.boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+      type: 'cardType-linkedCard', linkedId: source._id, title: 'Linked card', archived: false, sort: 900,
+    });
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCreatorOnMinicard: true } });
+    await page.reload();
+    const mini = page.locator('.js-minicard[data-card-id="' + link + '"]');
+    const badge = mini.locator('.minicard-creator .member');
+    await expect(badge).toHaveAttribute('title', 'Linked Author');
+
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $pull: { members: { userId: user.id } } });
+    await page.reload();
+    await expect(mini).toBeVisible();
+    await expect(badge).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [sourceBoard.boardId] });
+  }
+});

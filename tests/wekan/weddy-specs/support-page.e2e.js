@@ -637,3 +637,28 @@ for (const linked of [false, true]) {
     }
   });
 }
+
+test('Parent card filter shows direct subtasks and clears from the sidebar', async ({ boardPage: page, board }) => {
+  const scope = { boardId: board.boardId };
+  const alpha = db.findOne('cards', { ...scope, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { ...scope, title: 'Beta Card' });
+  db.updateOne('cards', { _id: beta._id }, { $set: { parentId: alpha._id } });
+  db.updateOne('cards', { ...scope, title: 'Gamma Card' }, { $set: { parentId: beta._id } });
+  await page.reload();
+  await page.locator('.js-open-filter-view:visible').first().click();
+  const options = page.locator('.js-toggle-parent-filter');
+  await expect(options).toHaveCount(2);
+  await options.filter({ hasText: 'Alpha Card' }).click();
+  const cards = page.locator('.board-canvas .js-minicard');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Beta Card');
+  await page.reload();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Beta Card');
+  const clear = options.filter({ hasText: 'Alpha Card' });
+  if (!(await clear.isVisible())) await page.locator('.js-open-filter-view:visible').first().click();
+  await expect(clear).toHaveAttribute('aria-pressed', 'true');
+  await clear.click();
+  await expect(cards).toHaveCount(3);
+  expect(db.findOne('cards', { _id: beta._id }).parentId).toBe(alpha._id);
+});

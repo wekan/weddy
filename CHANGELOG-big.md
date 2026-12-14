@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Filter board cards by their direct parent in the sidebar](https://github.com/wekan/caddy-wekan-plugin/commit/16173e6abaf2a5188abf395526aa73236954ca8a). The focused macOS WebKit test passed in both apps. The filter survives reload and clearing it restores the board view.
+
 - Verify checklist folding on linked minicards in right-to-left layouts. Both apps passed the macOS WebKit test for saving and restoring a linked minicard’s fold state independently of the source card.
 
 - Verify that minicard checklist folds persist on right-to-left boards. The focused macOS WebKit test passed in both apps and checks collapse and expansion across reloads on a Persian board with shared list headers.

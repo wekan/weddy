@@ -305,3 +305,30 @@ test('Removing Planning Poker records enablement without retaining ballots in Hi
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });
   }
 });
+
+test('Removing estimate-only Planning Poker records its estimate', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const estimation = 8;
+  const readPoker = () => db.findOne('cards', { _id: cardId }).poker;
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { poker: { estimation, five: [user.id] } } });
+    const removed = await page.request.post('/_methods/cards.unsetPoker', { data: [cardId] });
+    expect(await removed.json()).toMatchObject({ result: 1 });
+    expect(readPoker()).toBeUndefined();
+    const row = db.findOne('changeHistory', scope);
+    expect(row.previousContent.value).toEqual({ estimation });
+    expect(row.newContent.value).toEqual({ estimation: null });
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(readPoker()).toEqual({ estimation });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(readPoker()).not.toHaveProperty('estimation');
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });
+  }
+});

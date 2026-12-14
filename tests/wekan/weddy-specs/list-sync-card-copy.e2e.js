@@ -306,35 +306,44 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
     syncExternalId: 'DEMO-123', syncSourceType: 'jira', syncSourceKey: 'import-source',
     syncLastSource: { title: 'Remote title' }, syncClosedByWeKan: true,
   };
-  let importedId;
+  const importedIds = [];
+  const listIds = new Set([listId]);
+  const cardIds = new Set([cardId]);
+  const submit = () => request.post('/api/boards/import', {
+    headers: { Authorization: 'Bearer ' + user.token },
+    data: { board: {
+      _format: 'wekan-board-1.0.0', title: 'Detached List Sync import', swimlanes: [],
+      cards: [{ _id: cardId, listId, title: 'Imported card', description: 'Local description', ...binding }],
+      lists: [{
+        _id: listId, title: 'Imported list', sort: 0,
+        syncSource: { type: 'jira', projectKey: 'DEMO' },
+        syncRevision: revision, syncCredentialIncarnation: 'original-incarnation',
+      }],
+    } },
+  });
   try {
-    const response = await request.post('/api/boards/import', {
-      headers: { Authorization: 'Bearer ' + user.token },
-      data: { board: {
-        _format: 'wekan-board-1.0.0', title: 'Detached List Sync import', swimlanes: [],
-        cards: [{ _id: cardId, listId, title: 'Imported card', description: 'Local description', ...binding }],
-        lists: [{
-          _id: listId, title: 'Imported list', sort: 0,
-          syncSource: { type: 'jira', projectKey: 'DEMO' },
-          syncRevision: revision, syncCredentialIncarnation: 'original-incarnation',
-        }],
-      } },
-    });
-    expect(response.status(), await response.text()).toBe(200);
-    importedId = (await response.json())._id;
-    expect(importedId).toBeTruthy();
-    const imported = db.findOne('lists', { boardId: importedId, title: 'Imported list' });
-    expect(imported?._id).toBeTruthy();
-    expect(imported._id).not.toBe(listId);
-    expect(imported).not.toHaveProperty('syncSource');
-    expect(imported).not.toHaveProperty('syncRevision');
-    expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
-    expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
-    const card = db.findOne('cards', { boardId: importedId, listId: imported._id, title: 'Imported card' });
-    expect(card).toMatchObject({ description: 'Local description' });
-    expect(card._id).not.toBe(cardId);
-    for (const field of Object.keys(binding)) expect(card).not.toHaveProperty(field);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await submit();
+      expect(response.status(), await response.text()).toBe(200);
+      const importedId = (await response.json())._id;
+      expect(importedId).toBeTruthy();
+      expect(importedIds).not.toContain(importedId);
+      importedIds.push(importedId);
+      const imported = db.findOne('lists', { boardId: importedId, title: 'Imported list' });
+      expect(imported?._id).toBeTruthy();
+      expect(listIds.has(imported._id)).toBe(false);
+      listIds.add(imported._id);
+      expect(imported).not.toHaveProperty('syncSource');
+      expect(imported).not.toHaveProperty('syncRevision');
+      expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
+      expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
+      const card = db.findOne('cards', { boardId: importedId, listId: imported._id, title: 'Imported card' });
+      expect(card).toMatchObject({ description: 'Local description' });
+      expect(cardIds.has(card._id)).toBe(false);
+      cardIds.add(card._id);
+      for (const field of Object.keys(binding)) expect(card).not.toHaveProperty(field);
+    }
   } finally {
-    if (importedId) db.cleanup({ boardIds: [importedId] });
+    if (importedIds.length) db.cleanup({ boardIds: importedIds });
   }
 });

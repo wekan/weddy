@@ -191,7 +191,9 @@ test('Bulk Excel export gives colliding board titles distinct sheets', async ({ 
   const db = require('../tests/playwright/helpers/db');
   const ExcelJS = require('../node_modules/@wekanteam/exceljs');
   const prefix = 'x'.repeat(31);
-  const titles = ['Release Notes', 'release notes', prefix + ' one', prefix + ' two'];
+  const emojiPrefix = '📋'.repeat(15);
+  const titles = ['Release Notes', 'release notes', prefix + ' one', prefix + ' two',
+    emojiPrefix + '📋 A', emojiPrefix + '📋 B'];
   const boards = titles.map(title => db.seedBoard({ ownerId: user.id, title }));
   try {
     const response = await page.request.get('/api/export-all-boards/excel', {
@@ -200,8 +202,12 @@ test('Bulk Excel export gives colliding board titles distinct sheets', async ({ 
     expect(response.status()).toBe(200);
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await response.body());
-    expect(workbook.worksheets.map(sheet => sheet.name.toLowerCase()).sort())
-      .toEqual(['release notes', 'release notes (2)', prefix.slice(0, 27) + ' (2)', prefix].sort());
+    const names = workbook.worksheets.map(sheet => sheet.name.toLowerCase());
+    expect(names.every(name => name.length <= 31)).toBe(true);
+    expect(names.sort()).toEqual([
+      'release notes', 'release notes (2)', prefix.slice(0, 27) + ' (2)', prefix,
+      emojiPrefix, '📋'.repeat(13) + ' (2)',
+    ].sort());
   } finally {
     db.cleanup({ boardIds: boards.map(board => board.boardId) });
   }

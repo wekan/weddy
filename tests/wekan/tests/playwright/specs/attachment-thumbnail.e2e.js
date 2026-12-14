@@ -348,3 +348,40 @@ test('invalid uploads with image MIME types remain downloadable without previews
   const files = unzipSync(new Uint8Array(await workbook.body()));
   expect(Object.keys(files).some(name => /^xl\/media\/[^/]+$/.test(name))).toBe(false);
 });
+
+test('standard PNG and JPEG uploads preserve their Excel previews', async ({ boardPage: page, board }) => {
+  const { unzipSync } = require('fflate');
+  const jpeg = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 20;
+    canvas.height = 10;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#3366aa';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg').split(',')[1];
+  }), 'base64');
+  const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
+  const png = await solidPng(page, 20, 10, '#aa6633');
+  for (const [name, mimeType, bytes] of [
+    ['photo.jpg', 'image/jpeg', jpeg],
+    ['photo.png', 'image/png', png],
+  ]) {
+    const scope = { 'meta.cardId': cardId, name };
+    await page.locator('.card-attachmentGallery .js-add-attachment').click();
+    await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
+      name, mimeType, buffer: bytes,
+    });
+    await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
+    const { _id: id } = db.findOne('attachments', scope);
+    const base = `/cdn/storage/attachments/${id}`;
+    expect((await page.request.get(`${base}/thumbnail`)).status()).toBe(200);
+    const original = await page.request.get(`${base}/original/${name}`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(bytes);
+  }
+  const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
+  expect(workbook.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await workbook.body()));
+  expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name))).toHaveLength(2);
+});

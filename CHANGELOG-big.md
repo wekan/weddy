@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify thumbnails and Excel embedding for valid uploads using standard PNG and JPEG MIME types. The shared macOS WebKit test passed in both apps and confirmed two embedded images and byte-for-byte original downloads.
+
 - [Validate raster attachments before embedding in Excel](https://github.com/wekan/caddy-wekan-plugin/commit/09cd41fd59ce6cfcef08a32ef80fbf0ea6a293e3). The shared macOS WebKit test passed in both apps for invalid BMP, PNG, JPEG and GIF uploads with standard MIME types and verified that original downloads preserve their bytes.
 
 - [Decode image/jpg attachments before embedding them in Excel](https://github.com/wekan/caddy-wekan-plugin/commit/b12ee354b4a5aa3549098de2c7183de0c72e40ef). The shared macOS WebKit test passed in both apps for invalid BMP, TIFF, PNG and JPEG uploads and verified that Excel omits damaged files while original downloads preserve their bytes.

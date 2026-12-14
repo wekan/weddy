@@ -602,7 +602,7 @@ for (const entryPoint of ['REST', 'collection method']) {
   });
 }
 
-test('History undoes whole checklist removal without replacing conflicting items', async ({ page, board, user }) => {
+test('History undoes and redoes whole checklist removal without overwriting newer changes', async ({ page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const checklistId = db.uid('checklist');
@@ -637,6 +637,18 @@ test('History undoes whole checklist removal without replacing conflicting items
     expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId, title: 'Original checklist' });
     expect(db.findOne('checklistItems', { _id: firstItemId })).toMatchObject({ checklistId, title: 'First item', sort: 0 });
     expect(db.findOne('checklistItems', { _id: secondItemId })).toMatchObject({ checklistId, title: 'Second item', sort: 1 });
+    db.updateOne('checklistItems', { _id: secondItemId }, { $set: { title: 'Edited item' } });
+    const redoConflict = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redoConflict.json()).toMatchObject({ result: { redone: false } });
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ title: 'Original checklist' });
+    expect(db.findOne('checklistItems', { _id: firstItemId })).toMatchObject({ title: 'First item' });
+    expect(db.findOne('checklistItems', { _id: secondItemId })).toMatchObject({ title: 'Edited item' });
+    db.updateOne('checklistItems', { _id: secondItemId }, { $set: { title: 'Second item' } });
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklists', { _id: checklistId })).toBeNull();
+    expect(db.findOne('checklistItems', { _id: firstItemId })).toBeNull();
+    expect(db.findOne('checklistItems', { _id: secondItemId })).toBeNull();
   } finally {
     db.deleteMany('changeHistory', { boardId, cardId, entityId: checklistId });
     db.deleteOne('checklistItems', { _id: firstItemId });

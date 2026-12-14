@@ -152,3 +152,29 @@ test('Card History shows the filename from a legacy attachment snapshot', async 
     db.deleteMany('changeHistory', { _id: id });
   }
 });
+
+test('Card History records setting and clearing an attachment cover', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const id = db.uid('attachment');
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'attachments', changeType: 'edited' };
+  try {
+    db.insertOne('attachments', {
+      _id: id, name: 'cover.png', type: 'image/png', userId: user.id,
+      meta: { boardId, cardId },
+    });
+    const set = await page.request.post(`/b/${boardId}/cards/${cardId}/attachments/${id}/cover`);
+    expect(set.ok()).toBe(true);
+    expect(db.findOne('cards', { _id: cardId })).toMatchObject({ coverId: id });
+    const clear = await page.request.post(`/b/${boardId}/cards/${cardId}/attachments/${id}/cover`);
+    expect(clear.ok()).toBe(true);
+    expect(db.findOne('cards', { _id: cardId }).coverId ?? '').toBe('');
+    expect(db.find('changeHistory', scope)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ previousContent: { field: 'coverId', value: '' }, newContent: { field: 'coverId', value: id } }),
+      expect.objectContaining({ previousContent: { field: 'coverId', value: id }, newContent: { field: 'coverId', value: '' } }),
+    ]));
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('attachments', { _id: id });
+  }
+});

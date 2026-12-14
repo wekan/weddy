@@ -90,6 +90,7 @@ test('Standalone list copy gives the new list its own credential identity', asyn
   const sourceSettings = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    importSyncStatus: { sourceKey: 'example-jira-source', statusId: '42' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
     syncWriteBackError: 'Previous write-back failed',
   };
@@ -105,6 +106,7 @@ test('Standalone list copy gives the new list its own credential identity', asyn
     const copy = db.findOne('lists', { _id: body.result, boardId });
     expect(copy).toMatchObject({ title: 'Copied sync list', swimlaneId });
     expect(copy).not.toHaveProperty('syncSource');
+    expect(copy).not.toHaveProperty('importSyncStatus');
     expect(copy).not.toHaveProperty('syncRevision');
     expect(copy).not.toHaveProperty('syncCredentialGeneration');
     expect(copy).not.toHaveProperty('syncCredentialFence');
@@ -344,6 +346,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
       lists: [{
         _id: listId, title: 'Imported list', sort: 0,
         syncSource: { type: 'jira', projectKey: 'DEMO' },
+        importSyncStatus: { sourceKey: 'import-source', statusId: '42' },
         syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
         syncWriteBackError: 'Previous write-back failed',
         syncRevision: revision, syncCredentialIncarnation: 'original-incarnation',
@@ -363,6 +366,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
       expect(listIds.has(imported._id)).toBe(false);
       listIds.add(imported._id);
       expect(imported).not.toHaveProperty('syncSource');
+      expect(imported).not.toHaveProperty('importSyncStatus');
       expect(imported).not.toHaveProperty('syncRevision');
       expect(imported).not.toHaveProperty('syncCredentialGeneration');
       expect(imported).not.toHaveProperty('syncCredentialFence');

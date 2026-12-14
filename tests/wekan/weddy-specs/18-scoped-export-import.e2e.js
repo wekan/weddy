@@ -96,6 +96,13 @@ test('a swimlane\'s menu offers its Export, scoped to the swimlane', async ({ bo
 for (const format of ['json', 'zip']) {
   test(`a swimlane import inserts a ${format.toUpperCase()} export after the selected swimlane`, async ({ boardPage: page, board, user }) => {
     const lane = board.swimlaneId;
+    const sourceList = board.listIds[0];
+    const syncState = {
+      syncCredentialIncarnation: 'original-swimlane-list-identity',
+      syncSource: { type: 'jira', projectKey: 'DEMO' },
+      importSyncStatus: { sourceKey: 'original-source', statusId: '42' },
+    };
+    db.updateOne('lists', { _id: sourceList }, { $set: syncState });
     const route = format === 'zip' ? 'exportZip' : 'export';
     const response = await page.request.get(`/api/boards/${board.boardId}/${route}?swimlaneId=${encodeURIComponent(lane)}`, {
       headers: { Authorization: `Bearer ${user.token}` },
@@ -117,6 +124,26 @@ for (const format of ['json', 'zip']) {
     const titles = id => db.find('cards', { boardId: board.boardId, swimlaneId: id }).map(card => card.title).sort();
     expect(titles(lane)).not.toHaveLength(0);
     expect(titles(imported._id)).toEqual(titles(lane));
+    const importedCards = db.find('cards', { boardId: board.boardId, swimlaneId: imported._id });
+    const listIds = [...new Set(importedCards.map(card => card.listId))];
+    expect(listIds.length).toBeGreaterThan(0);
+    const identities = new Set([syncState.syncCredentialIncarnation]);
+    for (const id of listIds) {
+      const list = db.findOne('lists', { _id: id, boardId: board.boardId });
+      expect(list?._id).toBeTruthy();
+      if (process.env.WELITE_TEST_RESULTS) {
+        expect(list.swimlaneId).toBe(imported._id);
+        expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
+        expect(list.syncCredentialIncarnation).not.toBe('');
+        expect(identities.has(list.syncCredentialIncarnation)).toBe(false);
+        identities.add(list.syncCredentialIncarnation);
+        expect(list).not.toHaveProperty('syncSource');
+        expect(list).not.toHaveProperty('importSyncStatus');
+      } else {
+        expect(board.listIds).toContain(id);
+      }
+    }
+    expect(db.findOne('lists', { _id: sourceList })).toMatchObject(syncState);
   });
 }
 

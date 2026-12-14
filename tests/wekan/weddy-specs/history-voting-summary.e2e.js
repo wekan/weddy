@@ -250,7 +250,7 @@ test('History replays a Planning Poker question without changing the estimate or
     db.updateOne('cards', { _id: cardId }, { $set: { poker: settings } });
     const boardUrl = `/b/${boardId}/${board.slug}`;
     await page.goto(`${boardUrl}/${cardId}`);
-    await page.getByRole('checkbox', { name: 'Allow all logged in users' }).check();
+    await page.locator('.card-details-group-poker').getByRole('checkbox', { name: 'Allow all logged in users' }).check();
     await page.getByRole('button', { name: 'Edit Planning Poker', exact: true }).click();
     await expect(page.locator('.js-poker-vote-five')).toBeVisible();
     expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: true });
@@ -258,7 +258,7 @@ test('History replays a Planning Poker question without changing the estimate or
     expect(recorded.previousContent.value).toEqual({ question: previous });
     expect(recorded.newContent.value).toEqual({ question: revised });
     const rowId = recorded._id;
-    const guests = page.getByRole('checkbox', { name: 'Allow all logged in users' });
+    const guests = page.locator('.card-details-group-poker').getByRole('checkbox', { name: 'Allow all logged in users' });
     await expect(guests).toBeChecked();
     await Promise.all([page.waitForEvent('load'), guests.uncheck()]);
     await expect.poll(poker).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: false });
@@ -617,7 +617,7 @@ test('Planning Poker setup can save a deadline', async ({ boardPage: page, board
     await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(() => new Date(db.findOne('cards', { _id: cardId }).poker.end).getTime()).toBe(revisedMillis);
     await expect(editor.locator('input')).toHaveValue(revisedLocal);
-    const guests = page.getByRole('checkbox', { name: 'Allow all logged in users' });
+    const guests = page.locator('.card-details-group-poker').getByRole('checkbox', { name: 'Allow all logged in users' });
     await expect(guests).not.toBeChecked();
     await Promise.all([page.waitForEvent('load'), guests.check()]);
     await expect(guests).toBeChecked();

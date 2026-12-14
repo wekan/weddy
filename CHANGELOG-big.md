@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Remember personal Scrum board views](https://github.com/wekan/caddy-wekan-plugin/commit/b3d9be0416c425255da1f971a4b569fe3e70cf5e). Shared macOS WebKit coverage verifies that choosing Sprints, Product Backlog, Velocity or Sprint Report saves it for that board and that a plain board link reopens it.
+
 - [Remember Time as a personal board view](https://github.com/wekan/caddy-wekan-plugin/commit/208c79af6c77e11bbd0288d4d55ddff863f9ea34). Shared macOS WebKit coverage verifies that choosing Time saves it for the current board and that a plain board link reopens it.
 
 - [Fall back to the board default when a personal view is hidden](https://github.com/wekan/weddy/commit/c9727c560a4003cd136d5138f2b1b963e4f6e29b). The shared macOS WebKit regression verifies that a visible personal view takes precedence and that hiding it leaves the preference saved for later use.

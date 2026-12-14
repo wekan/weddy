@@ -133,3 +133,17 @@ test('choosing Time in the menu remembers it for that board', async ({ boardPage
   await page.goto(url);
   await expect(page.locator('.time-view')).toBeVisible();
 });
+
+test('choosing a Scrum view remembers it for that board', async ({ boardPage: page, board, user }) => {
+  const url = `/b/${board.boardId}/${board.slug}`;
+  for (const [view, title] of [['sprints', 'Sprints'], ['product-backlog', 'Product Backlog'],
+    ['velocity', 'Velocity'], ['sprint-report', 'Sprint Report']]) {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator(`.js-pop-over .js-open-${view}-view`).click();
+    await expect(page.locator('.scrum-view').getByRole('heading', { name: title, exact: true }).first()).toBeVisible();
+    await expect.poll(() => db.findOne('users', { _id: user.id }).profile.boardViews?.[board.boardId])
+      .toBe('board-view-' + view);
+    await page.goto(url);
+    await expect(page.locator('.scrum-view').getByRole('heading', { name: title, exact: true }).first()).toBeVisible();
+  }
+});

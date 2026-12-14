@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support member usernames and label names in board filter links](https://github.com/wekan/caddy-wekan-plugin/commit/10a87cad1fe9f76b3d762b8cfa7cb667639325b1). Unknown values clear only the affected filter. The new browser case and all three existing assignee URL cases passed in both apps on macOS WebKit.
+
 - [Keep assignee username filters after refreshing a board](https://github.com/wekan/caddy-wekan-plugin/commit/fd2d2918172cd0034cd04774702adb19a81a0cd4). Both apps resolve the signed-in member and other active members by username, and clear unknown assignee filters. All three WeKan regression cases passed in both apps on macOS WebKit.
 
 - [Offer to save unsaved card descriptions on Escape](https://github.com/wekan/caddy-wekan-plugin/commit/e07401498df24ce22aba87f4af6f68dcb5a0bec1). Members can enable the prompt in Change Settings. The focused macOS WebKit test passed in both apps and verifies both discarding a draft and saving it across a reload.

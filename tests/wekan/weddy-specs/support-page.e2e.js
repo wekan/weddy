@@ -555,3 +555,28 @@ test('Member settings can rescue an unsaved card description on Escape', async (
   if (!(await description.isVisible())) await card.click();
   await expect(description.locator('.card-description-view')).toHaveText('Keep this draft');
 });
+
+test('Board links can filter by member username and label name', async ({ boardPage: page, board, user, user2 }) => {
+  db.addBoardMember({ boardId: board.boardId, userId: user2.id });
+  const scope = { boardId: board.boardId };
+  const labels = [{ _id: 'urgent-url', name: 'Urgent', color: 'red' }];
+  db.updateOne('boards', { _id: board.boardId }, { $set: { labels } });
+  db.updateOne('cards', { ...scope, title: 'Alpha Card' }, {
+    $set: { members: [user.id], labelIds: [labels[0]._id] },
+  });
+  db.updateOne('cards', { ...scope, title: 'Beta Card' }, { $set: { members: [user2.id] } });
+  const path = `/b/${board.boardId}/${board.slug}`;
+  const alpha = page.locator('.js-minicard', { hasText: 'Alpha Card' });
+  const beta = page.locator('.js-minicard', { hasText: 'Beta Card' });
+
+  await page.goto(`${path}?member=${user.username}&label=missing`);
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`member=${user.username}$`));
+
+  await page.goto(`${path}?member=missing&label=URGENT`);
+  await page.reload();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await expect(page).toHaveURL(/\?label=URGENT$/);
+});

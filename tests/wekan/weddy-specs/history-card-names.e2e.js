@@ -175,11 +175,15 @@ for (const [field, group, role, setting] of [
     const read = () => db.findOne('cards', { _id: cardId })[field];
     try {
       for (const [action, value] of [['add', [user.id]], ['remove', []]]) {
-        const response = await page.request.post(`/b/${boardId}/cards/${cardId}/people`, {
+        const submit = () => page.request.post(`/b/${boardId}/cards/${cardId}/people`, {
           form: { field: `${role}-${action}`, value: user.id },
         });
-        expect(response.ok()).toBe(true);
+        expect((await submit()).ok()).toBe(true);
         expect(read()).toEqual(value);
+        const count = db.find('changeHistory', rows).length;
+        expect((await submit()).ok()).toBe(true);
+        expect(read()).toEqual(value);
+        expect(db.find('changeHistory', rows)).toHaveLength(count);
       }
       const added = db.findOne('changeHistory', { ...rows, 'newContent.value': [user.id] });
       const removed = db.findOne('changeHistory', { ...rows, 'newContent.value': [] });

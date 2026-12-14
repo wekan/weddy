@@ -491,6 +491,7 @@ invite-member-email-case.e2e.js
 list-delete-undo.e2e.js
 card-clear-undo-redo.e2e.js
 history-read-scope.e2e.js
+tray-bleed.e2e.js: a client cannot add a notification entry, but can still mark one read
 wip-limit-group-selection.e2e.js
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js

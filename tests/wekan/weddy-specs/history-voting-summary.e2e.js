@@ -532,6 +532,14 @@ test('Finished Planning Poker hides voter names from non-members', async ({ brow
     await expect(reader.locator('.poker-estimate-value')).toHaveText('0');
     await expect(tally.locator('.poker-voter')).toHaveCount(0);
     await expect(tally).not.toContainText(user.username);
+    db.addBoardMember({ boardId, userId: user2.id });
+    await reader.reload();
+    await expect(tally.locator('[data-choice="five"] .poker-voter')).toHaveText(user.username);
+    db.updateOne('cards', { _id: cardId }, { $unset: { 'poker.end': '' } });
+    await reader.reload();
+    await expect(reader.locator('.js-poker-vote-five')).toBeVisible();
+    await expect(reader.locator('.js-poker-vote-five')).not.toHaveClass(/poker-voted/);
+    await expect(tally).toHaveCount(0);
     await expect(reader.getByRole('button', { name: 'Replay', exact: true })).toHaveCount(0);
   } finally {
     await readerContext.close();

@@ -78,11 +78,11 @@ const cases = [
   },
   {
     name: 'String Template matches quantified nested alternatives inside nullable repeats',
-    regex: '^(?:(?<inner>a{600,602}x|(?:b{300,302}|c{300,302}?){2,3}y{1,2})?){1,10000}!$',
+    regex: '^(?:(?<inner>a{600,602}x|(?:b{700,702}|c{700,702}?){2,3}y{1,2})?){1,10000}!$',
     flags: '',
-    value: 'a'.repeat(601) + 'x' + 'b'.repeat(300) + 'c'.repeat(301) + 'yy!',
+    value: 'a'.repeat(601) + 'x' + 'b'.repeat(700) + 'c'.repeat(701) + 'yy!',
     capture: 'inner',
-    expected: 'Matched [' + 'b'.repeat(300) + 'c'.repeat(301) + 'yy]',
+    expected: 'Matched [' + 'b'.repeat(700) + 'c'.repeat(701) + 'yy]',
   },
 ];
 

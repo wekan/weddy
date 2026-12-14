@@ -344,3 +344,35 @@ test('Removing estimate-only Planning Poker records its estimate', async ({ boar
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });
   }
 });
+
+test('Clearing voting deadlines reopens voting and keeps existing ballots', async ({ boardPage: page, board, user }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const filter = { _id: cardId };
+  const end = new Date(Date.now() - 86400000);
+  const cardUrl = `/b/${boardId}/${slug}/${cardId}`;
+  try {
+    db.updateOne('cards', filter, { $set: {
+      vote: { question: 'Ship this week?', positive: [user.id], negative: [], end },
+      poker: { question: true, five: [user.id], estimation: 5, end },
+    } });
+    await page.goto(cardUrl);
+    await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
+    for (const method of ['unsetVoteEnd', 'unsetPokerEnd']) {
+      const response = await page.request.post(`/_methods/cards.${method}`, { data: [cardId] });
+      expect(await response.json()).toMatchObject({ result: 1 });
+    }
+    const { vote, poker } = db.findOne('cards', filter);
+    expect(vote).toMatchObject({ question: 'Ship this week?', positive: [user.id] });
+    expect(poker).toMatchObject({ question: true, estimation: 5, five: [user.id] });
+    expect(vote).not.toHaveProperty('end');
+    expect(poker).not.toHaveProperty('end');
+    expect(db.find('changeHistory', scope)).toEqual([]);
+    await page.reload();
+    await expect(page.locator('.js-poker-vote-five')).toBeVisible();
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', filter, { $unset: { vote: '', poker: '' } });
+  }
+});

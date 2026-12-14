@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support clearing card voting deadlines](https://github.com/wekan/caddy-wekan-plugin/commit/92d911179bdaed1d7da9705405f9d3cda2d917cc). The `cards.unsetVoteEnd` and `cards.unsetPokerEnd` methods preserve questions and ballots. All nine shared macOS WebKit voting tests passed in both apps.
+
 - [Verify Restore for cleared Planning Poker estimates](https://github.com/wekan/weddy/commit/e259a6f4b045cda8382f5f3c34d8e8f1999deb6a). Restore clears a newer estimate, records the displaced value, and preserves current ballots. All eight shared macOS WebKit voting History tests passed in both apps.
 
 - [Verify zero estimate removal in Planning Poker History](https://github.com/wekan/weddy/commit/7189ea10d8bdef48e0fe0692ca0efc7050e118b6). Undo restores zero, and History displays the removal as `0 → —`. All eight shared macOS WebKit voting History tests passed in both apps.

@@ -554,3 +554,25 @@ test('DXF model geometry renders in the card gallery and binary DXF falls back',
     } finally { await anonymous.dispose(); }
   } finally { cleanups.forEach(cleanup => cleanup()); }
 });
+
+test('oversized documents keep their original downloads when thumbnails are declined', async ({ boardPage: page, board }) => {
+  const dxf = Buffer.from('0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n0\n20\n0\n11\n10\n21\n10\n0\nENDSEC\n0\nEOF\n');
+  const files = [
+    ['oversized.dxf', 'image/vnd.dxf', Buffer.concat([dxf, Buffer.alloc(2 * 1024 * 1024, 32)])],
+    ['oversized.pdf', 'application/pdf', Buffer.alloc(16 * 1024 * 1024 + 1, 32)],
+  ];
+  const cleanups = [];
+  try {
+    for (const [name, type, bytes] of files) {
+      const id = db.uid('oversized');
+      cleanups.push(seed(board, id, name, type, bytes));
+      const base = `/cdn/storage/attachments/${id}`;
+      expect((await page.request.get(`${base}/thumbnail`, { maxRedirects: 0 })).status()).toBe(404);
+      const original = await page.request.get(`${base}/original/${name}`);
+      expect(original.status()).toBe(200);
+      const body = await original.body();
+      expect(body.length).toBe(bytes.length);
+      expect(createHash('sha256').update(body).digest('hex')).toBe(createHash('sha256').update(bytes).digest('hex'));
+    }
+  } finally { cleanups.forEach(cleanup => cleanup()); }
+});

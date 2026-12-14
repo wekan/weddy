@@ -1045,6 +1045,7 @@ test('GitLab keeps original iteration and milestone IDs when Scrum is selected',
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'gitlab'), fixtures);
   const boardId = typeof imported === 'string' ? imported : imported.boardId;
   expect(boardId).toBeTruthy();
+  const boardIds = [boardId];
   try {
     const sprintId = db.uid('local-sprint');
     const releaseId = db.uid('local-release');
@@ -1060,6 +1061,24 @@ test('GitLab keeps original iteration and milestone IDs when Scrum is selected',
       expect(response.status()).toBe(200);
       const issues = await response.json();
       expect(issues).toHaveLength(3);
+      if (fields === 'scrum') {
+        const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'gitlab'), issues);
+        const reimportedId = typeof reimported === 'string' ? reimported : reimported.boardId;
+        expect(reimportedId).toBeTruthy();
+        expect(reimportedId).not.toBe(boardId);
+        boardIds.push(reimportedId);
+        const again = await page.request.get(`/api/boards/${reimportedId}/export/gitlab`, {
+          headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+        });
+        expect(again.status()).toBe(200);
+        const roundTrip = await again.json();
+        expect(roundTrip).toHaveLength(issues.length);
+        for (const source of issues) {
+          expect(roundTrip.find(issue => issue.title === source.title)).toMatchObject({
+            iteration: source.iteration, milestone: source.milestone,
+          });
+        }
+      }
       for (const issue of issues) {
         if (fields === 'scrum') {
           if (issue.title === 'Locally planned issue') {
@@ -1076,6 +1095,6 @@ test('GitLab keeps original iteration and milestone IDs when Scrum is selected',
       }
     }
   } finally {
-    db.cleanup({ boardIds: [boardId] });
+    db.cleanup({ boardIds });
   }
 });

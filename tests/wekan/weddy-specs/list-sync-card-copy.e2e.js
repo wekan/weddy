@@ -168,7 +168,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   }
 });
 
-test('Cross-board swimlane copy isolates List Sync credentials and card bindings', async ({ boardPage: page, board, user }) => {
+for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over ${transport} isolates List Sync credentials and card bindings`, async ({ boardPage: page, board, user }) => {
   const { boardId, swimlaneId, listIds } = board;
   const listId = listIds[0];
   const sourceCard = db.findOne('cards', { boardId, listId, swimlaneId });
@@ -181,13 +181,21 @@ test('Cross-board swimlane copy isolates List Sync credentials and card bindings
     db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'Swimlane copy content' } });
     db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
     const title = 'Copied sync swimlane';
-    const response = await page.request.post('/_methods/copySwimlane', {
-      data: [swimlaneId, destination.boardId, null, 'below', title],
-    });
+    const response = transport === 'REST'
+      ? await page.request.post(`/api/boards/${boardId}/swimlanes/${swimlaneId}/copy`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          data: { toBoardId: destination.boardId, title, position: 0 },
+        })
+      : await page.request.post('/_methods/copySwimlane', {
+          data: [swimlaneId, destination.boardId, null, 'below', title],
+        });
     const body = await response.json();
     expect(response.status(), JSON.stringify(body)).toBe(200);
-    expect(body.result).toBe(true);
     const lane = db.findOne('swimlanes', { boardId: destination.boardId, title });
+    if (transport === 'REST') {
+      expect(body._id).toBe(lane._id);
+      expect(lane.sort).toBeLessThan(db.findOne('swimlanes', { _id: destination.swimlaneId }).sort);
+    } else expect(body.result).toBe(true);
     const copiedCard = db.findOne('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: sourceCard.title });
     expect(copiedCard.description).toBe('Swimlane copy content');
     for (const field of Object.keys(syncState)) expect(copiedCard).not.toHaveProperty(field);

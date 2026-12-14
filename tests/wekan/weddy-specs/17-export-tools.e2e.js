@@ -708,6 +708,10 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
+    const points = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });
+    expect(db.findOne('boards', { _id: importedId }).scrum).toMatchObject({
+      estimateSource: 'customField', estimateCustomFieldId: points._id, estimateUnit: 'points',
+    });
     expect(restored.description).toBe('=literal description');
     expect(restored.requestedBy).toBe('External requester');
     expect(new Date(restored.createdAt)).toEqual(start);

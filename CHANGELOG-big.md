@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify source-label permissions on cross-board mirrors](https://github.com/wekan/weddy/commit/c17bf6c3e871d006c1ea267fbff4071622a68fda). Shared macOS WebKit coverage verifies that the label picker uses the source board and that a read-only source membership preserves label visibility while denying edits.
+
 - [Synchronize labels between source cards and their mirrors](https://github.com/wekan/caddy-wekan-plugin/commit/7d2bcea52c1fd2d2f8d81f24bc032fcea0504dc4). Shared macOS WebKit coverage verifies that a source label appears on a same-board mirror and that removing it through the mirror updates the source card.
 
 - [Choose linked card sources across editable boards](https://github.com/wekan/caddy-wekan-plugin/commit/23aa7aa347ff81514da39f6ed309ae226a70b553). Shared macOS WebKit coverage verifies cross-board mirrors, excludes read-only source boards, and checks that changing source boards clears the selected card.

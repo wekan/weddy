@@ -132,6 +132,19 @@ test('cross-board mirrors use the source labels and respect source write access'
     expect(await redo.json()).toMatchObject({ result: { redone: true } });
     await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
 
+    const removed = await page.request.post(action, { maxRedirects: 0 });
+    expect([200, 303]).toContain(removed.status());
+    await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([]);
+    const removalRow = db.find('changeHistory', history).find(row =>
+      row.changeType !== 'restored' && row.previousContent?.value?.[0] === labelId &&
+      row.newContent?.value?.length === 0);
+    expect(removalRow).toBeTruthy();
+    await page.goto(`/b/${sourceBoard.boardId}/history?card=${source._id}`);
+    await expect(page.locator(`.js-history-row[data-id="${removalRow._id}"] .history-content`))
+      .toHaveText('Source label → —');
+    const restoreLabel = await page.request.post(action, { maxRedirects: 0 });
+    expect([200, 303]).toContain(restoreLabel.status());
+
     const memberships = db.findOne('boards', { _id: sourceBoard.boardId }).members;
     db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: { members: memberships.map(member =>
       member.userId === user.id ? { ...member, isReadOnly: true } : member) } });
@@ -142,6 +155,7 @@ test('cross-board mirrors use the source labels and respect source write access'
     expect(denied.status()).toBe(403);
     expect(db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
   } finally {
+    db.deleteMany('changeHistory', { boardId: sourceBoard.boardId });
     db.cleanup({ boardIds: [sourceBoard.boardId] });
   }
 });

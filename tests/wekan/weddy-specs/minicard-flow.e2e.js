@@ -93,3 +93,26 @@ test('active Flowtime minicards show an icon and the interruption count', async 
   await page.reload();
   await expect(badge).toHaveCount(0);
 });
+
+test('minicards show the sort number and icon only when both sorting settings are enabled', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  const number = mini.locator('.check-list-sort');
+  const boardSelector = { _id: board.boardId };
+  db.updateOne('cards', selector, { $set: { sort: 42 } });
+  db.updateOne('boards', boardSelector, { $set: { allowsCardSortingByNumber: true, allowsCardSortingByNumberOnMinicard: false } });
+  await page.reload();
+  await expect(number).toHaveCount(0);
+
+  db.updateOne('boards', boardSelector, { $set: { allowsCardSortingByNumberOnMinicard: true } });
+  await page.reload();
+  await expect(number).toHaveText('42');
+  const icon = mini.locator('.fa-sort-numeric-asc');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('1↓'));
+
+  db.updateOne('boards', boardSelector, { $set: { allowsCardSortingByNumber: false } });
+  await page.reload();
+  await expect(number).toHaveCount(0);
+});

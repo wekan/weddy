@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the numeric sort icon on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/896f46c4960b117d141c7791d79e48b4c4da74b7). Shared macOS WebKit coverage verifies that the icon and sort number appear when both board sorting settings are enabled.
+
 - [Render the Flowtime minicard icon](https://github.com/wekan/caddy-wekan-plugin/commit/3b4ce4c10c54bd0b080c6eb11b20304af69a6ec1). Shared macOS WebKit coverage verifies that enabled Flowtime badges show a lightning icon and interruption count while the timer is active.
 
 - [Render at-risk minicard warning icons](https://github.com/wekan/caddy-wekan-plugin/commit/7a7e3dbe43ae6d8dc14b7d30f1fd195b08dac8bf). Shared macOS WebKit coverage verifies that overdue cards show a warning triangle and completing the due date removes it.

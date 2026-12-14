@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify assignee and label restoration from History](https://github.com/wekan/weddy/commit/d05783fe07c7dd1695cb9edd0d82a7dd90c1225c). Two shared macOS WebKit tests verified that selecting an addition or removal row restores the corresponding selection, including an empty selection, and records the restoration.
+
 - [Verify fractional spent time and zero restoration from History](https://github.com/wekan/weddy/commit/5dbe306edf4ddbe074573e9303e222b6b33905fc). Selecting either History row restores the exact value and records the restoration. All 17 shared History field cases passed in macOS WebKit in both apps.
 
 - [Verify card date restoration from History](https://github.com/wekan/weddy/commit/7e95ce83a689f41e9b44ebc8ca987b7be99b5c86). Four shared macOS WebKit cases verified that History restores the exact Received, Start, Due and End timestamps after they have been cleared and records each restoration.

@@ -182,7 +182,7 @@ test('Saved parent-card filter restores through the preset picker', async ({ boa
   await expect(cards).toHaveCount(2);
 });
 
-test('List age filters hide only old cards in the selected list and restore from presets', async ({ boardPage: page, board }) => {
+test('List age filters hide only old cards in the selected list and restore from presets', async ({ boardPage: page, board, user, request }) => {
   const scope = { boardId: board.boardId };
   const old = db.findOne('cards', { ...scope, title: 'Alpha Card' });
   const date = new Date(Date.now() - 60 * 86400000);
@@ -213,4 +213,16 @@ test('List age filters hide only old cards in the selected list and restore from
   await preset.locator('.js-apply-filter-preset').click();
   await expect(cards).toHaveCount(2);
   await expect(cards.filter({ hasText: 'Alpha Card' })).toHaveCount(0);
+
+  const { putWithRevision } = require('../tests/playwright/helpers/restRevision');
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const path = list => `/api/boards/${board.boardId}/lists/${list}/cards/${old._id}`;
+  expect((await putWithRevision(request, path(old.listId), { headers, data: { title: 'Edited old card' } })).status()).toBe(200);
+  expect(new Date(db.findOne('cards', { _id: old._id }).listEnteredAt)).toEqual(date);
+  const destination = board.listIds.find(id => id !== old.listId);
+  expect((await putWithRevision(request, path(old.listId), { headers, data: { listId: destination } })).status()).toBe(200);
+  expect((await putWithRevision(request, path(destination), { headers, data: { listId: old.listId } })).status()).toBe(200);
+  expect(new Date(db.findOne('cards', { _id: old._id }).listEnteredAt).getTime()).toBeGreaterThan(date.getTime());
+  await page.reload();
+  await expect(cards.filter({ hasText: 'Edited old card' })).toBeVisible();
 });

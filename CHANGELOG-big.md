@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Refresh list-entry timestamps when cards change lists](https://github.com/wekan/caddy-wekan-plugin/commit/8974dd47ea81393ef82be6ac8df701216caa0400). The focused test passed in both apps on macOS WebKit. It verifies that a REST title edit preserves the timestamp and moving a card away and back makes it visible under the list-age filter.
+
 - [Hide older cards in a selected list and save the filter as a preset](https://github.com/wekan/caddy-wekan-plugin/commit/00d674092142d1f53124aed677134d8ea44583b6). Cards in other lists and cards with unknown entry dates stay visible. All four shared preset tests passed in both apps on macOS WebKit.
 
 - Verify that presets created in WeKan with multiple parents restore every selected parent. The focused macOS WebKit test passed in both apps using a WeKan-format saved preset.

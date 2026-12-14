@@ -683,6 +683,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         ...reversed.story,
         Description: "'=literal description",
         'Iteration Start': 'Oct 10, 2026',
+        Labels: 'Review, Review, feature',
         Estimate: '0',
         Priority: 'p1 - High',
         'Created at': '10/1/2026',
@@ -741,6 +742,9 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       estimateSource: 'customField', estimateCustomFieldId: points._id, estimateUnit: 'points',
     });
     expect(restored.description).toBe('=literal description');
+    const importedLabels = db.findOne('boards', { _id: importedId }).labels;
+    expect(restored.labelIds.map(id => importedLabels.find(label => label._id === id).name).sort())
+      .toEqual(['Review', 'feature']);
     expect(restored.requestedBy).toBe('External requester');
     expect(new Date(restored.createdAt)).toEqual(start);
     expect(new Date(restored.endAt)).toEqual(end);

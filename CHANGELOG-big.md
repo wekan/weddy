@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Scoped swimlane imports from JSON and ZIP reuse matching destination lists and preserve their List Sync settings. Both cases passed in macOS WebKit. [Shared tests](https://github.com/wekan/weddy/commit/c33aaa5381abef88568539b98592a02fc32b9d1b).
+- Scoped swimlane imports from JSON and ZIP now create lists in the imported swimlane on both apps. The new lists get fresh List Sync identities and the original lists retain their settings. All eight shared scoped export and import tests passed in macOS WebKit on both apps. [Shared tests](https://github.com/wekan/weddy/commit/b6b686678d65dbe9a86a9cd092624ca01d9ef74a).
 
 - Scoped list imports from JSON and ZIP give the new list a fresh List Sync identity and leave the source settings and status mapping on the original list. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/4c99f3e568f6c8557e5f2ca19bf8acdb35fabd26).
 

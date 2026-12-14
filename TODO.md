@@ -48,9 +48,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   lists complete specs or selected tests. Add each WeKan spec or test when
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
   Open gaps include List Sync source and target configuration and execution,
-  and matching WeLite’s lane-local list creation on scoped swimlane imports. Other gaps include
-  SAML and specs
-  that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
+  SAML, and specs that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
 - **Firefox and WebKit**: On the local macOS host, Playwright Firefox launches
   with isolated app-data directories but crashes during `browserContext.newPage()`,

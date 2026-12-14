@@ -680,7 +680,7 @@ for (const [source, input, title] of [
         expect(csv.data.map(issue => issue['Cycle Number'])).toEqual(['4', '4']);
         expect(csv.data.map(issue => [issue['Project Milestone ID'], issue['Project Milestone']]))
           .toEqual([['ship', 'Ship'], ['ship', 'Ship']]);
-        const withoutScrum = await request.get(`/api/boards/${plannedBoard}/export/linear?fields=description`, {
+        const withoutScrum = await request.get(`/api/boards/${plannedBoard}/export/linear?fields=description,custom-fields`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         expect(withoutScrum.status()).toBe(200);
@@ -689,7 +689,7 @@ for (const [source, input, title] of [
         expect(unplanned.data.map(issue => issue.Title).sort()).toEqual(['Linear issue', 'Second Linear issue']);
         for (const issue of unplanned.data) {
           expect(issue).toMatchObject({
-            'Cycle Number': '', 'Cycle Start': '', 'Cycle End': '',
+            'Cycle Number': '', 'Cycle Name': 'Cycle 4', 'Cycle Start': '', 'Cycle End': '',
             'Project Milestone ID': '', 'Project Milestone': '',
           });
         }

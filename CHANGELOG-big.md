@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Translate Appearance controls using the shared WeKan catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/8db7b247dee2a412e71aafd210ba1a1667c45afa). Use the translated All Boards visibility group and system-wide announcement label. All nine Support, Accessibility and Appearance browser tests passed in both apps on macOS WebKit.
+
 - [Customize private and public descriptions in the board visibility picker](https://github.com/wekan/caddy-wekan-plugin/commit/7178a30989607275953e80409960cf2fa030d1cb). Instance admins can set the descriptions in Appearance. Clearing either field restores the translated default. Verified in both apps on macOS WebKit.
 
 - [Show member avatars on opted-in All Boards tiles](https://github.com/wekan/caddy-wekan-plugin/commit/0fea46ba682e890310c628a467e1fb480fd35a85). Board admins can enable avatars from the board menu. The instance Appearance setting hides and restores them across boards. Verified in both apps on macOS WebKit.

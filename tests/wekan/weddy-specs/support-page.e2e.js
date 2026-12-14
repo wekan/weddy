@@ -163,9 +163,9 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     const helpUrl = 'https://example.invalid/help';
     await form.locator('[name=helpLink]').fill(helpUrl);
     await form.locator('[name=productName]').fill('Example Workspace');
-    await form.locator('textarea').fill('**Sign-in instructions**');
+    await form.locator('textarea[name=content]').fill('**Sign-in instructions**');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
-    await expect(form.locator('textarea')).toHaveValue('**Sign-in instructions**');
+    await expect(form.locator('textarea[name=content]')).toHaveValue('**Sign-in instructions**');
     const response = await request.get('/sign-in');
     expect(response.status()).toBe(200);
     const signInHtml = await response.text();

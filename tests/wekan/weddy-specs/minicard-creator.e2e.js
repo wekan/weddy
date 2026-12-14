@@ -73,3 +73,37 @@ test('linked minicards show the source creator only while the source card is rea
     db.cleanup({ boardIds: [sourceBoard.boardId] });
   }
 });
+
+test('linked-board minicards show a folder link only when enabled and readable', async ({ boardPage: page, board, user, user2 }) => {
+  const target = db.seedBoard({ ownerId: user2.id });
+  const link = db.uid('linked-board');
+  const boardSelector = { _id: board.boardId };
+  try {
+    db.updateOne('boards', { _id: target.boardId }, { $set: { permission: 'private' } });
+    db.addBoardMember({ boardId: target.boardId, userId: user.id });
+    db.insertOne('cards', {
+      _id: link, boardId: board.boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+      type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Linked board', archived: false, sort: 900,
+    });
+    const mini = page.locator('.js-minicard[data-card-id="' + link + '"]');
+    const folderLink = mini.locator('.js-linked-link');
+    await page.reload();
+    await expect(folderLink).toHaveAttribute('href', '/b/' + target.boardId + '/' + target.slug);
+    await expect(folderLink.locator('.fa-folder')).toBeVisible();
+
+    db.updateOne('boards', boardSelector, { $set: { allowsLinkedCardOnMinicard: false } });
+    await page.reload();
+    await expect(mini).toBeVisible();
+    await expect(folderLink).toHaveCount(0);
+
+    db.updateOne('boards', boardSelector, { $set: { allowsLinkedCardOnMinicard: true } });
+    await page.reload();
+    await expect(folderLink).toBeVisible();
+    db.updateOne('boards', { _id: target.boardId }, { $pull: { members: { userId: user.id } } });
+    await page.reload();
+    await expect(mini).toBeVisible();
+    await expect(folderLink).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [target.boardId] });
+  }
+});

@@ -111,6 +111,18 @@ for (const mode of ['REST', 'HTML5']) {
       const summary = page.locator('.js-history-row[data-id="' + row._id + '"] .history-content');
       await expect(summary).toContainText('→ Destination board /');
       if (mode === 'REST') await expect(summary).toContainText('Handoff');
+      const replay = async direction => {
+        const response = await page.request.post('/_methods/changeHistory.' + direction + 'Last', {
+          data: [target.boardId],
+        });
+        expect(response.status(), await response.text()).toBe(200);
+        return (await response.json()).result;
+      };
+      expect(await replay('undo')).toMatchObject({ undone: true });
+      expect(db.findOne('cards', { _id: card._id })).toMatchObject({ boardId: board.boardId, listId: card.listId, swimlaneId: card.swimlaneId, sort: row.previousContent.sort });
+      expect(await replay('redo')).toMatchObject({ redone: true });
+      expect(db.findOne('cards', { _id: card._id })).toMatchObject({ boardId: target.boardId, listId, swimlaneId: target.swimlaneId, sort: row.newContent.sort });
+
     } finally {
       db.deleteMany('changeHistory', scope);
       db.cleanup({ boardIds: [target.boardId] });

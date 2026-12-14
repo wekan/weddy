@@ -855,3 +855,36 @@ test('Vikunja archive maps selected completion fields and retains custom notes',
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });
+
+test('Zenkit exports retain selected typed custom fields', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const definitions = [
+    { _id: db.uid('field'), name: 'Budget', type: 'number' },
+    { _id: db.uid('field'), name: 'Approved', type: 'checkbox' },
+    { _id: db.uid('field'), name: 'Stage', type: 'dropdown', settings: {
+      dropdownItems: [{ _id: 'waiting', name: 'Waiting & review' }],
+    } },
+  ];
+  try {
+    for (const definition of definitions) db.insertOne('customFields', { ...definition, boardIds: [boardId] });
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      customFields: definitions.map(({ _id }, index) => ({ _id, value: [0, false, 'waiting'][index] })),
+    } });
+    for (const fields of ['custom-fields', 'description']) {
+      const response = await request.get(`/api/boards/${boardId}/export/zenkit`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+      });
+      expect(response.status()).toBe(200);
+      const item = (await response.json()).items.find(entry => entry.id === card._id);
+      expect(item).toBeTruthy();
+      if (fields === 'custom-fields') {
+        expect(item.fields).toEqual({ Budget: 0, Approved: false, Stage: 'Waiting & review' });
+      } else {
+        expect(item).not.toHaveProperty('fields');
+      }
+    }
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: definitions.map(definition => definition._id) } });
+  }
+});

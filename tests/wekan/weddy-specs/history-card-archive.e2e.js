@@ -55,9 +55,9 @@ test('Card History shows deletion timestamp transitions', async ({ page, board, 
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const summary = id => page.locator(`.js-history-row[data-id="${id}"] .history-content`);
     await expect(summary(rowIds[0])).toHaveText(/^— → .+$/);
-    for (const id of rowIds) {
-      await expect(page.locator(`.js-history-row[data-id="${id}"] .history-group`)).toHaveText('Removed');
-    }
+    const label = id => page.locator(`.js-history-row[data-id="${id}"] .history-group`);
+    await expect(label(rowIds[0])).toHaveText('Removed');
+    await expect(label(rowIds[1])).toHaveText('Restored');
     await expect(summary(rowIds[1])).toHaveText(/^.+ → —$/);
   } finally {
     db.deleteMany('changeHistory', { boardId, _id: { $in: rowIds } });

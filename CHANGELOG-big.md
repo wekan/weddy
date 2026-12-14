@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- New REST list copies drop the original List Sync source configuration and credential revision. Shared macOS WebKit tests verify that standalone and REST list copies retain the original list’s settings only on the source list. [Shared tests](https://github.com/wekan/weddy/commit/c7fd0a4efde864011348d2a3575569bd0a86df76).
+
 - Shared macOS WebKit coverage verifies that cross-board swimlane copies through REST and the method leave the original List Sync settings intact and detach the copied lists. [Shared tests](https://github.com/wekan/weddy/commit/3cd9c4c65325544e76c78cc3195ca99665a099bd).
 
 - Shared macOS WebKit coverage verifies that a cross-board REST list copy preserves the matching destination list’s credential record, revision and acting user. [Shared test](https://github.com/wekan/weddy/commit/a93a6a6b99b444d2b16a0d681345281858814764).

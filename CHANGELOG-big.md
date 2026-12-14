@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify that switching to Calendar preserves the direct-subtasks filter. Both apps passed the macOS WebKit test for a direct subtask stored through parentIds, with the parent and grandchild excluded from events.
+
 - [Keep list-age and parent filters when switching calendar views](https://github.com/wekan/caddy-wekan-plugin/commit/7cdb60c81c8beda1f59418592735c6714811f39b). The focused macOS WebKit test passed in both apps and verifies the list-age filter still excludes older cards from Calendar events.
 
 - [Reject invalid list ages when saving filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/cf94b865865d610c7dd7674e7ee56c3730e370aa). An invalid age leaves the saved preset intact. The focused macOS WebKit test passed in both apps with zero, fractional and above-limit ages.

@@ -328,3 +328,22 @@ test('Switching to Calendar preserves the list-age filter', async ({ boardPage: 
   expect(events.some(event => event.id === recent._id)).toBe(true);
   expect(events.some(event => event.id === old._id)).toBe(false);
 });
+
+test('Switching to Calendar preserves the direct-subtasks filter', async ({ boardPage: page, board }) => {
+  const scope = { boardId: board.boardId };
+  const parent = db.findOne('cards', { ...scope, title: 'Alpha Card' });
+  const child = db.findOne('cards', { ...scope, title: 'Beta Card' });
+  const grandchild = db.findOne('cards', { ...scope, title: 'Gamma Card' });
+  const dueAt = new Date();
+  db.updateOne('cards', { _id: parent._id }, { $set: { dueAt } });
+  db.updateOne('cards', { _id: child._id }, { $set: { dueAt, parentIds: [parent._id] } });
+  db.updateOne('cards', { _id: grandchild._id }, { $set: { dueAt, parentId: child._id } });
+  await page.goto(`/b/${board.boardId}/${board.slug}?parent=${parent._id}`);
+  await page.locator('.js-toggle-board-view').click();
+  await page.locator('.js-pop-over .js-open-cal-view').click();
+  const calendar = page.locator('#calendar-view');
+  await expect(calendar).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('parent')).toBe(parent._id);
+  const events = JSON.parse(await calendar.getAttribute('data-events'));
+  expect([...new Set(events.map(event => event.id))]).toEqual([child._id]);
+});

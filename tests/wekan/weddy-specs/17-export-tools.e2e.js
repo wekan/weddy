@@ -316,19 +316,20 @@ test('Taiga download includes typed custom attributes only when selected', async
   }
 });
 
-test('Taiga export preserves card links to same-named sprints', async ({ request, user, board, loggedInPage: page }) => {
+test('Taiga round trip preserves planned sprints and reports closed milestones without snapshots', async ({ request, user, board, loggedInPage: page }) => {
   const { boardId } = board;
-  const cards = db.find('cards', { boardId }).slice(0, 2);
-  expect(cards).toHaveLength(2);
+  const cards = db.find('cards', { boardId }).slice(0, 3);
+  expect(cards).toHaveLength(3);
   const sprintIds = cards.map(() => db.uid('taiga-sprint'));
+  const starts = ['2026-10-01', '2026-11-01', '2026-12-01'];
   let importedId;
   try {
     for (const [index, card] of cards.entries()) {
       db.insertOne('scrumSprints', {
         _id: sprintIds[index], boardId, name: 'Release planning',
-        state: 'planned',
-        plannedStart: new Date(index === 0 ? '2026-10-01' : '2026-11-01'),
-        plannedEnd: new Date(index === 0 ? '2026-10-15' : '2026-11-15'),
+        state: index === 2 ? 'closed' : 'planned',
+        plannedStart: new Date(starts[index]),
+        plannedEnd: new Date(starts[index].slice(0, 8) + '15'),
       });
       db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId: sprintIds[index] } } });
     }
@@ -337,28 +338,31 @@ test('Taiga export preserves card links to same-named sprints', async ({ request
     });
     expect(response.status()).toBe(200);
     const exported = await response.json();
-    expect(exported.milestones).toHaveLength(2);
-    expect(new Set(exported.milestones.map(milestone => milestone.name)).size).toBe(2);
-    expect(new Set(exported.milestones.map(milestone => milestone.slug)).size).toBe(2);
+    expect(exported.milestones).toHaveLength(3);
+    expect(new Set(exported.milestones.map(milestone => milestone.name)).size).toBe(3);
+    expect(new Set(exported.milestones.map(milestone => milestone.slug)).size).toBe(3);
     for (const [index, card] of cards.entries()) {
-      const milestone = exported.milestones.find(entry => entry.estimated_start === (index === 0 ? '2026-10-01' : '2026-11-01'));
-      expect(milestone?.closed).toBe(false);
+      const milestone = exported.milestones.find(entry => entry.estimated_start === starts[index]);
+      expect(milestone?.closed).toBe(index === 2);
       expect(exported.user_stories.find(story => story.subject === card.title).milestone).toBe(milestone.name);
     }
 
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(exported));
     await page.locator('.js-import-without-mapping').click();
-    await waitForImportedBoard(page);
+    const report = await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const importedSprints = db.find('scrumSprints', { boardId: importedId });
     expect(importedSprints).toHaveLength(2);
-    for (const card of cards) {
+    expect(report.join(' ')).toContain('closed sprint');
+    for (const card of cards.slice(0, 2)) {
       const milestoneName = exported.user_stories.find(story => story.subject === card.title).milestone;
       const sprint = importedSprints.find(entry => entry.name === milestoneName);
       expect(sprint).toBeTruthy();
       expect(db.findOne('cards', { boardId: importedId, title: card.title }).scrum.sprintId).toBe(sprint._id);
     }
+    const closedCard = db.findOne('cards', { boardId: importedId, title: cards[2].title });
+    expect(closedCard.scrum?.sprintId).toBeUndefined();
   } finally {
     if (importedId) {
       db.deleteMany('scrumSprints', { boardId: importedId });

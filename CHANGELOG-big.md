@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Choose guest access when enabling Planning Poker](https://github.com/wekan/caddy-wekan-plugin/commit/ac5200685adddb24c713c194721a673f60d3cfec). Board admins can allow signed-in non-members on boards those users can read. The focused macOS WebKit test passed in both apps.
+
 - [Enable Planning Poker from the card](https://github.com/wekan/caddy-wekan-plugin/commit/aa7e96eb6cbd899bfb69453760fb6f4bef4fd29b). Board admins can open a round on a card where Planning Poker is inactive. The focused macOS WebKit test passed in both apps.
 
 - [Clear Planning Poker estimates from the card](https://github.com/wekan/caddy-wekan-plugin/commit/41a6a2b80fb81c8a27aaf6a16043ee49a339d9bb). The focused macOS WebKit test passed in both apps and verifies the History entry and preserved round deadline.

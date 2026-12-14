@@ -327,3 +327,37 @@ test('an opened card can set and clear its MoSCoW priority', async ({ boardPage:
   await expect(badge).toHaveCount(0);
   expect(db.findOne('cards', selector).flow).not.toHaveProperty('moscow');
 });
+
+test('an opened card can score and clear WSJF components', async ({ boardPage: page, board, user }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsWsjfOnCard: true, allowsWsjfOnMinicard: true } });
+  await page.reload();
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  await mini.locator('.minicard-title').click();
+  const component = key => page.locator(`.js-card-flow-wsjf[data-part="${key}"]`);
+  const score = page.locator('.card-flow-wsjf-score');
+  const badge = mini.locator('.minicard-flow-wsjf');
+  await expect(score).toHaveCount(0);
+
+  const invalid = await page.request.post(`/b/${board.boardId}/cards/${card._id}/flow/wsjf`, {
+    headers: { Authorization: `Bearer ${user.token}` },
+    form: { component: 'jobSize', wsjf: '4' },
+  });
+  expect(invalid.status()).toBe(400);
+  for (const [part, value] of [['businessValue', '8'], ['timeCriticality', '5'], ['riskReduction', '3'], ['jobSize', '2']]) {
+    await component(part).selectOption(value);
+    await expect.poll(() => db.findOne('cards', selector).flow?.wsjf?.[part]).toBe(Number(value));
+    await expect(component(part)).toHaveValue(value);
+  }
+  await expect(score).toHaveText('8');
+  await expect(badge).toHaveText('8');
+
+  await component('jobSize').selectOption('13');
+  await expect(score).toHaveText('1.2');
+  await expect(badge).toHaveText('1.2');
+  await component('jobSize').selectOption('');
+  await expect(score).toHaveCount(0);
+  await expect(badge).toHaveCount(0);
+  expect(db.findOne('cards', selector).flow.wsjf).toEqual({ businessValue: 8, timeCriticality: 5, riskReduction: 3 });
+});

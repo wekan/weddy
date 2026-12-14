@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit WSJF components in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/6119bccc8d46dc2cee3c8bc4024c03a616c8a885). Shared macOS WebKit coverage verifies score recalculation on the card and minicard, clearing an individual component, and rejection of off-scale values.
+
 - [Edit MoSCoW priority in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/01e80a0c784b4657f50d3ac131297278f29b007b). Shared macOS WebKit coverage verifies all four priorities, clearing the priority, minicard updates, and rejection of an invalid value.
 
 - [Edit the Blocked field in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/ad5ab02ccbf49de9836c2d29b9a00e73bfc050dd). Shared macOS WebKit coverage verifies blocking a card, saving its reason, updating the minicard, and clearing the block.

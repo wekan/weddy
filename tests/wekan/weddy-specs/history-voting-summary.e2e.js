@@ -310,7 +310,7 @@ test('Removing estimate-only Planning Poker records its estimate', async ({ boar
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
-  const estimation = 8;
+  const estimation = 0;
   const readPoker = () => db.findOne('cards', { _id: cardId }).poker;
   try {
     db.updateOne('cards', { _id: cardId }, { $set: { poker: { estimation, five: [user.id] } } });
@@ -327,6 +327,9 @@ test('Removing estimate-only Planning Poker records its estimate', async ({ boar
     expect(readPoker()).toEqual({ estimation });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(readPoker()).not.toHaveProperty('estimation');
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const historyRow = page.locator(`.js-history-row[data-id="${row._id}"]`);
+    await expect(historyRow.locator('.history-content')).toHaveText('0 → —');
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });

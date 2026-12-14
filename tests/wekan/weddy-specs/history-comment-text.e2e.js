@@ -83,6 +83,13 @@ test('Card History restores removed comments with their author and text', async 
       .toMatchObject({ boardId, cardId, userId: user.id, text });
     await expect.poll(() => db.findOne('changeHistory', { ...history, restoredFromId: removal._id }))
       .toMatchObject({ changeType: 'restored' });
+    const removedAgain = await page.request.delete(`/api/boards/${boardId}/cards/${cardId}/comments/${commentId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(removedAgain.status()).toBe(200);
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('card_comments', { _id: commentId })).toMatchObject({ boardId, cardId, userId: user.id, text });
   } finally {
     db.deleteMany('changeHistory', history);
     db.deleteMany('card_comments', { _id: commentId });

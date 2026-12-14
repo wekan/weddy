@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo comment removal from History](https://github.com/wekan/caddy-wekan-plugin/commit/7cbf939fd9e155e3191b1806eeb71384eded9df9). Undo restores the original comment and author. All five shared macOS WebKit comment History tests passed in both apps.
+
 - [Redo checklist item removal from History](https://github.com/wekan/caddy-wekan-plugin/commit/139ddec1e9bb93c222dab27960469740758c4602). Redo preserves items edited after undo. The shared macOS WebKit test passed in both apps.
 
 - [Undo checklist item removal](https://github.com/wekan/caddy-wekan-plugin/commit/c3a8de6cd6271d471f89b187620b8916db03eafd). The shared macOS WebKit test passed in both apps and verifies that undo brings back the original item and its recorded details.

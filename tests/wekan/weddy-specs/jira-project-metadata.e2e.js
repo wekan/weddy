@@ -156,3 +156,43 @@ test('empty Jira projects retain identity, category and status metadata', async 
     db.cleanup({ boardIds: ids });
   }
 });
+
+test('unassigned Jira versions survive a board export and reimport', async ({ loggedInPage: page, request, user }) => {
+  const versions = [
+    { id: '10051', name: 'Upcoming', released: false, startDate: '2026-11-01',
+      releaseDate: '2026-11-10', description: 'Planned work' },
+    { id: '10050', name: 'Shipped', released: true, releaseDate: '2026-10-10' },
+  ];
+  const boards = [];
+  const importBoard = async document => {
+    const id = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'jira'), document);
+    boards.push(id);
+    return id;
+  };
+  const download = async (id, fields) => {
+    const response = await request.get(`/api/boards/${id}/export/jira?fields=${fields}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    return response.json();
+  };
+  try {
+    const id = await importBoard({
+      board: { name: 'Jira release catalog' },
+      jiraProjectVersions: versions,
+      issues: [{ key: 'REL-1', fields: { summary: 'Unassigned issue' } }],
+    });
+    const first = await download(id, 'scrum');
+    const checkVersions = document => {
+      expect(document.jiraProjectVersions).toHaveLength(versions.length);
+      expect(document.jiraProjectVersions).toEqual(expect.arrayContaining(versions));
+      expect(document.issues).toHaveLength(1);
+      expect(document.issues[0].fields.fixVersions).toBeUndefined();
+    };
+    checkVersions(first);
+    expect((await download(id, 'description')).jiraProjectVersions).toBeUndefined();
+    checkVersions(await download(await importBoard(first), 'scrum'));
+  } finally {
+    db.cleanup({ boardIds: boards });
+  }
+});

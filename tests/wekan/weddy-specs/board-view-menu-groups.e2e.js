@@ -280,3 +280,18 @@ test('REST rejects a stale board view settings revision', async ({ boardPage: pa
   const latest = await page.request.get(url, { headers: auth });
   expect(await latest.json()).toMatchObject({ defaultPrivateBoardView: 'board-view-time' });
 });
+
+test('REST advertises the board view keys accepted by its settings endpoint', async ({ boardPage: page, board, user }) => {
+  const url = `/api/boards/${board.boardId}/boardViewSettings`;
+  const auth = { Authorization: `Bearer ${user.token}` };
+  const initial = await page.request.get(url, { headers: auth });
+  const { keys, boardViewOrder, boardViewSettings } = await initial.json();
+  expect(keys).toEqual(expect.arrayContaining(['board-view-swimlanes', 'board-view-cal', 'board-view-time']));
+  expect(new Set(keys)).toEqual(new Set(Object.keys(boardViewSettings)));
+  expect(new Set(keys)).toEqual(new Set(boardViewOrder));
+  const saved = await page.request.put(url, {
+    headers: { ...auth, 'If-Match': initial.headers().etag }, data: { boardViewOrder, boardViewSettings },
+  });
+  expect(saved.status()).toBe(200);
+  expect(await saved.json()).toMatchObject({ keys, boardViewOrder, boardViewSettings });
+});

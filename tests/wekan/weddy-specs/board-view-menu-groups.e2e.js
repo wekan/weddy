@@ -1,6 +1,7 @@
 'use strict';
 
 const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
 
 test('board view menus group available views and keep headings inert', async ({ boardPage: page }) => {
   await page.locator('.js-toggle-board-view').first().click();
@@ -28,4 +29,20 @@ test('board view menus group available views and keep headings inert', async ({ 
   await headings.first().click();
   await expect(menu).toBeVisible();
   expect(page.url()).toBe(url);
+});
+
+test('board view menus honor saved ordering within each group', async ({ boardPage: page, board }) => {
+  db.updateOne('boards', { _id: board.boardId }, { $set: { boardViewOrder: [
+    'board-view-velocity', 'board-view-sprints', 'board-view-time', 'board-view-cal', 'board-view-swimlanes',
+  ] } });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  const positions = await page.locator('.js-pop-over .pop-over-list a.js-board-view-entry')
+    .evaluateAll(entries => entries.map(entry => entry.className));
+  const index = name => positions.findIndex(entry => entry.split(' ').includes(`js-open-${name}-view`));
+  for (const name of ['swimlanes', 'time', 'cal', 'velocity', 'sprints']) expect(index(name)).toBeGreaterThanOrEqual(0);
+  expect(index('swimlanes')).toBeLessThan(index('time'));
+  expect(index('time')).toBeLessThan(index('cal'));
+  expect(index('cal')).toBeLessThan(index('velocity'));
+  expect(index('velocity')).toBeLessThan(index('sprints'));
 });

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Honor saved view order within Board View menu groups](https://github.com/wekan/caddy-wekan-plugin/commit/c2e9075755ffc7fad892eb616764b5a8dc95226c). Shared macOS WebKit coverage verifies that a board can reorder its calendar and Scrum views within their groups while the heading order remains fixed.
+
 - [Group available views in the Board View menu](https://github.com/wekan/caddy-wekan-plugin/commit/f61c31d604d62fbd7e5f8147317ff09e30f72c9c). The headings use WeKan translations. Shared macOS WebKit coverage verifies heading order, view placement and that clicking a heading leaves the menu open.
 
 - [Reset skipped captures in open-ended lazy String Template repeats](https://github.com/wekan/caddy-wekan-plugin/commit/39cdeba67f318ac87d4693c3e3e96a4816220635). A shared regression checks that nested optional branches clear a capture that participated only in an earlier iteration. All 23 nullable-capture cases passed in macOS WebKit on both apps.

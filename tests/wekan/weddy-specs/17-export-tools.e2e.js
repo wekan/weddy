@@ -888,3 +888,29 @@ test('Zenkit exports retain selected typed custom fields', async ({ request, boa
     db.deleteMany('customFields', { _id: { $in: definitions.map(definition => definition._id) } });
   }
 });
+
+test('GitLab exports map selected time estimates without replacing spent time', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fieldId = db.uid('estimate');
+  db.insertOne('customFields', { _id: fieldId, boardIds: [boardId], name: 'Time estimate (hours)', type: 'number' });
+  try {
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      spentTime: 0.5, customFields: [{ _id: fieldId, value: 1.25 }],
+    } });
+    for (const [fields, expected] of [
+      ['dates,custom-fields', { total_time_spent: 1800, time_estimate: 4500 }],
+      ['dates', { total_time_spent: 1800 }],
+      ['custom-fields', { time_estimate: 4500 }],
+    ]) {
+      const response = await request.get(`/api/boards/${boardId}/export/gitlab`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+      });
+      expect(response.status()).toBe(200);
+      const issue = (await response.json()).find(item => item.title === card.title);
+      expect(issue?.time_stats).toEqual(expected);
+    }
+  } finally {
+    db.deleteOne('customFields', { _id: fieldId });
+  }
+});

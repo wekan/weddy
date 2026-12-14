@@ -539,7 +539,12 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
   const planned = boardId + '-planned';
   const start = new Date('2026-10-01T00:00:00Z');
   const end = new Date('2026-10-10T00:00:00Z');
+  const cycleField = db.uid('linear-cycle-field');
   try {
+    db.insertOne('customFields', { _id: cycleField, boardIds: [boardId], name: 'Cycle', type: 'text' });
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { customFields: [{ _id: cycleField, value: 'Cancelled cycle' }] },
+    });
     db.insertOne('scrumSprints', { _id: cancelled, boardId, name: 'Cancelled cycle', state: 'cancelled',
       plannedStart: new Date('2026-09-01T00:00:00Z'), plannedEnd: new Date('2026-09-10T00:00:00Z') });
     db.insertOne('scrumSprints', { _id: planned, boardId, name: 'Planned cycle', state: 'planned',
@@ -548,7 +553,7 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
     db.insertOne('scrumReleases', { _id: planned, boardId, name: 'Planned milestone', state: 'planned' });
     const exportCard = async assignment => {
       db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId: assignment, releaseIds: [assignment] } } });
-      const response = await request.get(`/api/boards/${boardId}/export/linear?fields=scrum&cardId=${card._id}`, {
+      const response = await request.get(`/api/boards/${boardId}/export/linear?fields=scrum,custom-fields&cardId=${card._id}`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       expect(response.status()).toBe(200);
@@ -578,6 +583,7 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
     } } });
     expect(await exportCard(planned)).toContain(',original-milestone-id,Planned milestone,');
   } finally {
+    db.deleteOne('customFields', { _id: cycleField });
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });
   }

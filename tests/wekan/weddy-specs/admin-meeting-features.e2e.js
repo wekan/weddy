@@ -60,3 +60,27 @@ test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wi
       ? { $set: { featureStates: saved.featureStates } } : { $unset: { featureStates: 1 } });
   }
 });
+
+test('Creating a retrospective opens a private board with the four meeting lists', async ({ boardPage: page, board, user }) => {
+  const source = db.findOne('boards', { _id: board.boardId });
+  let retrospectiveId;
+  try {
+    const response = await page.request.post(`/b/${board.boardId}/retrospective`, { maxRedirects: 0 });
+    expect(response.status()).toBe(303);
+    const location = response.headers().location;
+    retrospectiveId = new URL(location, page.url()).pathname.split('/')[2];
+    expect(retrospectiveId).toBeTruthy();
+    expect(retrospectiveId).not.toBe(board.boardId);
+    const retrospective = db.findOne('boards', { _id: retrospectiveId });
+    expect(retrospective.permission).toBe('private');
+    expect(retrospective.title).toContain(source.title);
+    expect(retrospective.members).toContainEqual(expect.objectContaining({ userId: user.id, isAdmin: true }));
+    expect(db.find('swimlanes', { boardId: retrospectiveId }).map(lane => lane.title)).toEqual(['Default']);
+    expect(db.find('lists', { boardId: retrospectiveId }).sort((a, b) => a.sort - b.sort).map(list => list.title))
+      .toEqual(['Start doing', 'Stop doing', 'Keep doing', 'Action items']);
+    expect(db.find('cards', { boardId: retrospectiveId })).toHaveLength(0);
+    expect((await page.goto(location)).status()).toBe(200);
+  } finally {
+    if (retrospectiveId && retrospectiveId !== board.boardId) db.cleanup({ boardIds: [retrospectiveId] });
+  }
+});

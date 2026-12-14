@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Select local logo images in Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/c64744af00ee554dfc6a3a1047bef75c01e4b41d). The editor saves selected images as data URLs. The focused macOS WebKit test passed in both apps and verifies PNG selection and rendering on the sign-in page and header.
+
 - [Choose contrasting text for sign-in instructions](https://github.com/wekan/caddy-wekan-plugin/commit/75a1956a01bcf6285c1dc0e06104dc5de3d11eff). The focused test passed in both apps on macOS WebKit and verifies white text on a dark background and black text on a light background.
 
 - [Apply the sign-in background to the entire page](https://github.com/wekan/caddy-wekan-plugin/commit/bc472f3b80adc314fa6c4398f3855d2b00ffce30). The focused test passed in both apps on macOS WebKit and verifies the computed page background color and the invalid-value fallback.

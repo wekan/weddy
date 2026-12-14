@@ -24,9 +24,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,
   Admin Panel, Member Settings, templates, rules, import and export.
-- **Admin Panel settings**: Implement the remaining settings panes. In
-  Appearance, add login and header logo file uploads alongside the existing
-  URL controls. Completed Appearance, Support and Accessibility work is
+- **Admin Panel settings**: Implement the remaining settings panes. Completed Appearance, Support and Accessibility work is
   recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Billing and payment methods beyond links, PayPal.Me, bank transfer, cash, cheque and custom manual instructions still need editing controls.

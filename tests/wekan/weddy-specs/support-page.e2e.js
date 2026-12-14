@@ -224,3 +224,39 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     db.updateOne('settings', {}, { $set, $unset });
   }
 });
+
+test('Appearance saves local logo images', async ({ page, browser, adminUser }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('settings', {});
+  const fields = ['customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl', 'hideLogo'];
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+V0AAAAASUVORK5CYII=';
+  const image = 'data:image/png;base64,' + png;
+  try {
+    db.updateOne('settings', {}, { $set: { hideLogo: false } });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-login-text');
+    for (const field of ['loginLogo', 'headerLogo']) {
+      const upload = form.locator(`input[type=file][data-field="${field}"]`);
+      await upload.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+      await expect(form.locator(`[name="${field}"]`)).toHaveValue(image);
+    }
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await expect(page.locator('.header-logo')).toHaveAttribute('src', image);
+    const guest = await browser.newContext();
+    try {
+      const login = await guest.newPage();
+      await login.goto(new URL('/sign-in', page.url()).href);
+      await expect(login.locator('.auth-logo')).toHaveAttribute('src', image);
+    } finally {
+      await guest.close();
+    }
+  } finally {
+    const $set = {}, $unset = {};
+    for (const field of fields) {
+      if (Object.hasOwn(before, field)) $set[field] = before[field];
+      else $unset[field] = '';
+    }
+    db.updateOne('settings', {}, { $set, $unset });
+  }
+});

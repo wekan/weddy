@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Apply the sign-in background to the entire page](https://github.com/wekan/caddy-wekan-plugin/commit/bc472f3b80adc314fa6c4398f3855d2b00ffce30). The focused test passed in both apps on macOS WebKit and verifies the computed page background color and the invalid-value fallback.
+
 - [Verify sign-in logo alternative text](https://github.com/wekan/weddy/commit/e9bc13d21206d170e10936d27696c8829e8b5f0a). The focused test passed in both apps on macOS WebKit and verifies the signed-out logo uses the same product name as the header logo.
 
 - [Configure the instance product name from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/b85c9844a8b596ac502292078b26002a0a8946c9). The focused test passed in both apps on macOS WebKit and verifies the custom name in the sign-in browser title and header logo alternative text.

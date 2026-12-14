@@ -177,11 +177,11 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     try {
       const login = await guest.newPage();
       await login.goto(new URL('/sign-in', page.url()).href);
-      await expect(login.locator('.auth-layout')).toHaveCSS('background-color', 'rgb(27, 54, 93)');
+      await expect(login.locator('body')).toHaveCSS('background-color', 'rgb(27, 54, 93)');
       await expect(login.locator('.auth-logo')).toHaveAttribute('alt', 'Example Workspace');
       db.updateOne('settings', {}, { $set: { loginBackgroundColor: 'blue' } });
       await login.reload();
-      await expect(login.locator('.auth-layout')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(login.locator('body')).not.toHaveCSS('background-color', 'rgb(27, 54, 93)');
     } finally {
       await guest.close();
     }

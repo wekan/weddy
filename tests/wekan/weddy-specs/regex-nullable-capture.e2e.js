@@ -88,6 +88,14 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     '^(?:(?<last>a{600})?){2,1200}?!$', 'a'.repeat(1799) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide lazy nullable range without its trailing delimiter',
     '^(?:(?<last>a{600})?){2,1200}?!$', 'a'.repeat(1799) + 'A?', '', '$<last>', false],
+  ['nested optional groups with unequal widths',
+    '^(?:(?:(?<last>a{600})?(?:b{601})?)?){2,}?!$', 'b'.repeat(601) + 'a'.repeat(599) + 'A!', 'a'.repeat(599) + 'A'],
+  ['nested optional groups without their suffix',
+    '^(?:(?:(?<last>a{600})?(?:b{601})?)?){2,}?!$', 'b'.repeat(601) + 'a'.repeat(600) + '?', '', '$<last>', false],
+  ['optional captures across mixed line endings',
+    '^(?:(?:(?<left>a{600})\\r?\\n)?(?:(?<right>b{601})\\r?\\n)?){2,}?!$',
+    'a'.repeat(600) + '\r\n' + 'b'.repeat(601) + '\n!', 'a'.repeat(600) + '/' + 'b'.repeat(601),
+    '$<left>/$<right>', true, ''],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {

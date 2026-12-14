@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match the WeKan Creator toggle in minicard settings](https://github.com/wekan/caddy-wekan-plugin/commit/6a6f930121e8e0302dfe3fa958dec4505cccea35). The upstream macOS WebKit test verifies that older boards show the creator avatar only after the user enables it.
+
 - Run the upstream regression for Flow fields hidden by default. The shared macOS WebKit test verifies that Blocked, Class of Service, MoSCoW, and WSJF stay hidden in card details until the board enables them.
 
 - [Render the Add List icon in list headers](https://github.com/wekan/caddy-wekan-plugin/commit/618149bca8ddae67cc329cb946b5cdbb6128e30d). Shared macOS WebKit coverage verifies the icon, accessible name, and inline list creation.

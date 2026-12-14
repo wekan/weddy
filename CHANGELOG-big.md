@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify History replay of the first saved vote question](https://github.com/wekan/weddy/commit/9bef9f1136280c8a2255b7b9ea7d33701109574b). Undo hides voting and redo brings it back while retaining ballots. All five shared macOS WebKit voting History tests passed in both apps.
+
 - [Save vote questions with History](https://github.com/wekan/caddy-wekan-plugin/commit/83a9bf646a60a64090f01b243d3ca814e84d2d67). The `cards.setVoteQuestion` method preserves ballots and records question edits. All four shared macOS WebKit voting History tests passed in both apps.
 
 - [Verify Planning Poker views after Restore](https://github.com/wekan/weddy/commit/e3d563fa04510ae3b735170ab63960cc1132d097). The shared macOS WebKit tests verify that restoring a saved enabled setting brings back the minicard badge and card section.

@@ -415,13 +415,13 @@ test('site admins can hide and restore Flow fields on an open board', { tag: '@s
   const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
   await mini.locator('.minicard-title').click();
   const admin = await browser.newContext({ baseURL });
-  const appearance = await admin.newPage();
+  const features = await admin.newPage();
   const settings = db.findOne('settings', {});
   try {
-    await loginWithToken(appearance, adminUser.id, adminUser.token);
-    await appearance.goto('/admin/settings/appearance');
+    await loginWithToken(features, adminUser.id, adminUser.token);
+    await features.goto('/admin/settings/features');
     for (const [field, badgeKey] of [['blocked', 'blocked'], ['classOfService', 'class'], ['moscow', 'moscow'], ['wsjf', 'wsjf']]) {
-      const toggle = appearance.locator(`.js-admin-minicard-control[data-field="${field}"]`);
+      const toggle = features.locator(`.js-admin-minicard-control[data-field="${field}"]`);
       const badge = mini.locator(`.minicard-flow-${badgeKey}`);
       const row = page.locator(`.card-details-item-flow-${badgeKey}`);
       await expect(badge).toBeVisible();

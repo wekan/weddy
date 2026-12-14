@@ -161,13 +161,15 @@ test('board admins can change the default and hide another view from settings', 
     'Default on Public Board', 'Show on Public Board', 'Default on Private Board', 'Show on Private Board', 'Description',
   ]);
   const time = popup.locator('[data-view="board-view-time"]');
-  await time.locator('.js-board-view-default[data-visibility="private"]').click();
+  const defaultTime = time.locator('.js-board-view-default[data-visibility="private"]');
+  await expect(defaultTime).toHaveAttribute('aria-pressed', 'false');
+  await defaultTime.press('Enter');
   await expect.poll(() => db.getBoard(board.boardId).defaultPrivateBoardView).toBe('board-view-time');
 
   await page.reload();
   popup = await openSettings();
   await expect(popup.locator('[data-view="board-view-time"] .js-board-view-default[data-visibility="private"]'))
-    .toHaveClass(/is-checked/);
+    .toHaveAttribute('aria-pressed', 'true');
   const calendar = popup.locator('[data-view="board-view-cal"] .js-board-view-show[data-visibility="private"]');
   await calendar.click();
   await expect.poll(() => db.getBoard(board.boardId).boardViewSettings?.['board-view-cal']?.showOnPrivate).toBe(false);

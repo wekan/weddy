@@ -137,7 +137,6 @@ test('History replays a Planning Poker estimate without changing current ballots
 test('History replays a Planning Poker question without changing the estimate or ballots', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
-  const rowId = db.uid('poker-question-history');
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
   const poker = () => db.findOne('cards', { _id: cardId }).poker;
   const previous = false;
@@ -145,12 +144,14 @@ test('History replays a Planning Poker question without changing the estimate or
   const current = 'Size the prototype?';
   const settings = { estimation: 8, zero: [user.id] };
   try {
-    db.updateOne('cards', { _id: cardId }, { $set: { poker: { ...settings, question: revised } } });
-    db.insertOne('changeHistory', {
-      ...scope, _id: rowId, changeType: 'edited', userId: user.id, createdAt: new Date(), undone: false,
-      previousContent: { field: 'poker', value: { question: previous, estimation: 5 } },
-      newContent: { field: 'poker', value: { question: revised, estimation: 5 } },
-    });
+    db.updateOne('cards', { _id: cardId }, { $set: { poker: { ...settings, question: previous } } });
+    const response = await page.request.post('/_methods/cards.setPokerQuestion', { data: [cardId, revised, true] });
+    expect(await response.json()).toMatchObject({ result: 1 });
+    expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: true });
+    const recorded = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
+    expect(recorded.previousContent.value).toEqual({ question: previous });
+    expect(recorded.newContent.value).toEqual({ question: revised });
+    const rowId = recorded._id;
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();

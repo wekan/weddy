@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Save Planning Poker settings with History](https://github.com/wekan/caddy-wekan-plugin/commit/701cf54ac8b6891cba7bbbd04df085fbd9d9a13b). The `cards.setPokerQuestion` method preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
+
 - [Clear Planning Poker estimates with History replay](https://github.com/wekan/caddy-wekan-plugin/commit/3b9061739cec8f476836115a4451ce135c4482d6). The `cards.unsetPokerEstimation` method preserves ballots and supports undo and redo. All four shared macOS WebKit voting History tests passed in both apps.
 
 - [Record Planning Poker estimate saves in History](https://github.com/wekan/caddy-wekan-plugin/commit/0da37cc1d00d23d6985d62b81f1bbc9d88a4782a). The `cards.setPokerEstimation` method preserves existing ballots. All four shared macOS WebKit voting History tests passed in both apps.

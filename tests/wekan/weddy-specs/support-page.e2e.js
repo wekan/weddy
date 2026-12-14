@@ -527,3 +527,31 @@ test('Member settings show list card counts above the chosen threshold', async (
   await setThreshold('1');
   await expect(count).toHaveCount(0);
 });
+
+test('Member settings can rescue an unsaved card description on Escape', async ({ boardPage: page }) => {
+  const card = page.locator('.js-minicard', { hasText: 'Alpha Card' });
+  const description = page.locator('.js-card-details .card-details-group-description');
+  const input = description.locator('.js-new-description-input');
+  await page.locator('.js-open-header-member-menu').first().click();
+  await page.locator('.js-pop-over .js-change-settings').click();
+  const setting = page.locator('.js-pop-over .js-rescue-card-description');
+  await setting.click();
+  await expect(setting).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await card.click();
+  const edit = description.locator('[data-opens=edit-description]').first();
+  await edit.click();
+  await input.fill('Discard this draft');
+  page.once('dialog', dialog => dialog.dismiss());
+  await input.press('Escape');
+  await expect(input).toHaveCount(0);
+  await edit.click();
+  await expect(input).not.toHaveValue('Discard this draft');
+  await input.fill('Keep this draft');
+  page.once('dialog', dialog => dialog.accept());
+  await input.press('Escape');
+  await expect(description.locator('.card-description-view')).toHaveText('Keep this draft');
+  await page.reload();
+  if (!(await description.isVisible())) await card.click();
+  await expect(description.locator('.card-description-view')).toHaveText('Keep this draft');
+});

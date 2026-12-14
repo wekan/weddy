@@ -552,7 +552,10 @@ test('minicard completion control saves and clears completion', async ({ boardPa
   await page.reload();
   for (const complete of [true, false]) {
     await expect(control).toHaveAttribute('data-complete', String(complete));
-    await control.click();
+    await expect(control).toHaveAccessibleName(complete ? 'Mark as complete' : 'Mark as incomplete');
+    await control.focus();
+    await expect(control).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect.poll(() => db.findOne('cards', selector).dueComplete).toBe(complete);
     await expect.poll(() => db.findOne('changeHistory', {
       boardId: board.boardId, cardId: card._id, group: 'dates',

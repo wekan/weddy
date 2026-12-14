@@ -680,6 +680,19 @@ for (const [source, input, title] of [
         expect(csv.data.map(issue => issue['Cycle Number'])).toEqual(['4', '4']);
         expect(csv.data.map(issue => [issue['Project Milestone ID'], issue['Project Milestone']]))
           .toEqual([['ship', 'Ship'], ['ship', 'Ship']]);
+        const withoutScrum = await request.get(`/api/boards/${plannedBoard}/export/linear?fields=description`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        expect(withoutScrum.status()).toBe(200);
+        const unplanned = require('papaparse').parse(await withoutScrum.text(), { header: true, skipEmptyLines: true });
+        expect(unplanned.errors).toEqual([]);
+        expect(unplanned.data.map(issue => issue.Title).sort()).toEqual(['Linear issue', 'Second Linear issue']);
+        for (const issue of unplanned.data) {
+          expect(issue).toMatchObject({
+            'Cycle Number': '', 'Cycle Start': '', 'Cycle End': '',
+            'Project Milestone ID': '', 'Project Milestone': '',
+          });
+        }
         db.updateOne('scrumSprints', { _id: sprint._id }, { $set: { 'provenance.recordId': '#1' } });
         const localSprintId = db.uid('linear-local-sprint');
         db.insertOne('scrumSprints', {

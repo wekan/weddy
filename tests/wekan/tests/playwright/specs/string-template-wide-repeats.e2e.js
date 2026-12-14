@@ -92,6 +92,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [' + 'c'.repeat(701) + 'y'.repeat(601) + ']',
   },
+  {
+    name: 'String Template matches open-ended nested alternatives before a short suffix',
+    regex: '^(?:(?<inner>a{600,602}x|(?:b{700,702}|c{700,702}?)*y{1,2})?){1,10000}!$',
+    flags: '',
+    value: 'a'.repeat(601) + 'x' + 'c'.repeat(701) + 'yy!',
+    capture: 'inner',
+    expected: 'Matched [' + 'c'.repeat(701) + 'yy]',
+  },
 ];
 
 for (const fixture of cases) {

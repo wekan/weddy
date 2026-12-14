@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Asana importBoard regression verifies that selecting Scrum creates a release and links the milestone card, while excluding Scrum keeps the card without a release. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2e0f7224302c795556501956f0ad2cf25510128c).
+
 - The GitLab importBoard method honors the Scrum selection in importFields. The shared regression verified that excluding Scrum keeps issues and skips iterations, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f5864989b32fbd78045f83795156dbcfc59cbe6f). [The shared regression](https://github.com/wekan/weddy/commit/04e816573c248e31f30114e920aba40d723256d2) verifies that selecting Scrum for the same GitLab, Taiga and Linear inputs creates planning records and card assignments. All three cases passed in macOS WebKit on both apps.
 
 - The Linear CSV import form lets users omit Scrum planning while keeping issues. The shared regression verified that clearing Scrum settings skips cycles, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c85e85abe6b8d7f5fbc2e0626368112b4a8682e8). The importBoard method honors the same Scrum selection when importFields is supplied. [Shared method tests](https://github.com/wekan/weddy/commit/069e26a74954b11bea01de0addb574dd8b632ada).

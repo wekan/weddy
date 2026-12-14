@@ -438,8 +438,7 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
   }
 });
 
-test('WeLite assigns distinct List Sync identities to fallback import lists', async ({ request, user }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite creates a fallback list when the import supplies only cards');
+test('Board import assigns distinct List Sync identities to fallback import lists', async ({ request, user }) => {
   const boardIds = [];
   const identities = new Set();
   try {

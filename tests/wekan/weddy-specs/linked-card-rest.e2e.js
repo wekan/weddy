@@ -133,3 +133,27 @@ test('cross-board mirrors use the source labels and respect source write access'
     db.cleanup({ boardIds: [sourceBoard.boardId] });
   }
 });
+
+test('the card composer links another board once', async ({ boardPage: page, board, user }) => {
+  const target = db.seedBoard({ ownerId: user.id, title: 'Linked board target', listCount: 1 });
+  try {
+    await page.reload();
+    const bp = new BoardPage(page);
+    const listId = board.listIds[1];
+    const popup = page.locator('.js-pop-over');
+    for (const submit of ['.js-link-board', '.js-done']) {
+      await bp.openAddCardTop(listId);
+      await bp.list(listId).locator('.js-link').click();
+      await popup.locator('.js-select-boards').selectOption(target.boardId);
+      await popup.locator(submit).click();
+      await expect(popup).toBeHidden();
+    }
+    const matches = { boardId: board.boardId, linkedId: target.boardId, type: 'cardType-linkedBoard' };
+    expect(db.countDocuments('cards', matches)).toBe(1);
+    const card = db.findOne('cards', matches);
+    expect(card).toMatchObject({ listId, swimlaneId: board.swimlaneId });
+    await expect(page.locator(`.js-minicard[data-card-id="${card._id}"]`)).toContainText('Linked board target');
+  } finally {
+    db.cleanup({ boardIds: [target.boardId] });
+  }
+});

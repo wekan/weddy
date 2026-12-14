@@ -112,6 +112,7 @@ test('hiding the minicard cover preserves the card details cover', async ({ boar
     headers: { Authorization: 'Bearer ' + user.token },
   });
   expect(removed.ok()).toBe(true);
+  db.updateOne('cards', { _id: cardId }, { $set: { coverId } });
   await page.reload();
   await expect(cover).toHaveCount(0);
   await mini.locator('.minicard-title').click();

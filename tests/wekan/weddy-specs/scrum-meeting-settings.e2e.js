@@ -19,6 +19,9 @@ test('board Scrum settings save meeting switches and validate standup minutes', 
   await expect.poll(() => readBoard().scrum).toMatchObject({
     standupTimer: false, standupMinutes: 7, retrospectiveBoard: false,
   });
+  const availability = await boardPage.request.get(`/b/${board.boardId}/meeting-features`);
+  expect(availability.status()).toBe(200);
+  expect(await availability.json()).toEqual({ standup: false, retrospective: false });
   const saved = readBoard();
   const rejected = await boardPage.evaluate(async ({ id, revision }) => {
     const results = [];

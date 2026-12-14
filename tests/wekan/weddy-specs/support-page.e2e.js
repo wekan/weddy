@@ -37,3 +37,34 @@ test('Support content follows public and signed-in visibility', async ({ request
     });
   }
 });
+
+test('Site admins can save Support settings from Appearance', async ({ page, adminUser, boardPage }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('settings', {});
+  const fields = ['supportPageEnabled', 'supportPagePublic', 'supportTitle', 'supportPageText'];
+  try {
+    expect((await boardPage.goto('/admin/settings/appearance')).status()).toBe(404);
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-support');
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=public]').check();
+    await form.locator('[name=title]').fill('Support test title');
+    await form.locator('[name=content]').fill('Support test content');
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await expect.poll(() => db.findOne('settings', {})).toMatchObject({
+      supportPageEnabled: true, supportPagePublic: true,
+      supportTitle: 'Support test title', supportPageText: 'Support test content',
+    });
+    await page.goto('/support');
+    await expect(page).toHaveTitle(/Support test title/);
+    await expect(page.locator('.support-page-content')).toContainText('Support test content');
+  } finally {
+    const $set = {}, $unset = {};
+    for (const field of fields) {
+      if (Object.hasOwn(before, field)) $set[field] = before[field];
+      else $unset[field] = '';
+    }
+    db.updateOne('settings', {}, { $set, $unset });
+  }
+});

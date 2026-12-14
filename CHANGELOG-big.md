@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit Support settings from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/d45beb087f33c07014cb59322a563503f3fe97d7). Site admins can set enablement, public visibility, the title and content. Both shared Support tests passed in both apps on macOS WebKit.
+
 - [Link to Support from the member menu](https://github.com/wekan/caddy-wekan-plugin/commit/a56774c14d938e3f55bb6c5872a4cff599140763). The shared macOS WebKit test passed in both apps and verifies navigation when Support is enabled and link removal when it is disabled.
 
 - [Render the configured Support page](https://github.com/wekan/caddy-wekan-plugin/commit/3e1e40cb1a375f62bb64d267fd985b40cd50a752). The shared macOS WebKit test passed in both apps and covers public, signed-in, private and disabled visibility.

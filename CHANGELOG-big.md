@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test passed in both apps and verifies that removing a checklist item through REST retains its title, order, completion, deadline and assignee in History.
+
 - [Restore, undo and redo checklist item assignments](https://github.com/wekan/caddy-wekan-plugin/commit/f46d9392d676d83d6fe3738a8528f04c2b5555b7). History can restore an active board member or clear the assignment. The regression also verifies that restoring an assignment to a former board member leaves the item unassigned. Undo also preserves a newer assignment made after the History entry. The shared macOS WebKit test passed in both apps.
 
 - [Show checklist item assignment changes in History](https://github.com/wekan/caddy-wekan-plugin/commit/21d1de3df97a190bda90d5ece229a992580a03b8). History shows the board member’s username and uses Nobody for a cleared assignment. The shared macOS WebKit test passed in both apps.

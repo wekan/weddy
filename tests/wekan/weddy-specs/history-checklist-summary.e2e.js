@@ -480,3 +480,36 @@ test('History names the assignee when a checklist item is assigned and cleared',
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('History retains the details of a removed checklist item', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const scope = { boardId, cardId, entityId: itemId, entityType: 'checklistItem', changeType: 'removed' };
+  const dueAt = new Date('2026-10-01T10:20:00.000Z');
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Checklist', sort: 0 });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId, checklistId, title: 'Signed review', sort: 3,
+      isFinished: true, dueAt, assigneeId: user.id, modifiedAt: new Date(),
+    });
+    const response = await page.request.delete(`/api/boards/${boardId}/cards/${cardId}/checklists/${checklistId}/items/${itemId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    expect(db.findOne('checklistItems', { _id: itemId })).toBeNull();
+    const row = db.findOne('changeHistory', scope);
+    expect(row.previousContent.document).toMatchObject({
+      _id: itemId, checklistId, cardId, boardId, title: 'Signed review', sort: 3,
+      isFinished: true, dueAt: dueAt.toISOString(), assigneeId: user.id,
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toHaveText('Signed review');
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

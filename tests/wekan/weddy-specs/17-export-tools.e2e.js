@@ -111,7 +111,9 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     });
     expect(scoped.status()).toBe(200);
     const scopedDump = await scoped.json();
-    expect(scopedDump.milestones.map(milestone => milestone.name)).toEqual(['October sprint']);
+    expect(scopedDump.milestones).toEqual([
+      expect.objectContaining({ name: 'October sprint', slug: 'october-sprint-2' }),
+    ]);
     expect(scopedDump.user_stories).toEqual([
       expect.objectContaining({ subject: card.title, milestone: 'October sprint' }),
     ]);

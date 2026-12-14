@@ -845,7 +845,7 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     db.insertOne('scrumReleases', { _id: secondary, boardId, name: 'Earlier catalogue version', state: 'planned' });
     try {
       db.updateOne('cards', { _id: card._id }, {
-        $set: { 'scrum.releaseIds': [missingRelease, releaseId, secondary] },
+        $set: { 'scrum.releaseIds': [missingRelease, releaseId, secondary, releaseId, secondary] },
       });
       const multiple = await download();
       const links = multiple.elements.find(row => row.subject === card.title)._links;

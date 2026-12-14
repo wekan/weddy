@@ -679,7 +679,14 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(reversed.story).toMatchObject({ Iteration: '37', 'Iteration Start': '', 'Iteration End': '' });
     await navigateInApp(page, '/import/pivotal');
     await page.locator('#import-textarea').fill(Papa.unparse([
-      { ...reversed.story, 'Iteration Start': 'Oct 10, 2026' },
+      {
+        ...reversed.story,
+        'Iteration Start': 'Oct 10, 2026',
+        'Created at': '10/1/2026',
+        'Accepted at': '10/10/2026',
+        Deadline: '10/10/2026',
+        Comment: 'Ready for review (Alex - 10/1/2026)',
+      },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026' },
       { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
       { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
@@ -688,6 +695,11 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
+    expect(new Date(restored.createdAt)).toEqual(start);
+    expect(new Date(restored.endAt)).toEqual(end);
+    expect(new Date(restored.dueAt)).toEqual(end);
+    const comment = db.findOne('card_comments', { cardId: restored._id, text: 'Ready for review' });
+    expect(new Date(comment.createdAt)).toEqual(start);
     expect(restored.scrum.sprintId).toBeTruthy();
     const iteration = db.findOne('scrumSprints', { boardId: importedId, _id: restored.scrum.sprintId });
     expect(iteration).toMatchObject({ state: 'planned', provenance: { system: 'pivotal', recordId: '37' } });

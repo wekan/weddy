@@ -163,9 +163,14 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   const [first, matching] = destination.listIds;
   const existing = db.findOne('cards', { boardId: destination.boardId, listId: matching });
   const retained = { description: 'Existing destination content', syncExternalId: 'DEMO-DEST' };
+  const credential = {
+    _id: db.uid('sync-credential'), listId: matching, sourceKey: 'destination-source',
+    incarnation: 'keep-existing', runAsUserId: user.id,
+  };
   try {
+    db.insertOne('listSyncCredentials', credential);
     db.updateOne('lists', { _id: first }, { $set: { title: 'Unrelated list', sort: 0 } });
-    db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing' } });
+    db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing', syncRevision: credential._id } });
     db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content', sort: 12.5 } });
     db.updateOne('cards', { _id: existing._id }, { $set: retained });
     const response = await request.post(`/api/boards/${boardId}/lists/${source._id}/copy`, {
@@ -177,6 +182,8 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
     const list = db.findOne('lists', { _id: matching });
     expect(list.sort).toBeLessThan(0);
     expect(list.syncCredentialIncarnation).toBe('keep-existing');
+    expect(list.syncRevision).toBe(credential._id);
+    expect(db.find('listSyncCredentials', { listId: matching })).toEqual([expect.objectContaining(credential)]);
     expect(db.find('lists', { boardId: destination.boardId, title: source.title })).toHaveLength(1);
     const copied = db.findOne('cards', { boardId: destination.boardId, listId: matching, description: 'Local content' });
     expect(copied.swimlaneId).toBe(destination.swimlaneId);
@@ -184,6 +191,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
     expect(db.findOne('cards', { _id: existing._id })).toMatchObject({ ...retained, listId: matching });
     expect(copied).not.toHaveProperty('syncExternalId');
   } finally {
+    db.deleteMany('listSyncCredentials', { _id: credential._id });
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });

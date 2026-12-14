@@ -563,6 +563,13 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
     expect(excluded).toContain('Alpha Card');
     expect(excluded).not.toContain('Cancelled cycle');
     expect(excluded).not.toContain('Cancelled milestone');
+    const missing = await exportCard(boardId + '-missing');
+    const missingCSV = require('papaparse').parse(missing, { header: true, skipEmptyLines: true });
+    expect(missingCSV.errors).toEqual([]);
+    expect(missingCSV.data).toMatchObject([{
+      Title: 'Alpha Card', 'Cycle Number': '', 'Cycle Name': '', 'Cycle Start': '', 'Cycle End': '',
+      'Project Milestone ID': '', 'Project Milestone': '',
+    }]);
     const included = await exportCard(planned);
     expect(included).toContain(',1,Planned cycle,2026-10-01,2026-10-10,');
     expect(included).toContain(`,${planned},Planned milestone,`);

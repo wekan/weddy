@@ -351,7 +351,7 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
   try {
     for (const [index, card] of cards.entries()) {
       db.insertOne('scrumSprints', {
-        _id: sprintIds[index], boardId, name: 'Release planning',
+        _id: sprintIds[index], boardId, name: 'Release planning '.repeat(5).trim(),
         state: index === 2 ? 'closed' : 'planned',
         plannedStart: new Date(starts[index]),
         plannedEnd: new Date(starts[index].slice(0, 8) + '15'),
@@ -368,6 +368,7 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
     expect(new Set(exported.milestones.map(milestone => milestone.name)).size).toBe(3);
     const slugs = exported.milestones.map(milestone => milestone.slug);
     expect(new Set(slugs).size).toBe(3);
+    for (const slug of slugs) expect(slug.length).toBeLessThanOrEqual(50);
     expect(slugs.filter(slug => slug === 'original-planning')).toHaveLength(1);
     for (const [index, card] of cards.entries()) {
       const milestone = exported.milestones.find(entry => entry.estimated_start === starts[index]);

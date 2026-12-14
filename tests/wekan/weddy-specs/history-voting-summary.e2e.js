@@ -457,8 +457,9 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
     expect(db.find('changeHistory', scope).map(row => row._id)).toEqual([rows[0]._id]);
     db.updateOne('cards', filter, { $set: { 'poker.end': end, 'poker.five': [user.id], 'poker.three': [user.id], 'poker.unsure': [user.id] } });
     await page.reload();
-    await expect(page.locator('.poker-tally [data-choice="five"]')).toHaveText('1');
-    await expect(page.locator('.poker-tally [data-choice="eight"]')).toHaveText('0');
+    await expect(page.locator('.poker-tally [data-choice="five"] .poker-count')).toHaveText('1');
+    await expect(page.locator('.poker-tally [data-choice="eight"] .poker-count')).toHaveText('0');
+    await expect(page.locator('.poker-tally [data-choice="five"] .poker-voter')).toHaveText(user.username);
     await expect(page.locator('.poker-tally [data-winner="true"]')).toHaveAttribute('data-choice', 'five');
     await page.getByRole('button', { name: 'Replay', exact: true }).click();
     await expect(page.locator('.js-poker-vote-five')).toBeVisible();

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Configure logo destinations from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/0e4d87c7e0796c689bf89a8b6d7ae2fec85c5551). The focused test passed in both apps on macOS WebKit and verifies the saved HTTP or HTTPS links on the sign-in and header logos.
+
 - [Verify header logo rendering and visibility](https://github.com/wekan/weddy/commit/a7b3cae9c3d15bbe56d87b13a99189a175827a01). The focused test passed in both apps on macOS WebKit and verifies that the board header renders the saved URL and omits the logo when Hide Logo is enabled.
 
 - [Edit login and header logo URLs from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/43fdce6996fad1d783be5b729d1a64be9f39e911). The focused macOS WebKit test passed in both apps and verifies the saved header URL and the sign-in image URL in the anonymous response.

@@ -53,6 +53,11 @@ test('All Boards export links deliver one workbook and one file per board in the
     _id: fieldId, boardIds: [restricted.boardId], name: 'Restricted budget',
     type: 'text', settings: {}, adminOnly: true,
   });
+  const sharedFieldId = db.uid('shared-admin-only');
+  db.insertOne('customFields', {
+    _id: sharedFieldId, boardIds: [shared.boardId], name: 'Board admin notes',
+    type: 'text', settings: {}, adminOnly: true,
+  });
   const privateTitle = 'Private Workbook';
   const foreign = db.seedBoard({ ownerId: user2.id, title: privateTitle });
   db.updateOne('boards', { _id: foreign.boardId }, { $set: { permission: 'private' } });
@@ -93,7 +98,7 @@ test('All Boards export links deliver one workbook and one file per board in the
       expect(entries).toHaveLength(1);
     }
   } finally {
-    db.deleteMany('customFields', { _id: fieldId });
+    db.deleteMany('customFields', { _id: { $in: [fieldId, sharedFieldId] } });
     db.cleanup({ boardIds: [...boards, shared, member, assigned, restricted, foreign].map(board => board.boardId) });
   }
 });

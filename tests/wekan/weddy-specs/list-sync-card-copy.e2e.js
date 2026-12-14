@@ -256,6 +256,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
   const syncFields = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    importSyncStatus: { sourceKey: syncState.syncSourceKey, statusId: '42' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
     syncWriteBackError: 'Previous write-back failed',
   };
@@ -320,6 +321,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     expect(copiedList).not.toHaveProperty('syncCredentialFence');
     expect(copiedList).not.toHaveProperty('syncWriteBackError');
     expect(copiedList).not.toHaveProperty('syncSource');
+    expect(copiedList).not.toHaveProperty('importSyncStatus');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(syncFields);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
     expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);

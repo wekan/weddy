@@ -157,3 +157,38 @@ test('the card composer links another board once', async ({ boardPage: page, boa
     db.cleanup({ boardIds: [target.boardId] });
   }
 });
+
+test('the card composer filters link sources and sorts titles naturally', async ({ boardPage: page, board, user }) => {
+  const source = db.seedBoard({ ownerId: user.id, title: 'Source filters', listCount: 2,
+    cardTitlesPerList: [['Item 10', 'item 2'], ['Alpha']] });
+  const secondLane = db.uid('swim');
+  try {
+    db.insertOne('swimlanes', { _id: secondLane, boardId: source.boardId,
+      title: 'Second lane', archived: false, sort: 1 });
+    db.updateOne('lists', { _id: source.listIds[1] }, { $set: { swimlaneId: secondLane } });
+    db.updateOne('cards', { boardId: source.boardId, title: 'Alpha' }, { $set: { swimlaneId: secondLane } });
+    await page.reload();
+    const bp = new BoardPage(page);
+    await bp.openAddCardTop(board.listIds[1]);
+    await bp.list(board.listIds[1]).locator('.js-link').click();
+    const popup = page.locator('.js-pop-over');
+    const boards = popup.locator('.js-select-boards');
+    const lanes = popup.locator('.js-select-swimlanes');
+    const lists = popup.locator('.js-select-lists');
+    const cards = popup.locator('.js-select-cards');
+    const titles = cards.locator('option:not([value=""])');
+    await boards.selectOption(source.boardId);
+    await expect(titles).toHaveText(['Alpha', 'item 2', 'Item 10']);
+    await lists.selectOption(source.listIds[0]);
+    await expect(titles).toHaveText(['item 2', 'Item 10']);
+    await lanes.selectOption(secondLane);
+    await expect(lists).toHaveValue('');
+    await expect(titles).toHaveText(['Alpha']);
+    await boards.selectOption(board.boardId);
+    await expect(lanes).toHaveValue('');
+    await expect(lists).toHaveValue('');
+    await expect(cards).toHaveValue('');
+  } finally {
+    db.cleanup({ boardIds: [source.boardId] });
+  }
+});

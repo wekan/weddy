@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Filter and sort the linked-card picker](https://github.com/wekan/caddy-wekan-plugin/commit/a466ca7e2b2ce253ebdd7d4df314fa3818ed28c7). Shared macOS WebKit coverage checks swimlane and list filters, natural numeric title ordering, and selection resets when the source board changes.
+
 - [Link whole boards from the card composer](https://github.com/wekan/caddy-wekan-plugin/commit/9f195dae1e91f4cd6bd6dd237a5455662ff2d85d). The Link button and Done with an empty card selection can create a board link. Shared macOS WebKit tests verify creation, duplicate prevention, and self-link prevention.
 
 - [Verify source-label permissions on cross-board mirrors](https://github.com/wekan/weddy/commit/c17bf6c3e871d006c1ea267fbff4071622a68fda). Shared macOS WebKit coverage verifies that the label picker uses the source board and that a read-only source membership preserves label visibility while denying edits.

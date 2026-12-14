@@ -28,12 +28,12 @@ test('a list grants read-only members its cards, and only its', async ({ boardPa
   await page.locator(`.js-list[data-list="${granted}"] .js-add-card`).first().click();
   await page.locator('.js-card-composer .js-card-title').fill('Suggested by a reader');
   await page.locator('.js-card-composer button[type="submit"]').click();
-  await expect.poll(() => db.findOne('cards', { title: 'Suggested by a reader' })?.listId).toBe(granted);
+  await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'Suggested by a reader' })?.listId).toBe(granted);
 
   // Negative: the board's other list refuses the same form.
   const status = await page.evaluate(({ boardId, listId, swimlaneId }) => fetch(`/b/${boardId}/cards`, { method: 'POST', credentials: 'same-origin',
     body: new URLSearchParams({ listId, swimlaneId, title: 'Not in this list' }), redirect: 'manual' }).then(r => r.status),
   { boardId: board.boardId, listId: other, swimlaneId: board.swimlaneId });
   expect(status).toBe(403);
-  expect(db.findOne('cards', { title: 'Not in this list' })).toBeFalsy();
+  expect(db.findOne('cards', { boardId: board.boardId, title: 'Not in this list' })).toBeFalsy();
 });

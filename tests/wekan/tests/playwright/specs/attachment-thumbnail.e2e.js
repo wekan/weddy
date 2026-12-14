@@ -197,7 +197,7 @@ test('BMP uploads get previews with generic and Windows bitmap MIME types', asyn
 
   const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
   await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
-  for (const [name, mimeType] of [['generic.BMP', 'application/octet-stream'], ['windows.bmp', 'image/x-ms-bmp']]) {
+  for (const [name, mimeType] of [['generic.BMP', 'application/octet-stream'], ['windows.bmp', 'image/x-ms-bmp'], ['legacy.bmp', 'image/x-bmp']]) {
     const scope = { 'meta.cardId': cardId, name };
     await page.locator('.card-attachmentGallery .js-add-attachment').click();
     await page.locator('.js-pop-over input.js-attach-file').setInputFiles({ name, mimeType, buffer: bmp });
@@ -214,7 +214,7 @@ test('BMP uploads get previews with generic and Windows bitmap MIME types', asyn
   const files = unzipSync(new Uint8Array(await workbook.body()));
   expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name)).length).toBeGreaterThan(0);
   expect(Object.keys(files).filter(name => /^xl\/drawings\/drawing\d+\.xml$/.test(name))
-    .map(name => Buffer.from(files[name]).toString()).join('')).toMatch(/<xdr:pic[\s>][\s\S]*<xdr:pic[\s>]/);
+    .map(name => Buffer.from(files[name]).toString()).join('').match(/<xdr:pic[\s>]/g)).toHaveLength(3);
 });
 
 test('legacy TIFF MIME type supports thumbnails and Excel previews', async ({ boardPage: page, board }) => {

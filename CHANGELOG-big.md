@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preview BMP attachments uploaded as image/x-bmp](https://github.com/wekan/caddy-wekan-plugin/commit/79a24ca93b9a4acaa46ec1139d32ca7a18192a09). The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across generic and legacy BMP MIME types.
+
 - [Preview JPEG attachments uploaded as image/x-jpeg](https://github.com/wekan/caddy-wekan-plugin/commit/935b7176bdd06e133bac4b941c7f3d1162a43851). The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across image/jpg, image/x-jpeg and image/pjpeg.
 
 - Verify thumbnails and Excel embedding for valid uploads using standard PNG, JPEG, GIF and BMP MIME types. The shared macOS WebKit test passed in both apps and confirmed four embedded images and byte-for-byte original downloads.

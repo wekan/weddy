@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Run the complete voting and Planning Poker History spec in WebKit](https://github.com/wekan/weddy/commit/dc985ae9f6d742f7a8bce63b54a33aa59aeb46b2). All 15 tests passed in each app on macOS after restricting the guest checkbox locators to the Planning Poker section.
+
 - [Verify public card vote privacy for non-members](https://github.com/wekan/weddy/commit/40135e176bf5cbe49c1883bf63db61d3c3d83ffb). The focused macOS WebKit test passed in both apps and verifies that the tally shows the count before the reader joins the board and shows the voter name after they join.
 
 - [Show voters on public card votes](https://github.com/wekan/caddy-wekan-plugin/commit/57b4c136429e5cb2aaa1de913c450538c28bd726). Active board members can see who voted for or against. The focused macOS WebKit test passed in both apps and verifies that private votes hide names.

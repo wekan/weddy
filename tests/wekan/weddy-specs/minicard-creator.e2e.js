@@ -52,11 +52,23 @@ test('linked minicards show the source creator only while the source card is rea
     const mini = page.locator('.js-minicard[data-card-id="' + link + '"]');
     const badge = mini.locator('.minicard-creator .member');
     await expect(badge).toHaveAttribute('title', 'Linked Author');
+    const sourceLink = mini.locator('.js-linked-link');
+    await expect(sourceLink).toHaveAttribute('href', `/b/${sourceBoard.boardId}/${sourceBoard.slug}/${source._id}`);
+    await expect(sourceLink.locator('.fa-id-card')).toBeVisible();
+
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsLinkedCardOnMinicard: false } });
+    await page.reload();
+    await expect(sourceLink).toHaveCount(0);
+    await expect(badge).toHaveAttribute('title', 'Linked Author');
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsLinkedCardOnMinicard: true } });
+    await page.reload();
+    await expect(sourceLink).toBeVisible();
 
     db.updateOne('boards', { _id: sourceBoard.boardId }, { $pull: { members: { userId: user.id } } });
     await page.reload();
     await expect(mini).toBeVisible();
     await expect(badge).toHaveCount(0);
+    await expect(sourceLink).toHaveCount(0);
   } finally {
     db.cleanup({ boardIds: [sourceBoard.boardId] });
   }

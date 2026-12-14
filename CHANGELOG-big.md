@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify fractional spent time and zero restoration from History](https://github.com/wekan/weddy/commit/5dbe306edf4ddbe074573e9303e222b6b33905fc). Selecting either History row restores the exact value and records the restoration. All 17 shared History field cases passed in macOS WebKit in both apps.
+
 - [Verify card date restoration from History](https://github.com/wekan/weddy/commit/7e95ce83a689f41e9b44ebc8ca987b7be99b5c86). Four shared macOS WebKit cases verified that History restores the exact Received, Start, Due and End timestamps after they have been cleared and records each restoration.
 
 - [Verify List Sync isolation on cross-board swimlane copies](https://github.com/wekan/weddy/commit/a9954eff64294cb0ad7ff86a6c7be74986120e5c). The shared macOS WebKit test confirmed fresh list credential identities and retained local card content, with private credentials and Jira bindings staying on the source.

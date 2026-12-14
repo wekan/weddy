@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage checks the last named capture in a lazy repeat that matches each alternative in succession. [Shared test](https://github.com/wekan/weddy/commit/269f788f6c690ac017e23aa5c43bc24a55649b7c).
+
 - Shared macOS WebKit tests verify that minicards and card details render named captures for lazy repeats of nested optional groups, including mixed CRLF and LF, and preserve the input when a required suffix is absent. [Shared tests](https://github.com/wekan/weddy/commit/d174255611fa9a3ee9b95bbb198842375a14edbf).
 
 - Shared macOS WebKit tests verify that repeating a requester or assigner addition or removal preserves the card’s people list and creates no duplicate History row. Both tests also exercise undo, redo and restoration. [Shared tests](https://github.com/wekan/weddy/commit/68543ddaa3cafd3ac63f2e73e6101fe8eceba79e).

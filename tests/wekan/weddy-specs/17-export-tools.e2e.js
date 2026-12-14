@@ -1313,3 +1313,41 @@ test('Asana task relationships survive export and reimport without duplicate sub
     db.cleanup({ boardIds });
   }
 });
+
+test('Asana round trip keeps a release on a board without cards', async ({ loggedInPage: page, user }) => {
+  const importAsana = input => page.evaluate(data => Meteor.callAsync('importBoard', data, {}, 'asana'), input);
+  const boardIds = [];
+  try {
+    let exported = {
+      project: { name: 'Release planning' },
+      data: [{
+        gid: 'future', name: 'Future release', resource_subtype: 'milestone',
+        wekan_release_only: true, due_on: '2027-02-01',
+      }],
+    };
+    for (let pass = 0; pass < 2; pass += 1) {
+      const imported = await importAsana(exported);
+      const boardId = typeof imported === 'string' ? imported : imported.boardId;
+      expect(boardId).toBeTruthy();
+      boardIds.push(boardId);
+      expect(db.find('cards', { boardId })).toHaveLength(0);
+      const releases = db.find('scrumReleases', { boardId });
+      expect(releases).toHaveLength(1);
+      expect(releases[0]).toMatchObject({
+        name: 'Future release', state: 'planned', provenance: { system: 'asana', recordId: 'future' },
+      });
+      const response = await page.request.get(`/api/boards/${boardId}/export/asana`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'scrum' },
+      });
+      expect(response.status()).toBe(200);
+      exported = await response.json();
+      expect(exported.data).toHaveLength(1);
+      expect(exported.data[0]).toMatchObject({
+        gid: 'future', name: 'Future release', resource_subtype: 'milestone', wekan_release_only: true,
+      });
+      expect(new Date(exported.data[0].due_on).toISOString()).toBe('2027-02-01T00:00:00.000Z');
+    }
+  } finally {
+    db.cleanup({ boardIds });
+  }
+});

@@ -192,6 +192,13 @@ for (const [label, field, input] of [
       const disabled = db.findOne('changeHistory', { ...rows, 'newContent.value': false });
       expect(enabled?.previousContent.value).toBe(false);
       expect(disabled?.previousContent.value).toBe(true);
+      const readValue = () => db.findOne('cards', { _id: cardId })[field];
+      for (const [method, key, value] of [['undoLast', 'undone', true], ['redoLast', 'redone', false]]) {
+        const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toMatchObject({ result: { [key]: true } });
+        await expect.poll(readValue).toBe(value);
+      }
       await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
       const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
       await expect(row(enabled._id).locator('.history-content')).toHaveText('No → Yes');
@@ -199,7 +206,7 @@ for (const [label, field, input] of [
       for (const [entry, value] of [[enabled, true], [disabled, false]]) {
         await row(entry._id).locator('.js-history-select').check();
         await page.locator('.js-history-restore').click();
-        await expect.poll(() => db.findOne('cards', { _id: cardId })[field]).toBe(value);
+        await expect.poll(readValue).toBe(value);
       }
     } finally {
       db.deleteMany('changeHistory', rows);

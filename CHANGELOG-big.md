@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify destination lists for copied swimlane subtasks](https://github.com/wekan/weddy/commit/f0d7ea2c93e671ce5c02156e3f03a3747e3badb8). The focused test passed in both apps on macOS WebKit. It verifies the destination list and parent ID when the source subtask belongs to a list in a different swimlane.
+
 - [Verify unrelated cards stay outside REST swimlane copies](https://github.com/wekan/weddy/commit/33718e858edfcdfe6b26e4fbe1261cb57759a4f7). The focused test passed in both apps on macOS WebKit. A cross-swimlane subtask follows the copied parent, while an unrelated card in the same list stays on the source board.
 
 - [Verify cross-swimlane subtasks on REST copies](https://github.com/wekan/weddy/commit/771e9e4a795ceb411e7a9fdb1bdfc28b382ab501). The focused test passed in both apps on macOS WebKit and verifies that a subtask from another swimlane follows its copied parent.

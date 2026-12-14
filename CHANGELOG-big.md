@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that a negative spent-time correction leaves the card unchanged and creates no History row. A valid correction still appears in History and can be restored. [Shared test](https://github.com/wekan/weddy/commit/f13c379140f915725b20090e3e3c85663d2d6979).
+
 - Minicard member and assignee badges show the profile avatar when available and use initials as the fallback. Shared macOS WebKit coverage checks both avatar URLs and alternative text. [Commit](https://github.com/wekan/weddy/commit/2106fde4f36bfc050966f33845c73d06f62595c9).
 
 - Shared macOS WebKit coverage verifies that member and assignee badges use the board-wide settings on older boards and honor separate minicard overrides. [Commit](https://github.com/wekan/weddy/commit/abdac310b117834802f2daa6f42eb05951261885).

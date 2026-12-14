@@ -886,6 +886,29 @@ test('Pivotal estimates without iterations configure points without enabling Scr
   }
 });
 
+test('Pivotal import can omit Scrum while preserving estimates', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/pivotal');
+    await page.locator('#import-textarea').fill('Title,Current State,Estimate,Iteration\nSized story,unstarted,2.5,12');
+    await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const card = db.findOne('cards', { boardId, title: 'Sized story' });
+    const field = db.findOne('customFields', { boardIds: boardId, name: 'Story points' });
+    expect(card.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value: 2.5 }));
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+    expect(db.findOne('boards', { _id: boardId }).scrum?.estimateCustomFieldId).toBeFalsy();
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('Mailbox and Evernote exports include custom fields only when selected', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

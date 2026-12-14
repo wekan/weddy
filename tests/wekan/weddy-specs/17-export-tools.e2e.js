@@ -1161,3 +1161,27 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     db.cleanup({ boardIds: [boardId] });
   }
 });
+
+test('Asana import can omit Scrum while keeping milestone cards', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/asana');
+    await page.locator('#import-textarea').fill(JSON.stringify({ data: [
+      { gid: 'task', name: 'Ordinary task' },
+      { gid: 'ship', name: 'Ship', resource_subtype: 'milestone',
+        dependencies: [{ gid: 'task' }, { gid: 'missing' }] },
+    ] }));
+    await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const cards = db.find('cards', { boardId });
+    expect(cards.map(card => card.title).sort()).toEqual(['Ordinary task', 'Ship']);
+    for (const card of cards) expect(card).not.toHaveProperty('scrum.releaseId');
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
+    const reports = await page.evaluate(id => Meteor.callAsync('importReportForBoard', id), boardId);
+    expect(reports.map(report => report.detail).join('\n')).not.toContain('of the milestone was absent');
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+  }
+});

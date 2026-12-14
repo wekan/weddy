@@ -445,6 +445,10 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
     const included = await exportCard(planned);
     expect(included).toContain(',1,Planned cycle,2026-10-01,2026-10-10,');
     expect(included).toContain(`,${planned},Planned milestone,`);
+    db.updateOne('scrumSprints', { _id: planned }, { $set: { plannedStart: end, plannedEnd: start } });
+    const reversed = await exportCard(planned);
+    expect(reversed).toContain(',1,Planned cycle,,,');
+    expect(reversed).toContain(`,${planned},Planned milestone,`);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

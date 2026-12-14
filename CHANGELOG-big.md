@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Omit reversed cycle dates from Linear CSV](https://github.com/wekan/caddy-wekan-plugin/commit/0a274329f0659353d45c92fb458f16641940986d). The cycle remains assigned with both date columns blank. The shared macOS WebKit test passed in both apps.
+
 - A shared macOS WebKit test verified that Linear CSV skips cancelled sprints and releases. Planned cycles retain their dates and are numbered consecutively, and planned milestones retain their card links.
 
 - A shared macOS WebKit test verified that unassigned planned and released Jira versions survive a board export and reimport with their IDs, dates and notes. The catalog is omitted when Scrum is excluded. The same test verifies that a single-card Scrum export includes the card’s assigned fix versions and omits the board-wide catalog.

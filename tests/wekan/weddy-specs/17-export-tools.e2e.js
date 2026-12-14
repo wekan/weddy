@@ -84,7 +84,8 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     const sameDayId = sprintId + '-same-day';
     db.insertOne('scrumSprints', {
       _id: sameDayId, boardId, name: 'Same day sprint', state: 'planned',
-      plannedStart, plannedEnd: new Date('2026-10-01T23:59:00Z'),
+      provenance: { system: 'taiga', recordId: 'october-sprint' },
+      plannedStart: new Date('2026-10-01T12:00:00Z'), plannedEnd: new Date('2026-10-01T23:59:00Z'),
     });
     db.updateOne('cards', { _id: otherCards[1]._id }, { $set: { scrum: { sprintId: sameDayId } } });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
@@ -99,8 +100,8 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     expect(withScrum.is_backlog_activated).toBe(true);
     expect(withScrum.milestones).toHaveLength(2);
     expect(withScrum.milestones).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: 'October sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-15', closed: false }),
-      expect.objectContaining({ name: 'Same day sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-01', closed: false }),
+      expect.objectContaining({ name: 'October sprint', slug: 'october-sprint-2', estimated_start: '2026-10-01', estimated_finish: '2026-10-15', closed: false }),
+      expect.objectContaining({ name: 'Same day sprint', slug: 'october-sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-01', closed: false }),
     ]));
     expect(withScrum.user_stories.find(story => story.subject === card.title).milestone).toBe('October sprint');
     expect(withScrum.user_stories.find(story => story.subject === otherCards[0].title).milestone).toBeNull();

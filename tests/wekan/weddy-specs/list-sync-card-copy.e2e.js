@@ -67,3 +67,35 @@ test('A REST card copy leaves source synchronization state on the original', asy
   }
   expect(db.findOne('cards', { _id: source._id })).toMatchObject(syncState);
 });
+
+test('Standalone list copy gives the new list its own credential identity', async ({ boardPage: page, board }) => {
+  const { boardId, swimlaneId, listIds } = board;
+  const listId = listIds[0];
+  const sourceCard = db.findOne('cards', { boardId, listId });
+  const syncState = { syncExternalId: 'DEMO-456', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
+  const incarnation = db.uid('sync-incarnation');
+  const credentialId = db.uid('sync-credential');
+  db.updateOne('lists', { _id: listId }, { $set: { syncCredentialIncarnation: incarnation } });
+  db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
+  db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
+  try {
+    const response = await page.request.post('/_methods/copyList', {
+      data: [listId, boardId, swimlaneId, 'Copied sync list'],
+    });
+    const body = await response.json();
+    expect(response.status(), JSON.stringify(body)).toBe(200);
+    const copy = db.findOne('lists', { _id: body.result, boardId });
+    expect(copy).toMatchObject({ title: 'Copied sync list', swimlaneId });
+    expect(copy.syncCredentialIncarnation).toBeTruthy();
+    expect(copy.syncCredentialIncarnation).not.toBe(incarnation);
+    expect(db.find('listSyncCredentials', { listId: copy._id })).toHaveLength(0);
+    expect(db.findOne('listSyncCredentials', { _id: credentialId })).toMatchObject({ listId, incarnation });
+    expect(db.findOne('lists', { _id: listId }).syncCredentialIncarnation).toBe(incarnation);
+    const cardCopy = db.findOne('cards', { boardId, listId: copy._id, title: sourceCard.title });
+    expect(cardCopy.description).toBe('List copy content');
+    for (const field of Object.keys(syncState)) expect(cardCopy).not.toHaveProperty(field);
+    expect(db.findOne('cards', { _id: sourceCard._id })).toMatchObject(syncState);
+  } finally {
+    db.deleteMany('listSyncCredentials', { _id: credentialId });
+  }
+});

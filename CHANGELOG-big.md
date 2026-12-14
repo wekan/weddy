@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Give REST list copies fresh List Sync credential identities](https://github.com/wekan/caddy-wekan-plugin/commit/b1fbe17c5a1c6015322f2fe7f935c794d09a7037). The shared macOS WebKit test also verified that a standalone list copy gets a fresh credential identity, keeps local card content, and leaves the private credential and Jira bindings on the source.
+
 - The shared macOS WebKit test verified that a copied board’s list gets a fresh List Sync credential incarnation and that the credential record remains attached to the original list.
 
 - [Detach List Sync card state on board copies](https://github.com/wekan/caddy-wekan-plugin/commit/9f2b411b147ad7bc4a9e9402bd340a50ad22ba40). The shared macOS WebKit test passed in both apps and verified that cards in the copied board retain local content without inheriting the original card’s Jira source tracking.

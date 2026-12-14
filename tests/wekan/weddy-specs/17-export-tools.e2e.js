@@ -1185,3 +1185,33 @@ test('Asana import can omit Scrum while keeping milestone cards', async ({ logge
     if (boardId) db.cleanup({ boardIds: [boardId] });
   }
 });
+
+test('Asana task relationships survive import without duplicate subtasks', async ({ loggedInPage: page }) => {
+  const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), {
+    data: [
+      { gid: 'parent', name: 'Parent', subtasks: [
+        { gid: 'child', name: 'Child' }, { gid: 'embedded', name: 'Checklist only', completed: true },
+      ] },
+      { gid: 'child', name: 'Child', parent: { gid: 'parent' },
+        dependencies: [{ gid: 'blocker' }] },
+      { gid: 'blocker', name: 'Blocker' },
+    ],
+  });
+  const boardId = typeof imported === 'string' ? imported : imported.boardId;
+  expect(boardId).toBeTruthy();
+  try {
+    const parent = db.findOne('cards', { boardId, title: 'Parent' });
+    const child = db.findOne('cards', { boardId, title: 'Child' });
+    const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
+    expect(child.parentId).toBe(parent._id);
+    expect(child.cardDependencies).toEqual([
+      expect.objectContaining({ cardId: blocker._id, type: 'is-blocked-by' }),
+    ]);
+    const checklist = db.findOne('checklists', { cardId: parent._id });
+    expect(db.find('checklistItems', { checklistId: checklist._id })).toEqual([
+      expect.objectContaining({ title: 'Checklist only', isFinished: true }),
+    ]);
+  } finally {
+    db.cleanup({ boardIds: [boardId] });
+  }
+});

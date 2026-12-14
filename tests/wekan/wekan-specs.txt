@@ -1062,6 +1062,7 @@ string-template-context.e2e.js: String Template regex keeps absolute anchors at 
 weddy-specs/17-export-tools.e2e.js: Jira download includes mapped issue metadata and releases when Scrum is selected
 weddy-specs/17-export-tools.e2e.js: Taiga download includes typed custom attributes only when selected
 weddy-specs/17-export-tools.e2e.js: Taiga export includes dated sprints only when Scrum is selected
+weddy-specs/17-export-tools.e2e.js: Taiga export preserves card links to same-named sprints
 weddy-specs/17-export-tools.e2e.js: All-board export reports a skipped multiline board title on one line
 weddy-specs/17-export-tools.e2e.js: All-board export gives colliding board titles distinct ZIP filenames
 weddy-specs/17-export-tools.e2e.js: All-board Excel uses valid names for reserved and truncated titles

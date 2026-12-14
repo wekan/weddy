@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link.
+
 - Enabled the shared Taiga sprint export test. It passed in macOS WebKit in both apps and verifies that dated sprints and card milestone links are exported only when Scrum is selected. Cancelled and undated sprints were omitted, and their cards had no milestone links.
 
 - A shared macOS WebKit test verified distinct Excel worksheet names for bulk-exported boards whose titles differ only by letter case or become identical after truncation. The Unicode case verified that truncation and numbering keep emoji intact within the 31-unit worksheet name limit.

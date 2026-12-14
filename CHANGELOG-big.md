@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Zenkit exports preserve selected typed custom fields, including numeric zero, unchecked checkboxes and dropdown labels, and omit them when deselected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/c984ea2577a4bc7c692bb4aabd52375588dc1979).
+
 - Scoped imports with cards and swimlanes but no lists create one fallback list per occupied swimlane. Cards keep their swimlane and each fallback list gets a distinct List Sync identity. All ten shared scoped export and import cases passed in macOS WebKit on both apps, including the single- and multi-swimlane fallback cases. [Shared tests](https://github.com/wekan/weddy/commit/c39fad016d8ba840bf76c2323f4a060cf22e0bf1).
 
 - Scoped swimlane imports from JSON and ZIP now create lists in the imported swimlane on both apps. The new lists get fresh List Sync identities and the original lists retain their settings. All eight shared scoped export and import tests passed in macOS WebKit on both apps. [Shared tests](https://github.com/wekan/weddy/commit/b6b686678d65dbe9a86a9cd092624ca01d9ef74a).

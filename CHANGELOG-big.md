@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Expose Planning Poker Finish on cards](https://github.com/wekan/caddy-wekan-plugin/commit/d4d0778228f0fc2b0931127e413b1862bf59510f). Board admins can end an active round from the card. The focused macOS WebKit test passed in both apps.
+
 - [Expose Planning Poker Replay on cards](https://github.com/wekan/caddy-wekan-plugin/commit/90361fa2c77034729291fb8bf3142a4bf5b7cada). Board admins can restart a finished round from the card. The focused macOS WebKit test passed in both apps.
 
 - [Verify Planning Poker replay without a deadline](https://github.com/wekan/weddy/commit/d653734ef2309c0dfd1d485a0f817a7f4459b8b3). Replay clears ballots and preserves the estimate without adding a deadline History row. The focused macOS WebKit test passed in both apps.

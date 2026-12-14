@@ -463,6 +463,10 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
     expect(restarted.five).toEqual([]);
     expect(restarted).not.toHaveProperty('end');
     expect(restarted).not.toHaveProperty('estimation');
+    await page.getByRole('button', { name: 'Finish', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Replay', exact: true })).toBeVisible();
+    await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
+    expect(db.findOne('cards', filter).poker.end).toBeTruthy();
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', filter, { $unset: { poker: '' } });

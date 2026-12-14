@@ -50,7 +50,7 @@ test('native filter inputs support keyboard selection, label exclusion, clear an
   await expect(created.and(page.locator(':checked'))).toHaveValue('');
   await expect(label).toHaveJSProperty('indeterminate', false);
   const saved = db.findOne('savedCardFilters', { ownerId: user.id, boardId: board.boardId });
-  await page.locator('.js-filter-preset-select').selectOption(saved._id);
+  await page.locator('.js-filter-preset-select').selectOption('wekan:' + saved._id);
   await page.locator('.js-apply-filter-preset').click();
   await expect(created.and(page.locator(':checked'))).toHaveValue('day');
   await expect(label).toHaveJSProperty('indeterminate', true);

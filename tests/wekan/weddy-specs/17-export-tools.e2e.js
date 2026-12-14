@@ -582,6 +582,14 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
 });
 
 for (const [source, input, title] of [
+  ['jira', {
+    names: { customfield_1: 'Sprint' },
+    issues: [{ key: 'APP-1', fields: {
+      summary: 'Jira issue', status: { name: 'To Do' },
+      customfield_1: [{ id: 1, name: 'Sprint', state: 'future' }],
+      fixVersions: [{ id: '2', name: 'Ship' }],
+    } }],
+  }, '[APP-1] Jira issue'],
   ['asana', { data: [
     { gid: 'task', name: 'Asana task' },
     { gid: 'ship', name: 'Ship', resource_subtype: 'milestone', dependencies: [{ gid: 'task' }] },

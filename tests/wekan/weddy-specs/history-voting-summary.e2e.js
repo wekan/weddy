@@ -139,12 +139,12 @@ test('History replays a Planning Poker question without changing the estimate or
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
   const poker = () => db.findOne('cards', { _id: cardId }).poker;
-  const previous = false;
+  const previous = null;
   const revised = true;
   const current = 'Size the prototype?';
   const settings = { estimation: 8, zero: [user.id] };
   try {
-    db.updateOne('cards', { _id: cardId }, { $set: { poker: { ...settings, question: previous } } });
+    db.updateOne('cards', { _id: cardId }, { $set: { poker: settings } });
     const response = await page.request.post('/_methods/cards.setPokerQuestion', { data: [cardId, revised, true] });
     expect(await response.json()).toMatchObject({ result: 1 });
     expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: true });
@@ -156,7 +156,8 @@ test('History replays a Planning Poker question without changing the estimate or
       data: [boardId],
     })).json();
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
-    expect(poker()).toMatchObject({ ...settings, question: previous });
+    expect(poker()).toMatchObject(settings);
+    expect(poker()).not.toHaveProperty('question');
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(poker()).toMatchObject({ ...settings, question: revised });
     db.updateOne('cards', { _id: cardId }, { $set: { 'poker.question': current } });

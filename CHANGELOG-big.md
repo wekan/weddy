@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo and redo first-time Planning Poker enablement](https://github.com/wekan/caddy-wekan-plugin/commit/1dc8d1ef150a31d1da5cf9936bf0fe65e4cee52d). Undo removes the enabled setting when it was previously absent and preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
+
 - [Save Planning Poker settings with History](https://github.com/wekan/caddy-wekan-plugin/commit/701cf54ac8b6891cba7bbbd04df085fbd9d9a13b). The `cards.setPokerQuestion` method preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
 
 - [Clear Planning Poker estimates with History replay](https://github.com/wekan/caddy-wekan-plugin/commit/3b9061739cec8f476836115a4451ce135c4482d6). The `cards.unsetPokerEstimation` method preserves ballots and supports undo and redo. All four shared macOS WebKit voting History tests passed in both apps.

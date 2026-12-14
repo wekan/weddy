@@ -141,6 +141,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   const sourceSettings = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    importSyncStatus: { sourceKey: 'example-jira-source', statusId: '42' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
     syncWriteBackError: 'Previous write-back failed',
   };
@@ -157,6 +158,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     const restCopy = db.findOne('lists', { _id: restListId, boardId });
     expect(restCopy.sort).toBeLessThan(db.findOne('lists', { _id: listId }).sort);
     expect(restCopy).not.toHaveProperty('syncSource');
+    expect(restCopy).not.toHaveProperty('importSyncStatus');
     expect(restCopy).not.toHaveProperty('syncRevision');
     expect(restCopy).not.toHaveProperty('syncCredentialGeneration');
     expect(restCopy).not.toHaveProperty('syncCredentialFence');

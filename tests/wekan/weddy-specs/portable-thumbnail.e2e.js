@@ -41,12 +41,28 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
     } else {
       expect(thumbnail.status()).toBe(200);
       expect(thumbnail.headers()['content-type']).toMatch(/^image\/(webp|png|jpeg)$/);
-      await expect.poll(() => page.evaluate(async url => {
+      const decoded = await page.evaluate(async url => {
         const image = new Image();
         image.src = url;
         await image.decode();
-        return [image.naturalWidth, image.naturalHeight];
-      }, `${base}/thumbnail`)).toEqual([name.startsWith('pixels') ? 2 : 1, 1]);
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return {
+          dimensions: [canvas.width, canvas.height],
+          firstPixel: Array.from(context.getImageData(0, 0, 1, 1).data),
+        };
+      }, `${base}/thumbnail`);
+      expect(decoded.dimensions).toEqual([name.startsWith('pixels') ? 2 : 1, 1]);
+      if (['pixel.qoi', 'pixel.farbfeld', 'pixels.pam'].includes(name)) {
+        const [red, green, blue, alpha] = decoded.firstPixel;
+        expect(alpha).toBe(128);
+        expect(red).toBeGreaterThan(240);
+        expect(green).toBeLessThan(16);
+        expect(blue).toBeLessThan(16);
+      }
     }
     const original = await page.request.get(`${base}/original/${name}`);
     expect(original.status()).toBe(200);

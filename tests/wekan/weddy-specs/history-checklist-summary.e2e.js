@@ -1012,3 +1012,35 @@ test('History undoes and redoes a checklist item move', async ({ page, board, us
     db.deleteOne('checklists', { _id: to });
   }
 });
+
+test('Card History records a whole checklist moved to another card', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: source } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const { _id: destination } = db.find('cards', { boardId }).find(card => card._id !== source);
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const scope = { boardId, entityType: 'checklist', entityId: checklistId };
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId: source, title: 'Move checklist', sort: 0 });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId: source, checklistId, title: 'Move item', sort: 0, modifiedAt: new Date(),
+    });
+    await loginWithToken(page, user.id, user.token);
+    const response = await page.request.post(`/b/${boardId}/cards/${source}/checklists/${checklistId}/move-to`, {
+      form: { boardId, cardId: destination },
+      maxRedirects: 0,
+    });
+    expect([200, 303]).toContain(response.status());
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: destination });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: destination, checklistId });
+    expect(db.find('changeHistory', scope)).toMatchObject([{
+      cardId: destination, group: 'checklists', changeType: 'moved',
+      previousContent: { field: 'checklistCard', value: source },
+      newContent: { field: 'checklistCard', value: destination },
+    }]);
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

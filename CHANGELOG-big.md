@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record whole checklist moves between cards on the same board](https://github.com/wekan/caddy-wekan-plugin/commit/b11875f3e24571404c809c5bc6a5507836a7e45b). The shared macOS WebKit test passed in both apps for the checklist, its items, and its History entry.
+
 - [Show previous and new checklist item positions in History](https://github.com/wekan/caddy-wekan-plugin/commit/3a98d4286c7769c664fd8a55b7fa092e02df6ba2). The shared macOS WebKit reorder test passed in both apps.
 
 - [Show source and destination checklist names in History](https://github.com/wekan/caddy-wekan-plugin/commit/a46e1a0b983ccce97c4530343b730dce8cacaf34). The shared macOS WebKit test passed in both apps.

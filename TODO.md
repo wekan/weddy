@@ -18,7 +18,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   its lines are in both.
   Remaining shared coverage includes additional History row types.
   Verify the PDF thumbnail route on hosts
-  using pdftoppm. Port and verify legacy Office thumbnails.
+  using pdftoppm. Port Word thumbnails to WeLite. Port and verify legacy Excel and PowerPoint thumbnails.
   The remaining regex cases include open-ended
   captures with more complex nullable bodies in the portable matcher and
   ranges beyond the bounded expansion limits.

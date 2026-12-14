@@ -584,3 +584,39 @@ test('oversized documents keep their original downloads when thumbnails are decl
     }
   } finally { cleanups.forEach(cleanup => cleanup()); }
 });
+
+test('legacy Word documents show private card thumbnails and encrypted files fall back', async ({ boardPage: page, board, baseURL }) => {
+  const { sampleDoc } = require('../../lib/wordThumbnailFixture.cjs');
+  const bytes = sampleDoc();
+  const id = db.uid('word');
+  const cleanups = [
+    seed(board, id, 'order.doc', 'application/msword', bytes),
+    seed(board, id + 'encrypted', 'encrypted.doc', 'application/msword', sampleDoc({ encrypted: true })),
+  ];
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    const image = page.locator('.attachment-document-thumbnail[title="order.doc"]');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(node => [node.naturalWidth, node.naturalHeight])).toEqual([512, 512]);
+    expect(await image.evaluate(node => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 512;
+      const context = canvas.getContext('2d');
+      context.drawImage(node, 0, 0);
+      return context.getImageData(24, 24, 160, 50).data.some((value, index) => index % 4 !== 3 && value < 100);
+    })).toBe(true);
+    const fallback = page.locator('.attachment-item', { hasText: 'encrypted.doc' }).locator('.attachment-document-fallback');
+    await fallback.scrollIntoViewIfNeeded();
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveText('doc');
+    const base = `/cdn/storage/attachments/${id}`;
+    const original = await page.request.get(`${base}/original/order.doc`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(bytes);
+    const anonymous = await playwrightRequest.newContext({ baseURL });
+    try {
+      expect((await anonymous.get(`${base}/thumbnail`)).status()).toBe(403);
+    } finally { await anonymous.dispose(); }
+  } finally { cleanups.forEach(cleanup => cleanup()); }
+});

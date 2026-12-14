@@ -404,7 +404,9 @@ test('History names the assignee when a checklist item is assigned and cleared',
       const response = await page.request.post(url, { form: { userId } });
       expect(response.status()).toBe(200);
     }
+    const assignment = () => db.findOne('checklistItems', { _id: itemId }).assigneeId || null;
     const rows = db.find('changeHistory', scope);
+    await replayHistoryEdit(page, boardId, assignment, user.id, null);
     expect(rows).toHaveLength(2);
     const { username } = db.findOne('users', { _id: user.id });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
@@ -413,6 +415,12 @@ test('History names the assignee when a checklist item is assigned and cleared',
       await expect(entry.locator('.history-group')).toHaveText('Assignee');
       await expect(entry.locator('.history-content')).toHaveText(
         row.newContent.value ? `Nobody → ${username}` : `${username} → Nobody`);
+    }
+    for (const assigned of [true, false]) {
+      const row = rows.find(candidate => Boolean(candidate.newContent.value) === assigned);
+      await page.locator(`.js-history-row[data-id="${row._id}"] .js-history-select`).check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(assignment).toBe(assigned ? user.id : null);
     }
   } finally {
     db.deleteMany('changeHistory', scope);

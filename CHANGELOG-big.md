@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore, undo and redo checklist item assignments](https://github.com/wekan/caddy-wekan-plugin/commit/f46d9392d676d83d6fe3738a8528f04c2b5555b7). History can restore an active board member or clear the assignment. The shared macOS WebKit test passed in both apps.
+
 - [Show checklist item assignment changes in History](https://github.com/wekan/caddy-wekan-plugin/commit/21d1de3df97a190bda90d5ece229a992580a03b8). History shows the board member’s username and uses Nobody for a cleared assignment. The shared macOS WebKit test passed in both apps.
 
 - [Restore, undo and redo checklist and item deadlines from History](https://github.com/wekan/caddy-wekan-plugin/commit/7769644bebe9395d2c519d304f7b841aebdb26f3). The shared macOS WebKit test passed in both apps. Restoring a saved deadline brings the date back, and restoring a cleared deadline removes it again.

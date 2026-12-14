@@ -548,6 +548,34 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
   }
 });
 
+test('Casting, switching and retracting a card vote updates the tally without a History row', async ({ boardPage: page, board, user }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const filter = { _id: cardId };
+  const ballots = () => db.findOne('cards', filter).vote;
+  try {
+    db.updateOne('cards', filter, { $set: { vote: { question: 'Ship today?', public: true, positive: [], negative: [] } } });
+    await page.goto(`/b/${boardId}/${slug}/${cardId}`);
+    const tally = page.locator('.vote-result');
+    const positive = page.locator('.js-vote-positive');
+    const negative = page.locator('.js-vote-negative');
+    await positive.click();
+    await expect(tally.locator('.vote-positive-voter')).toHaveText(user.username);
+    expect(ballots()).toMatchObject({ positive: [user.id], negative: [] });
+    await negative.click();
+    await expect(tally.locator('.vote-negative-voter')).toHaveText(user.username);
+    await expect(tally.locator('.vote-positive-voter')).toHaveCount(0);
+    expect(ballots()).toMatchObject({ positive: [], negative: [user.id] });
+    await negative.click();
+    await expect(tally.locator('.card-label-red')).toHaveText('0');
+    await expect(tally.locator('.vote-negative-voter')).toHaveCount(0);
+    expect(ballots()).toMatchObject({ positive: [], negative: [] });
+    expect(db.find('changeHistory', { boardId, cardId, group: 'customFields' })).toHaveLength(0);
+  } finally {
+    db.updateOne('cards', filter, { $unset: { vote: '' } });
+  }
+});
+
 test('Public card votes hide voter names from non-members', async ({ browser, baseURL, board, user, user2 }) => {
   const { boardId, slug } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });

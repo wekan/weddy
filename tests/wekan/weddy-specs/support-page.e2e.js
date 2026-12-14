@@ -278,10 +278,12 @@ test('Site admins can enable and disable an instance announcement', async ({ bro
     await page.goto('/admin/settings/appearance');
     const form = page.locator('.js-admin-announcement');
     await form.locator('[name=enabled]').check();
+    await form.locator('[name=title]').fill('Notice title');
     await form.locator('[name=body]').fill('**Scheduled maintenance**');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.goto('/');
     await expect(boardPage.locator('.site-announcement strong')).toHaveText('Scheduled maintenance');
+    await expect(boardPage.locator('.site-announcement-title')).toHaveText('Notice title');
     const oldVersion = await boardPage.locator('.site-announcement input[name=version]').inputValue();
     await boardPage.locator('.js-dismiss-site-announcement').click();
     await expect(boardPage.locator('.site-announcement')).toHaveCount(0);
@@ -290,17 +292,18 @@ test('Site admins can enable and disable an instance announcement', async ({ bro
     await page.goto('/admin/settings/appearance');
     await expect(page.locator('.site-announcement')).toContainText('Scheduled maintenance');
     await form.locator('[name=enabled]').check();
-    await form.locator('[name=body]').fill('**Updated maintenance**');
+    await form.locator('[name=title]').fill('Updated notice title');
+    await form.locator('[name=body]').fill('**Scheduled maintenance**');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
-    await expect.poll(() => db.findOne('announcements', {})).toMatchObject({ enabled: true, body: '**Updated maintenance**' });
+    await expect.poll(() => db.findOne('announcements', {})).toMatchObject({ enabled: true, title: 'Updated notice title' });
     await boardPage.goto('/');
-    await expect(boardPage.locator('.site-announcement strong')).toHaveText('Updated maintenance');
+    await expect(boardPage.locator('.site-announcement-title')).toHaveText('Updated notice title');
     const stale = await boardPage.request.post('/announcement/dismiss', {
       form: { version: oldVersion }, maxRedirects: 0,
     });
     expect(stale.status()).toBe(303);
     await boardPage.reload();
-    await expect(boardPage.locator('.site-announcement strong')).toHaveText('Updated maintenance');
+    await expect(boardPage.locator('.site-announcement-title')).toHaveText('Updated notice title');
 
 
     await page.goto('/admin/settings/appearance');

@@ -349,13 +349,14 @@ for (const source of ['card details', 'REST']) {
       await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
       const url = `/b/${boardId}/cards/${cardId}/checklists/${checklistId}`;
       for (const [id, path] of [[checklistId, url], [itemId, `${url}/items/${itemId}`]]) {
-        for (const dueAt of [at, null]) {
+        for (const [dueAt, expectedRows] of [[at, 1], [at, 1], [null, 2], [null, 2]]) {
           const response = source === 'REST'
             ? await page.request.put(path.replace('/b/', '/api/boards/'), {
               headers: { Authorization: `Bearer ${user.token}` }, data: { dueAt },
             })
             : await page.request.post(path + '/due', { form: dueAt ? { at: dueAt } : { delete: '1' } });
           expect(response.status()).toBe(200);
+          expect(db.countDocuments('changeHistory', { ...scope, entityId: id })).toBe(expectedRows);
         }
         const rows = db.find('changeHistory', { ...scope, entityId: id });
         expect(rows).toHaveLength(2);

@@ -4016,6 +4016,16 @@ test('GitLab export maps selected board planning to iterations and milestones', 
     expect(issue.iteration).toEqual({ id: 1, iid: 1, title: 'Sprint', description: 'Ship', state: 2, start_date: '2026-10-01', due_date: '2026-10-14' });
     expect(issue.milestone).toEqual({ id: 1, iid: 1, title: 'Release', description: 'Notes', state: 'closed', start_date: '2026-10-01', due_date: '2026-10-14' });
     expect(issues.find(row => row.title === second.title)).not.toHaveProperty('iteration');
+    const reversedDates = { plannedStart: dates.plannedEnd, plannedEnd: dates.plannedStart };
+    db.updateOne('scrumSprints', { _id: sprint }, { $set: reversedDates });
+    db.updateOne('scrumReleases', { _id: release }, { $set: reversedDates });
+    const reversed = await page.request.get(`${href}?fields=scrum`);
+    expect(reversed.status()).toBe(200);
+    const reversedIssue = (await reversed.json()).find(row => row.title === card.title);
+    for (const property of ['iteration', 'milestone']) {
+      const { start_date, due_date, ...expected } = issue[property];
+      expect(reversedIssue[property]).toEqual(expected);
+    }
     const omitted = await page.request.get(`${href}?fields=description`);
     expect(omitted.status()).toBe(200);
     const omittedIssue = (await omitted.json()).find(row => row.title === card.title);

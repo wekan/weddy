@@ -616,3 +616,44 @@ test('Mailbox and Evernote exports include custom fields only when selected', as
     db.deleteOne('customFields', { _id: fieldId });
   }
 });
+
+test('Planner workbook maps selected progress priority and completion fields', async ({ request, board, user }) => {
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = ['Progress', 'Priority', 'Completed By'].map(name => ({
+    _id: db.uid('field'), name, type: 'text', boardIds: [boardId],
+  }));
+  const [progress, priority, completedBy] = fields;
+  const download = async selection => {
+    const response = await request.get(`/api/boards/${boardId}/export/planner`, {
+      headers: { Authorization: `Bearer ${user.token}` }, params: { fields: selection },
+    });
+    expect(response.status()).toBe(200);
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(await response.body());
+    const sheet = book.getWorksheet('Tasks');
+    const cardRow = sheet.getRows(6, sheet.rowCount - 5).find(row => row.getCell(2).text === card.title);
+    return [4, 5, 11, 12, 13].map(column => cardRow.getCell(column).text);
+  };
+  try {
+    db.insertMany('customFields', fields);
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      endAt: new Date('2024-01-03T00:00:00Z'),
+      dueAt: new Date('2024-01-02T00:00:00Z'),
+      customFields: [
+        { _id: progress._id, value: 'In progress' },
+        { _id: priority._id, value: 'Urgent' },
+        { _id: completedBy._id, value: 'Reviewer' },
+      ],
+    } });
+    expect(await download('dates,custom-fields')).toEqual(['In progress', 'Urgent', 'true', '', '']);
+    expect(await download('dates')).toEqual(['Completed', 'Medium', 'false', '01/03/2024', '']);
+    db.updateOne('cards', { _id: card._id, 'customFields._id': progress._id }, {
+      $set: { 'customFields.0.value': 'Completed' },
+    });
+    expect(await download('dates,custom-fields')).toEqual(['Completed', 'Urgent', 'false', '01/03/2024', 'Reviewer']);
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});

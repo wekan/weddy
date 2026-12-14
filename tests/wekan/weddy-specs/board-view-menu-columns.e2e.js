@@ -66,3 +66,23 @@ test('Swimlane Actions keeps its color form usable at both widths', async ({ boa
   await form.locator('button[type="submit"]').first().click();
   await expect.poll(() => db.findOne('swimlanes', { _id: board.swimlaneId }).color).toBe('#123456');
 });
+
+test('Card Actions switches columns and copies the card address', async ({ boardPage: page, board }) => {
+  const CardPage = require('../tests/playwright/pages/CardPage');
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async value => { window.copiedCardAddress = value; } },
+    });
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/b/' + board.boardId + '/' + board.slug + '/' + card._id);
+  await new CardPage(page).openActionsMenu();
+  const menu = page.locator('.js-pop-over[data-popup="cardDetailsActionsPopup"] > .pop-over-list');
+  await expect(menu).toHaveCSS('column-count', '2');
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(menu).toHaveCSS('column-count', 'auto');
+  await menu.locator('.js-copy-card-link').click();
+  await expect.poll(() => page.evaluate(() => window.copiedCardAddress)).toBe(page.url());
+  await expect(menu).toHaveCount(0);
+});

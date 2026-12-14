@@ -415,3 +415,38 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
     db.deleteMany('scrumSprints', { _id: { $in: sprintIds } });
   }
 });
+
+test('Linear CSV excludes cancelled cycles and milestones', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const cancelled = boardId + '-cancelled';
+  const planned = boardId + '-planned';
+  const start = new Date('2026-10-01T00:00:00Z');
+  const end = new Date('2026-10-10T00:00:00Z');
+  try {
+    db.insertOne('scrumSprints', { _id: cancelled, boardId, name: 'Cancelled cycle', state: 'cancelled',
+      plannedStart: new Date('2026-09-01T00:00:00Z'), plannedEnd: new Date('2026-09-10T00:00:00Z') });
+    db.insertOne('scrumSprints', { _id: planned, boardId, name: 'Planned cycle', state: 'planned',
+      plannedStart: start, plannedEnd: end });
+    db.insertOne('scrumReleases', { _id: cancelled, boardId, name: 'Cancelled milestone', state: 'cancelled' });
+    db.insertOne('scrumReleases', { _id: planned, boardId, name: 'Planned milestone', state: 'planned' });
+    const exportCard = async assignment => {
+      db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId: assignment, releaseIds: [assignment] } } });
+      const response = await request.get(`/api/boards/${boardId}/export/linear?fields=scrum&cardId=${card._id}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      return response.text();
+    };
+    const excluded = await exportCard(cancelled);
+    expect(excluded).toContain('Alpha Card');
+    expect(excluded).not.toContain('Cancelled cycle');
+    expect(excluded).not.toContain('Cancelled milestone');
+    const included = await exportCard(planned);
+    expect(included).toContain(',1,Planned cycle,2026-10-01,2026-10-10,');
+    expect(included).toContain(`,${planned},Planned milestone,`);
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

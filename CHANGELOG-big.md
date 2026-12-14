@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit test verified that Linear CSV skips cancelled sprints and releases. Planned cycles retain their dates and are numbered consecutively, and planned milestones retain their card links.
+
 - A shared macOS WebKit test verified that unassigned planned and released Jira versions survive a board export and reimport with their IDs, dates and notes. The catalog is omitted when Scrum is excluded. The same test verifies that a single-card Scrum export includes the card’s assigned fix versions and omits the board-wide catalog.
 
 - [Restore legacy Jira fix versions on export](https://github.com/wekan/caddy-wekan-plugin/commit/3dc09787b6d8f1438bb9c5f31af9d1c173818bfa). Jira label-only imports now export those labels as fix versions, preserving their order. The shared round-trip test passed in macOS WebKit in Weddy and WeLite. The shared export test also verifies that Scrum assignments take precedence, matching legacy labels are omitted, and unrelated legacy labels are retained.

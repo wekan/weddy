@@ -510,6 +510,15 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     expect(partial.versions[0]).toMatchObject({ endDate: '2026-11-01' });
     expect(partial.versions[0]).not.toHaveProperty('startDate');
     checkLinks(partial);
+    db.updateOne('scrumSprints', { _id: sprintId }, { $set: { state: 'cancelled' } });
+    db.updateOne('scrumReleases', { _id: releaseId }, { $set: { state: 'cancelled' } });
+    const cancelled = await download();
+    expect(cancelled.sprints ?? []).toEqual([]);
+    expect(cancelled.versions ?? []).toEqual([]);
+    const workPackage = cancelled.elements.find(row => row.subject === card.title);
+    expect(workPackage._links).not.toHaveProperty('sprint');
+    expect(workPackage._links).not.toHaveProperty('version');
+    expect(workPackage._links.targetVersions ?? []).toEqual([]);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

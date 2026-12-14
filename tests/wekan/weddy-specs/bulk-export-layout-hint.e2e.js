@@ -136,7 +136,10 @@ test('Bulk export returns no download when the selected board is assigned-only',
       expect(response.status()).toBe(404);
       expect(response.headers()['content-disposition']).toBeUndefined();
       const body = await response.json();
-      expect(body.reason ?? body.error).toBe('No board to export');
+      expect(body).toMatchObject({
+        error: 'No board to export',
+        skipped: [expect.stringContaining('(' + board.boardId + '): ')],
+      });
     }
   } finally {
     db.updateOne('boards', selector, { $set: { members } });

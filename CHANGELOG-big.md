@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- A shared macOS WebKit test verified that selecting only an assigned-cards-only board returns HTTP 404 with “No board to export” and no Excel or Markdown download.
+- A shared macOS WebKit test verified that selecting only an assigned-cards-only board returns HTTP 404 with “No board to export” and no Excel or Markdown download. The test also verifies that the response identifies the skipped board and gives a reason.
 
 - A shared macOS WebKit test verified that disabling exports hides the All Boards export menu and returns HTTP 403 for Excel and Markdown bulk downloads.
 

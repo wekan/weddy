@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show counts for finished Planning Poker rounds](https://github.com/wekan/caddy-wekan-plugin/commit/0d4f354730578afa2cd71f2fa18d3e147919e69d). The focused macOS WebKit test passed in both apps and verifies that Replay hides the tally until the round ends.
+
 - [Expose the Planning Poker estimate editor](https://github.com/wekan/caddy-wekan-plugin/commit/5360b9feee8194d56b7c47c332b03521a3823cc6). Board admins can save an estimate from a finished round. The focused macOS WebKit test passed in both apps.
 
 - [Expose Planning Poker Finish on cards](https://github.com/wekan/caddy-wekan-plugin/commit/d4d0778228f0fc2b0931127e413b1862bf59510f). Board admins can end an active round from the card. The focused macOS WebKit test passed in both apps.

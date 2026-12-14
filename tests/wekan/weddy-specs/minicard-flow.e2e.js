@@ -251,3 +251,27 @@ test('minicards distinguish positive and negative vote counts with icons', async
   await page.reload();
   await expect(badge).toHaveCount(0);
 });
+
+test('minicard checklist counts show a checkbox icon and completion', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('item');
+  db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Release checklist', sort: 0 });
+  db.insertOne('checklistItems', { _id: itemId, boardId, cardId, checklistId, title: 'Verify package', isFinished: false, sort: 0 });
+  const badge = page.locator(`.js-minicard[data-card-id="${cardId}"] .badge[title="Checklists"]`);
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsChecklistCountBadgeOnMinicard: true } });
+  await page.reload();
+  await expect(badge).toHaveText('0/1');
+  const icon = badge.locator('.fa-check-square-o');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('☑︎'));
+
+  db.updateOne('checklistItems', { _id: itemId }, { $set: { isFinished: true } });
+  await page.reload();
+  await expect(badge).toHaveText('1/1');
+  await expect(badge).toHaveClass(/is-finished/);
+});

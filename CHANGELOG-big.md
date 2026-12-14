@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the minicard checklist count icon](https://github.com/wekan/caddy-wekan-plugin/commit/50ef991ba4bb76bd2429da59ff9c0b4cf9309e66). Shared macOS WebKit coverage verifies the checkbox icon and the count updating when an item is completed.
+
 - [Render both voting icons on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/4661a4a01828dc250596a6c531cf33417b8e7354). Shared macOS WebKit coverage verifies both icons, their respective counts, and the board setting that hides the badge.
 
 - [Render location, activity and Planning Poker minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/236383cb8aa8170b7bcebad9c602ba3b2d3a4cd8). Shared macOS WebKit coverage verifies all three icons and checks that location and activity stay hidden until enabled.

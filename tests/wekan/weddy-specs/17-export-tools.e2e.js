@@ -699,3 +699,34 @@ test('Monday workbook exports selected typed fields without duplicate reserved c
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });
+
+test('Teamwork workbook maps selected priority estimate and completion fields', async ({ request, board, user }) => {
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    ['Priority', 'text', 'HIGH'],
+    ['Estimated time (hours)', 'number', 1.275],
+    ['Complete', 'checkbox', true],
+  ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
+  try {
+    db.insertMany('customFields', fields.map(({ value, ...field }) => ({ ...field, boardIds: [boardId] })));
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: fields.map(({ _id, value }) => ({ _id, value })) } });
+    for (const [selection, expected] of [
+      ['custom-fields', ['high', '01:17', 'Complete']],
+      ['dates', ['', '', 'Active']],
+    ]) {
+      const response = await request.get(`/api/boards/${boardId}/export/teamwork`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields: selection },
+      });
+      expect(response.status()).toBe(200);
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(await response.body());
+      const sheet = book.worksheets[0];
+      const row = sheet.getRows(2, sheet.rowCount - 1).find(entry => entry.getCell(2).text === card.title);
+      expect([7, 8, 10].map(column => row.getCell(column).text)).toEqual(expected);
+    }
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});

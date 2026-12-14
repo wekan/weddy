@@ -1054,6 +1054,7 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
   }
   const notifications = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
   const before = notifications();
+  const missing = db.uid('missing-card');
   for (const [labels, present] of [
     [{ addLabelIds: [label._id] }, true],
     [{ addLabelIds: [label._id], removeLabelIds: [label._id] }, true],
@@ -1061,12 +1062,12 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
   ]) {
     const response = await request.post('/api/boards/' + boardId + '/cards/labels', {
       headers: { Authorization: 'Bearer ' + user.token },
-      data: { cardIds, ...labels },
+      data: { cardIds: [missing, ...cardIds], ...labels },
     });
     expect(response.status(), await response.text()).toBe(200);
     const expected = present ? [existing._id, label._id] : [existing._id];
     expect(await response.json()).toMatchObject({
-      updated: cardIds.map(_id => ({ _id, labelIds: expected })), notFound: [],
+      updated: cardIds.map(_id => ({ _id, labelIds: expected })), notFound: [missing],
     });
     for (const cardId of cardIds) {
       expect(db.findOne('cards', { _id: cardId }).labelIds).toEqual(expected);

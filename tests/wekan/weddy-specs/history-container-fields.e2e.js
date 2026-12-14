@@ -141,32 +141,38 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
   });
 }
 
-test('History shows the name added to and removed from card assignees', async ({ boardPage: page, board, user }) => {
-  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
-  const { username } = db.findOne('users', { _id: user.id });
-  const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
-  for (const assignees of [[user.id], []]) {
-    const response = await updateWithRevision(page.request, url, user.token, { assignees });
-    expect(response.ok()).toBe(true);
-  }
-  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
-  const details = page.locator('.history-content').filter({ hasText: ' → ' });
-  await expect(details).toHaveText([`${username} → —`, `— → ${username}`]);
-});
+for (const field of ['assignees', 'labelIds']) {
+  test(`History shows and restores card ${field === 'labelIds' ? 'labels' : field}`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId, listId } = db.findOne('cards', { boardId });
+    const label = { _id: db.uid('history-label'), name: 'Ready to review', color: 'blue' };
+    if (field === 'labelIds') db.updateOne('boards', { _id: boardId }, { $push: { labels: label } });
+    const id = field === 'labelIds' ? label._id : user.id;
+    const name = field === 'labelIds' ? label.name : db.findOne('users', { _id: user.id }).username;
+    const path = `/api/boards/${boardId}/lists/${listId}/cards/${cardId}`;
+    const scope = { boardId, cardId, 'newContent.field': field };
+    for (const value of [[id], []]) {
+      const response = await updateWithRevision(page.request, path, user.token, { [field]: value });
+      expect(response.ok()).toBe(true);
+    }
 
-test('History shows the name added to and removed from card labels', async ({ boardPage: page, board, user }) => {
-  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
-  const label = { _id: db.uid('history-label'), name: 'Ready to review', color: 'blue' };
-  db.updateOne('boards', { _id: board.boardId }, { $push: { labels: label } });
-  const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
-  for (const labelIds of [[label._id], []]) {
-    const response = await updateWithRevision(page.request, url, user.token, { labelIds });
-    expect(response.ok()).toBe(true);
-  }
-  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
-  const details = page.locator('.history-content').filter({ hasText: ' → ' });
-  await expect(details).toHaveText([`${label.name} → —`, `— → ${label.name}`]);
-});
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const rows = db.find('changeHistory', scope);
+    const added = rows.find(row => row.newContent.value.includes(id));
+    const removed = rows.find(row => row.newContent.value.length === 0);
+    expect(added).toBeTruthy();
+    expect(removed).toBeTruthy();
+    for (const [entry, summary] of [[added, `— → ${name}`], [removed, `${name} → —`]]) {
+      const row = page.locator(`.js-history-row[data-id="${entry._id}"]`);
+      await expect(row.locator('.history-content')).toHaveText(summary);
+      await row.locator('.js-history-select').check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(() => db.findOne('cards', { _id: cardId })[field]).toEqual(entry.newContent.value);
+      await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: entry._id }))
+        .toMatchObject({ changeType: 'restored', newContent: entry.newContent });
+    }
+  });
+}
 
 for (const [label, field, input] of [
   ['overtime', 'isOvertime', 'isOverTime'],

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit regression verified that choosing Import without mapping members after filling a Trello preview mapping preserves the source member as a placeholder.
+
 - [Preserve the Trello mapped import submit selector](https://github.com/wekan/caddy-wekan-plugin/commit/1013e20190976aedd60e012a08d924e2dcdbe1c1). The existing JSON and ZIP audit cases passed in both apps in macOS WebKit, covering invalid mapping rejection and assignment to an existing account without granting board access.
 
 - [Ignore superseded Trello member previews](https://github.com/wekan/caddy-wekan-plugin/commit/2fc8a8f3a8102dc981ba6688a8e12a9d2781cd9b). Changing the source re-enables preview immediately and discards late results and errors from the previous source. A separate macOS WebKit test verified that a late successful response leaves the newer member list intact. All seven shared macOS WebKit tests passed in both apps.

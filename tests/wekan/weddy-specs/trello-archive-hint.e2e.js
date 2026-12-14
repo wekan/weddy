@@ -16,8 +16,13 @@ test('Corsican Trello import explains board ZIP archives', async ({ loggedInPage
   await expect(page.getByLabel(strings['import-trello-zip-file'], { exact: true })).toHaveAttribute('accept', '.zip,application/zip');
 });
 
-for (const [input, mapMember] of [['pasted JSON', false], ['JSON upload', false], ['ZIP upload', false], ['JSON upload', true]]) {
-  const titlePrefix = mapMember ? 'Trello import maps a member from ' : 'Trello import without mapping preserves member names from ';
+for (const [input, action] of [
+  ['pasted JSON', 'skip'], ['JSON upload', 'skip'], ['ZIP upload', 'skip'],
+  ['JSON upload', 'map'], ['JSON upload', 'skip after preview'],
+]) {
+  const titlePrefix = action === 'map' ? 'Trello import maps a member from ' :
+    action === 'skip after preview' ? 'Trello import discards preview mapping when skipping ' :
+      'Trello import without mapping preserves member names from ';
   test(titlePrefix + input, async ({ loggedInPage: page, user }) => {
     const db = require('../tests/playwright/helpers/db');
     const source = require('../tests/fixtures/import-formats/trello.json');
@@ -48,11 +53,13 @@ for (const [input, mapMember] of [['pasted JSON', false], ['JSON upload', false]
       } else {
         await page.locator('#import-textarea').fill(json);
       }
-      if (mapMember) {
+      if (action !== 'skip') {
         await page.locator('.js-trello-people').click();
         const mapping = page.getByRole('textbox', { name: 'Imported Person', exact: true });
         await expect(page.locator('.js-trello-mapping-fields')).toContainText('Imported Person');
         await mapping.fill(user.username);
+      }
+      if (action === 'map') {
         await page.locator('form[data-trello-mapping] button[type="submit"]').first().click();
       } else {
         const skip = page.locator('.js-trello-skip-mapping');
@@ -63,7 +70,7 @@ for (const [input, mapMember] of [['pasted JSON', false], ['JSON upload', false]
       const imported = db.findOne('boards', { title });
       const card = db.findOne('cards', { boardId: imported._id });
       expect(card.members).toHaveLength(1);
-      if (mapMember) expect(card.members).toEqual([user.id]);
+      if (action === 'map') expect(card.members).toEqual([user.id]);
       else {
         expect(card.members[0]).not.toBe(user.id);
         expect(db.findOne('users', { _id: card.members[0] }).profile.fullname).toBe('Imported Person');

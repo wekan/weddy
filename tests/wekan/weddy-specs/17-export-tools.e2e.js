@@ -1189,11 +1189,11 @@ test('Asana import can omit Scrum while keeping milestone cards', async ({ logge
 test('Asana task relationships survive export and reimport without duplicate subtasks', async ({ loggedInPage: page, user }) => {
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), {
     data: [
-      { gid: 'parent', name: 'Parent', subtasks: [
+      { gid: 'parent', name: 'Parent', memberships: [{ section: { gid: 'first', name: 'Incoming' } }], subtasks: [
         { gid: 'child', name: 'Child' }, { gid: 'embedded', name: 'Checklist only', completed: true },
       ] },
       { gid: 'child', name: 'Child', completed: true, completed_at: '2026-11-18T08:00:00Z',
-        memberships: [{ section: { name: 'Incoming' } }], parent: { gid: 'parent' },
+        memberships: [{ section: { gid: 'second', name: 'Incoming' } }], parent: { gid: 'parent' },
         dependencies: [{ gid: 'blocker' }], custom_fields: [
           { gid: 'estimate', name: 'Estimate', resource_subtype: 'number', number_value: 0 },
           { gid: 'reference', name: 'Reference', resource_subtype: 'text', text_value: 'TASK-1' },
@@ -1212,6 +1212,10 @@ test('Asana task relationships survive export and reimport without duplicate sub
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
     expect(child.dueComplete).toBe(true);
     expect(new Date(child.endAt).toISOString()).toBe('2026-11-18T08:00:00.000Z');
+    expect(child.listId).not.toBe(parent.listId);
+    for (const listId of [child.listId, parent.listId]) {
+      expect(db.findOne('lists', { _id: listId, boardId }).title).toBe('Incoming');
+    }
     expect(child.parentId).toBe(parent._id);
     for (const [name, type, value] of [['Estimate', 'number', 0], ['Reference', 'text', 'TASK-1']]) {
       const field = db.findOne('customFields', { boardIds: boardId, name });

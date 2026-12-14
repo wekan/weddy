@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Expand open-ended lazy nullable String Template sequences](https://github.com/wekan/caddy-wekan-plugin/commit/4f4dcc86e89f2d2fa085953a8076f1d98e8e58bd). All 14 shared macOS WebKit cases passed in both apps, including an open-ended range with two required iterations, optional terms and a named capture.
+- [Expand open-ended lazy nullable String Template sequences](https://github.com/wekan/caddy-wekan-plugin/commit/4f4dcc86e89f2d2fa085953a8076f1d98e8e58bd). All 14 shared macOS WebKit cases passed in both apps, including an open-ended range with two required iterations, optional terms and a named capture. A separate macOS WebKit regression verified that an empty required iteration preserves the earlier capture.
 
 - [Bound lazy nullable String Template expansion by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/4a98ca00b37c01f1309d08260067591e2332a883). A shared macOS WebKit case verified a 1,000-iteration upper bound with two required iterations, optional terms and a named capture.
 

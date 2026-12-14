@@ -51,6 +51,8 @@ for (const [mode, regex, value, captured] of [
     'a'.repeat(27) + 'Ab' + 'a'.repeat(27) + 'Ab!', 'a'.repeat(27) + 'A'],
   ['open-ended lazy nullable sequence range', '^(?:(?<last>a{28})?b?){2,}?!$',
     'a'.repeat(27) + 'Ab' + 'a'.repeat(27) + 'Ab!', 'a'.repeat(27) + 'A'],
+  ['open-ended lazy sequence with an empty required iteration', '^(?:(?<last>a{28})?b?){2,}?!$',
+    'a'.repeat(27) + 'Ab!', 'a'.repeat(27) + 'A'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template renders the final named capture for ${mode}`, async ({ boardPage: page, board }) => {

@@ -358,11 +358,26 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
     for (const card of cards.slice(0, 2)) {
       const milestoneName = exported.user_stories.find(story => story.subject === card.title).milestone;
       const sprint = importedSprints.find(entry => entry.name === milestoneName);
-      expect(sprint).toBeTruthy();
+      const milestone = exported.milestones.find(entry => entry.name === milestoneName);
+      expect(sprint).toMatchObject({
+        state: 'planned', provenance: { system: 'taiga', recordId: milestone.slug },
+      });
+      expect(new Date(sprint.plannedStart).toISOString().slice(0, 10)).toBe(milestone.estimated_start);
+      expect(new Date(sprint.plannedEnd).toISOString().slice(0, 10)).toBe(milestone.estimated_finish);
       expect(db.findOne('cards', { boardId: importedId, title: card.title }).scrum.sprintId).toBe(sprint._id);
     }
     const closedCard = db.findOne('cards', { boardId: importedId, title: cards[2].title });
     expect(closedCard.scrum?.sprintId).toBeUndefined();
+    const reexport = await request.get('/api/boards/' + importedId + '/export/taiga?fields=scrum', {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(reexport.status()).toBe(200);
+    const reexported = await reexport.json();
+    const milestoneFields = ({ name, slug, estimated_start, estimated_finish }) =>
+      ({ name, slug, estimated_start, estimated_finish });
+    const planned = exported.milestones.filter(milestone => !milestone.closed);
+    expect(reexported.milestones.map(milestoneFields)).toEqual(expect.arrayContaining(planned.map(milestoneFields)));
+    expect(reexported.milestones).toHaveLength(planned.length);
   } finally {
     if (importedId) {
       db.deleteMany('scrumSprints', { boardId: importedId });

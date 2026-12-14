@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link. Reimporting two planned milestones restored both sprints and each card’s corresponding assignment. A closed milestone without snapshots was reported as skipped, and its card returned to the backlog.
+- A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link. Reimporting two planned milestones restored both sprints and each card’s corresponding assignment. A second export retained the restored milestones’ names, slugs and date ranges. A closed milestone without snapshots was reported as skipped, and its card returned to the backlog.
 
 - Enabled the shared Taiga sprint export test. It passed in macOS WebKit in both apps and verifies that dated sprints and card milestone links are exported only when Scrum is selected. Cancelled and undated sprints were omitted, and their cards had no milestone links.
 

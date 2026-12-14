@@ -192,8 +192,27 @@ test('Card History records setting and clearing an attachment cover', async ({ b
     expect(db.findOne('changeHistory', { boardId, entityId: cardId, restoredFromId: coverRow._id })).toMatchObject({
       newContent: { field: 'coverId', value: id },
     });
+    const replacement = db.uid('attachment');
+    const deletion = await page.request.delete(`/api/attachment/delete/${id}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(deletion.status()).toBe(200);
+    db.insertOne('attachments', {
+      _id: replacement, name: 'replacement.png', type: 'image/png', userId: user.id,
+      meta: { boardId, cardId },
+    });
+    try {
+      const setReplacement = await page.request.post(`/b/${boardId}/cards/${cardId}/attachments/${replacement}/cover`);
+      expect(setReplacement.ok()).toBe(true);
+      const unavailable = await page.request.post('/_methods/changeHistory.restore', { data: [[coverRow._id]] });
+      expect(await unavailable.json()).toMatchObject({ result: { restored: 0 } });
+      expect(db.findOne('cards', { _id: cardId }).coverId).toBe(replacement);
+    } finally {
+      db.deleteOne('attachments', { _id: replacement });
+    }
   } finally {
-    db.deleteMany('changeHistory', scope);
+    db.deleteMany('changeHistory', { boardId, cardId, $or: [{ entityId: cardId }, { entityId: id }] });
+    db.updateOne('cards', { _id: cardId }, { $unset: { coverId: '' } });
     db.deleteOne('attachments', { _id: id });
   }
 });

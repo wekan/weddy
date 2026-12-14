@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo, redo and restore saved Planning Poker questions](https://github.com/wekan/caddy-wekan-plugin/commit/2dcf50652d40d22ba45bff1d8fa6b7e0c5a9bbeb). Replay preserves the current estimate and ballots. All four shared macOS WebKit voting History tests passed in both apps.
+
 - [Show saved Planning Poker questions in History when there is no numeric estimate](https://github.com/wekan/caddy-wekan-plugin/commit/6237ad17d3d28282da2b4e8b00d0076717f350ea). All three shared macOS WebKit voting History tests passed in both apps.
 
 - [Label vote questions and Planning Poker estimates in History](https://github.com/wekan/caddy-wekan-plugin/commit/6c1ef7a0b5c80a2315c83c2ae3cef1095a7e0f33). All three shared macOS WebKit voting History tests passed in both apps.

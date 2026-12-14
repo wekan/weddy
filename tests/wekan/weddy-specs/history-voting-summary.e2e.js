@@ -127,6 +127,33 @@ test('History undoes and redoes the first saved vote question', async ({ boardPa
   }
 });
 
+test('Removing a vote records the question without retaining ballots in History', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const question = 'Ship this week?';
+  const readVote = () => db.findOne('cards', { _id: cardId }).vote;
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { vote: { question, positive: [user.id], negative: [] } } });
+    const removed = await page.request.post('/_methods/cards.unsetVote', { data: [cardId] });
+    expect(await removed.json()).toMatchObject({ result: 1 });
+    expect(readVote()).toBeUndefined();
+    const row = db.findOne('changeHistory', scope);
+    expect(row.previousContent.value).toEqual({ question });
+    expect(row.newContent.value).toEqual({ question: null });
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(readVote()).toEqual({ question });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(readVote()).not.toHaveProperty('question');
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
+  }
+});
+
 test('History replays a Planning Poker estimate without changing current ballots', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });

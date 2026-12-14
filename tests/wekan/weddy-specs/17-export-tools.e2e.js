@@ -1168,7 +1168,7 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect(withScrum.status()).toBe(200);
     const exported = await withScrum.json();
     const milestone = exported.data.find(task => task.resource_subtype === 'milestone' && task.name === 'Ship');
-    expect(milestone).toMatchObject({ completed: true });
+    expect(milestone).toMatchObject({ gid: 'ship', completed: true });
     expect(new Date(milestone.completed_at).toISOString()).toBe('2026-11-18T08:00:00.000Z');
     expect(new Date(milestone.due_on).toISOString()).toBe('2026-11-20T00:00:00.000Z');
     expect(exported.data.find(task => task.name === 'Unassigned release')).toMatchObject({
@@ -1186,7 +1186,7 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect(newId).toBeTruthy();
     boardIds.push(newId);
     const newRelease = db.findOne('scrumReleases', { boardId: newId, name: 'Ship' });
-    expect(newRelease.state).toBe('released');
+    expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
     expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);
   } finally {
     db.cleanup({ boardIds });

@@ -993,6 +993,7 @@ test('History undoes and redoes a checklist item move', async ({ page, board, us
     db.updateOne('checklistItems', { _id: moved }, { $set: { sort: 3 } });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const entry = page.locator(`.js-history-row[data-id="${move._id}"]`);
+    await expect(entry.locator('.history-content')).toHaveText('Source → Destination');
     await entry.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: to, sort: 1 });

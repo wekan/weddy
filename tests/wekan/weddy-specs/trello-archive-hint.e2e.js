@@ -196,3 +196,43 @@ test('A late Trello preview cannot replace the current member list', async ({ lo
   await expect(fields.getByRole('textbox', { name: 'New Member' })).toBeVisible();
   await expect(fields.getByRole('textbox', { name: 'Old Member' })).toHaveCount(0);
 });
+
+test('Trello ZIP skip mapping imports every board in the archive', async ({ loggedInPage: page, user }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const source = require('../tests/fixtures/import-formats/trello.json');
+  const { zipSync, strToU8 } = require('fflate');
+  const documents = ['First', 'Second'].map(name => ({
+    ...source,
+    name: db.uid('trello-archive-' + name),
+    members: [{ id: 'person', username: db.uid('trelloperson'), fullName: name + ' Person' }],
+    memberships: [{ idMember: 'person', memberType: 'normal' }],
+    cards: [{ ...source.cards[0], name: name + ' Card', idMembers: ['person'], attachments: [], idChecklists: [] }],
+    checklists: [],
+  }));
+
+  try {
+    await navigateInApp(page, '/import/trello');
+    await page.locator('#import-zip-file').setInputFiles({
+      name: 'boards.zip', mimeType: 'application/zip',
+      buffer: Buffer.from(zipSync(Object.fromEntries(documents.map(doc =>
+        [doc.name + '.json', strToU8(JSON.stringify(doc))])))),
+    });
+    await page.locator('.js-trello-skip-mapping').click();
+    for (const doc of documents) {
+      await expect.poll(() => db.findOne('boards', { title: doc.name })?._id).toBeTruthy();
+      const board = db.findOne('boards', { title: doc.name });
+      const card = db.findOne('cards', { boardId: board._id, title: doc.cards[0].name });
+      expect(card.members).toHaveLength(1);
+      expect(card.members[0]).not.toBe(user.id);
+      expect(db.findOne('users', { _id: card.members[0] }).profile.fullname).toBe(doc.members[0].fullName);
+    }
+  } finally {
+    for (const doc of documents) {
+      const board = db.findOne('boards', { title: doc.name });
+      if (!board) continue;
+      const card = db.findOne('cards', { boardId: board._id, title: doc.cards[0].name });
+      db.cleanup({ boardIds: [board._id] });
+      if (card?.members?.[0] && card.members[0] !== user.id) db.deleteMany('users', { _id: card.members[0] });
+    }
+  }
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit regression verified that importing a multi-board Trello ZIP without member mapping imports every board and preserves each board’s placeholder card assignments.
+
 - A shared macOS WebKit regression verified that choosing Import without mapping members after filling a Trello preview mapping preserves the source member as a placeholder.
 
 - [Preserve the Trello mapped import submit selector](https://github.com/wekan/caddy-wekan-plugin/commit/1013e20190976aedd60e012a08d924e2dcdbe1c1). The existing JSON and ZIP audit cases passed in both apps in macOS WebKit, covering invalid mapping rejection and assignment to an existing account without granting board access.

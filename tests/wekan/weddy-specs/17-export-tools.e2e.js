@@ -730,3 +730,44 @@ test('Teamwork workbook maps selected priority estimate and completion fields', 
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });
+
+test('Businessmap workbook exports selected typed fields and parent IDs', async ({ request, board, user }) => {
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const parent = db.findOne('cards', { boardId, title: 'Beta Card' });
+  const fields = [
+    ['Card ID', 'text', 'BM-12'],
+    ['Priority', 'text', 'urgent'],
+    ['Size', 'number', 0],
+    ['Approved', 'checkbox', false],
+    ['Comments 2', 'text', 'Reserved alias'],
+  ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
+  try {
+    db.insertMany('customFields', fields.map(({ value, ...field }) => ({ ...field, boardIds: [boardId] })));
+    db.updateOne('cards', { _id: parent._id }, { $set: { customFields: [{ _id: fields[0]._id, value: 'BM-11' }] } });
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      parentId: parent._id, customFields: fields.map(({ _id, value }) => ({ _id, value })),
+    } });
+    for (const selection of ['custom-fields,subtasks', 'dates,subtasks']) {
+      const response = await request.get(`/api/boards/${boardId}/export/businessmap`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields: selection },
+      });
+      expect(response.status()).toBe(200);
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(await response.body());
+      const sheet = book.worksheets[0];
+      const header = sheet.getRow(1).values;
+      const row = sheet.getRows(2, sheet.rowCount - 1).find(entry => entry.getCell(header.indexOf('Title')).text === card.title);
+      expect(row).toBeDefined();
+      expect(header).not.toContain('Comments 2');
+      const expected = { 'Card ID': 'BM-12', Priority: 'critical', Size: 0, Approved: false, Parent: 'BM-11' };
+      for (const [name, value] of Object.entries(expected)) {
+        if (selection.startsWith('custom-fields')) expect(row.getCell(header.indexOf(name)).value).toBe(value);
+        else expect(header).not.toContain(name);
+      }
+    }
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});

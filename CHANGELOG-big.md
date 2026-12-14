@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card ballot changes stay out of History](https://github.com/wekan/weddy/commit/233172a2abd9e38a226d5d981a40fa8971aed538). The focused macOS WebKit test passed in both apps and covers casting, switching and retracting a ballot through the card UI.
+
 - [Verify deadline labels in voting History](https://github.com/wekan/weddy/commit/c3362945b9a2d0e1ea0d2e7964feeffe0f325c76). The focused macOS WebKit test passed in both apps and verifies that setting or clearing each deadline produces a distinct card vote or Planning Poker label without exposing voter IDs.
 
 - [Run the complete voting and Planning Poker History spec in WebKit](https://github.com/wekan/weddy/commit/dc985ae9f6d742f7a8bce63b54a33aa59aeb46b2). All 15 tests passed in each app on macOS after restricting the guest checkbox locators to the Planning Poker section.

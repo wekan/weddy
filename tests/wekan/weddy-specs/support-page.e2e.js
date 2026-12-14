@@ -241,6 +241,10 @@ test('Appearance saves local logo images', async ({ page, browser, adminUser }) 
       await upload.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
       await expect(form.locator(`[name="${field}"]`)).toHaveValue(image);
     }
+    const loginFile = form.locator('input[type=file][data-field="loginLogo"]');
+    await loginFile.setInputFiles({ name: 'logo.txt', mimeType: 'text/plain', buffer: Buffer.from('Not an image') });
+    await expect(form.locator('.js-admin-login-text-error')).toBeVisible();
+    await expect(form.locator('[name=loginLogo]')).toHaveValue(image);
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await expect(page.locator('.header-logo')).toHaveAttribute('src', image);
     const guest = await browser.newContext();

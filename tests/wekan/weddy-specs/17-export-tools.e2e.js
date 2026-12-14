@@ -528,6 +528,39 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
   }
 });
 
+test('OpenProject import can omit Scrum while keeping work packages', async ({ loggedInPage: page }) => {
+  const input = { _embedded: {
+    sprints: [{ id: 1, name: 'Sprint' }],
+    versions: [{ id: 2, name: 'Version' }],
+    elements: [{ id: 3, subject: 'Work package', _links: {
+      status: { title: 'New' },
+      sprint: { href: '/api/v3/sprints/1' },
+      version: { href: '/api/v3/versions/2' },
+    } }],
+  } };
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/openproject');
+    await page.locator('#import-textarea').fill(JSON.stringify(input));
+    await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const card = db.findOne('cards', { boardId, title: 'Work package' });
+    expect(card).toBeTruthy();
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(card.scrum?.releaseIds ?? []).toEqual([]);
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.deleteMany('scrumReleases', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('OpenProject export omits reversed planning dates', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

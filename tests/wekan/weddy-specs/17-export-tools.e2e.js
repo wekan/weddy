@@ -1123,3 +1123,34 @@ test('GitLab generated planning IIDs stay within the safe integer range', async 
   expect(issue?.iteration).toMatchObject({ id: max, iid: 1 });
   expect(issue?.milestone).toMatchObject({ id: max, iid: 1 });
 });
+
+test('Asana milestones import as Scrum releases with their blockers', async ({ loggedInPage: page }) => {
+  const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), {
+    data: [
+      { gid: 'direct', name: 'Direct blocker' },
+      { gid: 'reverse', name: 'Reverse blocker', dependents: [{ gid: 'ship' }] },
+      { gid: 'ship', name: 'Ship', resource_subtype: 'milestone', completed: true,
+        completed_at: '2026-11-18T08:00:00Z', due_on: '2026-11-20',
+        dependencies: [{ gid: 'direct' }] },
+      { gid: 'later', name: 'Later', resource_subtype: 'milestone', dependencies: [{ gid: 'reverse' }] },
+      { gid: 'independent', name: 'Independent' },
+    ],
+  });
+  const boardId = typeof imported === 'string' ? imported : imported.boardId;
+  expect(boardId).toBeTruthy();
+  try {
+    const ship = db.findOne('scrumReleases', { boardId, name: 'Ship' });
+    const later = db.findOne('scrumReleases', { boardId, name: 'Later' });
+    expect(ship).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
+    expect(new Date(ship.plannedEnd).toISOString()).toBe('2026-11-20T00:00:00.000Z');
+    expect(new Date(ship.releasedAt).toISOString()).toBe('2026-11-18T08:00:00.000Z');
+    expect(later).toMatchObject({ state: 'planned' });
+    for (const title of ['Ship', 'Direct blocker', 'Reverse blocker']) {
+      expect(db.findOne('cards', { boardId, title }).scrum.releaseId).toBe(ship._id);
+    }
+    expect(db.findOne('cards', { boardId, title: 'Later' }).scrum.releaseId).toBe(later._id);
+    expect(db.findOne('cards', { boardId, title: 'Independent' })).not.toHaveProperty('scrum.releaseId');
+  } finally {
+    db.cleanup({ boardIds: [boardId] });
+  }
+});

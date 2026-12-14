@@ -78,6 +78,24 @@ test('minicard timer badges show active Flowtime and Pomodoro counts', async ({ 
   await expect(mini.locator('.minicard-flowtime')).toHaveText('2 interruptions');
   await expect(mini.locator('.minicard-pomodoro')).toHaveText('3 completed');
 
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsFlowtimeOnMinicard: false, allowsPomodoroOnMinicard: false,
+  } });
+  await page.reload();
+  await expect(mini).toBeVisible();
+  await expect(mini.locator('.minicard-flowtime, .minicard-pomodoro')).toHaveCount(0);
+  expect(db.findOne('cards', selector)).toMatchObject({
+    flowStartAt: started.toISOString(), flowInterruptions: 2,
+    pomodoroStartAt: started.toISOString(), pomodoroPhase: 'work', pomodoroCount: 3,
+  });
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsFlowtimeOnMinicard: true, allowsPomodoroOnMinicard: true,
+  } });
+  await page.reload();
+  await expect(mini.locator('.minicard-flowtime')).toHaveText('2 interruptions');
+  await expect(mini.locator('.minicard-pomodoro')).toHaveText('3 completed');
+
   db.updateOne('cards', selector, { $unset: { flowStartAt: '', pomodoroPhase: '' } });
   await page.reload();
   await expect(mini).toBeVisible();

@@ -369,6 +369,11 @@ test('Card History restores the minicard list-title preference', async ({ boardP
     await row.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('cards', { _id: cardId }).showListOnMinicard).toBe(true);
+    await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: enabled._id }))
+      .toMatchObject({ changeType: 'restored', newContent: { field: 'showListOnMinicard', value: true } });
+    await page.goto(`/b/${boardId}/${board.slug}`);
+    await expect(page.locator(`.js-minicard[data-card-id="${cardId}"] .minicard-list-name`))
+      .toHaveText('List A');
   } finally {
     db.deleteMany('changeHistory', scope);
   }

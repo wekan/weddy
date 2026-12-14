@@ -61,6 +61,12 @@ test('Card History restores a removed attachment and its original bytes', async 
 
     const removal = db.findOne('changeHistory', { boardId, cardId, entityId: id, changeType: 'removed' });
     expect(removal?.previousContent).toMatchObject({ name, deleted: false });
+    const undoDelete = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undoDelete.json()).toMatchObject({ result: { undone: true } });
+    expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
+    const redoDelete = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redoDelete.json()).toMatchObject({ result: { redone: true } });
+    expect((await page.request.get(fileURL)).status()).toBe(404);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const row = page.locator(`.js-history-row[data-id="${removal._id}"]`);
     await expect(row.locator('.history-content')).toContainText(`${name} — Removed`);

@@ -215,3 +215,29 @@ test('History back arrow follows the page direction', async ({ boardPage: page, 
     await expect(page.locator('.board-wrapper')).toBeVisible();
   }
 });
+
+test('Card History restores fractional spent time and zero from selected rows', async ({ boardPage: page, board, user }) => {
+  const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
+  const path = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
+  const hours = 1.2345678901234567;
+  const scope = { boardId: board.boardId, cardId, 'newContent.field': 'spentTime' };
+  const entries = [];
+  for (const spentTime of [hours, 0]) {
+    const response = await updateWithRevision(page.request, path, user.token, { spentTime });
+    expect(response.ok()).toBe(true);
+    const entry = db.findOne('changeHistory', { ...scope, 'newContent.value': spentTime });
+    expect(entry?.newContent.value).toBe(spentTime);
+    entries.push(entry);
+  }
+
+  await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
+  const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
+  await expect(row(entries[1]._id).locator('.history-content')).toHaveText(`${hours} → 0`);
+  for (const entry of entries) {
+    await row(entry._id).locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).spentTime).toBe(entry.newContent.value);
+    await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: entry._id }))
+      .toMatchObject({ changeType: 'restored', newContent: entry.newContent });
+  }
+});

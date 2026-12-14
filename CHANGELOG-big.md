@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Align the WeKan plugin build with FerretDB by requiring Go 1.27.5 and using the selected golang.org/x/net version. Verified a read-only module build and the linked-minicard browser spec on macOS. [Plugin commit](https://github.com/wekan/caddy-wekan-plugin/commit/d9562b640cce9d9f1fcf2989ee1dcb61cf221a4e).
+
 - Shared macOS WebKit coverage verifies that linked-board minicards show a folder icon pointing to the target board and hide the link when the setting is off or access is revoked. [Shared test](https://github.com/wekan/weddy/commit/bead6f19202fb2af5d1a3cafb1346fa88b3079a7).
 
 - Restore the missing icons for linked cards and boards on minicards. Shared macOS WebKit coverage verifies the linked-card icon and source URL and confirms that the icon disappears when the setting is off or source access is revoked. [Shared test](https://github.com/wekan/weddy/commit/010a9466e81ed1568d899ff80b516d68c939e916).

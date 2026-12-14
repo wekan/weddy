@@ -123,6 +123,16 @@ for (const mode of ['REST', 'HTML5']) {
       expect(await replay('redo')).toMatchObject({ redone: true });
       expect(db.findOne('cards', { _id: card._id })).toMatchObject({ boardId: target.boardId, listId, swimlaneId: target.swimlaneId, sort: row.newContent.sort });
 
+
+      expect(await replay('undo')).toMatchObject({ undone: true });
+      await page.goto('/b/' + target.boardId + '/history');
+      await page.locator('.js-history-row[data-id="' + row._id + '"] .js-history-select').check();
+      await page.locator('.js-history-restore').click();
+      await expect.poll(() => db.findOne('cards', { _id: card._id })).toMatchObject({
+        boardId: target.boardId, listId, swimlaneId: target.swimlaneId, sort: row.newContent.sort,
+      });
+      await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: row._id })?.changeType)
+        .toBe('restored');
     } finally {
       db.deleteMany('changeHistory', scope);
       db.cleanup({ boardIds: [target.boardId] });

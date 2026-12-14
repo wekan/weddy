@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
 test('History shows vote questions and poker estimate transitions without voter lists', async ({ boardPage: page, board, user }) => {
   const boardId = board.boardId;
@@ -484,5 +485,27 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', filter, { $unset: { poker: '' } });
+  }
+});
+
+test('Finished Planning Poker hides voter names from non-members', async ({ browser, baseURL, board, user, user2 }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: boardId }, { $set: { permission: 'public' } });
+  db.updateOne('cards', { _id: cardId }, { $set: { poker: {
+    question: true, allowNonBoardMembers: true, five: [user.id], end: new Date(Date.now() - 86400000),
+  } } });
+  const readerContext = await browser.newContext({ baseURL });
+  try {
+    const reader = await readerContext.newPage();
+    await loginWithToken(reader, user2.id, user2.token);
+    await reader.goto(`/b/${boardId}/${slug}/${cardId}`);
+    const tally = reader.locator('.poker-tally');
+    await expect(tally.locator('[data-choice="five"] .poker-count')).toHaveText('1');
+    await expect(tally.locator('.poker-voter')).toHaveCount(0);
+    await expect(tally).not.toContainText(user.username);
+    await expect(reader.getByRole('button', { name: 'Replay', exact: true })).toHaveCount(0);
+  } finally {
+    await readerContext.close();
   }
 });

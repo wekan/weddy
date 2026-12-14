@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Render model geometry from ASCII DXF attachments](https://github.com/wekan/caddy-wekan-plugin/commit/d07d1cc38170e1d1b14e7dad23b78510955c395d). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails and the extension fallback for binary DXF.
+- [Render model geometry from ASCII DXF attachments](https://github.com/wekan/caddy-wekan-plugin/commit/d07d1cc38170e1d1b14e7dad23b78510955c395d). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails and the extension fallback for binary DXF. It also verifies that a generic DXF attachment renders model-space geometry without paper-space geometry and retains its exact original bytes.
 
 - Verify PDF previews for generic uploads. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified that the preview uses the first page’s aspect ratio and the original download retains both pages.
 

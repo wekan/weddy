@@ -515,11 +515,13 @@ test('DXF model geometry renders in the card gallery and binary DXF falls back',
   const dxf = Buffer.from([
     0, 'SECTION', 2, 'ENTITIES', 0, 'LWPOLYLINE', 70, 1,
     10, 0, 20, 0, 10, 100, 20, 0, 10, 100, 20, 50, 10, 0, 20, 50,
-    0, 'CIRCLE', 10, 25, 20, 25, 40, 8, 0, 'ENDSEC', 0, 'EOF', '',
+    0, 'CIRCLE', 10, 25, 20, 25, 40, 8,
+    0, 'LINE', 67, 1, 10, 0, 20, 100000, 11, 100000, 21, 100000,
+    0, 'ENDSEC', 0, 'EOF', '',
   ].join('\n'));
   const id = db.uid('dxf');
   const cleanups = [
-    seed(board, id, 'part.dxf', 'image/vnd.dxf', dxf),
+    seed(board, id, 'part.dxf', 'application/octet-stream', dxf),
     seed(board, id + 'broken', 'binary.dxf', 'application/dxf', Buffer.from('AutoCAD Binary DXF\r\n\0')),
   ];
   try {
@@ -528,6 +530,20 @@ test('DXF model geometry renders in the card gallery and binary DXF falls back',
     const image = page.locator('.attachment-document-thumbnail[title="part.dxf"]');
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(node => [node.naturalWidth, node.naturalHeight])).toEqual([512, 512]);
+    const pixels = await image.evaluate(node => {
+      const canvas = document.createElement('canvas');
+      canvas.width = node.naturalWidth;
+      canvas.height = node.naturalHeight;
+      const context = canvas.getContext('2d');
+      context.drawImage(node, 0, 0);
+      return [[16, 136], [256, 256]].map(([x, y]) =>
+        Array.from(context.getImageData(x, y, 1, 1).data));
+    });
+    expect(pixels[0].slice(0, 3).every(channel => channel < 80)).toBe(true);
+    expect(pixels[1]).toEqual([255, 255, 255, 255]);
+    const original = await page.request.get(`/cdn/storage/attachments/${id}/original/part.dxf`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(dxf);
     const fallback = page.locator('.attachment-item', { hasText: 'binary.dxf' }).locator('.attachment-document-fallback');
     await fallback.scrollIntoViewIfNeeded();
     await expect(fallback).toBeVisible();

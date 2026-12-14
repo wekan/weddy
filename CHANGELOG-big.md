@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Taiga exports reserve original milestone slugs before generating new ones, so an earlier sprint cannot take the slug of a later imported milestone. Both shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f3952fe3422ed08e672f65c829fe5a088dc3307d).
+
 - Taiga milestone exports keep generated slugs within 50 characters when duplicate names require a suffix. The shared round-trip passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b98e1525c398eee836555647b60571f61c674a6e).
 
 - The shared retrospective creation test verifies that exactly one board creation activity is attributed to the creator on the new board. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f6c7bb05a6f9d6e36763db5b760cfcae41da2faa).

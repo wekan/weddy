@@ -161,7 +161,7 @@ test('unassigned Jira versions survive a board export and reimport', async ({ lo
   const versions = [
     { id: '10051', name: 'Upcoming', released: false, startDate: '2026-11-01',
       releaseDate: '2026-11-10', description: 'Planned work' },
-    { id: '10050', name: 'Shipped', released: true, releaseDate: '2026-10-10' },
+    { id: '10050', name: 'Shipped', released: true, startDate: '2026-10-01', releaseDate: '2026-10-10' },
   ];
   const boards = [];
   const importBoard = async document => {
@@ -199,6 +199,9 @@ test('unassigned Jira versions survive a board export and reimport', async ({ lo
     expect(scoped.jiraProjectVersions).toBeUndefined();
     expect(scoped.issues).toHaveLength(1);
     expect(scoped.issues[0].fields).toMatchObject({ summary: card.title, fixVersions: [versions[1]] });
+    const restoredCardBoard = await importBoard(scoped);
+    const restoredRelease = db.findOne('scrumReleases', { boardId: restoredCardBoard, name: 'Shipped' });
+    expect(new Date(restoredRelease.plannedStart).toISOString()).toBe('2026-10-01T00:00:00.000Z');
     expect((await download(id, 'description')).jiraProjectVersions).toBeUndefined();
     checkVersions(await download(await importBoard(first), 'scrum'));
   } finally {

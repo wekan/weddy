@@ -1188,6 +1188,7 @@ test('Asana import can omit Scrum while keeping milestone cards', async ({ logge
 
 test('Asana task relationships survive export and reimport without duplicate subtasks', async ({ loggedInPage: page, user }) => {
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), {
+    project: { name: 'Release coordination' },
     data: [
       { gid: 'parent', name: 'Parent', memberships: [{ section: { gid: 'first', name: 'Incoming' } }], subtasks: [
         { gid: 'child', name: 'Child' }, { gid: 'embedded', name: 'Checklist only', completed: true },
@@ -1207,6 +1208,7 @@ test('Asana task relationships survive export and reimport without duplicate sub
   expect(boardId).toBeTruthy();
   const boardIds = [boardId];
   const verifyRelationships = boardId => {
+    expect(db.findOne('boards', { _id: boardId }).title).toBe('Release coordination');
     const parent = db.findOne('cards', { boardId, title: 'Parent' });
     const child = db.findOne('cards', { boardId, title: 'Child' });
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });

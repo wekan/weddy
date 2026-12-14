@@ -85,3 +85,51 @@ test('the card composer links across boards the user can edit', async ({ boardPa
     db.cleanup({ boardIds: [sourceBoard.boardId, readOnly.boardId] });
   }
 });
+
+test('cross-board mirrors use the source labels and respect source write access', async ({ boardPage: page, board, user, user2 }) => {
+  const { boardId, listIds, swimlaneId } = board;
+  const sourceBoard = db.seedBoard({ ownerId: user2.id, title: 'Label source', listCount: 1, cardTitlesPerList: [['Source card']] });
+  const labelId = db.uid('label');
+  const source = db.findOne('cards', { boardId: sourceBoard.boardId, title: 'Source card' });
+  try {
+    db.addBoardMember({ boardId: sourceBoard.boardId, userId: user.id, isAdmin: false });
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: {
+      labels: [{ _id: labelId, name: 'Source label', color: 'green' }],
+    } });
+    const destinationLabel = db.uid('label');
+    db.updateOne('boards', { _id: boardId }, { $set: {
+      labels: [{ _id: destinationLabel, name: 'Destination label', color: 'red' }],
+    } });
+    const created = await page.request.post(`/api/boards/${boardId}/lists/${listIds[1]}/cards`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { linkedId: source._id, swimlaneId },
+    });
+    expect(created.status()).toBe(200);
+    const { _id: mirrorId } = await created.json();
+    await page.reload();
+    await page.locator(`.js-minicard[data-card-id="${mirrorId}"]`).click();
+
+    const details = page.locator('.js-card-details');
+    const addLabels = details.locator('.js-add-labels');
+    await addLabels.click();
+    const popup = page.locator('.js-pop-over');
+    await expect(popup).not.toContainText('Destination label');
+    const labelButton = popup.locator('.js-select-label').filter({ hasText: 'Source label' });
+    const action = await labelButton.locator('xpath=..').getAttribute('action');
+    await labelButton.click();
+    await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
+    await expect(details.locator('.card-details-item-labels')).toContainText('Source label');
+
+    const memberships = db.findOne('boards', { _id: sourceBoard.boardId }).members;
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: { members: memberships.map(member =>
+      member.userId === user.id ? { ...member, isReadOnly: true } : member) } });
+    await page.goto(`/b/${boardId}/${board.slug}/${mirrorId}`);
+    await expect(details.locator('.card-details-item-labels')).toContainText('Source label');
+    await expect(addLabels).toHaveCount(0);
+    const denied = await page.request.post(action, { maxRedirects: 0 });
+    expect(denied.status()).toBe(403);
+    expect(db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
+  } finally {
+    db.cleanup({ boardIds: [sourceBoard.boardId] });
+  }
+});

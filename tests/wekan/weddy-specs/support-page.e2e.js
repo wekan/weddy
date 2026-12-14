@@ -464,3 +464,43 @@ test('Appearance restricts board creation to site admins', async ({ browser, bas
     if (before) db.insertOne(collection, before);
   }
 });
+
+test('Appearance limits boards to private visibility', async ({ browser, baseURL, adminUser, boardPage, board }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const collection = 'tableVisibilityModeSettings';
+  const selector = { _id: 'tableVisibilityMode-allowPrivateOnly' };
+  const before = db.findOne(collection, selector);
+  const scope = { _id: board.boardId };
+  const path = `/b/${board.boardId}/${board.slug}`;
+  const context = await browser.newContext({ baseURL });
+  const admin = await context.newPage();
+  try {
+    await loginWithToken(admin, adminUser.id, adminUser.token);
+    await admin.goto('/admin/settings/appearance');
+    const form = admin.locator('.js-admin-private-boards');
+    const checkbox = form.locator('[name=privateOnly]');
+    await checkbox.check();
+    await Promise.all([admin.waitForEvent('load'), form.locator('button').click()]);
+    await expect(checkbox).toBeChecked();
+    await boardPage.goto(path);
+    await boardPage.locator('.js-change-visibility').click();
+    const popup = boardPage.locator('.js-pop-over');
+    await expect(popup.locator('[name=visibility][value=private]')).toBeAttached();
+    await expect(popup.locator('[name=visibility][value=public], [name=visibility][value=instance]')).toHaveCount(0);
+    const response = await boardPage.request.post(`/b/${board.boardId}/visibility`, { form: { visibility: 'public' } });
+    expect(response.status()).toBe(403);
+    db.updateOne('boards', scope, { $set: { permission: 'public' } });
+    await boardPage.goto(path);
+    await expect(boardPage.getByText('Boards visibility: Allow private boards only')).toBeVisible();
+    await expect(boardPage.locator('.board-canvas')).toHaveCount(0);
+    await checkbox.uncheck();
+    await Promise.all([admin.waitForEvent('load'), form.locator('button').click()]);
+    await boardPage.reload();
+    await expect(boardPage.locator('.board-canvas')).toBeVisible();
+  } finally {
+    await context.close();
+    db.updateOne('boards', scope, { $set: { permission: 'private' } });
+    db.deleteMany(collection, selector);
+    if (before) db.insertOne(collection, before);
+  }
+});

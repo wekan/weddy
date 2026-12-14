@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Expose the private-only board setting in Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/8a081fdabe3e0aab3f4b7207d91363975561b721). The board page hides existing public and instance boards while the setting is active, and the visibility picker offers only Private. The two board policy browser tests passed in both apps on macOS WebKit.
+
 - [Let site admins restrict board creation from Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/aa7618e63b80e5711abc01cedc95a98b41611a16). Both apps use the shared board creation setting. The focused macOS WebKit test verifies that enabling it hides creation controls for regular users and clearing it restores them.
 
 - [Translate Appearance controls using the shared WeKan catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/8db7b247dee2a412e71aafd210ba1a1667c45afa). Use the translated All Boards visibility group and system-wide announcement label. All nine Support, Accessibility and Appearance browser tests passed in both apps on macOS WebKit.

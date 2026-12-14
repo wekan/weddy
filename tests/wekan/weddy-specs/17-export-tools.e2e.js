@@ -1036,10 +1036,10 @@ test('GitLab task completion survives import and selected export', async ({ logg
 
 test('GitLab keeps original iteration and milestone IDs when Scrum is selected', async ({ loggedInPage: page, user }) => {
   const fixtures = [
-    { id: 1, title: 'Planned issue', iteration: { id: 1, title: 'Iteration 1', state: 1 },
-      milestone: { id: 1, title: 'Milestone 1', state: 'active' } },
-    { id: 2, title: 'Another planned issue', iteration: { id: 1, title: 'Iteration 1', state: 1 },
-      milestone: { id: 1, title: 'Milestone 1', state: 'active' } },
+    { id: 1, title: 'Planned issue', iteration: { id: 1, iid: 37, title: 'Iteration 1', state: 1 },
+      milestone: { id: 1, iid: 89, title: 'Milestone 1', state: 'active' } },
+    { id: 2, title: 'Another planned issue', iteration: { id: 1, iid: 37, title: 'Iteration 1', state: 1 },
+      milestone: { id: 1, iid: 89, title: 'Milestone 1', state: 'active' } },
     { id: 3, title: 'Locally planned issue' },
   ];
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'gitlab'), fixtures);
@@ -1066,8 +1066,8 @@ test('GitLab keeps original iteration and milestone IDs when Scrum is selected',
             expect(issue.iteration).toMatchObject({ id: 2, iid: 2, title: 'Local iteration' });
             expect(issue.milestone).toMatchObject({ id: 2, iid: 2, title: 'Local milestone' });
           } else {
-            expect(issue.iteration).toMatchObject({ id: 1, iid: 1, title: 'Iteration 1' });
-            expect(issue.milestone).toMatchObject({ id: 1, iid: 1, title: 'Milestone 1' });
+            expect(issue.iteration).toMatchObject({ id: 1, iid: 37, title: 'Iteration 1' });
+            expect(issue.milestone).toMatchObject({ id: 1, iid: 89, title: 'Milestone 1' });
           }
         } else {
           expect(issue).not.toHaveProperty('iteration');

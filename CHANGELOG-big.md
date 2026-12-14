@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add the anonymous database health probe](https://github.com/wekan/caddy-wekan-plugin/commit/3d04732c0ce3caa4af53bfe11618809edc433e5d). The upstream health probe spec passed in both apps on macOS WebKit.
+
 - [Verify card sort values on REST list copies](https://github.com/wekan/weddy/commit/927776f6caec4ac4391232edaa2338a300548a50). All seven shared List Sync copy tests passed in both apps on macOS WebKit, including preservation of fractional sort values when the destination list already exists.
 
 - [Verify card order on REST swimlane copies](https://github.com/wekan/weddy/commit/d023cbbc17d80e4a196651c530bd14538a409254). All seven shared List Sync copy tests passed in both apps on macOS WebKit, including preservation of card sort values when the first swimlane includes legacy cards.

@@ -234,9 +234,10 @@ test('History replays a Planning Poker question without changing the estimate or
     expect(recorded.previousContent.value).toEqual({ question: previous });
     expect(recorded.newContent.value).toEqual({ question: revised });
     const rowId = recorded._id;
-    const guestsOnly = await page.request.post('/_methods/cards.setPokerQuestion', { data: [cardId, revised, false] });
-    expect(await guestsOnly.json()).toMatchObject({ result: 1 });
-    expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: false });
+    const guests = page.getByRole('checkbox', { name: 'Allow all logged in users' });
+    await expect(guests).toBeChecked();
+    await Promise.all([page.waitForEvent('load'), guests.uncheck()]);
+    await expect.poll(poker).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: false });
     expect(db.find('changeHistory', { ...scope, changeType: 'edited' }).map(row => row._id)).toEqual([rowId]);
     await page.goto(boardUrl);
     await expect(page.locator('.minicard-poker')).toHaveAttribute('title', 'Planning Poker');

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit Planning Poker guest access from the card](https://github.com/wekan/caddy-wekan-plugin/commit/550423de78974c85d50995cd75ff57e2e4d72bf0). The focused macOS WebKit test passed in both apps and verifies that changing guest access preserves the estimate and ballots.
+
 - [Verify saving updated Planning Poker deadlines](https://github.com/wekan/weddy/commit/0e48f10d62c2c9064eb04e33d7e44202bb4d4beb). The focused macOS WebKit test passed in both apps and checks that the revised deadline persists and is recorded when cleared.
 
 - [Edit Planning Poker deadlines from the card](https://github.com/wekan/caddy-wekan-plugin/commit/1f831199512344729246568f2f497aae01cd85f4). Admins can view, update or clear an existing deadline. The focused macOS WebKit test passed in both apps and covers clearing a saved deadline.

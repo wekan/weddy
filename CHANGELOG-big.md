@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Hide older cards in a selected list and save the filter as a preset](https://github.com/wekan/caddy-wekan-plugin/commit/00d674092142d1f53124aed677134d8ea44583b6). Cards in other lists and cards with unknown entry dates stay visible. All four shared preset tests passed in both apps on macOS WebKit.
+
 - Verify that presets created in WeKan with multiple parents restore every selected parent. The focused macOS WebKit test passed in both apps using a WeKan-format saved preset.
 
 - [Select and save multiple parent cards in board filters](https://github.com/wekan/caddy-wekan-plugin/commit/46e7eeaff85819457727baad40d88d9d6a2c1274). The filter shows direct subtasks of any selected parent. All five shared parent-filter and preset browser tests passed in both apps on macOS WebKit.

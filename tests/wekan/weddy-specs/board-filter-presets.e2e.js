@@ -181,3 +181,36 @@ test('Saved parent-card filter restores through the preset picker', async ({ boa
   await expect(cards.filter({ hasText: 'Gamma Card' })).toBeVisible();
   await expect(cards).toHaveCount(2);
 });
+
+test('List age filters hide only old cards in the selected list and restore from presets', async ({ boardPage: page, board }) => {
+  const scope = { boardId: board.boardId };
+  const old = db.findOne('cards', { ...scope, title: 'Alpha Card' });
+  const date = new Date(Date.now() - 60 * 86400000);
+  db.updateOne('cards', { _id: old._id }, { $set: { listEnteredAt: date } });
+  db.updateOne('cards', { ...scope, title: 'Beta Card' }, {
+    $set: { listId: old.listId }, $unset: { listEnteredAt: '' },
+  });
+  db.updateOne('cards', { ...scope, title: 'Gamma Card' }, { $set: { listEnteredAt: date } });
+  await page.reload();
+  await page.locator('.js-open-filter-view:visible').first().click();
+  const form = page.locator('.js-column-age-filter');
+  await form.locator('select').selectOption(old.listId);
+  await form.locator('input').fill('30');
+  await form.locator('button').click();
+  const cards = page.locator('.board-canvas .js-minicard');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({ hasText: 'Beta Card' })).toBeVisible();
+  await expect(cards.filter({ hasText: 'Gamma Card' })).toBeVisible();
+  const preset = page.locator('.js-board-filter-presets');
+  await preset.locator('.js-filter-preset-name').fill('Recent entries');
+  await preset.locator('.js-save-filter-preset button').click();
+  const select = preset.locator('.js-filter-preset-select');
+  await expect(select.locator('option', { hasText: 'Recent entries' })).toHaveCount(1);
+  await form.locator('select').selectOption('');
+  await form.locator('button').click();
+  await expect(cards).toHaveCount(3);
+  await select.selectOption({ label: 'Recent entries' });
+  await preset.locator('.js-apply-filter-preset').click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({ hasText: 'Alpha Card' })).toHaveCount(0);
+});

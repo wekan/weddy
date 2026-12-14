@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Weddy macOS WebKit test verifies that a board admin can grant read-only members permission to add cards to one list. The other list hides the composer and refuses the same form submission. [Test](https://github.com/wekan/weddy/commit/d030f153a985e9188a9c7d8c9c733799bb04193e).
+
 - The shared History test verifies that selecting a REST label deletion in the History table restores the board label, its card assignment, and its original position. It also checks the author and source shown in the table and verifies the restore audit row. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/4e06e665db2f6c90793315fb7d0735df8a6bb5e5).
 
 - Pivotal CSV import preserves planned start and end dates when different stories supply them for the same iteration. Both stories keep their sprint assignment. When dates supplied on different rows form a reversed range, import drops both dates and preserves both assignments. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2fdbc723850c9680af5bc742bc07a0fe3295ee73).

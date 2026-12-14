@@ -108,3 +108,30 @@ test('Accessibility page displays the configured statement to signed-in users', 
     if (before) db.insertOne('accessibilitySettings', before);
   }
 });
+
+test('Site admins can save the Accessibility statement from Appearance', async ({ page, adminUser, boardPage }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('accessibilitySettings', {});
+  try {
+    const denied = await boardPage.request.post('/admin/settings/accessibility', {
+      form: { enabled: 'on', title: 'Denied statement' }, maxRedirects: 0,
+    });
+    expect(denied.status()).toBe(404);
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-accessibility');
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=title]').fill('Saved accessibility title');
+    await form.locator('[name=body]').fill('Saved accessibility body');
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await expect(form.locator('[name=enabled]')).toBeChecked();
+    await expect(form.locator('[name=body]')).toHaveValue('Saved accessibility body');
+    await page.goto('/accessibility');
+    await expect(page.getByRole('heading', { name: 'Saved accessibility title' })).toBeVisible();
+    await expect(page.locator('.accessibility-page-content')).toContainText('Saved accessibility body');
+  } finally {
+    const after = db.findOne('accessibilitySettings', {});
+    if (after) db.deleteMany('accessibilitySettings', { _id: after._id });
+    if (before) db.insertOne('accessibilitySettings', before);
+  }
+});

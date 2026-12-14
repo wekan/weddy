@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit the Accessibility statement from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/fb1c7b7e629f411a361aa46e2f08b0a80dd9c1fd). Site admins can enable the statement and save its title and content. All four shared Support and Accessibility tests passed in both apps on macOS WebKit, including refusal of a regular member’s save.
+
 - [Link to Accessibility from the board sidebar](https://github.com/wekan/caddy-wekan-plugin/commit/a6b47d84267f700a440f19b99bdad23aefd84ffd). The shared macOS WebKit tests passed in both apps and verify that the sidebar link opens the enabled statement and is absent when the statement is disabled.
 
 - [Render the configured Accessibility page](https://github.com/wekan/caddy-wekan-plugin/commit/67f260c6827b5f732ea31a333f8e3d26c2ac14ae). The shared macOS WebKit test passed in both apps and verifies the configured title and statement, signed-out redirects and the disabled state.

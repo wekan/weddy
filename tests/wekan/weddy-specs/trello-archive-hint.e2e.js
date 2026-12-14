@@ -14,3 +14,39 @@ test('Corsican Trello import explains board ZIP archives', async ({ loggedInPage
   await expect(page.locator('.js-trello-import-archive-hint')).toHaveText(strings['import-trello-zip-file-hint']);
   await expect(page.locator('.js-import-zip-file')).toBeVisible();
 });
+
+test('Trello import without mapping preserves member names', async ({ loggedInPage: page, user }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const source = require('../tests/fixtures/import-formats/trello.json');
+  const username = db.uid('trelloperson');
+  const title = db.uid('trelloboard');
+  const memberId = '65a000000000000000000005';
+  const board = {
+    ...source, name: title,
+    members: [{ id: memberId, username, fullName: 'Imported Person' }],
+    memberships: [{ idMember: memberId, memberType: 'normal' }],
+    cards: [{ ...source.cards[0], idMembers: [memberId], attachments: [], idChecklists: [] }],
+    checklists: [],
+  };
+  try {
+    await page.evaluate(() => Meteor.callAsync('setLanguage', 'co'));
+    await navigateInApp(page, '/import/trello');
+    await page.locator('#import-textarea').fill(JSON.stringify(board));
+    const skip = page.locator('.js-trello-skip-mapping');
+    await expect(skip).toHaveText(strings['import-without-mapping-members']);
+    await skip.click();
+    await expect.poll(() => db.findOne('boards', { title })?._id).toBeTruthy();
+    const imported = db.findOne('boards', { title });
+    const card = db.findOne('cards', { boardId: imported._id });
+    expect(card.members).toHaveLength(1);
+    expect(card.members[0]).not.toBe(user.id);
+    expect(db.findOne('users', { _id: card.members[0] }).profile.fullname).toBe('Imported Person');
+  } finally {
+    const imported = db.findOne('boards', { title });
+    if (imported) {
+      const card = db.findOne('cards', { boardId: imported._id });
+      db.cleanup({ boardIds: [imported._id] });
+      if (card?.members?.[0] && card.members[0] !== user.id) db.deleteMany('users', { _id: card.members[0] });
+    }
+  }
+});

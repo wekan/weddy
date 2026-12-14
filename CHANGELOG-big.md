@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show configured Help in the member menu](https://github.com/wekan/caddy-wekan-plugin/commit/4a3ba41afae0bd2926b330291c84b40659c4329b). The focused test passed in both apps on macOS WebKit and verifies the saved destination and new-tab behavior.
+
 - [Configure the custom Help destination](https://github.com/wekan/caddy-wekan-plugin/commit/8c2fb429993ba6227a70b68df63e2d6a90fdaf7b). The focused test passed in both apps on macOS WebKit and verifies the saved destination and external link attributes in the signed-in header.
 
 - [Verify rendered sign-in background and invalid color fallback](https://github.com/wekan/weddy/commit/970f08a2c67c404cf74f980f27a40018d84e3bf9). The focused test passed in both apps on macOS WebKit and checks the computed color before and after an invalid stored value.

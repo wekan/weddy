@@ -909,6 +909,27 @@ test('Pivotal import can omit Scrum while preserving estimates', async ({ logged
   }
 });
 
+test('Pivotal import method can omit Scrum while preserving estimates', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    const imported = await page.evaluate(() => Meteor.callAsync('importBoard',
+      'Title,Current State,Estimate,Iteration\nSized story,unstarted,2.5,12',
+      { importFields: ['custom-fields'] }, 'pivotal'));
+    boardId = typeof imported === 'string' ? imported : imported.boardId;
+    const card = db.findOne('cards', { boardId, title: 'Sized story' });
+    const field = db.findOne('customFields', { boardIds: boardId, name: 'Story points' });
+    expect(card.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value: 2.5 }));
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+    expect(db.findOne('boards', { _id: boardId }).scrum?.estimateCustomFieldId).toBeFalsy();
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('Mailbox and Evernote exports include custom fields only when selected', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

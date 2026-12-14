@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify saving updated Planning Poker deadlines](https://github.com/wekan/weddy/commit/0e48f10d62c2c9064eb04e33d7e44202bb4d4beb). The focused macOS WebKit test passed in both apps and checks that the revised deadline persists and is recorded when cleared.
+
 - [Edit Planning Poker deadlines from the card](https://github.com/wekan/caddy-wekan-plugin/commit/1f831199512344729246568f2f497aae01cd85f4). Admins can view, update or clear an existing deadline. The focused macOS WebKit test passed in both apps and covers clearing a saved deadline.
 
 - [Set a deadline during Planning Poker setup](https://github.com/wekan/caddy-wekan-plugin/commit/2d9017e1553c1ed3732a7b9e22ba14bd0b692a16). The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.

@@ -808,19 +808,20 @@ test('OpenProject import can omit Scrum while keeping work packages', async ({ l
   }
 });
 
-test('OpenProject export omits reversed planning dates', async ({ request, board, user }) => {
+test('OpenProject export omits reversed planning dates', async ({ request, board, user, loggedInPage: page }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const sprintId = boardId + '-sprint';
   const releaseId = boardId + '-release';
   const dates = { plannedStart: new Date('2026-11-10T00:00:00Z'),
     plannedEnd: new Date('2026-11-01T00:00:00Z') };
+  let importedId;
   try {
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'planned', ...dates });
     db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Version', state: 'planned', ...dates });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
-    const download = async () => {
-      const response = await request.get(`/api/boards/${boardId}/export/openproject?fields=scrum`, {
+    const download = async (targetBoardId = boardId) => {
+      const response = await request.get(`/api/boards/${targetBoardId}/export/openproject?fields=scrum`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       expect(response.status()).toBe(200);
@@ -851,6 +852,16 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
       const links = multiple.elements.find(row => row.subject === card.title)._links;
       expect(links.targetVersions.map(version => version.title)).toEqual(['Version', 'Earlier catalogue version']);
       expect(links.version).toEqual(links.targetVersions[0]);
+      const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'openproject'),
+        { _embedded: multiple });
+      const newBoardId = typeof imported === 'string' ? imported : imported.boardId;
+      expect(newBoardId).toBeTruthy();
+      expect(newBoardId).not.toBe(boardId);
+      importedId = newBoardId;
+      const reexported = await download(importedId);
+      const reexportedLinks = reexported.elements.find(row => row.subject === card.title)._links;
+      expect(reexportedLinks.targetVersions.map(version => version.title)).toEqual(['Version', 'Earlier catalogue version']);
+      expect(reexportedLinks.version).toEqual(reexportedLinks.targetVersions[0]);
     } finally {
       db.deleteOne('scrumReleases', { _id: secondary });
     }
@@ -894,6 +905,12 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     expect(workPackage._links).not.toHaveProperty('version');
     expect(workPackage._links.targetVersions ?? []).toEqual([]);
   } finally {
+    if (importedId) {
+      for (const collection of ['cards', 'lists', 'swimlanes', 'scrumSprints', 'scrumReleases']) {
+        db.deleteMany(collection, { boardId: importedId });
+      }
+      db.deleteOne('boards', { _id: importedId });
+    }
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });
   }

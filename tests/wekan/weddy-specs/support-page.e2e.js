@@ -264,3 +264,30 @@ test('Appearance saves local logo images', async ({ page, browser, adminUser }) 
     db.updateOne('settings', {}, { $set, $unset });
   }
 });
+
+test('Site admins can enable and disable an instance announcement', async ({ page, adminUser, boardPage }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('announcements', {});
+  try {
+    expect((await boardPage.request.post('/admin/settings/announcement', {
+      form: { enabled: 'on', body: 'Denied notice' }, maxRedirects: 0,
+    })).status()).toBe(404);
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-announcement');
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=body]').fill('**Scheduled maintenance**');
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await boardPage.goto('/');
+    await expect(boardPage.locator('.site-announcement strong')).toHaveText('Scheduled maintenance');
+    await page.goto('/admin/settings/appearance');
+    await form.locator('[name=enabled]').uncheck();
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await boardPage.reload();
+    await expect(boardPage.locator('.site-announcement')).toHaveCount(0);
+  } finally {
+    const after = db.findOne('announcements', {});
+    if (after) db.deleteMany('announcements', { _id: after._id });
+    if (before) db.insertOne('announcements', before);
+  }
+});

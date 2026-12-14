@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Link to Accessibility from the board sidebar](https://github.com/wekan/caddy-wekan-plugin/commit/a6b47d84267f700a440f19b99bdad23aefd84ffd). The shared macOS WebKit tests passed in both apps and verify that the sidebar link opens the enabled statement and is absent when the statement is disabled.
+
 - [Render the configured Accessibility page](https://github.com/wekan/caddy-wekan-plugin/commit/67f260c6827b5f732ea31a333f8e3d26c2ac14ae). The shared macOS WebKit test passed in both apps and verifies the configured title and statement, signed-out redirects and the disabled state.
 
 - [Display the configured Support page heading](https://github.com/wekan/caddy-wekan-plugin/commit/b7269d8fa6877ccde5b9ddd8e9a5dd768a10943f). The shared Support tests passed in both apps on macOS WebKit and verify the visible heading and private title visibility.

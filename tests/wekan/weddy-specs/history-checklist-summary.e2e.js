@@ -1046,6 +1046,24 @@ test('Card History records a whole checklist moved to another card', async ({ pa
     expect(await redo.json()).toMatchObject({ result: { redone: true } });
     expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: destination });
     expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: destination, checklistId });
+    const move = db.findOne('changeHistory', { ...scope, changeType: 'moved' });
+    const restore = async () => (await page.request.post('/_methods/changeHistory.restore', {
+      data: [[move._id]],
+    })).json();
+    expect((await restore()).result?.restored ?? 0).toBe(0);
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: destination });
+    const undoAgain = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undoAgain.json()).toMatchObject({ result: { undone: true } });
+    await page.goto(`/b/${boardId}/history?card=${destination}`);
+    const entry = page.locator(`.js-history-row[data-id="${move._id}"]`);
+    await entry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: destination });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: destination, checklistId });
+    expect(db.findOne('changeHistory', { ...scope, restoredFromId: move._id })).toMatchObject({
+      previousContent: { field: 'checklistCard', value: source },
+      newContent: { field: 'checklistCard', value: destination },
+    });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteOne('checklistItems', { _id: itemId });

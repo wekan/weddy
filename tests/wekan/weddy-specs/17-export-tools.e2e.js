@@ -68,6 +68,16 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
   const plannedEnd = new Date('2026-10-15T00:00:00Z');
   try {
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'October sprint', state: 'planned', plannedStart, plannedEnd });
+    const otherCards = db.find('cards', { boardId }).filter(other => other._id !== card._id).slice(0, 2);
+    expect(otherCards).toHaveLength(2);
+    const omitted = [
+      { _id: sprintId + '-cancelled', name: 'Cancelled sprint', state: 'cancelled', plannedStart, plannedEnd },
+      { _id: sprintId + '-undated', name: 'Undated sprint', state: 'planned' },
+    ];
+    for (const [index, sprint] of omitted.entries()) {
+      db.insertOne('scrumSprints', { ...sprint, boardId });
+      db.updateOne('cards', { _id: otherCards[index]._id }, { $set: { scrum: { sprintId: sprint._id } } });
+    }
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
     const exportDump = async fields => {
       const response = await request.get(`/api/boards/${boardId}/export/taiga?fields=${fields}`, {
@@ -82,6 +92,9 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
       { name: 'October sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-15', closed: false },
     ]);
     expect(withScrum.user_stories.find(story => story.subject === card.title).milestone).toBe('October sprint');
+    for (const other of otherCards) {
+      expect(withScrum.user_stories.find(story => story.subject === other.title).milestone).toBeNull();
+    }
     const withoutScrum = await exportDump('description');
     expect(withoutScrum.milestones).toEqual([]);
     expect(withoutScrum.user_stories.every(story => story.milestone === null)).toBe(true);

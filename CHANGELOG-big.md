@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Restore legacy Jira fix versions on export](https://github.com/wekan/caddy-wekan-plugin/commit/3dc09787b6d8f1438bb9c5f31af9d1c173818bfa). Jira label-only imports now export those labels as fix versions, preserving their order. The shared round-trip test passed in macOS WebKit in Weddy and WeLite.
+- [Restore legacy Jira fix versions on export](https://github.com/wekan/caddy-wekan-plugin/commit/3dc09787b6d8f1438bb9c5f31af9d1c173818bfa). Jira label-only imports now export those labels as fix versions, preserving their order. The shared round-trip test passed in macOS WebKit in Weddy and WeLite. The shared export test also verifies that Scrum assignments take precedence, matching legacy labels are omitted, and unrelated legacy labels are retained.
 
 - A shared macOS WebKit test verified that Jira export preserves the order of planned and released fix versions on the same issue, along with their release status and dates. The planned version uses its planned finish date, and the released version falls back to its actual release date when no planned finish is set.
 

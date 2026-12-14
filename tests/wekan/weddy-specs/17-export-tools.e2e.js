@@ -187,7 +187,12 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
       releasedAt: new Date('2026-10-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10050' } });
     db.insertOne('scrumReleases', { _id: unreleased, boardId, name: 'Version 2', state: 'planned',
       plannedEnd: new Date('2026-11-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10051' } });
+    db.updateOne('boards', { _id: boardId }, { $push: { labels: { $each: [
+      { _id: 'matching-version', name: 'version:Version 2', color: 'green' },
+      { _id: 'legacy-version', name: 'version:Legacy', color: 'blue' },
+    ] } } });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { issueType: 'Bug', releaseIds: [unreleased, release] },
+      labelIds: ['matching-version', 'legacy-version'],
       customFields: [{ _id: other, value: 'retained' }, { _id: estimate, value: 0 }] } });
     db.updateOne('lists', { _id: card.listId }, { $set: { scrum: { category: 'doing' } } });
     const exported = async fields => {
@@ -208,6 +213,12 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
         { id: '10050', name: 'Version 1', released: true, releaseDate: '2026-10-10' },
       ],
     });
+    const withLabels = issue(await exported('scrum,labels'));
+    expect(withLabels.fixVersions).toEqual(issue(scrum).fixVersions);
+    expect(withLabels.labels).toEqual(['version:Legacy']);
+    expect(issue(await exported('labels')).fixVersions).toEqual([
+      { name: 'Version 2' }, { name: 'Legacy' },
+    ]);
     const mapped = await exported('scrum,custom-fields');
     expect(mapped.wekanScrumMapping).toEqual({ estimateFieldId: 'customfield_90001', estimateUnit: 'hours' });
     expect(mapped.schema.customfield_90001.type).toBe('number');

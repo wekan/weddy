@@ -254,3 +254,32 @@ test('Board bulk moves refresh list age only when cards change lists', async ({ 
   await expect(page.locator('.js-minicard', { hasText: 'Alpha Card' })).toBeVisible();
   await expect(page.locator('.js-minicard', { hasText: 'Beta Card' })).toHaveCount(0);
 });
+
+test('Moving a card across boards refreshes its age in the destination list', async ({ boardPage: page, board, user }) => {
+  const target = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Old destination card']] });
+  try {
+    const sourceCard = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const targetCard = db.findOne('cards', { boardId: target.boardId, title: 'Old destination card' });
+    const original = new Date(Date.now() - 60 * 86400000);
+    for (const card of [sourceCard, targetCard]) {
+      db.updateOne('cards', { _id: card._id }, { $set: { listEnteredAt: original } });
+    }
+    const response = await page.request.post('/_methods/moveBoardObjects', {
+      data: [board.boardId, [{ kind: 'card', id: sourceCard._id }],
+        { boardId: target.boardId, swimlaneId: target.swimlaneId, listId: targetCard.listId }],
+    });
+    expect(response.ok()).toBe(true);
+    expect((await response.json()).result.moved).toBe(1);
+    const moved = db.findOne('cards', { _id: sourceCard._id });
+    expect(moved.boardId).toBe(target.boardId);
+    expect(moved.listId).toBe(targetCard.listId);
+    expect(new Date(moved.listEnteredAt).getTime()).toBeGreaterThan(original.getTime());
+    expect(new Date(db.findOne('cards', { _id: targetCard._id }).listEnteredAt)).toEqual(original);
+
+    await page.goto(`/b/${target.boardId}/${target.slug}?columnAgeList=${targetCard.listId}&columnAgeDays=30`);
+    await expect(page.locator('.js-minicard', { hasText: 'Alpha Card' })).toBeVisible();
+    await expect(page.locator('.js-minicard', { hasText: 'Old destination card' })).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [target.boardId] });
+  }
+});

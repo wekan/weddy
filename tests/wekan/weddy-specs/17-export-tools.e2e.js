@@ -321,6 +321,8 @@ test('Taiga download includes typed custom attributes only when selected', async
       milestone: { name: 'Open second' } });
     included.user_stories.push({ ref: 1003, subject: 'Stale milestone reference', status: first.status,
       milestone: { name: 'Open first', slug: 'missing-original-slug' } });
+    included.user_stories.push({ ref: 1004, subject: 'Story in sprint with reversed dates', status: first.status,
+      milestone: 'Open third' });
     included.milestones = [
       { name: 'Closed first', closed: true },
       { name: 'Open second', slug: 'shared-slug', estimated_start: '2026-10-10', estimated_finish: '2026-10-16' },
@@ -360,6 +362,8 @@ test('Taiga download includes typed custom attributes only when selected', async
     const reversedSprint = sprints.find(sprint => sprint.name === 'Open third');
     expect(reversedSprint.plannedStart ?? null).toBeNull();
     expect(reversedSprint.plannedEnd ?? null).toBeNull();
+    expect(db.findOne('cards', { boardId: importedId, title: 'Story in sprint with reversed dates' }).scrum.sprintId)
+      .toBe(reversedSprint._id);
     const firstSprint = sprints.find(sprint => sprint.name === 'Open first');
     const secondSprint = sprints.find(sprint => sprint.name === 'Open second');
     expect(db.findOne('cards', { boardId: importedId, title: 'Named sprint story' }).scrum.sprintId)
@@ -371,7 +375,11 @@ test('Taiga download includes typed custom attributes only when selected', async
       headers: { Authorization: 'Bearer ' + user.token },
     });
     expect(reexport.status()).toBe(200);
-    expect((await reexport.json()).milestones).toEqual(expect.arrayContaining([
+    const reexported = await reexport.json();
+    expect(reexported.milestones.some(milestone => milestone.name === 'Open third')).toBe(false);
+    expect(reexported.user_stories.find(story => story.subject === 'Story in sprint with reversed dates').milestone)
+      .toBeNull();
+    expect(reexported.milestones).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: 'Open first', slug: 'open-first-original' }),
     ]));
     expect(earlier.scrum.sprintId).toBe(firstSprint._id);

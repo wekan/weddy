@@ -387,3 +387,36 @@ test('History records checklist and item deadline edits', async ({ page, board, 
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('History names the assignee when a checklist item is assigned and cleared', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const scope = { boardId, cardId, entityId: itemId, 'newContent.field': 'assigneeId' };
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Checklist', sort: 0 });
+    db.insertOne('checklistItems', { _id: itemId, boardId, cardId, checklistId, title: 'Review', sort: 0 });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const url = `/b/${boardId}/cards/${cardId}/checklists/${checklistId}/items/${itemId}/assignee`;
+    for (const userId of [user.id, '']) {
+      const response = await page.request.post(url, { form: { userId } });
+      expect(response.status()).toBe(200);
+    }
+    const rows = db.find('changeHistory', scope);
+    expect(rows).toHaveLength(2);
+    const { username } = db.findOne('users', { _id: user.id });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const row of rows) {
+      const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
+      await expect(entry.locator('.history-group')).toHaveText('Assignee');
+      await expect(entry.locator('.history-content')).toHaveText(
+        row.newContent.value ? `Nobody → ${username}` : `${username} → Nobody`);
+    }
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

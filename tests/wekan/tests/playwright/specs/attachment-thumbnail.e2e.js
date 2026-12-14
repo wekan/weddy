@@ -620,3 +620,40 @@ test('legacy Word documents show private card thumbnails and encrypted files fal
     } finally { await anonymous.dispose(); }
   } finally { cleanups.forEach(cleanup => cleanup()); }
 });
+
+test('legacy Excel workbooks show private first-sheet thumbnails', async ({ boardPage: page, board, baseURL }) => {
+  const { sampleXls } = require('../../lib/excelThumbnailFixture.cjs');
+  const bytes = sampleXls();
+  const id = db.uid('excel');
+  const cleanups = [
+    seed(board, id, 'order.xls', 'application/vnd.ms-excel', bytes),
+    seed(board, id + 'broken', 'broken.xls', 'application/vnd.ms-excel', Buffer.from('broken workbook')),
+  ];
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    const image = page.locator('.attachment-document-thumbnail[title="order.xls"]');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(node => [node.naturalWidth, node.naturalHeight])).toEqual([512, 320]);
+    expect(await image.evaluate(node => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 320;
+      const context = canvas.getContext('2d');
+      context.drawImage(node, 0, 0);
+      return context.getImageData(24, 24, 160, 50).data.some((value, index) => index % 4 !== 3 && value < 100);
+    })).toBe(true);
+    const fallback = page.locator('.attachment-item', { hasText: 'broken.xls' }).locator('.attachment-document-fallback');
+    await fallback.scrollIntoViewIfNeeded();
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveText('xls');
+    const base = `/cdn/storage/attachments/${id}`;
+    const original = await page.request.get(`${base}/original/order.xls`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(bytes);
+    const anonymous = await playwrightRequest.newContext({ baseURL });
+    try {
+      expect((await anonymous.get(`${base}/thumbnail`)).status()).toBe(403);
+    } finally { await anonymous.dispose(); }
+  } finally { cleanups.forEach(cleanup => cleanup()); }
+});

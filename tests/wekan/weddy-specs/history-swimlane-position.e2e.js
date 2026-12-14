@@ -118,6 +118,19 @@ for (const mode of ['REST', 'HTML5']) {
         expect(response.status(), await response.text()).toBe(200);
         return (await response.json()).result;
       };
+      const sourceBoard = db.findOne('boards', { _id: board.boardId });
+      db.updateOne('boards', { _id: board.boardId }, { $set: { members: [] } });
+      try {
+        const denied = await page.request.post('/_methods/changeHistory.undoLast', {
+          data: [target.boardId],
+        });
+        expect(denied.ok()).toBe(false);
+        expect((await denied.json()).error).toBe('not-authorized');
+        expect(db.findOne('cards', { _id: card._id }).boardId).toBe(target.boardId);
+        expect(db.findOne('changeHistory', { _id: row._id }).undone).toBeFalsy();
+      } finally {
+        db.updateOne('boards', { _id: board.boardId }, { $set: { members: sourceBoard.members } });
+      }
       expect(await replay('undo')).toMatchObject({ undone: true });
       expect(db.findOne('cards', { _id: card._id })).toMatchObject({ boardId: board.boardId, listId: card.listId, swimlaneId: card.swimlaneId, sort: row.previousContent.sort });
       expect(await replay('redo')).toMatchObject({ redone: true });

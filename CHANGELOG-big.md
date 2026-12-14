@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Link existing cards from the same-board composer](https://github.com/wekan/caddy-wekan-plugin/commit/559eb835ba5dca4f5f2f64f876f778730aa0e495). Shared macOS WebKit coverage verifies that the Link popup creates a mirror of the chosen card and that submitting an empty choice does not create a board self-link.
+
 - [Reject linked cards as REST mirror sources](https://github.com/wekan/caddy-wekan-plugin/commit/d5402804208e3c44f57cc7cef54c1efa716d713f). Shared macOS WebKit coverage verifies creating a same-board mirror through REST and rejecting a mirror as the source of a second link.
 
 - Verify card-number allocation when adding cards from the browser. Shared macOS WebKit coverage checks that a board with an older counter and an existing card numbered 500 assigns 501 and 502 to the next two cards.

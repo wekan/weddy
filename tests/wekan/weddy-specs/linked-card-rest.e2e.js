@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const BoardPage = require('../tests/playwright/pages/BoardPage');
 
 test('REST creates a same-board mirror and refuses mirrors as sources', async ({ boardPage: page, board, user }) => {
   const { boardId, listIds, swimlaneId } = board;
@@ -24,4 +25,26 @@ test('REST creates a same-board mirror and refuses mirrors as sources', async ({
   expect(refused.status()).toBe(400);
   expect(await refused.json()).toMatchObject({ error: 'invalid-linked-card' });
   expect(db.countDocuments('cards', { boardId, type: 'cardType-linkedCard' })).toBe(1);
+});
+
+test('the card composer creates a same-board mirror and ignores empty source choices', async ({ boardPage: page, board }) => {
+  const { boardId, listIds } = board;
+  const source = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const bp = new BoardPage(page);
+  await bp.openAddCardTop(listIds[1]);
+  const link = bp.list(listIds[1]).locator('.js-link');
+  const popup = page.locator('.js-pop-over');
+  await link.click();
+  await expect(popup.locator('.js-select-boards')).toHaveValue(boardId);
+  await popup.locator('.js-done').click();
+  await expect(popup).toBeHidden();
+  expect(db.countDocuments('cards', { boardId, linkedId: boardId })).toBe(0);
+
+  await link.click();
+  await popup.locator('.js-select-cards').selectOption(source._id);
+  await popup.locator('.js-done').click();
+  await expect(popup).toBeHidden();
+  const mirror = db.findOne('cards', { boardId, linkedId: source._id });
+  expect(mirror).toMatchObject({ listId: listIds[1], type: 'cardType-linkedCard' });
+  await expect(page.locator(`.js-minicard[data-card-id="${mirror._id}"]`)).toContainText('Alpha Card');
 });

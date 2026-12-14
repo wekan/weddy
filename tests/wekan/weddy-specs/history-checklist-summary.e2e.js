@@ -408,6 +408,18 @@ test('History names the assignee when a checklist item is assigned and cleared',
     const assignment = () => db.findOne('checklistItems', { _id: itemId }).assigneeId || null;
     const rows = db.find('changeHistory', scope);
     await replayHistoryEdit(page, boardId, assignment, user2.id, null);
+    const clearedRow = rows.find(row => !row.newContent.value);
+    try {
+      db.updateOne('checklistItems', { _id: itemId }, { $set: { assigneeId: user.id } });
+      const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+      const outcome = await undo.json();
+      if (outcome.error) expect(outcome.error).toBe('history-conflict');
+      else expect(outcome.result).toMatchObject({ undone: false });
+      expect(assignment()).toBe(user.id);
+      expect(db.findOne('changeHistory', { _id: clearedRow._id }).undone).not.toBe(true);
+    } finally {
+      db.updateOne('checklistItems', { _id: itemId }, { $unset: { assigneeId: '' } });
+    }
     expect(rows).toHaveLength(2);
     const { username } = db.findOne('users', { _id: user2.id });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);

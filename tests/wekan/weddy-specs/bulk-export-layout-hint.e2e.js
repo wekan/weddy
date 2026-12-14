@@ -24,6 +24,13 @@ test('All Boards export links deliver one workbook and one file per board in the
   const ExcelJS = require('../node_modules/@wekanteam/exceljs');
   const titles = ['Workbook Alpha', 'Workbook Beta'];
   const boards = titles.map(title => db.seedBoard({ ownerId: user.id, title }));
+  const sharedTitle = 'Shared Workbook';
+  const shared = db.seedBoard({ ownerId: user2.id, title: sharedTitle });
+  db.updateOne('boards', { _id: shared.boardId }, {
+    $set: { permission: 'private' },
+    $push: { members: { userId: user.id, isActive: true, isAdmin: true } },
+  });
+  const expectedTitles = [...titles, sharedTitle].sort();
   const privateTitle = 'Private Workbook';
   const foreign = db.seedBoard({ ownerId: user2.id, title: privateTitle });
   db.updateOne('boards', { _id: foreign.boardId }, { $set: { permission: 'private' } });
@@ -46,17 +53,17 @@ test('All Boards export links deliver one workbook and one file per board in the
 
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await download('Excel'));
-    expect(workbook.worksheets.map(sheet => sheet.name).filter(name => titles.includes(name)).sort())
-      .toEqual(titles);
+    expect(workbook.worksheets.map(sheet => sheet.name).filter(name => expectedTitles.includes(name)).sort())
+      .toEqual(expectedTitles);
     expect(workbook.getWorksheet(privateTitle)).toBeUndefined();
 
     const archive = unzipSync(await download('Markdown'));
     expect(Object.values(archive).some(bytes => strFromU8(bytes).startsWith('# ' + privateTitle + '\n'))).toBe(false);
-    for (const title of titles) {
+    for (const title of expectedTitles) {
       const entries = Object.values(archive).filter(bytes => strFromU8(bytes).startsWith('# ' + title + '\n'));
       expect(entries).toHaveLength(1);
     }
   } finally {
-    db.cleanup({ boardIds: [...boards, foreign].map(board => board.boardId) });
+    db.cleanup({ boardIds: [...boards, shared, foreign].map(board => board.boardId) });
   }
 });

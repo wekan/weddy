@@ -326,12 +326,13 @@ test('Appearance hides the board activities section without changing boards', as
   const admin = await context.newPage();
   const field = 'hideBoardActivitiesOnAllBoards';
   try {
-    db.updateOne('settings', {}, { $set: { [field]: false, hideCardCounterList: false } });
+    db.updateOne('settings', {}, { $set: { [field]: false, hideCardCounterList: false, hideBoardMemberList: false } });
     const path = `/b/${board.boardId}/${board.slug}`;
     const tile = boardPage.locator(`.js-board[data-id="${board.boardId}"]`);
     await boardPage.goto('/allboards/remaining');
     await expect(tile).toBeVisible();
     await expect(tile.locator('.minicard-lists')).toHaveCount(0);
+    await expect(tile.locator('.minicard-members')).toHaveCount(0);
     await boardPage.goto(path);
     const menu = boardPage.locator('.board-sidebar .js-open-board-menu');
     if (!(await menu.isVisible())) await boardPage.locator('.js-toggle-page-sidebar').first().click();
@@ -339,8 +340,14 @@ test('Appearance hides the board activities section without changing boards', as
     const counters = boardPage.locator('.js-pop-over .js-board-list-counters');
     await counters.locator('[name=enabled]').check();
     await Promise.all([boardPage.waitForEvent('load'), counters.locator('button').click()]);
+    if (!(await menu.isVisible())) await boardPage.locator('.js-toggle-page-sidebar').first().click();
+    await menu.click();
+    const members = boardPage.locator('.js-pop-over .js-board-tile-members');
+    await members.locator('[name=enabled]').check();
+    await Promise.all([boardPage.waitForEvent('load'), members.locator('button').click()]);
     await boardPage.goto('/allboards/remaining');
     await expect(tile.locator('.minicard-lists .item').first()).toContainText('(1)');
+    await expect(tile.locator('.minicard-members .member')).toHaveCount(1);
     await boardPage.goto(path);
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
     const original = db.findOne('boards', { _id: board.boardId }).showActivities;
@@ -349,17 +356,21 @@ test('Appearance hides the board activities section without changing boards', as
     const form = admin.locator('.js-admin-login-text');
     await form.locator('[name=hideBoardActivities]').check();
     await form.locator('[name=hideCardCounters]').check();
+    await form.locator('[name=hideBoardMembers]').check();
     await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.reload();
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(0);
     expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
     await boardPage.goto('/allboards/remaining');
     await expect(tile.locator('.minicard-lists')).toHaveCount(0);
+    await expect(tile.locator('.minicard-members')).toHaveCount(0);
     await form.locator('[name=hideBoardActivities]').uncheck();
     await form.locator('[name=hideCardCounters]').uncheck();
+    await form.locator('[name=hideBoardMembers]').uncheck();
     await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.reload();
     await expect(tile.locator('.minicard-lists .item').first()).toContainText('(1)');
+    await expect(tile.locator('.minicard-members .member')).toHaveCount(1);
     await boardPage.goto(path);
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
     expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
@@ -367,7 +378,7 @@ test('Appearance hides the board activities section without changing boards', as
   } finally {
     await context.close();
     const $set = {}, $unset = {};
-    for (const key of [field, 'hideCardCounterList']) {
+    for (const key of [field, 'hideCardCounterList', 'hideBoardMemberList']) {
       if (Object.hasOwn(before, key)) $set[key] = before[key];
       else $unset[key] = '';
     }

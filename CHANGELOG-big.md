@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show member avatars on opted-in All Boards tiles](https://github.com/wekan/caddy-wekan-plugin/commit/0fea46ba682e890310c628a467e1fb480fd35a85). Board admins can enable avatars from the board menu. The instance Appearance setting hides and restores them across boards. Verified in both apps on macOS WebKit.
+
 - [Let board admins enable per-list card counters on All Boards](https://github.com/wekan/caddy-wekan-plugin/commit/1936dccfd031fc1185db018ab04df049d7d81e20). The focused test passed in both apps on macOS WebKit and verifies that the board menu can enable counters and that the instance-wide setting still controls their visibility.
 
 - [Show per-list card counters on opted-in board tiles](https://github.com/wekan/caddy-wekan-plugin/commit/f66fd53a8c15dca465429eace28538313d5eb94e). The focused test passed in both apps on macOS WebKit and verifies that the administrator can hide and restore counters on All Boards.

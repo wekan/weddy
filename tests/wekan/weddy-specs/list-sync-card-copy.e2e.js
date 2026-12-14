@@ -196,6 +196,8 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'Swimlane copy content' } });
     db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
     if (transport === 'REST') {
+      db.updateOne('lists', { _id: listId }, { $set: { sort: 11 } });
+      db.updateOne('lists', { _id: listIds[1] }, { $set: { sort: 3 } });
       const otherLaneId = db.uid('other-swimlane');
       db.insertOne('swimlanes', { _id: otherLaneId, boardId, title: 'Other lane', archived: false, sort: 10 });
       const otherListId = db.uid('other-swimlane-list');
@@ -236,6 +238,12 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
 
     const copiedList = db.findOne('lists', { _id: copiedCard.listId, boardId: destination.boardId });
     expect(copiedList.swimlaneId).toBe(lane._id);
+    if (transport === 'REST') {
+      const earlier = db.findOne('lists', { _id: listIds[1] });
+      const earlierCopy = db.findOne('lists', { boardId: destination.boardId, swimlaneId: lane._id, title: earlier.title });
+      expect(earlierCopy.sort).toBe(3);
+      expect(copiedList.sort).toBe(11);
+    }
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
     expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);

@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- OpenProject export uses the first eligible target version as the primary version when the original primary release is missing. The shared regression verified that both links point to the remaining version in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6c72a1e81373d5fe1d840387a04f13296b679dca).
+- OpenProject export uses the first eligible target version as the primary version when the original primary release is missing. The shared regression verified that both links point to the remaining version in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6c72a1e81373d5fe1d840387a04f13296b679dca). [The shared cancelled-version regression](https://github.com/wekan/weddy/commit/028ab40311e9a52f3dd68b92228f2f5c3cb0b780) verifies that a cancelled primary release is excluded and both links point to the remaining version. It passed in macOS WebKit on both apps.
 
 - GitLab export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled release gives way to the next release and that the milestone ID and IID survive reimport. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/13a1535cf92a0cf50bdf7e641cefbb5b8b413ba7). [The shared regression](https://github.com/wekan/weddy/commit/30c6d608f358318aeab5b46d178f51f7e467216d) verifies the same fallback and round trip when the primary release is missing. It passed in macOS WebKit on both apps.
 

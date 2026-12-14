@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Pivotal CSV exports preserve original iteration numbers when available and reserve them before numbering local sprints. The shared regression verified original number retention through reimport in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/51b1bd5551ae44342cc2270c4388055ef6101210).
+
 - The shared Taiga import test verifies that a valid sprint start date is retained when the end date is malformed, and that the report identifies the invalid end date field. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c42d73b863b16a4db157cca8243fee574ef823c2).
 
 - The shared Taiga test verifies that import retains the story assignment when reversed sprint dates are omitted, and re-export leaves out the undated milestone. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e5576cb95e3600d377c82dec284e64e963745cf4).

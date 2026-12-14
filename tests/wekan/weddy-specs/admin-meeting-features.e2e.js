@@ -16,22 +16,30 @@ test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wi
     await loginWithToken(memberPage, user.id, user.token);
     await page.goto('/admin/settings/features');
     const form = page.locator('.js-admin-meeting-features');
-    for (const enabled of [false, true]) {
-      await form.locator('[name=standup]').setChecked(enabled);
-      await form.locator('[name=retrospective]').setChecked(enabled);
+    for (const [standup, retrospective] of [[false, true], [true, false], [false, false], [true, true]]) {
+      await form.locator('[name=standup]').setChecked(standup);
+      await form.locator('[name=retrospective]').setChecked(retrospective);
       await Promise.all([
         page.waitForEvent('load'),
         form.locator('button[type=submit]').click(),
       ]);
-      await expect(form.locator('[name=standup]')).toBeChecked({ checked: enabled });
-      await expect(form.locator('[name=retrospective]')).toBeChecked({ checked: enabled });
+      await expect(form.locator('[name=standup]')).toBeChecked({ checked: standup });
+      await expect(form.locator('[name=retrospective]')).toBeChecked({ checked: retrospective });
       const availability = await memberPage.request.get(`/b/${board.boardId}/meeting-features`);
       expect(availability.status()).toBe(200);
       expect(availability.headers()['cache-control']).toBe('no-store');
-      expect(await availability.json()).toEqual({ standup: enabled, retrospective: enabled });
+      expect(await availability.json()).toEqual({ standup, retrospective });
       expect(read()).toEqual({
-        ...saved.featureStates, 'standup-timer': enabled, 'retrospective-board': enabled,
+        ...saved.featureStates, 'standup-timer': standup, 'retrospective-board': retrospective,
       });
+    }
+    for (const [standup, retrospective] of [[false, true], [true, false]]) {
+      db.updateOne('boards', { _id: board.boardId }, {
+        $set: { 'scrum.standupTimer': standup, 'scrum.retrospectiveBoard': retrospective },
+      });
+      const availability = await memberPage.request.get(`/b/${board.boardId}/meeting-features`);
+      expect(availability.status()).toBe(200);
+      expect(await availability.json()).toEqual({ standup, retrospective });
     }
     db.updateOne('boards', { _id: board.boardId }, { $set: { archived: true } });
     try {

@@ -140,6 +140,21 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   }
 });
 
+test('REST list copy accepts an empty body and rejects invalid JSON options', async ({ request, board, user }) => {
+  const { boardId, listIds } = board;
+  const url = `/api/boards/${boardId}/lists/${listIds[0]}/copy`;
+  const headers = { Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' };
+  const initialLists = db.find('lists', { boardId }).length;
+  for (const data of ['{', '{"position":"0"}', '{"toBoardId":42}']) {
+    const response = await request.post(url, { headers, data });
+    expect(response.status(), await response.text()).toBe(400);
+  }
+  expect(db.find('lists', { boardId })).toHaveLength(initialLists);
+  const response = await request.post(url, { headers });
+  expect(response.status(), await response.text()).toBe(200);
+  expect(db.find('lists', { boardId })).toHaveLength(initialLists + 1);
+});
+
 test('Cross-board REST list copy reuses and repositions a matching list', async ({ request, board, user }) => {
   const { boardId, listIds } = board;
   const source = db.findOne('lists', { _id: listIds[0] });

@@ -55,3 +55,20 @@ test('minicards show enabled Flow badges from readable cards', async ({ boardPag
     db.cleanup({ boardIds: [hidden.boardId] });
   }
 });
+
+test('overdue minicards render the at-risk warning icon', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  db.updateOne('cards', selector, { $set: { dueAt: new Date(Date.now() - 2 * 86400000) } });
+  await page.reload();
+
+  const mark = page.locator(`.js-minicard[data-card-id="${card._id}"] .js-minicard-at-risk`);
+  await expect(mark).toHaveAttribute('title', /overdue/);
+  const icon = mark.locator('.fa-exclamation-triangle');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('⚠︎'));
+
+  db.updateOne('cards', selector, { $set: { dueComplete: true } });
+  await page.reload();
+  await expect(mark).toHaveCount(0);
+});

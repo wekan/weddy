@@ -82,6 +82,8 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
   ['global matches with different nested captures',
     '(?:(?<left>a{3}(?<inner>b)?)?(?<right>c{3})?){2,}?!', 'aaaB!ccc!', 'Final capture [aaaB/B/]Final capture [//ccc]',
     '$<left>/$<inner>/$<right>', true, 'gi'],
+  ['wide lazy nullable range with two consuming required iterations',
+    '^(?:(?<last>a{600})?){2,1200}?!$', 'a'.repeat(1199) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {

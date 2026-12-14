@@ -833,8 +833,14 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
         targetVersions: [{ href: `/api/v3/versions/${embedded.versions[0].id}`, title: 'Version' }],
       });
     };
+    const missingRelease = db.uid('missing-openproject-release');
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { 'scrum.releaseId': missingRelease, 'scrum.releaseIds': [missingRelease, releaseId] },
+    });
     const embedded = await download();
     checkLinks(embedded);
+    const issueLinks = embedded.elements.find(row => row.subject === card.title)._links;
+    expect(issueLinks.version).toEqual(issueLinks.targetVersions[0]);
     const [sprint] = embedded.sprints;
     const [version] = embedded.versions;
     expect(sprint.name).toBe('Sprint');

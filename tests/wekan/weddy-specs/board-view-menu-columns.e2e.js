@@ -31,3 +31,22 @@ for (const language of ['en', 'ar']) {
     expect(new URL(page.url()).pathname).toContain(board.boardId);
   });
 }
+
+test('List Actions switches columns and opens its width editor', async ({ boardPage: page, board }) => {
+  const menuButton = page.locator('#js-list-' + board.listIds[0] + ' .js-open-list-menu');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await menuButton.click();
+  const menu = page.locator('.js-pop-over[data-popup="listActionPopup"] > .pop-over-list');
+  await expect(menu).toHaveCSS('column-count', '2');
+  const links = menu.locator('a');
+  const columns = () => links.evaluateAll(nodes => new Set(nodes.map(node =>
+    Math.round(node.getBoundingClientRect().left))).size);
+  expect(await columns()).toBe(2);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(menu).toHaveCSS('column-count', 'auto');
+  expect(await columns()).toBe(1);
+  await menu.locator('.js-set-list-width').click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('.js-pop-over #js-list-width-edit')).toBeVisible();
+});

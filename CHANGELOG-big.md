@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Board View uses two columns on desktop and one on narrow screens. Shared macOS WebKit tests verify English and Arabic layouts and open Time from the narrow menu.
+- Board View uses two columns on desktop and one on narrow screens. Shared macOS WebKit tests verify English and Arabic layouts and open Time from the narrow menu. List Actions uses the same responsive columns. The shared test opens Set Width after switching to a narrow viewport.
 
 - Long list titles wrap within the header while the collapse and menu controls stay on the same row. The shared macOS WebKit tests verify English and Arabic board layouts and confirm that the menu remains usable. The rename textarea also stays within the title column, and the same tests save a renamed list.
 

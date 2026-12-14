@@ -506,9 +506,18 @@ test('History retains the details of a removed checklist item', async ({ page, b
     });
     await loginWithToken(page, user.id, user.token);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
-    await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toHaveText('Signed review');
+    const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
+    await expect(entry.locator('.history-content')).toHaveText('Signed review');
+    await entry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('checklistItems', { _id: itemId })).toMatchObject({
+      _id: itemId, checklistId, cardId, boardId, title: 'Signed review', sort: 3,
+      isFinished: true, dueAt: dueAt.toISOString(), assigneeId: user.id,
+    });
+    const retry = await page.request.post('/_methods/changeHistory.restore', { data: [[row._id]] });
+    expect(await retry.json()).toMatchObject({ result: { restored: 0 } });
   } finally {
-    db.deleteMany('changeHistory', scope);
+    db.deleteMany('changeHistory', { boardId, cardId, entityId: itemId });
     db.deleteOne('checklistItems', { _id: itemId });
     db.deleteOne('checklists', { _id: checklistId });
   }

@@ -184,3 +184,29 @@ for (const format of ['json', 'zip']) {
     expect(db.find('card_comments', { cardId: imported._id })).toHaveLength(0);
   });
 }
+
+test('a listless swimlane import creates a list in the imported swimlane', async ({ boardPage: page, board }) => {
+  const title = 'Imported swimlane without lists';
+  const file = {
+    _format: 'wekan-board-1.0.0',
+    title,
+    swimlanes: [{ _id: 'source-lane', title }],
+    lists: [],
+    cards: [{ _id: 'source-card', swimlaneId: 'source-lane', title: 'Imported card without a list' }],
+  };
+  await page.locator('.js-open-swimlane-menu').first().click();
+  await page.locator('.js-pop-over .js-import-swimlane').click();
+  await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
+    name: 'swimlane.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)),
+  });
+  await expect(page.locator('.js-pop-over .js-scope-import-status')).toContainText('Imported:');
+  const lane = db.findOne('swimlanes', { boardId: board.boardId, title });
+  expect(lane?._id).toBeTruthy();
+  const lists = db.find('lists', { boardId: board.boardId, swimlaneId: lane._id });
+  expect(lists).toHaveLength(1);
+  const [list] = lists;
+  expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
+  expect(list.syncCredentialIncarnation).not.toBe('');
+  const card = db.findOne('cards', { boardId: board.boardId, title: file.cards[0].title });
+  expect(card).toMatchObject({ listId: list._id, swimlaneId: lane._id });
+});

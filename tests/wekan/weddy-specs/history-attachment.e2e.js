@@ -105,6 +105,14 @@ test('Card History restores a removed attachment and its original bytes', async 
     await page.reload();
     await expect(page.locator('.history-content').filter({ hasText: 'revised-notes.txt' }))
       .toContainText(`${name} → revised-notes.txt`);
+    const revisedName = 'revised-notes.txt';
+    const revisedURL = `/cdn/storage/attachments/${id}/original/${revisedName}`;
+    expect(await replay('undoLast')).toMatchObject({ undone: true });
+    expect(db.findOne('attachments', { _id: id })).toMatchObject({ name });
+    expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
+    expect(await replay('redoLast')).toMatchObject({ redone: true });
+    expect(db.findOne('attachments', { _id: id })).toMatchObject({ name: revisedName });
+    expect(await (await page.request.get(revisedURL)).body()).toEqual(bytes);
   } finally {
     db.deleteMany('changeHistory', { boardId, cardId, entityType: 'attachment' });
     db.deleteMany('attachments', { 'meta.cardId': cardId });

@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Label cleared deletion timestamps as Restored in History](https://github.com/wekan/caddy-wekan-plugin/commit/f444e498fd0e63b34dbab70e657aac50f4ecd9c9). The shared macOS WebKit regression passed in both apps.
+- [Label cleared deletion timestamps as Restored in History](https://github.com/wekan/caddy-wekan-plugin/commit/f444e498fd0e63b34dbab70e657aac50f4ecd9c9). The shared macOS WebKit regression passed in both apps. The tests verify both directions for cards, lists and swimlanes.
 
 - [Label deletion timestamp rows as Removed in History](https://github.com/wekan/caddy-wekan-plugin/commit/76ffc320405a3c6e3cd7235970df219a95d0df6f). The shared macOS WebKit tests passed for cards, lists and swimlanes in both apps.
 

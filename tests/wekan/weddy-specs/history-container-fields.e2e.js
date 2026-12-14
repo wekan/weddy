@@ -277,21 +277,30 @@ for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlan
   test(`History shows ${entityType} deletion timestamp transitions`, async ({ page, board, user }) => {
     const { boardId } = board;
     const { _id: entityId } = db.findOne(collection, { boardId });
-    const rowId = db.uid('container-deletion-history');
+    const removed = { field: 'deletedAt', value: Date.parse('2026-10-01T10:20:00Z'), isDate: true };
+    const active = { field: 'deletedAt', value: null };
+    const rows = [
+      { _id: db.uid('container-deletion-history'), previousContent: active, newContent: removed,
+        label: 'Removed', summary: /^— → .+$/ },
+      { _id: db.uid('container-restoration-history'), previousContent: removed, newContent: active,
+        label: 'Restored', summary: /^.+ → —$/ },
+    ];
     try {
-      db.insertOne('changeHistory', {
-        _id: rowId, boardId, entityId, entityType, userId: user.id,
-        group: 'lifecycle', changeType: 'edited', createdAt: new Date(),
-        previousContent: { field: 'deletedAt', value: null },
-        newContent: { field: 'deletedAt', value: Date.parse('2026-10-01T10:20:00Z'), isDate: true },
-      });
+      for (const { _id, previousContent, newContent } of rows) {
+        db.insertOne('changeHistory', {
+          _id, boardId, entityId, entityType, userId: user.id,
+          group: 'lifecycle', changeType: 'edited', createdAt: new Date(), previousContent, newContent,
+        });
+      }
       await loginWithToken(page, user.id, user.token);
       await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
-      const row = page.locator(`.js-history-row[data-id="${rowId}"]`);
-      await expect(row.locator('.history-content')).toHaveText(/^— → .+$/);
-      await expect(row.locator('.history-group')).toHaveText('Removed');
+      for (const { _id, label, summary } of rows) {
+        const row = page.locator(`.js-history-row[data-id="${_id}"]`);
+        await expect(row.locator('.history-content')).toHaveText(summary);
+        await expect(row.locator('.history-group')).toHaveText(label);
+      }
     } finally {
-      db.deleteOne('changeHistory', { _id: rowId });
+      db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
     }
   });
 }

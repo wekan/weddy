@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit regression verified that an open-ended lazy nullable sequence returns both nested named captures from the final consuming iteration.
+
 - [Expand open-ended lazy nullable String Template sequences](https://github.com/wekan/caddy-wekan-plugin/commit/4f4dcc86e89f2d2fa085953a8076f1d98e8e58bd). All 14 shared macOS WebKit cases passed in both apps, including an open-ended range with two required iterations, optional terms and a named capture. A separate macOS WebKit regression verified that an empty required iteration preserves the earlier capture. The browser tests also verified that a third consuming iteration updates the capture when needed to reach the suffix.
 
 - [Bound lazy nullable String Template expansion by subject length](https://github.com/wekan/caddy-wekan-plugin/commit/4a98ca00b37c01f1309d08260067591e2332a883). A shared macOS WebKit case verified a 1,000-iteration upper bound with two required iterations, optional terms and a named capture.

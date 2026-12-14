@@ -41,7 +41,7 @@ for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false, val
   });
 }
 
-for (const [mode, regex, value, captured] of [
+for (const [mode, regex, value, captured, replacement = '$<last>'] of [
   ['subject limit', '^(?<last>a{1}){10000}$', 'a'.repeat(9999) + 'A', 'A'],
   ['wide nullable range', '^(?:(?<last>a{600})?){1,10000}!$', 'a'.repeat(599) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide greedy range with a suffix', '^(?<last>a{2}){1199,1200}A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
@@ -55,6 +55,8 @@ for (const [mode, regex, value, captured] of [
     'a'.repeat(27) + 'Ab!', 'a'.repeat(27) + 'A'],
   ['open-ended lazy sequence requiring an optional iteration', '^(?:(?<last>a{18})?b?){2,}?!$',
     ('a'.repeat(18) + 'b').repeat(2) + 'a'.repeat(17) + 'Ab!', 'a'.repeat(17) + 'A'],
+  ['open-ended lazy sequence with nested named captures', '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$',
+    'aaaBaaab!', 'aaab/aaa', '$<last>/$<stem>'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template renders the final named capture for ${mode}`, async ({ boardPage: page, board }) => {
@@ -64,7 +66,7 @@ for (const [mode, regex, value, captured] of [
     const stringtemplateFormat = '$' + JSON.stringify({
       regex,
       flags: 'i',
-      replace: 'Final capture [$<last>]',
+      replace: 'Final capture [' + replacement + ']',
     });
     db.updateOne('boards', { _id: boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });
     db.insertOne('customFields', {

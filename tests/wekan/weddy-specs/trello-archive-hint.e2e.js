@@ -121,3 +121,32 @@ test('Switching Trello import sources discards previous mapping fields', async (
   await expect(fields.getByRole('textbox', { name: 'Pasted Member' })).toBeVisible();
   await expect(fields).not.toContainText('JSON Member');
 });
+
+test('An outdated Trello preview cannot display errors after a source change', async ({ loggedInPage: page }) => {
+  await navigateInApp(page, '/import/trello');
+  const text = page.locator('#import-textarea');
+  const preview = page.locator('.js-trello-people');
+  const warning = page.locator('.js-trello-mapping-error');
+
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let started;
+  const pending = new Promise(resolve => { started = resolve; });
+  await page.route(/preview=1/, async route => {
+    started();
+    await gate;
+    await route.fulfill({ status: 400, json: { error: 'Old preview failed' } });
+  });
+
+  await text.fill('{"name":"old"}');
+  await preview.click();
+  await pending;
+  try {
+    await text.fill('{"name":"new"}');
+    await expect(preview).toBeEnabled();
+  } finally {
+    release();
+  }
+  await page.waitForLoadState('networkidle');
+  await expect(warning).toBeHidden();
+});

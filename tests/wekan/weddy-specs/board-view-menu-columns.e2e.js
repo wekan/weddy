@@ -146,7 +146,8 @@ test('a long label picker uses columns and opens a separate create form', async 
   await expect(list).toHaveCSS('column-count', 'auto');
   await rows.filter({ hasText: 'Column label 11' }).locator('.js-select-label').click();
   await expect.poll(() => db.findOne('cards', { _id: card._id }).labelIds).toContain(labels[11]._id);
-  if (!(await picker.isVisible())) await cardPage.openLabelSelector();
+  await page.reload();
+  await cardPage.openLabelSelector();
   await picker.locator('.js-add-label').click();
   await expect(picker).toHaveCount(0);
   await expect(page.locator('.js-pop-over form.create-label')).toBeVisible();
@@ -179,8 +180,11 @@ test('card member search stays full width while filtering columns', async ({ boa
     await expect(list).toHaveCSS('column-count', 'auto');
     await search.fill('No matching board member');
     await expect(list.locator('li:visible')).toHaveCount(0);
+    const status = popup.getByRole('status');
+    await expect(status).toHaveText('No results');
     await search.fill('');
     await expect(list.locator('li:visible')).toHaveCount(users.length + 1);
+    await expect(status).toBeEmpty();
     await search.fill('Picker Person 0');
     await expect(list.locator('li:visible')).toHaveCount(1);
     await list.locator('.js-select-member:visible').click();

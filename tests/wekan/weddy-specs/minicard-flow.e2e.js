@@ -143,6 +143,14 @@ test('minicards show the forecast icon when enough finished cards exist', async 
   await expect(icon).toBeVisible();
   await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('📈︎'));
 
+  db.updateOne('cards', selector, { $set: { dueComplete: true } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+
+  db.updateOne('cards', selector, { $set: { dueComplete: false } });
+  await page.reload();
+  await expect(badge).toHaveAttribute('title', /50 % by .+85 % by /);
+
   db.updateOne('cards', { _id: samples[0]._id }, { $unset: { endAt: 1 } });
   await page.reload();
   await expect(badge).toHaveCount(0);

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify all six Persian minicard checklist fold variants after the browser goes offline, returns online and reloads the board. The shared macOS WebKit test passed in both apps.
+
 - Verify six shared minicard checklist fold cases on Persian boards. Both apps passed on macOS WebKit, covering linked cards, multiple checklists, 300 earlier folds, and both swimlanes with shared list headers.
 
 - [Render minicard issue-type icons using character fallbacks](https://github.com/wekan/caddy-wekan-plugin/commit/732bb81343135b1b15301e8f2d0d739860f573ad). The shared macOS WebKit test passed in both apps for Bug, a custom issue type, and a card with no issue type.

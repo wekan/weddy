@@ -98,12 +98,25 @@ for (const [shape, setup] of Object.entries(shapes)) {
 
       await page.reload();
       if (reconnect) {
-        // The connection drops and comes back (sleep, a network change, a
-        // server restart), and the client logs in again on the new one.
+        const usesDDP = await page.evaluate(() => typeof window.Meteor?.disconnect === 'function' &&
+          typeof window.Meteor?.reconnect === 'function');
         await expect.poll(() => page.evaluate(() => !!window.Meteor?.userId())).toBe(true);
-        await page.evaluate(() => { window.Meteor.disconnect(); window.Meteor.reconnect(); });
-        await expect.poll(() => page.evaluate(() =>
-          window.Meteor.status().connected && !!window.Meteor.userId() && !window.Meteor.loggingIn())).toBe(true);
+        if (usesDDP) {
+          await page.evaluate(() => { window.Meteor.disconnect(); window.Meteor.reconnect(); });
+          await expect.poll(() => page.evaluate(() =>
+            window.Meteor.status().connected && !!window.Meteor.userId() && !window.Meteor.loggingIn())).toBe(true);
+        } else {
+          const context = page.context();
+          await context.setOffline(true);
+          try {
+            await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+          } finally {
+            await context.setOffline(false);
+          }
+          await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true);
+          await page.reload();
+          await expect.poll(() => page.evaluate(() => !!window.Meteor?.userId())).toBe(true);
+        }
       }
       const minicard = page.locator(`.js-minicard[data-card-id="${cardId}"]`).first();
       const group = minicard.locator('.minicard-checklist').filter({ hasText: title }).first();

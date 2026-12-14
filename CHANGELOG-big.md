@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Clear Planning Poker estimates from the card](https://github.com/wekan/caddy-wekan-plugin/commit/41a6a2b80fb81c8a27aaf6a16043ee49a339d9bb). The focused macOS WebKit test passed in both apps and verifies the History entry and preserved round deadline.
+
 - [Show the estimate on finished Planning Poker rounds](https://github.com/wekan/caddy-wekan-plugin/commit/4f8671e175123bdbc3dfe8f8b7fb7ee81d5910c6). Both focused macOS WebKit tests passed in both apps, including fractional estimates and a zero estimate visible to a public board reader.
 
 - [Verify Planning Poker voter privacy for non-members](https://github.com/wekan/weddy/commit/4591a77ddadab4345e6f163438c498394162a1fd). The focused macOS WebKit test passed in both apps and verifies that non-members can see counts without seeing voter names.

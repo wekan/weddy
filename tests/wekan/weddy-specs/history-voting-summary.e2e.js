@@ -483,6 +483,17 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
     expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
       newContent: { field: 'poker', value: { estimation: 3.5 } },
     }));
+    const finishedAt = db.findOne('cards', filter).poker.end;
+    await page.locator('.js-poker-estimation').getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect(page.locator('.poker-estimate-value')).toHaveCount(0);
+    const cleared = db.findOne('cards', filter).poker;
+    expect(cleared.end).toEqual(finishedAt);
+    expect(cleared.five).toEqual([]);
+    expect(cleared).not.toHaveProperty('estimation');
+    expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
+      previousContent: { field: 'poker', value: { estimation: 3.5 } },
+      newContent: { field: 'poker', value: { estimation: null } },
+    }));
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', filter, { $unset: { poker: '' } });

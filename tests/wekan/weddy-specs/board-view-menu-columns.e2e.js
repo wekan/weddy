@@ -86,3 +86,22 @@ test('Card Actions switches columns and copies the card address', async ({ board
   await expect.poll(() => page.evaluate(() => window.copiedCardAddress)).toBe(page.url());
   await expect(menu).toHaveCount(0);
 });
+
+test('Board Settings switches columns and opens Date Settings', async ({ boardPage: page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const opener = page.locator('.board-sidebar .js-open-board-menu');
+  if (!(await opener.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
+  await opener.click();
+  const menu = page.locator('.js-pop-over[data-popup="boardInfoOnMyBoardsPopup"] .pop-over-list').first();
+  await expect(menu).toHaveCSS('column-count', '2');
+  const columns = () => menu.locator(':scope > li:visible').evaluateAll(nodes =>
+    new Set(nodes.map(node => Math.round(node.getBoundingClientRect().left))).size);
+  expect(await columns()).toBe(2);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(menu).toHaveCSS('column-count', 'auto');
+  expect(await columns()).toBe(1);
+  await menu.locator('.js-open-board-date-settings').click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('.js-pop-over[data-popup="boardDateSettingsPopup"]')).toBeVisible();
+});

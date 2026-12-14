@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render first-page thumbnails through the private PDF attachment route](https://github.com/wekan/caddy-wekan-plugin/commit/c97f63b608e4924c1cb45c2231a3bf1ea0cda2d4). The shared macOS WebKit test passed in both apps for valid PDFs, damaged PDFs and anonymous access. macOS uses sips. Other hosts require pdftoppm.
+
 - [Show document extensions when thumbnails are unavailable](https://github.com/wekan/caddy-wekan-plugin/commit/fbbfb8c7b7800b03813c7ed92a4ac173785fb43b). The shared macOS WebKit test passed in both apps for PDF, DXF and legacy Office attachment tiles and download links.
 
 - Verify all nine committed raster attachment tests on macOS WebKit in both apps, including private download behavior, thumbnail fallbacks and Excel embedding. The test manifests name these cases explicitly.

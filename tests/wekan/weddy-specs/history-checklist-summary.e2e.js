@@ -388,7 +388,7 @@ test('History records checklist and item deadline edits', async ({ page, board, 
   }
 });
 
-test('History names the assignee when a checklist item is assigned and cleared', async ({ page, board, user }) => {
+test('History names the assignee when a checklist item is assigned and cleared', async ({ page, board, user, user2 }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const checklistId = db.uid('checklist');
@@ -400,15 +400,16 @@ test('History names the assignee when a checklist item is assigned and cleared',
     await loginWithToken(page, user.id, user.token);
     await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
     const url = `/b/${boardId}/cards/${cardId}/checklists/${checklistId}/items/${itemId}/assignee`;
-    for (const userId of [user.id, '']) {
+    db.addBoardMember({ boardId, userId: user2.id });
+    for (const userId of [user2.id, '']) {
       const response = await page.request.post(url, { form: { userId } });
       expect(response.status()).toBe(200);
     }
     const assignment = () => db.findOne('checklistItems', { _id: itemId }).assigneeId || null;
     const rows = db.find('changeHistory', scope);
-    await replayHistoryEdit(page, boardId, assignment, user.id, null);
+    await replayHistoryEdit(page, boardId, assignment, user2.id, null);
     expect(rows).toHaveLength(2);
-    const { username } = db.findOne('users', { _id: user.id });
+    const { username } = db.findOne('users', { _id: user2.id });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     for (const row of rows) {
       const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
@@ -420,8 +421,15 @@ test('History names the assignee when a checklist item is assigned and cleared',
       const row = rows.find(candidate => Boolean(candidate.newContent.value) === assigned);
       await page.locator(`.js-history-row[data-id="${row._id}"] .js-history-select`).check();
       await page.locator('.js-history-restore').click();
-      await expect.poll(assignment).toBe(assigned ? user.id : null);
+      await expect.poll(assignment).toBe(assigned ? user2.id : null);
     }
+    const members = db.getBoard(boardId).members;
+    db.updateOne('boards', { _id: boardId }, { $set: { members: members.filter(member => member.userId !== user2.id) } });
+    const assignedRow = rows.find(candidate => candidate.newContent.value);
+    const response = await page.request.post('/_methods/changeHistory.restore', { data: [[assignedRow._id]] });
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({ result: { restored: 0 } });
+    expect(assignment()).toBeNull();
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteOne('checklistItems', { _id: itemId });

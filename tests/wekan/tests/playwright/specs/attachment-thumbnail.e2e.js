@@ -294,12 +294,12 @@ test('legacy JPEG MIME type supports thumbnails and Excel previews', async ({ bo
   }), 'base64');
   const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
   await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
-  for (const extension of ['JPG']) {
-    const name = `photo.${extension}`;
+  for (const mimeType of ['image/jpg', 'image/x-jpeg', 'image/pjpeg']) {
+    const name = `photo-${mimeType.split('/')[1]}.jpg`;
     const scope = { 'meta.cardId': cardId, name };
     await page.locator('.card-attachmentGallery .js-add-attachment').click();
     await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
-      name, mimeType: 'image/jpg', buffer: jpeg,
+      name, mimeType, buffer: jpeg,
     });
     await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
     const { _id: id } = db.findOne('attachments', scope);
@@ -312,7 +312,8 @@ test('legacy JPEG MIME type supports thumbnails and Excel previews', async ({ bo
   const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
   expect(workbook.status()).toBe(200);
   const files = unzipSync(new Uint8Array(await workbook.body()));
-  expect(Object.keys(files).filter(name => /^xl\/media\//.test(name)).length).toBeGreaterThan(0);
+  expect(Object.keys(files).filter(name => /^xl\/drawings\/drawing\d+\.xml$/.test(name))
+    .map(name => Buffer.from(files[name]).toString()).join('').match(/<xdr:pic[\s>]/g)).toHaveLength(3);
 });
 
 test('invalid uploads with image MIME types remain downloadable without previews', async ({ boardPage: page, board }) => {

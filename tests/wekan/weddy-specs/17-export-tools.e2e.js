@@ -589,6 +589,15 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
       system: 'linear', recordId: 'original-milestone-id',
     } } });
     expect(await exportCard(planned)).toContain(',original-milestone-id,Planned milestone,');
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { 'scrum.releaseId': cancelled, 'scrum.releaseIds': [cancelled, planned] },
+    });
+    const fallback = await request.get(`/api/boards/${boardId}/export/linear?fields=scrum&cardId=${card._id}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(fallback.status()).toBe(200);
+    const csv = require('papaparse').parse(await fallback.text(), { header: true, skipEmptyLines: true });
+    expect(csv.data).toMatchObject([{ 'Project Milestone ID': 'original-milestone-id', 'Project Milestone': 'Planned milestone' }]);
   } finally {
     db.deleteOne('customFields', { _id: cycleField });
     db.deleteMany('scrumSprints', { boardId });

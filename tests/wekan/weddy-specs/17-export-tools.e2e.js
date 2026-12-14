@@ -477,6 +477,35 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
   }
 });
 
+test('Linear CSV reports reversed cycle dates split across issues', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/linear');
+    await page.locator('#import-textarea').fill([
+      'ID,Title,Status,Cycle Number,Cycle Name,Cycle Start,Cycle End',
+      'APP-1,Start issue,Todo,4,Cycle 4,2026-10-10,',
+      'APP-2,End issue,Todo,4,Cycle 4,,2026-10-01',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    const report = await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    expect(report.join(' ')).toContain('reversed planned dates were omitted');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toHaveLength(1);
+    const [sprint] = sprints;
+    expect(sprint.plannedStart ?? null).toBeNull();
+    expect(sprint.plannedEnd ?? null).toBeNull();
+    const cards = db.find('cards', { boardId });
+    expect(cards.map(card => card.title).sort()).toEqual(['End issue', 'Start issue']);
+    for (const card of cards) expect(card.scrum?.sprintId).toBe(sprint._id);
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('Linear CSV import can omit Scrum while keeping issues', async ({ loggedInPage: page }) => {
   let boardId;
   try {

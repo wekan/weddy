@@ -197,7 +197,7 @@ test('A late Trello preview cannot replace the current member list', async ({ lo
   await expect(fields.getByRole('textbox', { name: 'Old Member' })).toHaveCount(0);
 });
 
-for (const action of ['skip mapping', 'default import']) {
+for (const action of ['skip mapping', 'default import', 'mapped import']) {
   test('Trello ZIP ' + action + ' imports every board in the archive', async ({ loggedInPage: page, user }) => {
     const db = require('../tests/playwright/helpers/db');
     const source = require('../tests/fixtures/import-formats/trello.json');
@@ -218,6 +218,10 @@ for (const action of ['skip mapping', 'default import']) {
         buffer: Buffer.from(zipSync(Object.fromEntries(documents.map(doc =>
           [doc.name + '.json', strToU8(JSON.stringify(doc))])))),
       });
+      if (action === 'mapped import') {
+        await page.locator('.js-trello-people').click();
+        await page.getByRole('textbox', { name: 'First Person', exact: true }).fill(user.username);
+      }
       await page.locator(action === 'skip mapping' ? '.js-trello-skip-mapping' : '.js-import-without-mapping').click();
       for (const doc of documents) {
         await expect.poll(() => db.findOne('boards', { title: doc.name })?._id).toBeTruthy();
@@ -225,8 +229,11 @@ for (const action of ['skip mapping', 'default import']) {
         await expect(page.locator('.js-import-many-results').getByRole('link', { name: doc.name, exact: true })).toHaveAttribute('href', new RegExp('/b/' + board._id + '/'));
         const card = db.findOne('cards', { boardId: board._id, title: doc.cards[0].name });
         expect(card.members).toHaveLength(1);
-        expect(card.members[0]).not.toBe(user.id);
-        expect(db.findOne('users', { _id: card.members[0] }).profile.fullname).toBe(doc.members[0].fullName);
+        if (action === 'mapped import') expect(card.members).toEqual([user.id]);
+        else {
+          expect(card.members[0]).not.toBe(user.id);
+          expect(db.findOne('users', { _id: card.members[0] }).profile.fullname).toBe(doc.members[0].fullName);
+        }
       }
     } finally {
       for (const doc of documents) {

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo whole-checklist removal](https://github.com/wekan/caddy-wekan-plugin/commit/8820ad19) has shared macOS WebKit coverage. Undo preserves an item whose ID is already in use and succeeds after the conflict is cleared.
+
 - [Restore whole checklists and their items from History](https://github.com/wekan/caddy-wekan-plugin/commit/8820ad19ef9e175aca193d81654e0e0531dd81cf). Shared macOS WebKit tests passed in both apps for restoring REST and collection method removals and retrying the restore.
 
 - [Record removed checklists and their items in History](https://github.com/wekan/caddy-wekan-plugin/commit/acd91675125a1e2e23c3a5672d93e12fa21d74ad). Shared macOS WebKit tests passed in both apps for REST and collection method removal.

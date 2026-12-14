@@ -601,3 +601,47 @@ for (const entryPoint of ['REST', 'collection method']) {
     }
   });
 }
+
+test('History undoes whole checklist removal without replacing conflicting items', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const otherChecklistId = db.uid('checklist');
+  const firstItemId = db.uid('checklist-item');
+  const secondItemId = db.uid('checklist-item');
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Original checklist', sort: 0 });
+    db.insertOne('checklists', { _id: otherChecklistId, boardId, cardId, title: 'Other checklist', sort: 1 });
+    for (const [sort, _id, title] of [[0, firstItemId, 'First item'], [1, secondItemId, 'Second item']]) {
+      db.insertOne('checklistItems', { _id, boardId, cardId, checklistId, title, sort, modifiedAt: new Date() });
+    }
+    const removal = await page.request.delete(`/api/boards/${boardId}/cards/${cardId}/checklists/${checklistId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(removal.status()).toBe(200);
+    await loginWithToken(page, user.id, user.token);
+    db.insertOne('checklistItems', {
+      _id: secondItemId, boardId, cardId, checklistId: otherChecklistId, title: 'Conflicting item', sort: 0,
+      modifiedAt: new Date(),
+    });
+    const conflict = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await conflict.json()).toMatchObject({ result: { undone: false } });
+    expect(db.findOne('checklists', { _id: checklistId })).toBeNull();
+    expect(db.findOne('checklistItems', { _id: firstItemId })).toBeNull();
+    expect(db.findOne('checklistItems', { _id: secondItemId })).toMatchObject({
+      checklistId: otherChecklistId, title: 'Conflicting item',
+    });
+    db.deleteOne('checklistItems', { _id: secondItemId });
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId, title: 'Original checklist' });
+    expect(db.findOne('checklistItems', { _id: firstItemId })).toMatchObject({ checklistId, title: 'First item', sort: 0 });
+    expect(db.findOne('checklistItems', { _id: secondItemId })).toMatchObject({ checklistId, title: 'Second item', sort: 1 });
+  } finally {
+    db.deleteMany('changeHistory', { boardId, cardId, entityId: checklistId });
+    db.deleteOne('checklistItems', { _id: firstItemId });
+    db.deleteOne('checklistItems', { _id: secondItemId });
+    db.deleteOne('checklists', { _id: checklistId });
+    db.deleteOne('checklists', { _id: otherChecklistId });
+  }
+});

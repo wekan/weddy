@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Pivotal CSV test verifies that selecting Comments exports the comment text, mapped author and original date, and excluding Comments omits the column. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0f7e9fa9fc9af265fbafcadbdf61da7d51d7f031).
+
 - Pivotal CSV import assigns each label once per story, including when a label repeats the story type. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b9a9cf54616c7c70ab5a7d5a2fef3a5418a6ca22).
 
 - Pivotal CSV import orders lists by workflow state even when stories arrive in a different order. The shared regression verified Unscheduled before Unstarted in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/1c17f4e5edbdf1c8d1569017114e6a573cba88c3).

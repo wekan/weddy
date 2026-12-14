@@ -938,3 +938,31 @@ test('GitHub-compatible exports map legacy string time estimates only when selec
     db.deleteOne('customFields', { _id: fieldId });
   }
 });
+
+test('Git issue imports convert time estimates to numeric hours', async ({ loggedInPage: page, user }) => {
+  for (const format of ['gitlab', 'github', 'gitea', 'forgejo']) {
+    const estimate = format === 'gitlab' ? { time_stats: { time_estimate: '4500' } } : { time_estimate: '4500' };
+    const imported = await page.evaluate(({ format, estimate }) => Meteor.callAsync('importBoard', [
+      { id: 1, title: 'Estimated issue', ...estimate },
+      { id: 2, title: 'Issue without estimate' },
+    ], {}, format), { format, estimate });
+    const boardId = typeof imported === 'string' ? imported : imported.boardId;
+    expect(boardId).toBeTruthy();
+    try {
+      const field = db.findOne('customFields', { boardIds: boardId, name: 'Time estimate (hours)' });
+      expect(field).toMatchObject({ type: 'number' });
+      const estimated = db.findOne('cards', { boardId, title: 'Estimated issue' });
+      expect(estimated.customFields).toContainEqual({ _id: field._id, value: 1.25 });
+      const unestimated = db.findOne('cards', { boardId, title: 'Issue without estimate' });
+      expect(unestimated.customFields ?? []).toEqual([]);
+      const response = await page.request.get(`/api/boards/${boardId}/export/${format}`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'custom-fields' },
+      });
+      expect(response.status()).toBe(200);
+      const exported = (await response.json()).find(issue => issue.title === estimated.title);
+      expect(format === 'gitlab' ? exported.time_stats?.time_estimate : exported.time_estimate).toBe(4500);
+    } finally {
+      if (boardId) db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});

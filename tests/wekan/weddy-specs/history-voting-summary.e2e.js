@@ -610,3 +610,30 @@ test('Planning Poker setup can save a deadline', async ({ boardPage: page, board
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });
   }
 });
+
+test('The card vote deadline editor closes and reopens voting', async ({ boardPage: page, board, user }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { vote: { question: 'Ready?', positive: [user.id] } } });
+    await page.goto(`/b/${boardId}/${slug}/${cardId}`);
+    const editor = page.locator('.js-vote-deadline');
+    const localDate = '2020-06-15T12:30';
+    const millis = await page.evaluate(value => new Date(value).getTime(), localDate);
+    await editor.getByLabel('Change vote end date').fill(localDate);
+    await Promise.all([page.waitForEvent('load'), editor.getByRole('button', { name: 'Save', exact: true }).click()]);
+    await expect(editor.locator('input')).toHaveValue(localDate);
+    await expect(page.locator('.js-vote-positive')).toHaveCount(0);
+    await editor.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect(page.locator('.js-vote-positive')).toBeVisible();
+    expect(db.findOne('cards', { _id: cardId }).vote.positive).toEqual([user.id]);
+    expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
+      previousContent: { field: 'vote.end', value: millis, isDate: true },
+      newContent: { field: 'vote.end', value: null },
+    }));
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
+  }
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Pivotal CSV import reports stories skipped because they lack a title. The shared regression verified that the other stories still import in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9e41abcadd8fe6a0e878185f74cb0b6eca6e6784).
+
 - Pivotal CSV import reports invalid story dates. The shared regression verified that an impossible deadline appears in the report and leaves the card due date unset in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/77a8196e3da8433ebd1d98bed518530004e97d94).
 
 - Pivotal CSV import reports invalid estimates and priorities while accepting -1 and none as absent values. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8d25c4fd9ea3b38991e151c0a1afa204d38cc35d).

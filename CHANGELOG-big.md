@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show PDF thumbnails in the card gallery](https://github.com/wekan/caddy-wekan-plugin/commit/0eeb2c8c2b9d86d889580669bf8b634d11c7b67c). The shared macOS WebKit test passed in both apps for private previews, extension fallback after a failed render and the board preview setting.
+
 - [Render first-page thumbnails through the private PDF attachment route](https://github.com/wekan/caddy-wekan-plugin/commit/c97f63b608e4924c1cb45c2231a3bf1ea0cda2d4). The shared macOS WebKit test passed in both apps for valid PDFs, damaged PDFs and anonymous access. macOS uses sips. Other hosts require pdftoppm.
 
 - [Show document extensions when thumbnails are unavailable](https://github.com/wekan/caddy-wekan-plugin/commit/fbbfb8c7b7800b03813c7ed92a4ac173785fb43b). The shared macOS WebKit test passed in both apps for PDF, DXF and legacy Office attachment tiles and download links.

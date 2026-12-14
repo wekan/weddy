@@ -423,7 +423,7 @@ test('documents without rendered thumbnails show their extension on the card', a
   }
 });
 
-test('the private PDF thumbnail route renders valid files and declines damaged PDFs', async ({
+test('the card displays a private PDF thumbnail and falls back for a damaged document', async ({
   boardPage: page, board, baseURL,
 }) => {
   const PDFDocument = require('pdfkit');
@@ -454,5 +454,20 @@ test('the private PDF thumbnail route renders valid files and declines damaged P
       expect((await anonymous.get(url)).status()).toBe(403);
     } finally { await anonymous.dispose(); }
 
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    const thumbnail = page.locator('img.attachment-document-thumbnail[title="document.pdf"]');
+    await thumbnail.scrollIntoViewIfNeeded();
+    await expect(thumbnail).toBeVisible();
+    await expect.poll(() => thumbnail.evaluate(img => img.naturalWidth)).toBe(512);
+    const broken = page.locator('.attachment-item', { hasText: 'broken.pdf' });
+    await broken.scrollIntoViewIfNeeded();
+    await expect(broken.locator('.attachment-document-fallback')).toHaveText('pdf');
+    await expect(broken.locator('.attachment-document-fallback')).toBeVisible();
+
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsAttachmentPreviewsOnCard: false } });
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    await expect(page.locator('img.attachment-document-thumbnail')).toHaveCount(0);
   } finally { cleanups.forEach(cleanup => cleanup()); }
 });

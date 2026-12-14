@@ -70,3 +70,40 @@ test('History replays a vote question without changing current ballots', async (
     db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
   }
 });
+
+test('History replays a Planning Poker estimate without changing current ballots', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const rowId = db.uid('poker-history');
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const poker = () => db.findOne('cards', { _id: cardId }).poker;
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { poker: { question: 'Estimate', estimation: 3.5, zero: [user.id] } } });
+    db.insertOne('changeHistory', {
+      ...scope, _id: rowId, changeType: 'edited', userId: user.id, createdAt: new Date(), undone: false,
+      previousContent: { field: 'poker', value: { estimation: 0, zero: ['historical-voter'] } },
+      newContent: { field: 'poker', value: { estimation: 3.5 } },
+    });
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(poker()).toMatchObject({ question: 'Estimate', estimation: 0, zero: [user.id] });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(poker()).toMatchObject({ question: 'Estimate', estimation: 3.5, zero: [user.id] });
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await page.locator(`.js-history-row[data-id="${rowId}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(poker).toMatchObject({ question: 'Estimate', estimation: 3.5, zero: [user.id] });
+    const restored = db.findOne('changeHistory', { ...scope, restoredFromId: rowId });
+    expect(restored).toMatchObject({
+      previousContent: { field: 'poker', value: { estimation: 0 } },
+      newContent: { field: 'poker', value: { estimation: 3.5 } },
+    });
+    expect(restored.previousContent.value).not.toHaveProperty('zero');
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });
+  }
+});

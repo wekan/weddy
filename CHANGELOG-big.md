@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo, redo and restore Planning Poker estimates](https://github.com/wekan/caddy-wekan-plugin/commit/8b9a9e5b5ee41e7c44d88e2c3796a2c373144931). All three shared macOS WebKit voting History tests passed in both apps.
+
 - [Undo, redo and restore vote question edits](https://github.com/wekan/caddy-wekan-plugin/commit/96856831f98efa8ed19d426037a8398db4a2b3d0). Replay keeps current ballots. Both shared macOS WebKit voting History tests passed in both apps.
 
 - [Verify the board-admin requirement for background Restore](https://github.com/wekan/weddy/commit/6a3db16708bf1f43bf226d3d15efbf552a077007). The shared macOS WebKit test passed in both apps.

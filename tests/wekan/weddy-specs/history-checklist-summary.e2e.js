@@ -993,6 +993,10 @@ test('History undoes and redoes a checklist item move', async ({ page, board, us
     db.updateOne('checklistItems', { _id: moved }, { $set: { sort: 1 } });
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     expect(db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: from, sort: 3 });
+    db.updateOne('checklistItems', { _id: moved }, { $set: { sort: 4 } });
+    expect((await replay('redo')).result?.redone).not.toBe(true);
+    expect(db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: from, sort: 4 });
+    db.updateOne('checklistItems', { _id: moved }, { $set: { sort: 3 } });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(db.findOne('checklistItems', { _id: moved })).toMatchObject({ checklistId: to, sort: 1 });
     const move = db.findOne('changeHistory', { ...scope, entityId: moved, changeType: 'moved' });

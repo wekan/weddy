@@ -311,9 +311,21 @@ test('minicards distinguish positive and negative vote counts with icons', async
     await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
   }
 
+  await expect(badge.locator('.fa-thumbs-up').locator('..')).toHaveClass(/text-green/);
+  const updatedVote = { question: 'Ready to ship?', positive: [], negative: [user.id] };
+  db.updateOne('cards', selector, { $set: { vote: updatedVote } });
+  await page.reload();
+  await expect(badge.locator('.badge-text')).toHaveText(['0', '1']);
+  await expect(badge.locator('.fa-thumbs-down').locator('..')).toHaveClass(/text-red/);
+  await expect(badge.locator('.fa-thumbs-up').locator('..')).not.toHaveClass(/text-green/);
+
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsVoteOnMinicard: false } });
   await page.reload();
   await expect(badge).toHaveCount(0);
+  expect(db.findOne('cards', selector).vote).toMatchObject(updatedVote);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsVoteOnMinicard: true } });
+  await page.reload();
+  await expect(badge.locator('.badge-text')).toHaveText(['0', '1']);
 });
 
 test('minicard checklist counts show a checkbox icon and completion', async ({ boardPage: page, board }) => {

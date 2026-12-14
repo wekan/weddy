@@ -173,6 +173,21 @@ test('Card History records setting and clearing an attachment cover', async ({ b
       expect.objectContaining({ previousContent: { field: 'coverId', value: '' }, newContent: { field: 'coverId', value: id } }),
       expect.objectContaining({ previousContent: { field: 'coverId', value: id }, newContent: { field: 'coverId', value: '' } }),
     ]));
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('cards', { _id: cardId }).coverId).toBe(id);
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('cards', { _id: cardId }).coverId ?? '').toBe('');
+    const coverRow = db.find('changeHistory', scope).find(row => row.newContent.value === id);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await page.locator(`.js-history-row[data-id="${coverRow._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).coverId).toBe(id);
+    expect(db.findOne('changeHistory', { boardId, entityId: cardId, restoredFromId: coverRow._id })).toMatchObject({
+      newContent: { field: 'coverId', value: id },
+    });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteOne('attachments', { _id: id });

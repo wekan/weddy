@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo, redo and restore card covers](https://github.com/wekan/caddy-wekan-plugin/commit/0f918affaff141389d648605174cb79d3d820a85). The shared macOS WebKit cover regression passed in both apps.
+
 - [Record card cover selection and clearing in History](https://github.com/wekan/caddy-wekan-plugin/commit/4faf4100886d75aead1750facf73ed8ae7d7fde7). The shared macOS WebKit cover regression passed in both apps.
 
 - [Verify selected Restore for attachment renames](https://github.com/wekan/weddy/commit/9bf4ab83dcfcf11ab6555d57ef924f5aff541344). Both shared macOS WebKit attachment History tests passed in both apps.

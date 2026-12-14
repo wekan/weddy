@@ -15,17 +15,17 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Minicard member and assignee badges show the profile avatar when available and use initials as the fallback. Shared macOS WebKit coverage checks both avatar URLs and alternative text.
+- Minicard member and assignee badges show the profile avatar when available and use initials as the fallback. Shared macOS WebKit coverage checks both avatar URLs and alternative text. [Commit](https://github.com/wekan/weddy/commit/2106fde4f36bfc050966f33845c73d06f62595c9).
 
-- Shared macOS WebKit coverage verifies that member and assignee badges use the board-wide settings on older boards and honor separate minicard overrides.
+- Shared macOS WebKit coverage verifies that member and assignee badges use the board-wide settings on older boards and honor separate minicard overrides. [Commit](https://github.com/wekan/weddy/commit/abdac310b117834802f2daa6f42eb05951261885).
 
-- Verify the minicard issue type badge in macOS WebKit. The shared test checks the User Story icon and color, the fallback for a custom type, and that turning off the badge preserves the saved issue type.
+- Verify the minicard issue type badge in macOS WebKit. The shared test checks the User Story icon and color, the fallback for a custom type, and that turning off the badge preserves the saved issue type. [Commit](https://github.com/wekan/weddy/commit/3d1950ecb73e912124aa9e8d824826449c3bdcbd).
 
-- Verify the minicard sorting number in macOS WebKit. The shared test checks that the badge is hidden by default, displays fractional sorting numbers when enabled, and disappears when board-wide sorting numbers are disabled while preserving the stored number.
+- Verify the minicard sorting number in macOS WebKit. The shared test checks that the badge is hidden by default, displays fractional sorting numbers when enabled, and disappears when board-wide sorting numbers are disabled while preserving the stored number. [Commit](https://github.com/wekan/weddy/commit/2ff6379bdf7040184262d3ffba32f4367804a6ca).
 
-- Verify minicard comment counts and previews in macOS WebKit. The shared test checks that the preview shows the latest three comments from the card and board, truncates long comments with an ellipsis, and can be enabled independently of the count.
+- Verify minicard comment counts and previews in macOS WebKit. The shared test checks that the preview shows the latest three comments from the card and board, truncates long comments with an ellipsis, and can be enabled independently of the count. [Commit](https://github.com/wekan/weddy/commit/545c8416bb4cd387161c796ca3bb3a361345270b).
 
-- Verify the minicard text note count in macOS WebKit. The shared test checks that the count includes only live notes for that card and board and that turning off the board setting hides the badge.
+- Verify the minicard text note count in macOS WebKit. The shared test checks that the count includes only live notes for that card and board and that turning off the board setting hides the badge. [Commit](https://github.com/wekan/weddy/commit/19d27aeb86d58b5b8152944949647eee8fc43840).
 
 - Verify the minicard creator badge in macOS WebKit. The shared test checks initials, avatar URL and alternative text, and confirms that disabling the badge preserves the card creator. A second shared test verifies that linked minicards show the source creator while the viewer can read the source card and hide it when access is revoked.
 

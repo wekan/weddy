@@ -118,6 +118,20 @@ for (const mode of ['REST', 'HTML5']) {
         expect(response.status(), await response.text()).toBe(200);
         return (await response.json()).result;
       };
+      db.updateOne('cards', { _id: card._id }, { $set: { sort: row.newContent.sort + 100 } });
+      try {
+        const stale = await page.request.post('/_methods/changeHistory.undoLast', {
+          data: [target.boardId],
+        });
+        expect(stale.ok()).toBe(false);
+        expect((await stale.json()).error).toBe('history-conflict');
+        expect(db.findOne('cards', { _id: card._id })).toMatchObject({
+          boardId: target.boardId, sort: row.newContent.sort + 100,
+        });
+        expect(db.findOne('changeHistory', { _id: row._id }).undone).toBeFalsy();
+      } finally {
+        db.updateOne('cards', { _id: card._id }, { $set: { sort: row.newContent.sort } });
+      }
       const sourceBoard = db.findOne('boards', { _id: board.boardId });
       db.updateOne('boards', { _id: board.boardId }, { $set: { members: [] } });
       try {

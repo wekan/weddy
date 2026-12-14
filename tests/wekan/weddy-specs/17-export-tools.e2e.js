@@ -1727,6 +1727,10 @@ test('GitLab keeps original iteration and milestone IDs when Scrum is selected',
     db.updateOne('cards', { boardId, title: 'Planned issue' }, {
       $set: { 'scrum.releaseId': cancelledRelease, 'scrum.releaseIds': [cancelledRelease, originalRelease._id] },
     });
+    const missingRelease = db.uid('missing-release');
+    db.updateOne('cards', { boardId, title: 'Another planned issue' }, {
+      $set: { 'scrum.releaseId': missingRelease, 'scrum.releaseIds': [missingRelease, originalRelease._id] },
+    });
     for (const fields of ['scrum', 'dates']) {
       const response = await page.request.get(`/api/boards/${boardId}/export/gitlab`, {
         headers: { Authorization: `Bearer ${user.token}` }, params: { fields },

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Reject linked cards as REST mirror sources](https://github.com/wekan/caddy-wekan-plugin/commit/d5402804208e3c44f57cc7cef54c1efa716d713f). Shared macOS WebKit coverage verifies creating a same-board mirror through REST and rejecting a mirror as the source of a second link.
+
 - Verify card-number allocation when adding cards from the browser. Shared macOS WebKit coverage checks that a board with an older counter and an existing card numbered 500 assigns 501 and 502 to the next two cards.
 
 - Verify that the board webhook editor returns 404 while webhooks are paused, even when opened directly. The shared macOS WebKit regression also checks WeLite’s authenticated HTML4 board and editor with JavaScript disabled.

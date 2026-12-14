@@ -182,6 +182,10 @@ test('Card History records setting and clearing an attachment cover', async ({ b
     expect(db.findOne('cards', { _id: cardId }).coverId ?? '').toBe('');
     const coverRow = db.find('changeHistory', scope).find(row => row.newContent.value === id);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const coverEntry = page.locator(`.js-history-row[data-id="${coverRow._id}"]`);
+    await expect(coverEntry.locator('.history-content')).toHaveText('— → cover.png');
+    const clearRow = db.find('changeHistory', scope).find(row => row.newContent.value === '');
+    await expect(page.locator(`.js-history-row[data-id="${clearRow._id}"] .history-content`)).toHaveText('cover.png → —');
     await page.locator(`.js-history-row[data-id="${coverRow._id}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('cards', { _id: cardId }).coverId).toBe(id);

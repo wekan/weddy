@@ -695,6 +695,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         Id: '3701',
         Blocker: 'Wait for #3801',
         secondBlocker: 'Already resolved #3802',
+        ambiguousBlocker: 'Wait for #3801 and #3802',
         'Blocker Status': 'unresolved',
         secondBlockerStatus: 'resolved',
         Task: 'Review requirements',
@@ -711,14 +712,16 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     const columns = Object.keys(stories[0]);
     const repeatedHeaders = {
       secondOwner: 'Owned By', secondTask: 'Task', secondStatus: 'Task Status',
-      secondBlocker: 'Blocker', secondBlockerStatus: 'Blocker Status',
+      secondBlocker: 'Blocker', ambiguousBlocker: 'Blocker', secondBlockerStatus: 'Blocker Status',
     };
     const csvRows = [columns.map(column => repeatedHeaders[column] ?? column),
       ...stories.map(story => columns.map(column => story[column] ?? ''))];
     await page.locator('#import-textarea').fill(Papa.unparse(csvRows));
     await page.locator('.js-import-members-mode[data-mode="me"]').click();
     await page.locator('.js-import-without-mapping').click();
-    await waitForImportedBoard(page);
+    const report = await waitForImportedBoard(page);
+    expect(report.join(' ')).toContain('a resolved Pivotal Tracker blocker is not imported');
+    expect(report.join(' ')).toContain('a Pivotal Tracker blocker that names no single story (#id) is not imported');
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
     const points = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });

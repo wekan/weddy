@@ -108,6 +108,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   db.insertOne('swimlanes', { _id: otherLaneId, boardId, title: 'Second lane', archived: false, sort: 10 });
   const otherCard = db.findOne('cards', { boardId, listId: listIds[1] });
   db.updateOne('cards', { _id: otherCard._id }, { $set: { listId, swimlaneId: otherLaneId } });
+  db.insertOne('cards', { ...sourceCard, _id: db.uid('archived-copy-card'), archived: true, title: 'Archived source card' });
   const syncState = { syncExternalId: 'DEMO-456', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
   const incarnation = db.uid('sync-incarnation');
   const credentialId = db.uid('sync-credential');
@@ -129,6 +130,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     const restCard = db.findOne('cards', { boardId, listId: restListId, title: sourceCard.title });
     expect(restCard.swimlaneId).toBe(swimlaneId);
     expect(db.findOne('cards', { boardId, listId: restListId, title: otherCard.title }).swimlaneId).toBe(otherLaneId);
+    expect(db.find('cards', { boardId, listId: restListId, title: 'Archived source card' })).toHaveLength(0);
     expect(restCard.description).toBe('List copy content');
     for (const field of Object.keys(syncState)) expect(restCard).not.toHaveProperty(field);
     expect(db.findOne('listSyncCredentials', { _id: credentialId })).toMatchObject({ listId, incarnation });

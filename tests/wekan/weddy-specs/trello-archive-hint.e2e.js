@@ -221,6 +221,7 @@ test('Trello ZIP skip mapping imports every board in the archive', async ({ logg
     for (const doc of documents) {
       await expect.poll(() => db.findOne('boards', { title: doc.name })?._id).toBeTruthy();
       const board = db.findOne('boards', { title: doc.name });
+      await expect(page.locator('.js-import-many-results').getByRole('link', { name: doc.name, exact: true })).toHaveAttribute('href', new RegExp('/b/' + board._id + '/'));
       const card = db.findOne('cards', { boardId: board._id, title: doc.cards[0].name });
       expect(card.members).toHaveLength(1);
       expect(card.members[0]).not.toBe(user.id);

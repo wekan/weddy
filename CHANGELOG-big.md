@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [List all boards imported from a Trello ZIP](https://github.com/wekan/caddy-wekan-plugin/commit/1ff99c00de6e483cf678365478d863b8166af260). A shared macOS WebKit test verified a named link for each imported board.
+
 - A shared macOS WebKit regression verified that importing a multi-board Trello ZIP without member mapping imports every board and preserves each board’s placeholder card assignments.
 
 - A shared macOS WebKit regression verified that choosing Import without mapping members after filling a Trello preview mapping preserves the source member as a placeholder.

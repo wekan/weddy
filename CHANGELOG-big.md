@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Synchronize labels between source cards and their mirrors](https://github.com/wekan/caddy-wekan-plugin/commit/7d2bcea52c1fd2d2f8d81f24bc032fcea0504dc4). Shared macOS WebKit coverage verifies that a source label appears on a same-board mirror and that removing it through the mirror updates the source card.
+
 - [Choose linked card sources across editable boards](https://github.com/wekan/caddy-wekan-plugin/commit/23aa7aa347ff81514da39f6ed309ae226a70b553). Shared macOS WebKit coverage verifies cross-board mirrors, excludes read-only source boards, and checks that changing source boards clears the selected card.
 
 - [Link existing cards from the same-board composer](https://github.com/wekan/caddy-wekan-plugin/commit/559eb835ba5dca4f5f2f64f876f778730aa0e495). Shared macOS WebKit coverage verifies that the Link popup creates a mirror of the chosen card and that submitting an empty choice does not create a board self-link.

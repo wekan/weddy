@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render minicard issue-type icons using character fallbacks](https://github.com/wekan/caddy-wekan-plugin/commit/732bb81343135b1b15301e8f2d0d739860f573ad). The shared macOS WebKit test passed in both apps for Bug, a custom issue type, and a card with no issue type.
+
 - Verify all 17 manifest-selected attachment thumbnail cases on macOS WebKit in both apps. The document fallback regression scrolls each lazy-loaded tile into view before checking its extension.
 
 - [Show first-slide text thumbnails for legacy PowerPoint attachments](https://github.com/wekan/caddy-wekan-plugin/commit/1afc5430921c4350706ee161e5863e2a3d7debb1). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails, fallback for a damaged presentation and byte-for-byte original downloads.

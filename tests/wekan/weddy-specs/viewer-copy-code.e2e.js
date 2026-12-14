@@ -99,3 +99,25 @@ test('card comments can copy rendered code without opening the editor', async ({
   await expect.poll(() => page.evaluate(() => window.copiedCommentCode?.trimEnd())).toBe('echo comment');
   await expect(comment.locator('.js-edit-comment[open]')).toHaveCount(0);
 });
+
+test('card comment links honor the plain-link setting', { tag: '@site-wide' }, async ({ boardPage: page, board }) => {
+  const settings = db.findOne('settings', {});
+  const scope = { _id: settings._id };
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  try {
+    db.updateOne('settings', scope, { $set: { renderLinksAsPlainText: false } });
+    await page.goto(`/b/${board.boardId}/${board.slug}/${card._id}`);
+    await page.locator('.js-new-comment-input').fill('Read [the handbook](https://example.com/handbook)');
+    await page.locator('.js-add-comment').click();
+    const comment = page.locator('.comment .viewer').filter({ hasText: 'the handbook' }).first();
+    await expect(comment.getByRole('link', { name: 'the handbook' })).toHaveAttribute('href', 'https://example.com/handbook');
+    db.updateOne('settings', scope, { $set: { renderLinksAsPlainText: true } });
+    await page.reload();
+    await expect(comment).toContainText('the handbook');
+    await expect(comment.locator('a')).toHaveCount(0);
+  } finally {
+    db.updateOne('settings', scope, settings.renderLinksAsPlainText === undefined
+      ? { $unset: { renderLinksAsPlainText: '' } }
+      : { $set: { renderLinksAsPlainText: settings.renderLinksAsPlainText } });
+  }
+});

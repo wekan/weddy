@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support setting card voting deadlines](https://github.com/wekan/caddy-wekan-plugin/commit/973b03ab6876debee593905b94d1df339407fa0b). The `cards.setVoteEnd` and `cards.setPokerEnd` methods accept ISO and EJSON dates and preserve ballots. All nine shared macOS WebKit voting tests passed in both apps.
+
 - [Support clearing card voting deadlines](https://github.com/wekan/caddy-wekan-plugin/commit/92d911179bdaed1d7da9705405f9d3cda2d917cc). The `cards.unsetVoteEnd` and `cards.unsetPokerEnd` methods preserve questions and ballots. All nine shared macOS WebKit voting tests passed in both apps.
 
 - [Verify Restore for cleared Planning Poker estimates](https://github.com/wekan/weddy/commit/e259a6f4b045cda8382f5f3c34d8e8f1999deb6a). Restore clears a newer estimate, records the displaced value, and preserves current ballots. All eight shared macOS WebKit voting History tests passed in both apps.

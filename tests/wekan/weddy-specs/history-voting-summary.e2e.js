@@ -345,7 +345,7 @@ test('Removing estimate-only Planning Poker records its estimate', async ({ boar
   }
 });
 
-test('Clearing voting deadlines reopens voting and keeps existing ballots', async ({ boardPage: page, board, user }) => {
+test('Setting and clearing voting deadlines preserves existing ballots', async ({ boardPage: page, board, user }) => {
   const { boardId, slug } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
@@ -354,9 +354,16 @@ test('Clearing voting deadlines reopens voting and keeps existing ballots', asyn
   const cardUrl = `/b/${boardId}/${slug}/${cardId}`;
   try {
     db.updateOne('cards', filter, { $set: {
-      vote: { question: 'Ship this week?', positive: [user.id], negative: [], end },
-      poker: { question: true, five: [user.id], estimation: 5, end },
+      vote: { question: 'Ship this week?', positive: [user.id], negative: [] },
+      poker: { question: true, five: [user.id], estimation: 5 },
     } });
+    const invalid = await page.request.post('/_methods/cards.setPokerEnd', { data: [cardId, { $date: null }] });
+    expect(await invalid.json()).toMatchObject({ error: 'Match.Error' });
+    const deadlines = [['setVoteEnd', end.toISOString()], ['setPokerEnd', { $date: end.getTime() }]];
+    for (const [method, value] of deadlines) {
+      const response = await page.request.post(`/_methods/cards.${method}`, { data: [cardId, value] });
+      expect(await response.json()).toMatchObject({ result: 1 });
+    }
     await page.goto(cardUrl);
     await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
     for (const method of ['unsetVoteEnd', 'unsetPokerEnd']) {

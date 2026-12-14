@@ -120,24 +120,25 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
       const value = db.findOne('cards', { _id: cardId })[field];
       return value == null ? null : new Date(value).toISOString();
     };
-    for (const date of [first, second]) {
+    const setDate = async date => {
       const response = await updateWithRevision(page.request, url, user.token, { [field]: date });
       expect(response.ok()).toBe(true);
-    }
-    for (const [method, key, date] of [['undoLast', 'undone', first], ['redoLast', 'redone', second]]) {
-      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
-      expect(response.status()).toBe(200);
-      expect(await response.json()).toMatchObject({ result: { [key]: true } });
       await expect.poll(readDate).toBe(date);
-    }
-    const clear = await updateWithRevision(page.request, url, user.token, { [field]: null });
-    expect(clear.ok()).toBe(true);
-    for (const [method, key, date] of [['undoLast', 'undone', second], ['redoLast', 'redone', null]]) {
-      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
-      expect(response.status()).toBe(200);
-      expect(await response.json()).toMatchObject({ result: { [key]: true } });
-      await expect.poll(readDate).toBe(date);
-    }
+    };
+    const replayDate = async (before, after) => {
+      for (const [method, key, date] of [['undoLast', 'undone', before], ['redoLast', 'redone', after]]) {
+        const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toMatchObject({ result: { [key]: true } });
+        await expect.poll(readDate).toBe(date);
+      }
+    };
+    await setDate(first);
+    await replayDate(null, first);
+    await setDate(second);
+    await replayDate(first, second);
+    await setDate(null);
+    await replayDate(second, null);
     await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
     const scope = { boardId: board.boardId, cardId, group: 'dates' };
     const dated = db.findOne('changeHistory', { ...scope, changeType: 'added', 'newContent.field': field, 'newContent.value': Date.parse(first) });

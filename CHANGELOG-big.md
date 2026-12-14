@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo and redo checklist item creation](https://github.com/wekan/caddy-wekan-plugin/commit/577d457c3d0b372946c6f3c9cac5f793b7443421). Shared macOS WebKit tests passed in both apps and confirmed that undo preserves an edited item.
+
 - [Match Weddy checklist creation History in WeLite](https://github.com/wekan/welite/commit/b384255b803f500f710dfc3dd996a2a229d890cb). The shared macOS WebKit regression passed in both apps for REST and rule creation, including checklists created with initial items.
 
 - [Undo and redo comment creation](https://github.com/wekan/caddy-wekan-plugin/commit/9c0b46c81f38eedde19f104a7d0bc413471b6306). All six shared macOS WebKit comment History tests passed in both apps, including undo preserving a comment edited after creation.

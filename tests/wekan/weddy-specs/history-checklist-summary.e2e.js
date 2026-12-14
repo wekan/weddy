@@ -768,3 +768,40 @@ test('Card History records checklists and items created through REST and rules',
     db.deleteOne('actions', { _id: actionId });
   }
 });
+
+test('History undoes and redoes checklist item creation', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  let itemId;
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Checklist', sort: 0 });
+    const creation = await page.request.post(`/api/boards/${boardId}/cards/${cardId}/checklists/${checklistId}/items`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { title: 'Original item' },
+    });
+    expect(creation.status()).toBe(200);
+    ({ _id: itemId } = await creation.json());
+    const itemScope = { _id: itemId };
+    await loginWithToken(page, user.id, user.token);
+    db.updateOne('checklistItems', itemScope, { $set: { title: 'Edited item' } });
+    const conflict = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect((await conflict.json()).result?.undone).not.toBe(true);
+    expect(db.findOne('checklistItems', itemScope)).toMatchObject({ title: 'Edited item' });
+    db.updateOne('checklistItems', itemScope, { $set: { title: 'Original item' } });
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklistItems', itemScope)).toBeNull();
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklistItems', itemScope)).toMatchObject({
+      _id: itemId, cardId, checklistId, title: 'Original item', isFinished: false,
+    });
+  } finally {
+    if (itemId) {
+      db.deleteMany('changeHistory', { boardId, cardId, entityId: itemId });
+      db.deleteOne('checklistItems', { _id: itemId });
+    }
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

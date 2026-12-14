@@ -243,8 +243,24 @@ test('Board History records setting and clearing an attachment background', asyn
         newContent: { field: 'backgroundImageURL', value: '' },
       }),
     ]));
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('boards', { _id: boardId }).backgroundImageURL).toBe(imageURL);
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('boards', { _id: boardId }).backgroundImageURL ?? '').toBe('');
+    const saved = db.find('changeHistory', scope).find(row => row.newContent.value === imageURL);
+    await page.goto(`/b/${boardId}/history`);
+    await page.locator(`.js-history-row[data-id="${saved._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('boards', { _id: boardId }).backgroundImageURL).toBe(imageURL);
+    expect(db.findOne('changeHistory', { boardId, entityId: boardId, restoredFromId: saved._id })).toMatchObject({
+      newContent: { field: 'backgroundImageURL', value: imageURL },
+    });
   } finally {
-    db.deleteMany('changeHistory', scope);
+    db.deleteMany('changeHistory', { boardId, entityId: boardId, group: 'attachments' });
+    db.updateOne('boards', { _id: boardId }, { $set: { backgroundImageURL: '', backgroundImageId: '' } });
     db.deleteOne('attachments', { _id: id });
   }
 });

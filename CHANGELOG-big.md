@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo, redo and restore board backgrounds](https://github.com/wekan/caddy-wekan-plugin/commit/8fb5ff69c0c3b5a029788667765bb34ac18e5b85). The shared macOS WebKit background test passed in both apps.
+
 - [Record board background image changes in History](https://github.com/wekan/caddy-wekan-plugin/commit/7c5d5b2a368c26ddc00d87338b11abed88363bd0). Both focused macOS WebKit tests passed in both apps for card covers and board backgrounds.
 
 - [Verify cover Restore preserves a replacement cover](https://github.com/wekan/weddy/commit/625fe3322e4197fcbadcdac2c98c17508859bd97) when the saved image has been deleted. The shared macOS WebKit test passed in both apps.

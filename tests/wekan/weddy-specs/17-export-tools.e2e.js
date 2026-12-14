@@ -681,8 +681,8 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     await page.locator('#import-textarea').fill(Papa.unparse([
       { ...reversed.story, 'Iteration Start': 'Oct 10, 2026' },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026' },
-      { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': 'Oct 1, 2026' },
-      { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': 'Oct 10, 2026' },
+      { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
+      { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
     ]));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);

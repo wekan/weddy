@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Restore vote count selectors](https://github.com/wekan/caddy-wekan-plugin/commit/a0a0cb689d8d4c904f1264f844985fac0809d522). All eight tests in WeKan’s voting and watchers spec passed on macOS WebKit in both apps. The full spec is listed in both manifests.
+
 - [Apply date display preferences in History](https://github.com/wekan/caddy-wekan-plugin/commit/5cfb6b362608ace3662c1e09c4ef6176d682a719). The focused macOS WebKit test passed in both apps and verifies that the board’s date-only format applies to saved and cleared voting deadlines.
 
 - [Verify card ballot changes stay out of History](https://github.com/wekan/weddy/commit/233172a2abd9e38a226d5d981a40fa8971aed538). The focused macOS WebKit test passed in both apps and covers casting, switching and retracting a ballot through the card UI.

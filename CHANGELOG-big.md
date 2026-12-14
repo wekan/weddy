@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record denied client writes to the notification tray](https://github.com/wekan/caddy-wekan-plugin/commit/02f42642c1c4bc3a367af219e9f82b8485c7fc69). A regression verifies that replacing the tray is refused, the stored notification remains, and the denial is recorded in Problems.
+
 - [Preserve fix-version start dates in single-card Jira exports](https://github.com/wekan/caddy-wekan-plugin/commit/65d3f42aa59eb48a912187e0c016cfd75b77041d). The shared macOS WebKit test verified that reimport restores the date in both apps.
 
 - [Omit reversed iteration dates from Pivotal CSV](https://github.com/wekan/caddy-wekan-plugin/commit/5cde70e03c376e349e179b2b37771b4063dedb1f). Story assignments are preserved. Reimport restores the story in a planned iteration with both dates unset. The shared macOS WebKit test passed in both apps.

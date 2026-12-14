@@ -1161,6 +1161,9 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     db.insertOne('scrumReleases', {
       _id: db.uid('release'), boardId, name: 'Unassigned release', state: 'planned',
     });
+    db.insertOne('scrumReleases', {
+      _id: db.uid('release'), boardId, name: 'Cancelled release', state: 'cancelled',
+    });
     const exportWith = (fields, scope = {}) => page.request.get(`/api/boards/${boardId}/export/asana`, {
       headers: { Authorization: `Bearer ${user.token}` }, params: { fields, ...scope },
     });
@@ -1185,6 +1188,8 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     const newId = typeof reimported === 'string' ? reimported : reimported.boardId;
     expect(newId).toBeTruthy();
     boardIds.push(newId);
+    expect(db.findOne('scrumReleases', { boardId: newId, name: 'Cancelled release' }))
+      .toMatchObject({ state: 'cancelled' });
     const newRelease = db.findOne('scrumReleases', { boardId: newId, name: 'Ship' });
     expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
     expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);

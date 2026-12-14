@@ -105,3 +105,20 @@ test('Board Settings switches columns and opens Date Settings', async ({ boardPa
   await expect(menu).toHaveCount(0);
   await expect(page.locator('.js-pop-over[data-popup="boardDateSettingsPopup"]')).toBeVisible();
 });
+
+test('Member Settings switches columns and opens the profile form', async ({ boardPage: page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('.js-open-header-member-menu').first().click();
+  const menu = page.locator('.js-pop-over[data-popup="memberMenuPopup"] .pop-over-list').first();
+  const columns = () => menu.locator(':scope > li:visible').evaluateAll(nodes =>
+    new Set(nodes.map(node => Math.round(node.getBoundingClientRect().left))).size);
+  await expect(menu).toHaveCSS('column-count', '2');
+  expect(await columns()).toBe(2);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(menu).toHaveCSS('column-count', 'auto');
+  expect(await columns()).toBe(1);
+  await menu.locator('.js-edit-profile').click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('.js-pop-over .js-edit-profile-form')).toBeVisible();
+});

@@ -11,7 +11,7 @@ test('History shows vote questions and poker estimate transitions without voter 
       { question: 'Ship tomorrow?', negative: ['hidden-voter'] }, 'Ship <today>? → Ship tomorrow?', 'Voting question'],
     ['poker', { question: 'Size A', zero: ['hidden-voter'] },
       { question: 'Size B' }, 'Size A → Size B', 'Planning Poker'],
-    ['poker', { question: false }, { question: true }, 'No → Yes', 'Planning Poker'],
+    ['poker', { question: false, estimation: 5 }, { question: true, estimation: 5 }, 'No → Yes', 'Planning Poker'],
     ['poker', { estimation: 0, zero: ['hidden-voter'] },
       { estimation: 3.5 }, '0 → 3.5', 'Planning poker estimate'],
   ];
@@ -136,8 +136,8 @@ test('History replays a Planning Poker question without changing the estimate or
     db.updateOne('cards', { _id: cardId }, { $set: { poker: { ...settings, question: revised } } });
     db.insertOne('changeHistory', {
       ...scope, _id: rowId, changeType: 'edited', userId: user.id, createdAt: new Date(), undone: false,
-      previousContent: { field: 'poker', value: { question: previous } },
-      newContent: { field: 'poker', value: { question: revised } },
+      previousContent: { field: 'poker', value: { question: previous, estimation: 5 } },
+      newContent: { field: 'poker', value: { question: revised, estimation: 5 } },
     });
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],

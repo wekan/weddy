@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- GitLab export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled release gives way to the next release and that the milestone ID and IID survive reimport. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/13a1535cf92a0cf50bdf7e641cefbb5b8b413ba7).
+- GitLab export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled release gives way to the next release and that the milestone ID and IID survive reimport. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/13a1535cf92a0cf50bdf7e641cefbb5b8b413ba7). [The shared regression](https://github.com/wekan/weddy/commit/30c6d608f358318aeab5b46d178f51f7e467216d) verifies the same fallback and round trip when the primary release is missing. It passed in macOS WebKit on both apps.
 
 - Linear CSV export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled primary release gives way to the next release and preserves its source milestone ID. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8531a007b3e8b310b9ca299ce4463db2f532a19a). [The shared regression](https://github.com/wekan/weddy/commit/19543cd66409f2930967170e743739ffd65a0ad6) verifies the same fallback when the primary release is missing. It passed in macOS WebKit on both apps.
 

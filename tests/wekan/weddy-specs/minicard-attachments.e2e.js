@@ -77,3 +77,31 @@ test('linked minicard attachments disappear when source access is revoked', asyn
     db.cleanup({ boardIds: [sourceBoard.boardId] });
   }
 });
+
+test('hiding the minicard cover preserves the card details cover', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const path = '/b/' + boardId + '/' + board.slug;
+  await page.goto(path + '/' + cardId);
+  await page.locator('.card-attachmentGallery .js-add-attachment').click();
+  await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
+    name: 'cover.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', 'base64'),
+  });
+  const attachment = { 'meta.cardId': cardId, name: 'cover.png' };
+  await expect.poll(() => db.findOne('attachments', attachment)?._id).toBeTruthy();
+  const coverId = db.findOne('attachments', attachment)._id;
+  db.updateOne('cards', { _id: cardId }, { $set: { coverId } });
+  const mini = page.locator('.js-minicard[data-card-id="' + cardId + '"]');
+  const cover = mini.locator('.minicard-cover img');
+  await page.goto(path);
+  const original = '/cdn/storage/attachments/' + coverId;
+  await expect(cover).toHaveAttribute('src', new RegExp('^' + original + '(/thumbnail)?$'));
+
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsCoverAttachmentOnMinicard: false } });
+  await page.reload();
+  await expect(cover).toHaveCount(0);
+  await mini.locator('.minicard-title').click();
+  await expect(page.locator('.card-details-cover-image')).toBeVisible();
+  expect(db.findOne('cards', { _id: cardId }).coverId).toBe(coverId);
+});

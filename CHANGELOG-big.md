@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Planning Poker replay without a deadline](https://github.com/wekan/weddy/commit/d653734ef2309c0dfd1d485a0f817a7f4459b8b3). Replay clears ballots and preserves the estimate without adding a deadline History row. The focused macOS WebKit test passed in both apps.
+
 - [Support starting a fresh Planning Poker round](https://github.com/wekan/caddy-wekan-plugin/commit/7dcdb5a5145d6f9c2da98f266ac61ecfbd201007). `cards.replayPoker` clears ballots and the deadline, preserves the estimate and voting settings, and records the deadline change. The focused macOS WebKit test passed in both apps.
 
 - [Verify repeated voting deadline saves avoid duplicate History](https://github.com/wekan/weddy/commit/aba92c2a99e4fd0b2172d9060da35384e257591a). The focused macOS WebKit test passed in both apps.

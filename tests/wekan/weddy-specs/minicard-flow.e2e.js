@@ -181,3 +181,22 @@ test('minicards show the dependency icon and count', async ({ boardPage: page, b
   await page.reload();
   await expect(badge).toHaveCount(0);
 });
+
+test('minicards distinguish Story and Task with visible card-kind icons', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const badge = page.locator(`.js-minicard[data-card-id="${card._id}"] .card-kind-badge`);
+  await expect(badge).toHaveCount(0);
+
+  for (const [kind, title, iconClass, glyph] of [
+    ['story', 'Story', 'fa-book', '📕︎'],
+    ['task', 'Task', 'fa-check-square-o', '☑︎'],
+  ]) {
+    db.updateOne('cards', selector, { $set: { cardKind: kind } });
+    await page.reload();
+    await expect(badge).toHaveAttribute('title', title);
+    const icon = badge.locator(`.${iconClass}`);
+    await expect(icon).toBeVisible();
+    await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
+  }
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render Story and Task minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/5b2ccb16d538e26f092c41306bcb4bec504a3fae). Shared macOS WebKit coverage verifies that the badges show distinct icons and that cards without a kind show neither badge.
+
 - [Render WeKan dependency icon choices on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/3bd27a85825dda7b9f6dab1c876ae3265435f2bf). Shared macOS WebKit coverage verifies that all 16 dependency icon choices render.
 
 - [Render the default minicard dependency icon](https://github.com/wekan/caddy-wekan-plugin/commit/bc433aaa68af57223ca7ff8045b1c1eb8a9c8b01). Shared macOS WebKit coverage verifies that adding a dependency shows the link icon and count and removing it clears the badge.

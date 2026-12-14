@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Advertise supported Board View REST settings keys](https://github.com/wekan/weddy/commit/bfc457de643800adeddb8a2d042746940a60ac7e). Shared coverage verifies that the keys, order and visibility settings describe the same views and that each endpoint accepts its own settings snapshot.
+
 - [Verify stale Board View REST revisions are rejected](https://github.com/wekan/weddy/commit/e11bed660ed358fe18a346e36a81f3001a959bb7). Both apps return HTTP 412 for a stale If-Match header and preserve the more recently saved default.
 
 - [Read and save board view order through REST](https://github.com/wekan/weddy/commit/ef78dc768957f8d784629c18f3f9b65138ef0a87). Shared coverage verifies deduplication, appending omitted views, rejecting unknown keys, and applying saved order within menu groups.

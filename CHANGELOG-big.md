@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record whole checklists removed by rules](https://github.com/wekan/caddy-wekan-plugin/commit/400a605eb47a4a2cb76ef9f3113bd2216894c91e). History retains the checklist and its items and can restore them. The shared macOS WebKit rule button regression passed in both apps.
+
 - [Redo whole-checklist removal](https://github.com/wekan/caddy-wekan-plugin/commit/a20a332fbfe9a1456442083f036489b3380ade62). The shared macOS WebKit regression passed in both apps and verifies that redo preserves edited items.
 
 - [Undo whole-checklist removal](https://github.com/wekan/caddy-wekan-plugin/commit/8820ad19) has shared macOS WebKit coverage. Undo preserves an item whose ID is already in use and succeeds after the conflict is cleared.

@@ -541,13 +541,16 @@ test('History retains the details of a removed checklist item', async ({ page, b
   }
 });
 
-for (const entryPoint of ['REST', 'collection method']) {
+for (const entryPoint of ['REST', 'collection method', 'rule button']) {
   test(`History retains a removed checklist and its items through ${entryPoint}`, async ({ page, board, user }) => {
     const { boardId } = board;
     const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
     const checklistId = db.uid('checklist');
     const itemId = db.uid('checklist-item');
     const scope = { boardId, cardId, entityId: checklistId, entityType: 'checklist', changeType: 'removed' };
+    const ruleId = db.uid('rule');
+    const triggerId = db.uid('trigger');
+    const actionId = db.uid('action');
     const dueAt = new Date('2026-10-01T10:20:00.000Z');
     try {
       db.insertOne('checklists', {
@@ -564,9 +567,17 @@ for (const entryPoint of ['REST', 'collection method']) {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         expect(response.status()).toBe(200);
-      } else {
+      } else if (entryPoint === 'collection method') {
         const response = await page.request.post('/_methods/%2Fchecklists%2Fremove', { data: [{ _id: checklistId }] });
         expect(await response.json()).toMatchObject({ result: 1 });
+      } else {
+        db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'button', buttonType: 'card' });
+        db.insertOne('actions', {
+          _id: actionId, boardId, actionType: 'removeChecklist', checklistName: 'Release checklist',
+        });
+        db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Remove checklist', enabled: true });
+        const response = await page.request.post('/_methods/rules.runButton', { data: [ruleId, cardId] });
+        expect(response.status()).toBe(200);
       }
       expect(db.findOne('checklists', { _id: checklistId })).toBeNull();
       expect(db.findOne('checklistItems', { _id: itemId })).toBeNull();
@@ -595,6 +606,9 @@ for (const entryPoint of ['REST', 'collection method']) {
       const retry = await page.request.post('/_methods/changeHistory.restore', { data: [[row._id]] });
       expect(await retry.json()).toMatchObject({ result: { restored: 0 } });
     } finally {
+      db.deleteOne('rules', { _id: ruleId });
+      db.deleteOne('triggers', { _id: triggerId });
+      db.deleteOne('actions', { _id: actionId });
       db.deleteMany('changeHistory', scope);
       db.deleteOne('checklistItems', { _id: itemId });
       db.deleteOne('checklists', { _id: checklistId });

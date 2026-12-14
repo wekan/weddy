@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo, redo and restore card voting deadlines](https://github.com/wekan/caddy-wekan-plugin/commit/e2eb938335a6cb4005013fc7ad22443f93746f18). Replay updates the deadline and preserves ballots. All nine shared macOS WebKit voting tests passed in both apps.
+
 - [Record card voting deadlines in History](https://github.com/wekan/caddy-wekan-plugin/commit/7e7280d9afe71ee655b64db4631ce9f733807c21). Saving or clearing a vote or Planning Poker deadline records the previous and new values. All nine shared macOS WebKit voting tests passed in both apps.
 
 - [Support setting card voting deadlines](https://github.com/wekan/caddy-wekan-plugin/commit/973b03ab6876debee593905b94d1df339407fa0b). The `cards.setVoteEnd` and `cards.setPokerEnd` methods accept ISO and EJSON dates and preserve ballots. All nine shared macOS WebKit voting tests passed in both apps.

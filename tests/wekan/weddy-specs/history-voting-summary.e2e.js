@@ -388,6 +388,19 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     }
     await page.reload();
     await expect(page.locator('.js-poker-vote-five')).toBeVisible();
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    await page.reload();
+    await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    const savedVoteEnd = rows.find(row => row.newContent.field === 'vote.end' && row.newContent.isDate);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await page.locator(`.js-history-row[data-id="${savedVoteEnd._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', filter).vote.end).toBeTruthy();
+    expect(db.findOne('cards', filter).vote.positive).toEqual([user.id]);
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', filter, { $unset: { vote: '', poker: '' } });

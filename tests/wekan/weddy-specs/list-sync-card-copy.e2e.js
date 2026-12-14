@@ -43,6 +43,7 @@ test('A REST card copy leaves source synchronization state on the original', asy
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
+    syncWriteBackError: 'Previous write-back failed',
   };
   db.updateOne('lists', { _id: sourceList._id }, { $set: sourceSettings });
   db.insertOne('listSyncCredentials', {
@@ -60,6 +61,7 @@ test('A REST card copy leaves source synchronization state on the original', asy
     expect(copiedList).not.toHaveProperty('syncRevision');
     expect(copiedList).not.toHaveProperty('syncCredentialGeneration');
     expect(copiedList).not.toHaveProperty('syncCredentialFence');
+    expect(copiedList).not.toHaveProperty('syncWriteBackError');
     expect(db.findOne('lists', { _id: sourceList._id })).toMatchObject(sourceSettings);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
     expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);
@@ -89,6 +91,7 @@ test('Standalone list copy gives the new list its own credential identity', asyn
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
+    syncWriteBackError: 'Previous write-back failed',
   };
   db.updateOne('lists', { _id: listId }, { $set: sourceSettings });
   db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
@@ -105,6 +108,7 @@ test('Standalone list copy gives the new list its own credential identity', asyn
     expect(copy).not.toHaveProperty('syncRevision');
     expect(copy).not.toHaveProperty('syncCredentialGeneration');
     expect(copy).not.toHaveProperty('syncCredentialFence');
+    expect(copy).not.toHaveProperty('syncWriteBackError');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(sourceSettings);
     expect(copy.syncCredentialIncarnation).toBeTruthy();
     expect(copy.syncCredentialIncarnation).not.toBe(incarnation);
@@ -136,6 +140,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
+    syncWriteBackError: 'Previous write-back failed',
   };
   db.updateOne('lists', { _id: listId }, { $set: sourceSettings });
   db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
@@ -153,6 +158,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     expect(restCopy).not.toHaveProperty('syncRevision');
     expect(restCopy).not.toHaveProperty('syncCredentialGeneration');
     expect(restCopy).not.toHaveProperty('syncCredentialFence');
+    expect(restCopy).not.toHaveProperty('syncWriteBackError');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(sourceSettings);
     expect(restCopy.syncCredentialIncarnation).toBeTruthy();
     expect(restCopy.syncCredentialIncarnation).not.toBe(incarnation);
@@ -237,6 +243,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
     syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
+    syncWriteBackError: 'Previous write-back failed',
   };
   const destination = db.seedBoard({ ownerId: user.id });
   try {
@@ -297,6 +304,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     expect(copiedList).not.toHaveProperty('syncRevision');
     expect(copiedList).not.toHaveProperty('syncCredentialGeneration');
     expect(copiedList).not.toHaveProperty('syncCredentialFence');
+    expect(copiedList).not.toHaveProperty('syncWriteBackError');
     expect(copiedList).not.toHaveProperty('syncSource');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(syncFields);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
@@ -330,6 +338,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
         _id: listId, title: 'Imported list', sort: 0,
         syncSource: { type: 'jira', projectKey: 'DEMO' },
         syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
+        syncWriteBackError: 'Previous write-back failed',
         syncRevision: revision, syncCredentialIncarnation: 'original-incarnation',
       }],
     } },
@@ -350,6 +359,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
       expect(imported).not.toHaveProperty('syncRevision');
       expect(imported).not.toHaveProperty('syncCredentialGeneration');
       expect(imported).not.toHaveProperty('syncCredentialFence');
+      expect(imported).not.toHaveProperty('syncWriteBackError');
       expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
       expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
       const card = db.findOne('cards', { boardId: importedId, listId: imported._id, title: 'Imported card' });

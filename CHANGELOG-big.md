@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Configure the instance product name from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/b85c9844a8b596ac502292078b26002a0a8946c9). The focused test passed in both apps on macOS WebKit and verifies the custom name in the sign-in browser title and header logo alternative text.
+
 - [Show configured Help in the member menu](https://github.com/wekan/caddy-wekan-plugin/commit/4a3ba41afae0bd2926b330291c84b40659c4329b). The focused test passed in both apps on macOS WebKit and verifies the saved destination and new-tab behavior.
 
 - [Configure the custom Help destination](https://github.com/wekan/caddy-wekan-plugin/commit/8c2fb429993ba6227a70b68df63e2d6a90fdaf7b). The focused test passed in both apps on macOS WebKit and verifies the saved destination and external link attributes in the signed-in header.

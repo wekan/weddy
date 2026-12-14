@@ -162,6 +162,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     await form.locator('[name=loginBackground]').fill('#1b365d');
     const helpUrl = 'https://example.invalid/help';
     await form.locator('[name=helpLink]').fill(helpUrl);
+    await form.locator('[name=productName]').fill('Example Workspace');
     await form.locator('textarea').fill('**Sign-in instructions**');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await expect(form.locator('textarea')).toHaveValue('**Sign-in instructions**');
@@ -170,6 +171,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     const signInHtml = await response.text();
     expect(signInHtml).toContain('<strong>Sign-in instructions</strong>');
     expect(signInHtml).toContain(loginLogo);
+    expect(signInHtml).toContain(' - Example Workspace</title>');
     expect(signInHtml).toContain('background-color:#1b365d');
     const guest = await browser.newContext();
     try {
@@ -188,6 +190,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     await expect(page.locator('.header-logo')).toHaveAttribute('src', headerLogo);
     await expect(page.locator('.header-logo')).toHaveAttribute('height', '42');
     await expect(page.locator('.header-logo')).toHaveCSS('height', '42px');
+    await expect(page.locator('.header-logo')).toHaveAttribute('alt', 'Example Workspace');
     await expect(page.locator('.js-custom-help')).toHaveAttribute('href', helpUrl);
     await expect(page.locator('.js-custom-help')).toHaveAttribute('rel', 'noopener noreferrer');
     await page.locator('.js-open-header-member-menu').first().click();
@@ -208,7 +211,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     expect(html).toContain('<strong>Sign-in instructions</strong>');
   } finally {
     const $set = {}, $unset = {};
-    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl', 'customTopLeftCornerLogoLinkUrl', 'customLoginLogoLinkUrl', 'customTopLeftCornerLogoHeight', 'loginBackgroundColor', 'customHelpLinkUrl', 'hideLogo']) {
+    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl', 'customTopLeftCornerLogoLinkUrl', 'customLoginLogoLinkUrl', 'customTopLeftCornerLogoHeight', 'loginBackgroundColor', 'customHelpLinkUrl', 'productName', 'hideLogo']) {
       if (Object.hasOwn(before, field)) $set[field] = before[field];
       else $unset[field] = '';
     }

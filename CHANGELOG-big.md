@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the forecast chart icon on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/be870cba93f9ad3f282c561e0b82608f29b0129f). Shared macOS WebKit coverage verifies that the enabled badge shows the chart icon with five finished cards and disappears with four.
+
 - [Render the numeric sort icon on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/896f46c4960b117d141c7791d79e48b4c4da74b7). Shared macOS WebKit coverage verifies that the icon and sort number appear when both board sorting settings are enabled.
 
 - [Render the Flowtime minicard icon](https://github.com/wekan/caddy-wekan-plugin/commit/3b4ce4c10c54bd0b080c6eb11b20304af69a6ec1). Shared macOS WebKit coverage verifies that enabled Flowtime badges show a lightning icon and interruption count while the timer is active.

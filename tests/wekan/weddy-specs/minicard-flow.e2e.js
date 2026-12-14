@@ -116,3 +116,33 @@ test('minicards show the sort number and icon only when both sorting settings ar
   await page.reload();
   await expect(number).toHaveCount(0);
 });
+
+test('minicards show the forecast icon when enough finished cards exist', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const badge = page.locator(`.js-minicard[data-card-id="${card._id}"] .js-minicard-forecast`);
+  const day = 86400000;
+  const now = Date.now();
+  const samples = [2, 3, 4, 5, 6].map(days => ({
+    ...card,
+    _id: db.uid('forecast'),
+    title: `Finished in ${days} days`,
+    createdAt: new Date(now - 20 * day),
+    endAt: new Date(now - (20 - days) * day),
+    modifiedAt: new Date(now - 5 * day),
+  }));
+  db.insertMany('cards', samples);
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsForecastOnMinicard: true } });
+  await page.reload();
+  await expect(badge).toHaveAttribute('title', /50 % by .+85 % by /);
+  const icon = badge.locator('.fa-line-chart');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('📈︎'));
+
+  db.updateOne('cards', { _id: samples[0]._id }, { $unset: { endAt: 1 } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+});

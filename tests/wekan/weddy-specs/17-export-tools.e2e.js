@@ -849,6 +849,8 @@ test('Pivotal estimates without iterations configure points without enabling Scr
       const label = imported.labels.find(candidate => candidate.name === type);
       expect(card.labelIds).toEqual([label._id]);
     }
+    const workflow = db.find('lists', { boardId: importedId }).sort((left, right) => left.sort - right.sort);
+    expect(workflow.map(list => list.title)).toEqual(['Unscheduled', 'Unstarted']);
     for (const [title, listTitle] of [['Unknown state', 'Unstarted'], ['Blank state', 'Unscheduled']]) {
       const card = db.findOne('cards', { boardId: importedId, title });
       expect(db.findOne('lists', { _id: card.listId, boardId: importedId }).title).toBe(listTitle);

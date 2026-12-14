@@ -1186,7 +1186,7 @@ test('Asana import can omit Scrum while keeping milestone cards', async ({ logge
   }
 });
 
-test('Asana task relationships survive import without duplicate subtasks', async ({ loggedInPage: page }) => {
+test('Asana task relationships survive export and reimport without duplicate subtasks', async ({ loggedInPage: page, user }) => {
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), {
     data: [
       { gid: 'parent', name: 'Parent', subtasks: [
@@ -1200,21 +1200,38 @@ test('Asana task relationships survive import without duplicate subtasks', async
   });
   const boardId = typeof imported === 'string' ? imported : imported.boardId;
   expect(boardId).toBeTruthy();
-  try {
+  const boardIds = [boardId];
+  const verifyRelationships = boardId => {
     const parent = db.findOne('cards', { boardId, title: 'Parent' });
     const child = db.findOne('cards', { boardId, title: 'Child' });
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
     expect(child.parentId).toBe(parent._id);
     const reverse = db.findOne('cards', { boardId, title: 'Reverse only' });
-    expect(child.cardDependencies).toEqual([
+    expect(child.cardDependencies).toHaveLength(2);
+    expect(child.cardDependencies).toEqual(expect.arrayContaining([
       expect.objectContaining({ cardId: blocker._id, type: 'is-blocked-by' }),
       expect.objectContaining({ cardId: reverse._id, type: 'is-blocked-by' }),
-    ]);
+    ]));
     const checklist = db.findOne('checklists', { cardId: parent._id });
     expect(db.find('checklistItems', { checklistId: checklist._id })).toEqual([
       expect.objectContaining({ title: 'Checklist only', isFinished: true }),
     ]);
+  };
+  try {
+    verifyRelationships(boardId);
+    const response = await page.request.get(`/api/boards/${boardId}/export/asana`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      params: { fields: 'subtasks,checklists,dependencies' },
+    });
+    expect(response.status()).toBe(200);
+    const exported = await response.json();
+    const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), exported);
+    const reimportedId = typeof reimported === 'string' ? reimported : reimported.boardId;
+    expect(reimportedId).toBeTruthy();
+    boardIds.push(reimportedId);
+    expect(reimportedId).not.toBe(boardId);
+    verifyRelationships(reimportedId);
   } finally {
-    db.cleanup({ boardIds: [boardId] });
+    db.cleanup({ boardIds });
   }
 });

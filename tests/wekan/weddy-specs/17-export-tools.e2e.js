@@ -704,6 +704,22 @@ for (const [source, input, title] of [
         expect(collisionCSV.errors).toEqual([]);
         expect(collisionCSV.data).toHaveLength(2);
         expect(collisionCSV.data.map(issue => issue['Cycle Number']).sort()).toEqual(['1', '2']);
+        db.updateOne('scrumSprints', { _id: sprint._id }, {
+          $set: { 'provenance.recordId': '#9007199254740991' },
+        });
+        db.updateOne('scrumSprints', { _id: localSprintId }, {
+          $set: { 'provenance.recordId': 'Other team#9007199254740992' },
+        });
+        const boundary = await request.get(`/api/boards/${plannedBoard}/export/linear?fields=scrum`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        expect(boundary.status()).toBe(200);
+        const boundaryCSV = require('papaparse').parse(await boundary.text(), { header: true, skipEmptyLines: true });
+        expect(boundaryCSV.errors).toEqual([]);
+        expect(boundaryCSV.data.map(issue => [issue.Title, issue['Cycle Number']]).sort()).toEqual([
+          ['Linear issue', '1'],
+          ['Second Linear issue', '9007199254740991'],
+        ]);
         expect(db.findOne('cards', { boardId: plannedBoard, title: 'Second Linear issue' }).scrum?.sprintId).toBe(sprint._id);
       }
       if (source !== 'taiga') {

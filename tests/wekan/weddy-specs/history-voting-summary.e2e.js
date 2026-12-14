@@ -164,8 +164,16 @@ test('History replays a Planning Poker question without changing the estimate or
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     expect(poker()).toMatchObject(settings);
     expect(poker()).not.toHaveProperty('question');
+    await page.goto(boardUrl);
+    await expect(page.locator('.minicard-poker')).toHaveCount(0);
+    await page.goto(`${boardUrl}/${cardId}`);
+    await expect(page.locator('.card-details-group-poker')).toHaveCount(0);
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(poker()).toMatchObject({ ...settings, question: revised });
+    await page.goto(boardUrl);
+    await expect(page.locator('.minicard-poker')).toHaveAttribute('title', 'Planning Poker');
+    await page.goto(`${boardUrl}/${cardId}`);
+    await expect(page.locator('.card-details-group-poker')).toBeVisible();
     db.updateOne('cards', { _id: cardId }, { $set: { 'poker.question': current } });
     expect((await replay('undo')).result?.undone).not.toBe(true);
     expect(poker()).toMatchObject({ ...settings, question: current });

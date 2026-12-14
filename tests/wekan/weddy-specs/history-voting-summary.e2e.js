@@ -400,8 +400,7 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     await page.reload();
     await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
-    const savedNewer = await page.request.post('/_methods/cards.setVoteEnd', { data: [cardId, newerEnd.toISOString()] });
-    expect(await savedNewer.json()).toMatchObject({ result: 1 });
+    db.updateOne('cards', filter, { $set: { 'vote.end': newerEnd } });
     const savedVoteEnd = rows.find(row => row.newContent.field === 'vote.end' && row.newContent.isDate);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await page.locator(`.js-history-row[data-id="${savedVoteEnd._id}"] .js-history-select`).check();

@@ -187,7 +187,10 @@ test('card member search stays full width while filtering columns', async ({ boa
     await expect(status).toBeEmpty();
     await search.fill('Picker Person 0');
     await expect(list.locator('li:visible')).toHaveCount(1);
-    await list.locator('.js-select-member:visible').click();
+    await search.press('ArrowDown');
+    const match = list.locator('.js-select-member:visible');
+    await expect(match).toBeFocused();
+    await match.press('Enter');
     await expect.poll(() => db.findOne('cards', { _id: card._id }).members).toContain(users[0]._id);
   } finally {
     db.cleanup({ userIds: users.map(user => user._id) });

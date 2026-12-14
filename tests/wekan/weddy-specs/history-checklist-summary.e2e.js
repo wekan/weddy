@@ -1107,6 +1107,13 @@ test('Cross-board checklist moves record board-local History entries', async ({ 
     expect(JSON.stringify(departure)).not.toContain(targetBoard.boardId);
     expect(JSON.stringify(arrival)).not.toContain(source);
     expect(JSON.stringify(arrival)).not.toContain(boardId);
+    for (const [entry, label] of [[departure, words['r-moved-from']], [arrival, words['r-moved-to']]]) {
+      await page.goto(`/b/${entry.boardId}/history?card=${entry.cardId}`);
+      const row = page.locator(`.js-history-row[data-id="${entry._id}"]`);
+      await expect(row.locator('.history-change-type')).toContainText(label);
+      await expect(row.locator('.history-content')).toContainText('Moving checklist');
+      await expect(row.locator('.js-history-select')).toHaveCount(0);
+    }
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteOne('checklistItems', { _id: itemId });

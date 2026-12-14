@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Label cross-board checklist departures and arrivals in History](https://github.com/wekan/caddy-wekan-plugin/commit/28c688b9ec610818ea300382d5771fef3aca584d). Both focused macOS WebKit tests passed in both apps.
+
 - [Record cross-board checklist moves in both boards](https://github.com/wekan/caddy-wekan-plugin/commit/b05e9e5c05919cb8b434d10b6924790c62e77e34). Each entry refers to its own board and card. Both focused macOS WebKit tests passed in both apps.
 
 - [Show card names in whole-checklist move History](https://github.com/wekan/caddy-wekan-plugin/commit/a6c1de6515a123391b6fa363600c00765490fb92). Both shared macOS WebKit move tests passed in both apps.

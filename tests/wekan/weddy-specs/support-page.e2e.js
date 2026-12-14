@@ -155,6 +155,14 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     const response = await request.get('/sign-in');
     expect(response.status()).toBe(200);
     expect(await response.text()).toContain('<strong>Sign-in instructions</strong>');
+    const failed = await request.post('/sign-in', {
+      form: { username: db.uid('unknown-user'), password: 'invalid-test-password' },
+      maxRedirects: 0,
+    });
+    expect([401, 403]).toContain(failed.status());
+    const html = await failed.text();
+    expect(html).toContain('js-login-error');
+    expect(html).toContain('<strong>Sign-in instructions</strong>');
   } finally {
     db.updateOne('settings', {}, Object.hasOwn(before, 'textBelowCustomLoginLogo')
       ? { $set: { textBelowCustomLoginLogo: before.textBelowCustomLoginLogo } }

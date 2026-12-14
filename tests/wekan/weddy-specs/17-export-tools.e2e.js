@@ -1188,6 +1188,8 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     const newRelease = db.findOne('scrumReleases', { boardId: newId, name: 'Ship' });
     expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
     expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);
+    expect(db.find('cards', { boardId: newId }).map(card => card.title).sort())
+      .toEqual(db.find('cards', { boardId }).map(card => card.title).sort());
   } finally {
     db.cleanup({ boardIds });
   }

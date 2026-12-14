@@ -16,8 +16,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
-  Add shared History coverage for row types beyond the verified field suite in
-  [CHANGELOG-big.md](CHANGELOG-big.md).
+  Fix checklist and item deadline undo and checklist item assignee replay.
+  Extend shared History coverage to row types beyond those in the changelog.
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation in nullable bodies, and ranges that exceed the current
   expansion budget after accounting for the input length.

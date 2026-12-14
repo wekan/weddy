@@ -1298,6 +1298,7 @@ rest-people-features.e2e.js: non-admin and unauthenticated callers cannot probe 
 security-import-placement.e2e.js: scoped Jira dropdown import keeps existing options and adds missing board-local options
 healthz.e2e.js
 weddy-specs/support-page.e2e.js
+weddy-specs/admin-webhooks-off.e2e.js
 saved-filter-presets.e2e.js: = preset storage and publication enforce owner, board access and state validation
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (en)
 saved-filter-presets.e2e.js: = invalid advanced expressions cannot replace the active filter selection (ku)

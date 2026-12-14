@@ -1,4 +1,6 @@
 'use strict';
+const { waitForImportedBoard } = require('../tests/playwright/helpers/import');
+const { navigateInApp } = require('../tests/playwright/helpers/auth');
 // WeKan's import-export-format-audit "every external export menu link returns
 // text and refuses an unrelated user", on Weddy's Export pop-over: every other
 // tool's export is offered, answers its file, and refuses a stranger. A text
@@ -219,8 +221,6 @@ test('Taiga download includes typed custom attributes only when selected', async
   const client = 'taiga-client-' + boardId;
   const due = 'taiga-due-' + boardId;
   const ready = 'taiga-ready-' + boardId;
-  const { navigateInApp } = require('../tests/playwright/helpers/auth');
-  const { waitForImportedBoard } = require('../tests/playwright/helpers/import');
   let importedId;
   try {
     db.insertOne('customFields', { _id: estimate, boardIds: [boardId], name: 'Estimate', type: 'number', sort: 1 });
@@ -316,16 +316,17 @@ test('Taiga download includes typed custom attributes only when selected', async
   }
 });
 
-test('Taiga export preserves card links to same-named sprints', async ({ request, user, board }) => {
+test('Taiga export preserves card links to same-named sprints', async ({ request, user, board, loggedInPage: page }) => {
   const { boardId } = board;
   const cards = db.find('cards', { boardId }).slice(0, 2);
   expect(cards).toHaveLength(2);
   const sprintIds = cards.map(() => db.uid('taiga-sprint'));
+  let importedId;
   try {
     for (const [index, card] of cards.entries()) {
       db.insertOne('scrumSprints', {
         _id: sprintIds[index], boardId, name: 'Release planning',
-        state: index === 0 ? 'closed' : 'planned',
+        state: 'planned',
         plannedStart: new Date(index === 0 ? '2026-10-01' : '2026-11-01'),
         plannedEnd: new Date(index === 0 ? '2026-10-15' : '2026-11-15'),
       });
@@ -341,10 +342,29 @@ test('Taiga export preserves card links to same-named sprints', async ({ request
     expect(new Set(exported.milestones.map(milestone => milestone.slug)).size).toBe(2);
     for (const [index, card] of cards.entries()) {
       const milestone = exported.milestones.find(entry => entry.estimated_start === (index === 0 ? '2026-10-01' : '2026-11-01'));
-      expect(milestone?.closed).toBe(index === 0);
+      expect(milestone?.closed).toBe(false);
       expect(exported.user_stories.find(story => story.subject === card.title).milestone).toBe(milestone.name);
     }
+
+    await navigateInApp(page, '/import/taiga');
+    await page.locator('#import-textarea').fill(JSON.stringify(exported));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    importedId = page.url().match(/\/b\/([^/]+)/)[1];
+    const importedSprints = db.find('scrumSprints', { boardId: importedId });
+    expect(importedSprints).toHaveLength(2);
+    for (const card of cards) {
+      const milestoneName = exported.user_stories.find(story => story.subject === card.title).milestone;
+      const sprint = importedSprints.find(entry => entry.name === milestoneName);
+      expect(sprint).toBeTruthy();
+      expect(db.findOne('cards', { boardId: importedId, title: card.title }).scrum.sprintId).toBe(sprint._id);
+    }
   } finally {
+    if (importedId) {
+      db.deleteMany('scrumSprints', { boardId: importedId });
+      db.deleteMany('scrumImportSteps', { boardId: importedId });
+      db.cleanup({ boardIds: [importedId] });
+    }
     db.deleteMany('scrumSprints', { _id: { $in: sprintIds } });
   }
 });

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that History undo and redo restore the saved completion value and that the minicard control reflects it after reload. [Shared test](https://github.com/wekan/weddy/commit/905f468e191613094df5b02650d8aff33ddc5835).
+
 - Shared macOS WebKit coverage verifies that marking a minicard complete or incomplete records the old and new completion values in card History. [Shared test](https://github.com/wekan/weddy/commit/09598758a52002de37a691a4ca10476ddba97b6d).
 
 - Shared macOS WebKit coverage verifies that the minicard completion control is hidden by default and can mark the card complete or incomplete after it is enabled. Both changes persist after reloading. [Shared test](https://github.com/wekan/weddy/commit/bd07aa146e964e281379991d8b42f22896e1b6e8).

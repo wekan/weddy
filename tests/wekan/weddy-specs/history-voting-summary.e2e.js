@@ -539,6 +539,30 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
   }
 });
 
+test('Public card votes hide voter names from non-members', async ({ browser, baseURL, board, user, user2 }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: boardId }, { $set: { permission: 'public' } });
+  db.updateOne('cards', { _id: cardId }, { $set: { vote: {
+    question: 'Ship today?', public: true, allowNonBoardMembers: true,
+    positive: [], negative: [user.id],
+  } } });
+  const readerContext = await browser.newContext({ baseURL });
+  try {
+    const reader = await readerContext.newPage();
+    await loginWithToken(reader, user2.id, user2.token);
+    await reader.goto(`/b/${boardId}/${slug}/${cardId}`);
+    const tally = reader.locator('.vote-result');
+    await expect(tally.locator('.card-label-red')).toHaveText('1');
+    await expect(tally).not.toContainText(user.username);
+    db.addBoardMember({ boardId, userId: user2.id });
+    await reader.reload();
+    await expect(tally.locator('.vote-negative-voter')).toHaveText(user.username);
+  } finally {
+    await readerContext.close();
+  }
+});
+
 test('Finished Planning Poker hides voter names from non-members', async ({ browser, baseURL, board, user, user2 }) => {
   const { boardId, slug } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });

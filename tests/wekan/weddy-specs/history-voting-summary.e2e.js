@@ -41,18 +41,21 @@ test('History shows vote questions and poker estimate transitions without voter 
 test('History replays a vote question without changing current ballots', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
-  const rowId = db.uid('voting-history');
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
   const initial = 'Ship today?';
   const revised = 'Ship tomorrow?';
   const readVote = () => db.findOne('cards', { _id: cardId }).vote;
   try {
-    db.updateOne('cards', { _id: cardId }, { $set: { vote: { question: revised, positive: [user.id], negative: [] } } });
-    db.insertOne('changeHistory', {
-      ...scope, _id: rowId, changeType: 'edited', userId: user.id, createdAt: new Date(), undone: false,
-      previousContent: { field: 'vote', value: { question: initial, negative: ['historical-voter'] } },
-      newContent: { field: 'vote', value: { question: revised, positive: ['historical-voter'] } },
+    db.updateOne('cards', { _id: cardId }, { $set: { vote: { question: initial, positive: [user.id], negative: [] } } });
+    const response = await page.request.post('/_methods/cards.setVoteQuestion', {
+      data: [cardId, revised, true, false],
     });
+    expect(await response.json()).toMatchObject({ result: 1 });
+    expect(readVote()).toMatchObject({ question: revised, public: true, allowNonBoardMembers: false, positive: [user.id] });
+    const recorded = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
+    expect(recorded.previousContent.value).toEqual({ question: initial });
+    expect(recorded.newContent.value).toEqual({ question: revised });
+    const rowId = recorded._id;
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();

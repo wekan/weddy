@@ -48,3 +48,32 @@ test('switching accounts in the same tab keeps draft titles separate', async ({ 
   await bp.openAddCardTop(list);
   await expect(title).toHaveValue('First member draft');
 });
+
+test('draft titles restore in a fresh browser context', async ({ boardPage: page, board, user, browser }) => {
+  const bp = new BoardPage(page);
+  const [list] = board.listIds;
+  await bp.openAddCardTop(list);
+  const saved = page.waitForResponse(response => response.url().endsWith('/_methods/cardTitleDraft') &&
+    response.request().postDataJSON().includes('Draft across browsers'));
+  await bp.list(list).locator('form.js-card-composer .js-card-title').fill('Draft across browsers');
+  expect((await saved).ok()).toBe(true);
+  await bp.closeComposers(list);
+
+  const context = await browser.newContext();
+  try {
+    const other = await context.newPage();
+    await loginWithToken(other, user.id, user.token);
+    await openBoard(other, board.boardId, board.slug);
+    const otherBoard = new BoardPage(other);
+    await otherBoard.openAddCardTop(list);
+    await expect(otherBoard.list(list).locator('form.js-card-composer .js-card-title')).toHaveValue('Draft across browsers');
+    const cleared = other.waitForResponse(response => response.url().endsWith('/_methods/cardTitleDraft') &&
+      response.request().postDataJSON().length === 6);
+    await otherBoard.list(list).locator('form.js-card-composer button[type="submit"]').click();
+    expect((await cleared).ok()).toBe(true);
+    await bp.openAddCardTop(list);
+    await expect(bp.list(list).locator('form.js-card-composer .js-card-title')).toHaveValue('');
+  } finally {
+    await context.close();
+  }
+});

@@ -79,8 +79,14 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     ];
     for (const [index, sprint] of omitted.entries()) {
       db.insertOne('scrumSprints', { ...sprint, boardId });
-      if (otherCards[index]) db.updateOne('cards', { _id: otherCards[index]._id }, { $set: { scrum: { sprintId: sprint._id } } });
+      if (index === 0) db.updateOne('cards', { _id: otherCards[index]._id }, { $set: { scrum: { sprintId: sprint._id } } });
     }
+    const sameDayId = sprintId + '-same-day';
+    db.insertOne('scrumSprints', {
+      _id: sameDayId, boardId, name: 'Same day sprint', state: 'planned',
+      plannedStart, plannedEnd: new Date('2026-10-01T23:59:00Z'),
+    });
+    db.updateOne('cards', { _id: otherCards[1]._id }, { $set: { scrum: { sprintId: sameDayId } } });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
     const exportDump = async fields => {
       const response = await request.get(`/api/boards/${boardId}/export/taiga?fields=${fields}`, {
@@ -91,13 +97,14 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     };
     const withScrum = await exportDump('scrum');
     expect(withScrum.is_backlog_activated).toBe(true);
-    expect(withScrum.milestones).toMatchObject([
-      { name: 'October sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-15', closed: false },
-    ]);
+    expect(withScrum.milestones).toHaveLength(2);
+    expect(withScrum.milestones).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'October sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-15', closed: false }),
+      expect.objectContaining({ name: 'Same day sprint', estimated_start: '2026-10-01', estimated_finish: '2026-10-01', closed: false }),
+    ]));
     expect(withScrum.user_stories.find(story => story.subject === card.title).milestone).toBe('October sprint');
-    for (const other of otherCards) {
-      expect(withScrum.user_stories.find(story => story.subject === other.title).milestone).toBeNull();
-    }
+    expect(withScrum.user_stories.find(story => story.subject === otherCards[0].title).milestone).toBeNull();
+    expect(withScrum.user_stories.find(story => story.subject === otherCards[1].title).milestone).toBe('Same day sprint');
     const withoutScrum = await exportDump('description');
     expect(withoutScrum.milestones).toEqual([]);
     expect(withoutScrum.user_stories.every(story => story.milestone === null)).toBe(true);

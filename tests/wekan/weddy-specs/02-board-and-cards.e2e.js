@@ -159,7 +159,7 @@ test('minicard description badge follows the board settings and stored descripti
   }
 });
 
-test('minicard subtask progress includes completed and archived subtasks', async ({ boardPage: page, board }) => {
+test('minicard subtask progress includes completed and archived subtasks', async ({ boardPage: page, board, user, user2 }) => {
   const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
   const child = (title, fields) => db.insertOne('cards', {
@@ -173,6 +173,20 @@ test('minicard subtask progress includes completed and archived subtasks', async
   await page.reload();
   const badge = new BoardPage(page).minicard(board.listIds[0], 'Alpha Card').locator('.minicard-subtask-progress');
   await expect(badge).toHaveText('2/3');
+
+  const other = db.seedBoard({ ownerId: user2.id, cardTitlesPerList: [['Private child']] });
+  try {
+    db.updateOne('boards', { _id: other.boardId }, { $set: { permission: 'private' } });
+    db.updateOne('cards', { boardId: other.boardId }, { $set: { parentId: alpha._id } });
+    await page.reload();
+    await expect(badge).toHaveText('2/3');
+    db.addBoardMember({ boardId: other.boardId, userId: user.id });
+    await page.reload();
+    await expect(badge).toHaveText('2/4');
+  } finally {
+    db.cleanup({ boardIds: [other.boardId] });
+  }
+
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsSubtasksOnMinicard: false } });
   await page.reload();
   await expect(badge).toHaveCount(0);

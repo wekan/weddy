@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Taiga import test verifies that a nested reference with a stale slug is reported and leaves the story in the backlog, even when its name matches a current milestone. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e02467386bbdbd6ee797b1eb48bf5235d311b4a1).
+
 - Taiga imports resolve milestone references supplied as objects. A supplied slug takes precedence over the name, so an older name can still resolve to the correct sprint. Both shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6d8f8b475d1669296a00dff7da760a7f4b6fae1a).
 
 - The shared Taiga import test verifies that distinct open milestones with a duplicate slug remain assignable by name, while a story using the ambiguous slug stays in the backlog. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8662d5ebeeda10f3890a707739e57fabb13c2ff1).

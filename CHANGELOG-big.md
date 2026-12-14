@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit MoSCoW priority in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/01e80a0c784b4657f50d3ac131297278f29b007b). Shared macOS WebKit coverage verifies all four priorities, clearing the priority, minicard updates, and rejection of an invalid value.
+
 - [Edit the Blocked field in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/ad5ab02ccbf49de9836c2d29b9a00e73bfc050dd). Shared macOS WebKit coverage verifies blocking a card, saving its reason, updating the minicard, and clearing the block.
 
 - [Open Markdown card links from editable descriptions in the same tab](https://github.com/wekan/caddy-wekan-plugin/commit/2b6ec911f15553ddd10074916d3dd95b2c52cd56). The upstream macOS WebKit test passed in both apps.

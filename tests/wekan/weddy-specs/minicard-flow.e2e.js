@@ -299,3 +299,31 @@ test('an opened card can be blocked with a reason and unblocked', async ({ board
   await expect(badge).toHaveCount(0);
   expect(db.findOne('cards', selector).flow).not.toHaveProperty('blockedAt');
 });
+
+test('an opened card can set and clear its MoSCoW priority', async ({ boardPage: page, board, user }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsMoscowOnCard: true, allowsMoscowOnMinicard: true } });
+  await page.reload();
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  await mini.locator('.minicard-title').click();
+  const select = page.locator('.js-card-flow-moscow');
+  const badge = mini.locator('.minicard-flow-moscow');
+  await expect(select).toHaveValue('');
+
+  const invalid = await page.request.post(`/b/${board.boardId}/cards/${card._id}/flow/moscow`, {
+    headers: { Authorization: `Bearer ${user.token}` },
+    form: { moscow: 'invalid' },
+  });
+  expect(invalid.status()).toBe(400);
+  for (const [value, label] of [['must', 'Must have'], ['should', 'Should have'], ['could', 'Could have'], ['wont', "Won't have"]]) {
+    await select.selectOption(value);
+    await expect.poll(() => db.findOne('cards', selector).flow?.moscow).toBe(value);
+    await expect(badge).toHaveText(label);
+    await expect(select).toHaveValue(value);
+  }
+
+  await select.selectOption('');
+  await expect(badge).toHaveCount(0);
+  expect(db.findOne('cards', selector).flow).not.toHaveProperty('moscow');
+});

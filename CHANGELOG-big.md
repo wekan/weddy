@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Card History test verifies that restoration skips a cover attachment belonging to another card and preserves the current cover. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/268bfe913877155acc2c22ed3a8fddc321ea29c6).
+
 - The shared Card History test verifies that restoring Show List on Minicard updates the visible badge and records the source History entry. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a1e4852b5cd050115e1700e07326becfdfdbd003).
 
 - The shared Card History test verifies native undo and redo for Show List on Minicard. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3c468136f85e07cc00559fc6eba19359f3d6576c).

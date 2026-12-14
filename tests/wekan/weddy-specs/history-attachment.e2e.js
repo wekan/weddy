@@ -17,6 +17,12 @@ test('Card History restores a removed attachment and its original bytes', async 
     });
     await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
     const { _id: id } = db.findOne('attachments', scope);
+    const upload = db.findOne('changeHistory', { boardId, cardId, entityId: id, changeType: 'added' });
+    expect(upload).toMatchObject({
+      entityType: 'attachment', group: 'attachments', newContent: { document: { _id: id, name } },
+    });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await expect(page.locator(`.js-history-row[data-id="${upload._id}"] .history-content`)).toHaveText(name);
     const response = await page.request.delete(`/api/attachment/delete/${id}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });

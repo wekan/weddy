@@ -192,3 +192,23 @@ test('the card composer filters link sources and sorts titles naturally', async 
     db.cleanup({ boardIds: [source.boardId] });
   }
 });
+
+test('the card composer excludes existing mirrors and rejects simultaneous duplicates', async ({ boardPage: page, board }) => {
+  const { boardId, listIds, swimlaneId } = board;
+  const source = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const create = list => page.request.post(`/b/${boardId}/lists/${list}/linked-cards`, {
+    data: { linkedId: source._id, swimlaneId },
+  });
+  const responses = await Promise.all(listIds.slice(0, 2).map(create));
+  expect(responses.map(response => response.status()).sort()).toEqual([200, 409]);
+  expect(db.countDocuments('cards', { boardId, linkedId: source._id, archived: false })).toBe(1);
+
+  await page.reload();
+  const bp = new BoardPage(page);
+  await bp.openAddCardTop(listIds[1]);
+  await bp.list(listIds[1]).locator('.js-link').click();
+  const popup = page.locator('.js-pop-over');
+  const cards = popup.locator('.js-select-cards');
+  await expect(cards).toBeEnabled();
+  await expect(cards.locator(`option[value="${source._id}"]`)).toHaveCount(0);
+});

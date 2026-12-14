@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Prevent duplicate mirrors in the card composer](https://github.com/wekan/caddy-wekan-plugin/commit/5a02acb8155f846ca7e5e7aa3c6eac0b0e4775db). Shared macOS WebKit coverage verifies that the picker hides already-mirrored sources and simultaneous submissions create only one mirror.
+
 - [Filter and sort the linked-card picker](https://github.com/wekan/caddy-wekan-plugin/commit/a466ca7e2b2ce253ebdd7d4df314fa3818ed28c7). Shared macOS WebKit coverage checks swimlane and list filters, natural numeric title ordering, and selection resets when the source board changes.
 
 - [Link whole boards from the card composer](https://github.com/wekan/caddy-wekan-plugin/commit/9f195dae1e91f4cd6bd6dd237a5455662ff2d85d). The Link button and Done with an empty card selection can create a board link. Shared macOS WebKit tests verify creation, duplicate prevention, and self-link prevention.

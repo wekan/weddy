@@ -1065,6 +1065,33 @@ test('Pivotal import can omit Scrum while preserving estimates', async ({ logged
   }
 });
 
+test('Pivotal people mapping retains the Scrum import selection', async ({ loggedInPage: page, user }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/pivotal');
+    await page.locator('#import-textarea').fill(
+      'Title,Current State,Iteration,Owned By\nMapped story,unstarted,12,External owner',
+    );
+    await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
+    await page.locator('.js-import-members-mode[data-mode="map"]').click();
+    await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+    const mapping = page.locator('.map-members');
+    await mapping.locator('input[type="text"]').fill(user.username);
+    await mapping.locator('[type="submit"]').first().click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const card = db.findOne('cards', { boardId, title: 'Mapped story' });
+    expect([...(card.members ?? []), ...(card.assignees ?? [])]).toContain(user.id);
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('Pivotal import method can omit Scrum while preserving estimates', async ({ loggedInPage: page }) => {
   const boards = [];
   const csv = 'Title,Current State,Estimate,Iteration\nSized story,unstarted,2.5,12';

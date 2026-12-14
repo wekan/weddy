@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Undo and redo whole checklist moves within a board](https://github.com/wekan/caddy-wekan-plugin/commit/c6ab58b9014f2230504fbbad7ceb389a6966a7b6). The shared macOS WebKit test passed in both apps for moving the checklist and its items back and forth.
+
 - [Record whole checklist moves between cards on the same board](https://github.com/wekan/caddy-wekan-plugin/commit/b11875f3e24571404c809c5bc6a5507836a7e45b). The shared macOS WebKit test passed in both apps for the checklist, its items, and its History entry.
 
 - [Show previous and new checklist item positions in History](https://github.com/wekan/caddy-wekan-plugin/commit/3a98d4286c7769c664fd8a55b7fa092e02df6ba2). The shared macOS WebKit reorder test passed in both apps.

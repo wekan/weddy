@@ -1038,6 +1038,14 @@ test('Card History records a whole checklist moved to another card', async ({ pa
       previousContent: { field: 'checklistCard', value: source },
       newContent: { field: 'checklistCard', value: destination },
     }]);
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: source });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: source, checklistId });
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: destination });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: destination, checklistId });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteOne('checklistItems', { _id: itemId });

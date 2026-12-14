@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify minicard comment counts and previews in macOS WebKit. The shared test checks that the preview shows the latest three comments from the card and board, truncates long comments with an ellipsis, and can be enabled independently of the count.
+
 - Verify the minicard text note count in macOS WebKit. The shared test checks that the count includes only live notes for that card and board and that turning off the board setting hides the badge.
 
 - Verify the minicard creator badge in macOS WebKit. The shared test checks initials, avatar URL and alternative text, and confirms that disabling the badge preserves the card creator. A second shared test verifies that linked minicards show the source creator while the viewer can read the source card and hide it when access is revoked.

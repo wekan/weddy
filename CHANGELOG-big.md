@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify the health probe with a disconnected database](https://github.com/wekan/caddy-wekan-plugin/commit/f62325e31bd2b89729fc5a643722bbfc3119be38). The Go regression test checks for an empty HTTP 503 response with caching disabled.
+
 - [Add the anonymous database health probe](https://github.com/wekan/caddy-wekan-plugin/commit/3d04732c0ce3caa4af53bfe11618809edc433e5d). The upstream health probe spec passed in both apps on macOS WebKit.
 
 - [Verify card sort values on REST list copies](https://github.com/wekan/weddy/commit/927776f6caec4ac4391232edaa2338a300548a50). All seven shared List Sync copy tests passed in both apps on macOS WebKit, including preservation of fractional sort values when the destination list already exists.

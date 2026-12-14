@@ -141,3 +141,23 @@ test('Site admins can save the Accessibility statement from Appearance', async (
     if (before) db.insertOne('accessibilitySettings', before);
   }
 });
+
+test('Appearance saves Markdown text shown on the sign-in page', async ({ page, request, adminUser }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('settings', {});
+  try {
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-login-text');
+    await form.locator('textarea').fill('**Sign-in instructions**');
+    await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await expect(form.locator('textarea')).toHaveValue('**Sign-in instructions**');
+    const response = await request.get('/sign-in');
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain('<strong>Sign-in instructions</strong>');
+  } finally {
+    db.updateOne('settings', {}, Object.hasOwn(before, 'textBelowCustomLoginLogo')
+      ? { $set: { textBelowCustomLoginLogo: before.textBelowCustomLoginLogo } }
+      : { $unset: { textBelowCustomLoginLogo: '' } });
+  }
+});

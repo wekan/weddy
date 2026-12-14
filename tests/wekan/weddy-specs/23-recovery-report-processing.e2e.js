@@ -50,13 +50,16 @@ test('a row being delivered turns back by itself when the delivery lease is rele
   const id = db.uid('processing-activity');
   db.updateOne('users', { _id: user2.id }, { $set: { loginDisabled: true } });
   const intentId = seed(id, user2.id);
-  // Automatic recovery holds the lease for the next few seconds.
-  db.insertOne('activityNotificationLeases', { _id: intentId, owner: 'another-worker', expiresAt: new Date(Date.now() + 4000) });
+  // Keep the reservation active until the browser has rendered it.
   try {
+    db.insertOne('activityNotificationLeases', {
+      _id: intentId, owner: 'another-worker', expiresAt: new Date(Date.now() + 60_000),
+    });
     const panel = await openReport(page, adminUser, id);
     await expect(panel).toContainText('Delivery reservation active');
     await expect(panel.locator('.js-control-activity-notification')).toBeDisabled();
-    // No reload: the report asks again while the row is processing.
+    db.deleteMany('activityNotificationLeases', { _id: intentId, owner: 'another-worker' });
+    // The report asks again while the row is processing.
     await expect(panel.locator('.js-control-activity-notification')).toBeEnabled({ timeout: 15_000 });
     await expect(panel).not.toContainText('Delivery reservation active');
   } finally {

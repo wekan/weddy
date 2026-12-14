@@ -79,6 +79,10 @@ test('Creating a retrospective opens a private board with the four meeting lists
     expect(db.find('lists', { boardId: retrospectiveId }).sort((a, b) => a.sort - b.sort).map(list => list.title))
       .toEqual(['Start doing', 'Stop doing', 'Keep doing', 'Action items']);
     expect(db.find('cards', { boardId: retrospectiveId })).toHaveLength(0);
+    const creation = db.find('activities', { boardId: retrospectiveId, activityType: 'createBoard' });
+    expect(creation).toEqual([expect.objectContaining({
+      userId: user.id, type: 'board', activityTypeId: retrospectiveId,
+    })]);
     expect((await page.goto(location)).status()).toBe(200);
   } finally {
     if (retrospectiveId && retrospectiveId !== board.boardId) db.cleanup({ boardIds: [retrospectiveId] });

@@ -1067,3 +1067,23 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
     expect(notifications()).toEqual(before);
   }
 });
+
+test('bulk members retain a user listed for both addition and removal', async ({ boardPage: page, board, user2 }) => {
+  const { boardId } = board;
+  const cardIds = db.find('cards', { boardId }).map(card => card._id);
+  expect(cardIds.length).toBeGreaterThan(1);
+  db.addBoardMember({ boardId, userId: user2.id });
+  for (const [members, present] of [
+    [{ addMemberIds: [user2.id] }, true],
+    [{ addMemberIds: [user2.id], removeMemberIds: [user2.id] }, true],
+    [{ removeMemberIds: [user2.id] }, false],
+  ]) {
+    const response = await page.request.post('/b/' + boardId + '/selection/members', {
+      data: { cardIds, ...members },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    for (const cardId of cardIds) {
+      expect((db.findOne('cards', { _id: cardId }).members || []).includes(user2.id)).toBe(present);
+    }
+  }
+});

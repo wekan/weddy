@@ -1195,8 +1195,9 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
     expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);
     const newLater = db.findOne('scrumReleases', { boardId: newId, name: 'Later' });
-    expect(db.findOne('cards', { boardId: newId, title: 'Reverse blocker' }).scrum.releaseIds)
-      .toEqual(expect.arrayContaining([newRelease._id, newLater._id]));
+    const newBlocker = db.findOne('cards', { boardId: newId, title: 'Reverse blocker' });
+    expect(newBlocker.scrum.releaseId).toBe(newRelease._id);
+    expect(newBlocker.scrum.releaseIds).toEqual([newRelease._id, newLater._id]);
     expect(db.find('cards', { boardId: newId }).map(card => card.title).sort())
       .toEqual(db.find('cards', { boardId }).map(card => card.title).sort());
   } finally {

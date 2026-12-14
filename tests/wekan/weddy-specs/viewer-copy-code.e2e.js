@@ -51,3 +51,31 @@ test('copied code can be pasted through the browser clipboard', async ({ boardPa
   await page.keyboard.press(modifier + '+v');
   await expect(page.locator('#clipboard-probe')).toHaveValue(await viewer.locator('pre > code').textContent());
 });
+
+test('plain-source card descriptions preserve fences and omit copy controls', { tag: '@site-wide' }, async ({ boardPage: page, board }) => {
+  const settings = db.findOne('settings', {});
+  const scope = { _id: settings._id };
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const description = 'Example\n\n```\necho hello\n```';
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+  });
+  db.updateOne('cards', { _id: card._id }, { $set: { description } });
+  try {
+    db.updateOne('settings', scope, { $set: { alwaysShowCodeAsText: true } });
+    const url = `/b/${board.boardId}/${board.slug}/${card._id}`;
+    await page.goto(url);
+    const viewer = page.locator('.card-details-group-description .viewer');
+    expect(await viewer.locator('pre').textContent()).toBe(description);
+    await expect(viewer.locator('.js-copy-code')).toHaveCount(0);
+
+    db.updateOne('settings', scope, { $set: { alwaysShowCodeAsText: false } });
+    await page.reload();
+    await expect(viewer.locator('pre > code')).toContainText('echo hello');
+    await expect(viewer.getByRole('button', { name: 'Copy to clipboard' })).toBeVisible();
+  } finally {
+    db.updateOne('settings', scope, settings.alwaysShowCodeAsText === undefined
+      ? { $unset: { alwaysShowCodeAsText: '' } }
+      : { $set: { alwaysShowCodeAsText: settings.alwaysShowCodeAsText } });
+  }
+});

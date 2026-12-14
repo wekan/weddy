@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify zero estimate removal in Planning Poker History](https://github.com/wekan/weddy/commit/7189ea10d8bdef48e0fe0692ca0efc7050e118b6). Undo restores zero, and History displays the removal as `0 → —`. All eight shared macOS WebKit voting History tests passed in both apps.
+
 - [Verify removal of estimate-only Planning Poker](https://github.com/wekan/weddy/commit/3ad517c8a62200ca9585756a89b2db7fbdc3c580). Undo recovers the estimate without recovering deleted ballots. All eight shared macOS WebKit voting History tests passed in both apps.
 
 - [Support full Planning Poker removal](https://github.com/wekan/caddy-wekan-plugin/commit/de276e0a07b4050149f5a141179e730d85127278). The `cards.unsetPoker` method removes the settings and ballots. History can replay the previous enabled state. All seven shared macOS WebKit voting History tests passed in both apps.

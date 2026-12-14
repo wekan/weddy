@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Separate Trello JSON and ZIP upload controls](https://github.com/wekan/caddy-wekan-plugin/commit/f1f7ef3ae9a9a6da67c4eae84775e9daff3512a5). Four shared macOS WebKit tests passed in both apps, including translated file labels and placeholder member assignments from JSON and ZIP uploads or pasted JSON.
+
 - [Offer Trello import without member mapping](https://github.com/wekan/caddy-wekan-plugin/commit/ff78b50a2da708c08d034b749571bce4137ac8f9). The shared macOS WebKit test verified the Corsican button and that pasted JSON and ZIP uploads preserve the member’s name and card assignment as a placeholder.
 
 - [Show localized Trello JSON import instructions](https://github.com/wekan/caddy-wekan-plugin/commit/f6c55dcc67be066b310eb6af4392060bdbadf831). The shared Corsican macOS WebKit regression checked the export steps, error guidance and empty paste field in both apps.

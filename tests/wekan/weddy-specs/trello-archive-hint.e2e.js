@@ -12,10 +12,11 @@ test('Corsican Trello import explains board ZIP archives', async ({ loggedInPage
   await expect(instructions).toContainText(strings['import-board-instruction-about-errors']);
   await expect(page.locator('#import-textarea')).toBeEmpty();
   await expect(page.locator('.js-trello-import-archive-hint')).toHaveText(strings['import-trello-zip-file-hint']);
-  await expect(page.locator('.js-import-zip-file')).toBeVisible();
+  await expect(page.getByLabel(strings['import-trello-json-file'], { exact: true })).toHaveAttribute('accept', '.json,application/json');
+  await expect(page.getByLabel(strings['import-trello-zip-file'], { exact: true })).toHaveAttribute('accept', '.zip,application/zip');
 });
 
-for (const input of ['pasted JSON', 'ZIP upload']) {
+for (const input of ['pasted JSON', 'JSON upload', 'ZIP upload']) {
   test('Trello import without mapping preserves member names from ' + input, async ({ loggedInPage: page, user }) => {
     const db = require('../tests/playwright/helpers/db');
     const source = require('../tests/fixtures/import-formats/trello.json');
@@ -38,6 +39,10 @@ for (const input of ['pasted JSON', 'ZIP upload']) {
         await page.locator('.js-import-zip-file').setInputFiles({
           name: 'trello.zip', mimeType: 'application/zip',
           buffer: Buffer.from(zipSync({ 'board.json': strToU8(json) })),
+        });
+      } else if (input === 'JSON upload') {
+        await page.locator('#import-file').setInputFiles({
+          name: 'board.json', mimeType: 'application/json', buffer: Buffer.from(json),
         });
       } else {
         await page.locator('#import-textarea').fill(json);

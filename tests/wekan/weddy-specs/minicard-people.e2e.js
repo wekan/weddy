@@ -29,5 +29,15 @@ test('minicard member and assignee badges honor their own settings and legacy de
   await page.reload();
   await expect(members).toHaveAttribute('title', 'Card Member');
   await expect(assignees).toHaveCount(0);
+  const avatar = '/cdn/storage/avatars/fixture-avatar.png';
+  for (const person of [user, user2]) {
+    db.updateOne('users', { _id: person.id }, { $set: { 'profile.avatarUrl': avatar } });
+  }
+  db.updateOne('boards', boardSelector, { $set: { allowsAssigneeOnMinicard: true } });
+  await page.reload();
+  await expect(members.locator('img')).toHaveAttribute('src', avatar);
+  await expect(members.locator('img')).toHaveAttribute('alt', 'Card Member');
+  await expect(assignees.locator('img')).toHaveAttribute('src', avatar);
+  await expect(assignees.locator('img')).toHaveAttribute('alt', 'Card Assignee');
   expect(db.findOne('cards', selector)).toMatchObject({ members: [user.id], assignees: [user2.id] });
 });

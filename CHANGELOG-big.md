@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Pivotal CSV test now verifies numeric iteration dates split across stories. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d8ea6f8331881c31df672fc5aa4fb33d77565f1f).
+
 - The Weddy macOS WebKit import form test verifies service-specific attachment credential fields for Jira, Deck, OpenProject, Asana and GitLab, and confirms that Trello, Zenkit and Gitea omit them. Token fields start empty and use password inputs with the new-password autocomplete hint. [Test](https://github.com/wekan/weddy/commit/cc19a686ebba020cea3212e93afc62513f02c8ae).
 
 - Two Weddy macOS WebKit tests verify that site admins can save the instance's tray grouping and board admins can schedule an individual webhook without changing the board's delivery defaults. The tests restore the original settings and remove the test webhook. [Tests](https://github.com/wekan/weddy/commit/4a4224b34718843cdb1067d1c333b6ce0119e3a4).

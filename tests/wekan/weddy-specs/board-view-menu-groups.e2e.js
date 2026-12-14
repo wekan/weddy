@@ -213,3 +213,28 @@ test('REST saves and reads audience defaults for a board', async ({ boardPage: p
   expect(invalid.status()).toBe(400);
   expect(await (await page.request.get(url, { headers })).json()).toMatchObject(defaults);
 });
+
+test('REST updates visibility and keeps the selected defaults visible', async ({ boardPage: page, board, user }) => {
+  const url = `/api/boards/${board.boardId}/boardViewSettings`;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const update = async data => {
+    const current = await page.request.get(url, { headers });
+    return page.request.put(url, { headers: { ...headers, 'If-Match': current.headers().etag }, data });
+  };
+  const changed = await update({
+    defaultPublicBoardView: 'board-view-cal',
+    boardViewSettings: { 'board-view-swimlanes': { showOnPublic: false }, 'board-view-cal': { showOnPrivate: false } },
+  });
+  expect(changed.status()).toBe(200);
+  expect(await changed.json()).toMatchObject({ boardViewSettings: {
+    'board-view-swimlanes': { showOnPublic: false, showOnPrivate: true },
+    'board-view-cal': { showOnPublic: true, showOnPrivate: false },
+  } });
+  const denied = await update({ boardViewSettings: { 'board-view-cal': { showOnPublic: false } } });
+  expect(denied.status()).toBe(400);
+  const reopened = await page.request.get(url, { headers });
+  expect(await reopened.json()).toMatchObject({
+    defaultPublicBoardView: 'board-view-cal',
+    boardViewSettings: { 'board-view-cal': { showOnPublic: true, showOnPrivate: false } },
+  });
+});

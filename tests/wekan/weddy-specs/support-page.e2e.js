@@ -149,6 +149,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     await loginWithToken(page, adminUser.id, adminUser.token);
     await page.goto('/admin/settings/appearance');
     const form = page.locator('.js-admin-login-text');
+    db.updateOne('settings', {}, { $set: { hideLogo: false } });
     const loginLogo = 'https://example.invalid/login-logo.png';
     const headerLogo = 'https://example.invalid/header-logo.png';
     await form.locator('[name=loginLogo]').fill(loginLogo);
@@ -162,6 +163,11 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     expect(signInHtml).toContain('<strong>Sign-in instructions</strong>');
     expect(signInHtml).toContain(loginLogo);
     await expect(form.locator('[name=headerLogo]')).toHaveValue(headerLogo);
+    await page.goto('/');
+    await expect(page.locator('.header-logo')).toHaveAttribute('src', headerLogo);
+    db.updateOne('settings', {}, { $set: { hideLogo: true } });
+    await page.reload();
+    await expect(page.locator('.header-logo')).toHaveCount(0);
     const failed = await request.post('/sign-in', {
       form: { username: db.uid('unknown-user'), password: 'invalid-test-password' },
       maxRedirects: 0,
@@ -172,7 +178,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     expect(html).toContain('<strong>Sign-in instructions</strong>');
   } finally {
     const $set = {}, $unset = {};
-    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl']) {
+    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl', 'hideLogo']) {
       if (Object.hasOwn(before, field)) $set[field] = before[field];
       else $unset[field] = '';
     }

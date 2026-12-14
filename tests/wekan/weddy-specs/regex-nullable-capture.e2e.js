@@ -41,7 +41,7 @@ for (const [mode, regex, prefix, suffix, requiredPrefix = '', empty = false, val
   });
 }
 
-for (const [mode, regex, value, captured, replacement = '$<last>'] of [
+for (const [mode, regex, value, captured, replacement = '$<last>', matches = true] of [
   ['subject limit', '^(?<last>a{1}){10000}$', 'a'.repeat(9999) + 'A', 'A'],
   ['wide nullable range', '^(?:(?<last>a{600})?){1,10000}!$', 'a'.repeat(599) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide greedy range with a suffix', '^(?<last>a{2}){1199,1200}A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
@@ -57,9 +57,11 @@ for (const [mode, regex, value, captured, replacement = '$<last>'] of [
     ('a'.repeat(18) + 'b').repeat(2) + 'a'.repeat(17) + 'Ab!', 'a'.repeat(17) + 'A'],
   ['open-ended lazy sequence with nested named captures', '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$',
     'aaaBaaab!', 'aaab/aaa', '$<last>/$<stem>'],
+  ['open-ended lazy sequence without the required suffix', '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$',
+    'aaaBaaab?', '', '$<last>/$<stem>', false],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
-  test(`String Template renders the final named capture for ${mode}`, async ({ boardPage: page, board }) => {
+  test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
     const id = db.uid('wide-template');
@@ -77,10 +79,11 @@ for (const [mode, regex, value, captured, replacement = '$<last>'] of [
     try {
       await page.reload();
       const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
-      await expect(mini).toContainText('Final capture [' + captured + ']');
+      const rendered = matches ? 'Final capture [' + captured + ']' : value;
+      await expect(mini).toContainText(rendered);
       await mini.locator('.minicard-title').click();
       await expect(page.locator('.js-card-details .card-details-item-customfield')
-        .filter({ hasText: 'Wide template' })).toContainText('Final capture [' + captured + ']');
+        .filter({ hasText: 'Wide template' })).toContainText(rendered);
     } finally {
       db.deleteMany('customFields', { _id: id });
     }

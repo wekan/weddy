@@ -238,3 +238,31 @@ test('REST updates visibility and keeps the selected defaults visible', async ({
     boardViewSettings: { 'board-view-cal': { showOnPublic: true, showOnPrivate: false } },
   });
 });
+
+test('REST saves board view order and the menu uses it', async ({ boardPage: page, board, user }) => {
+  const url = `/api/boards/${board.boardId}/boardViewSettings`;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const initial = await page.request.get(url, { headers });
+  const first = ['board-view-time', 'board-view-cal'];
+  const saved = await page.request.put(url, {
+    headers: { ...headers, 'If-Match': initial.headers().etag },
+    data: { boardViewOrder: [...first, first[0]] },
+  });
+  expect(saved.status()).toBe(200);
+  const reopened = await page.request.get(url, { headers });
+  const { boardViewOrder } = await reopened.json();
+  expect(boardViewOrder.slice(0, 2)).toEqual(first);
+  const refused = await page.request.put(url, {
+    headers: { ...headers, 'If-Match': reopened.headers().etag },
+    data: { boardViewOrder: ['unknown'] },
+  });
+  expect(refused.status()).toBe(400);
+  expect(boardViewOrder.filter(view => view === first[0])).toHaveLength(1);
+  expect(boardViewOrder).toContain('board-view-swimlanes');
+
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  const views = await page.locator('.js-pop-over .js-open-time-view, .js-pop-over .js-open-cal-view')
+    .evaluateAll(entries => entries.map(entry => entry.classList.contains('js-open-time-view') ? 'time' : 'cal'));
+  expect(views).toEqual(['time', 'cal']);
+});

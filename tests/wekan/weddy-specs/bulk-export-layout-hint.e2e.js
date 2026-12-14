@@ -145,3 +145,24 @@ test('Bulk export returns no download when the selected board is assigned-only',
     db.updateOne('boards', selector, { $set: { members } });
   }
 });
+
+test('Bulk export does not identify an inaccessible requested board', async ({ loggedInPage: page, user2 }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const title = db.uid('Private export board');
+  const board = db.seedBoard({ ownerId: user2.id, title });
+  try {
+    db.updateOne('boards', { _id: board.boardId }, { $set: { permission: 'private' } });
+    for (const format of ['excel', 'markdown']) {
+      const response = await page.request.get('/api/export-all-boards/' + format, {
+        params: { boardIds: board.boardId, download: '1' },
+      });
+      expect(response.status()).toBe(404);
+      expect(response.headers()['content-disposition']).toBeUndefined();
+      const body = await response.json();
+      expect(body).toMatchObject({ error: 'No board to export', skipped: [] });
+      expect(JSON.stringify(body)).not.toContain(title);
+    }
+  } finally {
+    db.cleanup({ boardIds: [board.boardId] });
+  }
+});

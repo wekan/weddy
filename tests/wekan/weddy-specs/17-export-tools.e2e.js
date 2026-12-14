@@ -596,7 +596,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
   let importedId;
   try {
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'planned',
-      plannedStart: start, plannedEnd: end });
+      plannedStart: start, plannedEnd: end, provenance: { system: 'pivotal', recordId: '37' } });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
     const download = async () => {
       const response = await request.get(`/api/boards/${boardId}/export/pivotal?fields=scrum&cardId=${card._id}`, {
@@ -609,21 +609,21 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       expect(csv.data).toHaveLength(1);
       return { text, story: csv.data[0] };
     };
-    expect((await download()).story).toMatchObject({ Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 10, 2026' });
+    expect((await download()).story).toMatchObject({ Iteration: '37', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 10, 2026' });
     await test.step('Keep partial iteration dates and omit cancelled iterations', async () => {
       db.updateOne('scrumSprints', { _id: sprintId }, { $unset: { plannedStart: '' } });
-      expect((await download()).story).toMatchObject({ Iteration: '1', 'Iteration Start': '', 'Iteration End': 'Oct 10, 2026' });
+      expect((await download()).story).toMatchObject({ Iteration: '37', 'Iteration Start': '', 'Iteration End': 'Oct 10, 2026' });
       db.updateOne('scrumSprints', { _id: sprintId }, {
         $set: { plannedStart: start }, $unset: { plannedEnd: '' },
       });
-      expect((await download()).story).toMatchObject({ Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': '' });
+      expect((await download()).story).toMatchObject({ Iteration: '37', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': '' });
       db.updateOne('scrumSprints', { _id: sprintId }, { $set: { state: 'cancelled' } });
       expect((await download()).story).not.toHaveProperty('Iteration');
       db.updateOne('scrumSprints', { _id: sprintId }, { $set: { state: 'planned' } });
     });
     db.updateOne('scrumSprints', { _id: sprintId }, { $set: { plannedStart: end, plannedEnd: start } });
     const reversed = await download();
-    expect(reversed.story).toMatchObject({ Iteration: '1', 'Iteration Start': '', 'Iteration End': '' });
+    expect(reversed.story).toMatchObject({ Iteration: '37', 'Iteration Start': '', 'Iteration End': '' });
     await navigateInApp(page, '/import/pivotal');
     await page.locator('#import-textarea').fill(reversed.text);
     await page.locator('.js-import-without-mapping').click();
@@ -632,7 +632,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
     expect(restored.scrum.sprintId).toBeTruthy();
     const iteration = db.findOne('scrumSprints', { boardId: importedId, _id: restored.scrum.sprintId });
-    expect(iteration).toMatchObject({ state: 'planned' });
+    expect(iteration).toMatchObject({ state: 'planned', provenance: { system: 'pivotal', recordId: '37' } });
     expect(iteration.plannedStart ?? null).toBeNull();
     expect(iteration.plannedEnd ?? null).toBeNull();
   } finally {

@@ -693,6 +693,17 @@ for (const [source, input, title] of [
         const scopedCSV = require('papaparse').parse(await scoped.text(), { header: true, skipEmptyLines: true });
         expect(scopedCSV.errors).toEqual([]);
         expect(scopedCSV.data).toMatchObject([{ Title: 'Linear issue', 'Cycle Number': '2' }]);
+        db.updateOne('scrumSprints', { _id: localSprintId }, {
+          $set: { provenance: { system: 'linear', recordId: 'Other team#1' } },
+        });
+        const collision = await request.get(`/api/boards/${plannedBoard}/export/linear?fields=scrum`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        expect(collision.status()).toBe(200);
+        const collisionCSV = require('papaparse').parse(await collision.text(), { header: true, skipEmptyLines: true });
+        expect(collisionCSV.errors).toEqual([]);
+        expect(collisionCSV.data).toHaveLength(2);
+        expect(collisionCSV.data.map(issue => issue['Cycle Number']).sort()).toEqual(['1', '2']);
         expect(db.findOne('cards', { boardId: plannedBoard, title: 'Second Linear issue' }).scrum?.sprintId).toBe(sprint._id);
       }
       if (source !== 'taiga') {

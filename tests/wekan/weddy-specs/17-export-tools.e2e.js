@@ -582,6 +582,10 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
 });
 
 for (const [source, input, title] of [
+  ['asana', { data: [
+    { gid: 'task', name: 'Asana task' },
+    { gid: 'ship', name: 'Ship', resource_subtype: 'milestone', dependencies: [{ gid: 'task' }] },
+  ] }, 'Ship'],
   ['openproject', { _embedded: {
     sprints: [{ id: 1, name: 'Sprint' }],
     versions: [{ id: 2, name: 'Version' }],
@@ -621,10 +625,12 @@ for (const [source, input, title] of [
       const plannedBoard = typeof withPlanning === 'string' ? withPlanning : withPlanning.boardId;
       boards.push(plannedBoard);
       const plannedCard = db.findOne('cards', { boardId: plannedBoard, title });
-      expect(plannedCard.scrum?.sprintId).toBeTruthy();
-      expect(db.find('scrumSprints', { boardId: plannedBoard })).toHaveLength(1);
+      if (source !== 'asana') {
+        expect(plannedCard.scrum?.sprintId).toBeTruthy();
+        expect(db.find('scrumSprints', { boardId: plannedBoard })).toHaveLength(1);
+      }
       if (source !== 'taiga') {
-        expect(plannedCard.scrum?.releaseId).toBeTruthy();
+        expect(plannedCard.scrum?.releaseId || plannedCard.scrum?.releaseIds?.[0]).toBeTruthy();
         expect(db.find('scrumReleases', { boardId: plannedBoard })).toHaveLength(1);
       }
     } finally {

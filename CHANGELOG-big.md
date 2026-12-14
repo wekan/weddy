@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Set an optional deadline during card vote setup](https://github.com/wekan/caddy-wekan-plugin/commit/fe36ee0547c19aae9aa47f9f0f0afbcfdf835d4a). The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.
+
 - [Edit card vote deadlines from the card](https://github.com/wekan/caddy-wekan-plugin/commit/5ba8f25988e13ce40f659a9cdb2ec5cc80ab8054). Admins can save or clear the deadline while preserving ballots. The focused macOS WebKit test passed in both apps.
 
 - [Delete card votes from the card](https://github.com/wekan/caddy-wekan-plugin/commit/0a776ab9dcbc941286778d615133159217c6c0e3). The focused macOS WebKit test passed in both apps and covers the warning, cancellation, and History undo after deletion.

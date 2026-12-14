@@ -637,3 +637,28 @@ test('The card vote deadline editor closes and reopens voting', async ({ boardPa
     db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
   }
 });
+
+test('Card vote setup records an optional deadline', async ({ boardPage: page, board }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  try {
+    await page.goto(`/b/${boardId}/${slug}/${cardId}`);
+    const setup = page.locator('.js-vote-setup');
+    const question = 'Ready for review?';
+    const localDate = '2099-06-15T12:30';
+    const millis = await page.evaluate(value => new Date(value).getTime(), localDate);
+    await setup.getByRole('textbox', { name: 'Voting question' }).fill(question);
+    await setup.getByLabel('Change vote end date').fill(localDate);
+    await setup.getByRole('button', { name: 'Edit voting' }).click();
+    await expect(page.locator('.js-vote-positive')).toBeVisible();
+    await expect(page.locator('.js-vote-deadline input')).toHaveValue(localDate);
+    expect(db.find('changeHistory', scope)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ newContent: { field: 'vote', value: { question } } }),
+      expect.objectContaining({ newContent: { field: 'vote.end', value: millis, isDate: true } }),
+    ]));
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
+  }
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Linear CSV import combines the first valid start and end dates supplied by issues in the same cycle. The shared regression verified that a later valid end date is kept after an invalid value and that both issues are assigned to the same sprint. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c7be1a7248067ddb94c053e87a713f2795ca6d8e).
+
 - Linear CSV import preserves a valid cycle date when the other date is malformed and identifies the omitted date in the import report. The shared regression verified a valid start and invalid end in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/281ef877ee6189f8f724f4f0762214c56d3cb319).
 
 - The shared Jira importBoard regression verifies that selecting Scrum creates a sprint and a release and links the issue, while excluding Scrum keeps the issue without those records. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/47679ab47823c3ca6febffdc09d1fa0cca4151f4).

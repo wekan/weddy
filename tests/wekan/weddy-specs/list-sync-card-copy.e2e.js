@@ -198,6 +198,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     if (transport === 'REST') {
       db.updateOne('lists', { _id: listId }, { $set: { sort: 11 } });
       db.updateOne('lists', { _id: listIds[1] }, { $set: { sort: 3 } });
+      db.updateOne('cards', { _id: sourceCard._id }, { $set: { sort: 11 } });
       const otherLaneId = db.uid('other-swimlane');
       db.insertOne('swimlanes', { _id: otherLaneId, boardId, title: 'Other lane', archived: false, sort: 10 });
       const otherListId = db.uid('other-swimlane-list');
@@ -206,7 +207,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
       const unrelated = { ...sourceCard, _id: db.uid('unrelated-lane-card'), swimlaneId: otherLaneId, title: 'Unrelated lane card' };
       delete unrelated.parentId;
       db.insertOne('cards', unrelated);
-      db.insertOne('cards', { ...sourceCard, _id: db.uid('legacy-lane-card'), swimlaneId: '', title: 'Legacy lane card' });
+      db.insertOne('cards', { ...sourceCard, _id: db.uid('legacy-lane-card'), swimlaneId: '', sort: 3, title: 'Legacy lane card' });
     }
     const title = 'Copied sync swimlane';
     const response = transport === 'REST'
@@ -224,12 +225,13 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
       expect(body._id).toBe(lane._id);
       expect(db.find('cards', { boardId: destination.boardId, title: 'Unrelated lane card' })).toHaveLength(0);
       expect(db.find('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: 'Other lane card' })).toHaveLength(1);
-      expect(db.find('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: 'Legacy lane card' })).toHaveLength(1);
+      expect(db.findOne('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: 'Legacy lane card' }).sort).toBe(3);
       expect(lane.sort).toBeLessThan(db.findOne('swimlanes', { _id: destination.swimlaneId }).sort);
     } else expect(body.result).toBe(true);
     const copiedCard = db.findOne('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: sourceCard.title });
     if (transport === 'REST') {
       const subtask = db.findOne('cards', { boardId: destination.boardId, title: 'Other lane card' });
+      expect(copiedCard.sort).toBe(11);
       expect(subtask.parentId).toBe(copiedCard._id);
       expect(subtask.listId).toBe(copiedCard.listId);
     }

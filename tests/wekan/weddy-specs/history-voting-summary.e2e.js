@@ -423,3 +423,35 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     db.updateOne('cards', filter, { $unset: { vote: '', poker: '' } });
   }
 });
+
+test('Replaying Planning Poker starts a round and records the cleared deadline', async ({ boardPage: page, board, user }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const filter = { _id: cardId };
+  const end = new Date(Date.now() - 86400000);
+  const choices = ['one', 'two', 'three', 'five', 'eight', 'thirteen', 'twenty', 'forty', 'oneHundred', 'unsure'];
+  try {
+    db.updateOne('cards', filter, { $set: { poker: {
+      question: true, estimation: 5, allowNonBoardMembers: true, end,
+      ...Object.fromEntries(choices.map(choice => [choice, [user.id]])),
+    } } });
+    const response = await page.request.post('/_methods/cards.replayPoker', { data: [cardId] });
+    expect(await response.json()).toMatchObject({ result: 1 });
+    const { poker } = db.findOne('cards', filter);
+    expect(poker).toMatchObject({ question: true, estimation: 5, allowNonBoardMembers: true });
+    expect(poker).not.toHaveProperty('end');
+    for (const choice of choices) expect(poker[choice]).toEqual([]);
+    const rows = db.find('changeHistory', scope);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      previousContent: { field: 'poker.end', value: end.getTime(), isDate: true },
+      newContent: { field: 'poker.end', value: null },
+    });
+    await page.goto(`/b/${boardId}/${slug}/${cardId}`);
+    await expect(page.locator('.js-poker-vote-five')).toBeVisible();
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', filter, { $unset: { poker: '' } });
+  }
+});

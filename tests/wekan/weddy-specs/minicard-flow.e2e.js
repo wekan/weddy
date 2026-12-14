@@ -572,4 +572,16 @@ test('minicard completion control saves and clears completion', async ({ boardPa
     await page.reload();
     await expect(control).toHaveAttribute('data-complete', String(!complete));
   }
+
+  const completed = db.findOne('changeHistory', {
+    boardId: board.boardId, cardId: card._id, changeType: 'edited',
+    'newContent.field': 'dueComplete', 'newContent.value': true,
+  });
+  const boardUrl = page.url();
+  await page.goto('/b/' + board.boardId + '/history?card=' + card._id);
+  await page.locator('.js-history-select[value="' + completed._id + '"]').check();
+  await page.locator('.js-history-restore').click();
+  await expect.poll(() => db.findOne('cards', selector).dueComplete).toBe(true);
+  await page.goto(boardUrl);
+  await expect(control).toHaveAttribute('data-complete', 'false');
 });

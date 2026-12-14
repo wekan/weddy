@@ -281,3 +281,33 @@ test('Card History shows bulk checklist text changes before and after', async ({
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('Checklist minicard visibility can be changed and restored from History', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const scope = { boardId, cardId, entityId: checklistId, entityType: 'checklist' };
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Minicard tasks', sort: 0 });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const toggle = page.locator(`.js-checklist[data-checklist="${checklistId}"] button[name="showChecklistAtMinicard"]`);
+    await toggle.click();
+    await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(true);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(false);
+    const row = db.findOne('changeHistory', { ...scope, 'newContent.value': true });
+    expect(row.previousContent).toEqual({ field: 'showChecklistAtMinicard', value: false });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
+    await expect(entry.locator('.history-group')).toHaveText(words.showChecklistAtMinicard);
+    await expect(entry.locator('.history-content')).toHaveText('No → Yes');
+    await entry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(true);
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

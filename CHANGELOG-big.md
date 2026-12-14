@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that the minicard vote badge updates its totals and highlights the viewer’s vote when it changes from positive to negative. Disabling and re-enabling the badge preserves the saved vote. [Shared test](https://github.com/wekan/weddy/commit/2072d390f1f0671174b60c00490eaedfb4ca4358).
+
 - Shared macOS WebKit coverage verifies that linked minicard forecasts use finished cards from the source board and disappear when the viewer loses access to that board. [Shared test](https://github.com/wekan/weddy/commit/2d5f6300521b06d4820194d9b79c9b5d4034c635).
 
 - Shared macOS WebKit coverage verifies that completing a card hides its minicard forecast and reopening it restores the forecast when enough finished cards remain. [Shared test](https://github.com/wekan/weddy/commit/8f26690c02097293d071375ae4ee425b6562d024).

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify generic QOI, farbfeld, WBMP and PPM uploads in shared macOS WebKit coverage. The test checks decoded thumbnail dimensions and byte-for-byte original downloads, including a damaged QOI upload.
+
 - [Verify the PDF thumbnail route with Poppler](https://github.com/wekan/caddy-wekan-plugin/commit/33e8f74255d43614a19bdd10ee32df90633b2822). Both apps use pdftoppm when installed and fall back to sips on macOS. Shared macOS WebKit tests with Poppler 26.12.0 verified private thumbnails, damaged and oversized document fallback, and unchanged download bytes. Separate macOS runs verified the sips fallback.
 
 - [Prevent duplicate mirrors in the card composer](https://github.com/wekan/caddy-wekan-plugin/commit/5a02acb8155f846ca7e5e7aa3c6eac0b0e4775db). Shared macOS WebKit coverage verifies that the picker hides already-mirrored sources and simultaneous submissions create only one mirror.

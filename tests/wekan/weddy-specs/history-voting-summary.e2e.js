@@ -330,6 +330,15 @@ test('Removing estimate-only Planning Poker records its estimate', async ({ boar
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const historyRow = page.locator(`.js-history-row[data-id="${row._id}"]`);
     await expect(historyRow.locator('.history-content')).toHaveText('0 → —');
+    db.updateOne('cards', { _id: cardId }, { $set: { 'poker.estimation': 13, 'poker.five': [user.id] } });
+    await historyRow.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => readPoker()?.estimation).toBeUndefined();
+    expect(readPoker()).toMatchObject({ five: [user.id] });
+    expect(db.findOne('changeHistory', { ...scope, restoredFromId: row._id })).toMatchObject({
+      previousContent: { field: 'poker', value: { estimation: 13 } },
+      newContent: { field: 'poker', value: { estimation: null } },
+    });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });

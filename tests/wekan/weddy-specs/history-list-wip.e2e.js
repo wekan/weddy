@@ -38,6 +38,17 @@ for (const source of ['REST', 'board methods']) {
       const row = db.findOne('changeHistory', { ...history, 'newContent.value.value': limit.value, 'newContent.value.enabled': true });
       expect(row?.newContent.value).toMatchObject(limit);
       await setLimit({ value: 8, enabled: false, soft: true });
+      if (source === 'REST') {
+        for (const [method, key, expected] of [
+          ['undoLast', 'undone', limit],
+          ['redoLast', 'redone', { value: 8, enabled: false, soft: true }],
+        ]) {
+          const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+          expect(response.status()).toBe(200);
+          expect(await response.json()).toMatchObject({ result: { [key]: true } });
+          await expect.poll(() => db.findOne('lists', { _id: listId }).wipLimit).toMatchObject(expected);
+        }
+      }
 
       await page.goto(`/b/${boardId}/history?list=${listId}`);
       const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);

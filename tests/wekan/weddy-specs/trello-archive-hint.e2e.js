@@ -258,3 +258,27 @@ for (const action of ['skip mapping', 'default import', 'mapped import']) {
     }
   });
 }
+
+test('A malformed board.json in a Trello ZIP leaves no partial import', async ({ loggedInPage: page }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const source = require('../tests/fixtures/import-formats/trello.json');
+  const { zipSync, strToU8 } = require('fflate');
+  const title = db.uid('trello-atomic-import');
+  try {
+    await navigateInApp(page, '/import/trello');
+    await page.locator('#import-zip-file').setInputFiles({
+      name: 'boards.zip', mimeType: 'application/zip',
+      buffer: Buffer.from(zipSync({
+        '01-valid/board.json': strToU8(JSON.stringify({ ...source, name: title })),
+        '02-invalid/board.json': strToU8(JSON.stringify({ name: 'Invalid board', lists: 'not an array' })),
+      })),
+    });
+    await page.locator('.js-trello-skip-mapping').click();
+    await expect(page.locator('.js-trello-mapping-error')).toBeVisible();
+    expect(db.findOne('boards', { title })).toBeNull();
+    await expect(page.locator('.js-import-many-results:visible')).toHaveCount(0);
+  } finally {
+    const imported = db.findOne('boards', { title });
+    if (imported) db.cleanup({ boardIds: [imported._id] });
+  }
+});

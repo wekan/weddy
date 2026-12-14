@@ -75,10 +75,11 @@ test('Taiga export includes dated sprints only when Scrum is selected', async ({
     const omitted = [
       { _id: sprintId + '-cancelled', name: 'Cancelled sprint', state: 'cancelled', plannedStart, plannedEnd },
       { _id: sprintId + '-undated', name: 'Undated sprint', state: 'planned' },
+      { _id: sprintId + '-reversed', name: 'Reversed sprint', state: 'planned', plannedStart: plannedEnd, plannedEnd: plannedStart },
     ];
     for (const [index, sprint] of omitted.entries()) {
       db.insertOne('scrumSprints', { ...sprint, boardId });
-      db.updateOne('cards', { _id: otherCards[index]._id }, { $set: { scrum: { sprintId: sprint._id } } });
+      if (otherCards[index]) db.updateOne('cards', { _id: otherCards[index]._id }, { $set: { scrum: { sprintId: sprint._id } } });
     }
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
     const exportDump = async fields => {

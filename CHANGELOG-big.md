@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Choose linked card sources across editable boards](https://github.com/wekan/caddy-wekan-plugin/commit/23aa7aa347ff81514da39f6ed309ae226a70b553). Shared macOS WebKit coverage verifies cross-board mirrors, excludes read-only source boards, and checks that changing source boards clears the selected card.
+
 - [Link existing cards from the same-board composer](https://github.com/wekan/caddy-wekan-plugin/commit/559eb835ba5dca4f5f2f64f876f778730aa0e495). Shared macOS WebKit coverage verifies that the Link popup creates a mirror of the chosen card and that submitting an empty choice does not create a board self-link.
 
 - [Reject linked cards as REST mirror sources](https://github.com/wekan/caddy-wekan-plugin/commit/d5402804208e3c44f57cc7cef54c1efa716d713f). Shared macOS WebKit coverage verifies creating a same-board mirror through REST and rejecting a mirror as the source of a second link.

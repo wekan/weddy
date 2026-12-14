@@ -48,3 +48,40 @@ test('the card composer creates a same-board mirror and ignores empty source cho
   expect(mirror).toMatchObject({ listId: listIds[1], type: 'cardType-linkedCard' });
   await expect(page.locator(`.js-minicard[data-card-id="${mirror._id}"]`)).toContainText('Alpha Card');
 });
+
+test('the card composer links across boards the user can edit', async ({ boardPage: page, board, user, user2 }) => {
+  const { boardId, listIds } = board;
+  const sourceBoard = db.seedBoard({ ownerId: user.id, title: 'Source board', listCount: 1, cardTitlesPerList: [['Source card']] });
+  const readOnly = db.seedBoard({ ownerId: user2.id, title: 'Read-only source', listCount: 1, cardTitlesPerList: [['Read-only card']] });
+  try {
+    db.addBoardMember({ boardId: readOnly.boardId, userId: user.id, isAdmin: false });
+    const memberships = db.findOne('boards', { _id: readOnly.boardId }).members;
+    db.updateOne('boards', { _id: readOnly.boardId }, { $set: { members: memberships.map(member =>
+      member.userId === user.id ? { ...member, isReadOnly: true } : member) } });
+    const source = db.findOne('cards', { boardId: sourceBoard.boardId, title: 'Source card' });
+    await page.reload();
+    const bp = new BoardPage(page);
+    await bp.openAddCardTop(listIds[1]);
+    await bp.list(listIds[1]).locator('.js-link').click();
+    const popup = page.locator('.js-pop-over');
+    const boards = popup.locator('.js-select-boards');
+    const cards = popup.locator('.js-select-cards');
+    await expect(boards).toHaveValue(boardId);
+    await expect(boards.locator(`option[value="${readOnly.boardId}"]`)).toHaveCount(0);
+    await boards.selectOption(sourceBoard.boardId);
+    await cards.selectOption(source._id);
+    await boards.selectOption(boardId);
+    await expect(cards).toHaveValue('');
+    await expect(cards.locator(`option[value="${source._id}"]`)).toHaveCount(0);
+    await boards.selectOption(sourceBoard.boardId);
+    await cards.selectOption(source._id);
+    await popup.locator('.js-done').click();
+    await expect(popup).toBeHidden();
+    const mirror = db.findOne('cards', { boardId, linkedId: source._id });
+    expect(mirror).toMatchObject({ listId: listIds[1], type: 'cardType-linkedCard' });
+    await expect(page.locator(`.js-minicard[data-card-id="${mirror._id}"]`)).toContainText('Source card');
+    expect(db.findOne('cards', { _id: source._id }).boardId).toBe(sourceBoard.boardId);
+  } finally {
+    db.cleanup({ boardIds: [sourceBoard.boardId, readOnly.boardId] });
+  }
+});

@@ -657,3 +657,40 @@ test('legacy Excel workbooks show private first-sheet thumbnails', async ({ boar
     } finally { await anonymous.dispose(); }
   } finally { cleanups.forEach(cleanup => cleanup()); }
 });
+
+test('legacy PowerPoint presentations show private first-slide thumbnails', async ({ boardPage: page, board, baseURL }) => {
+  const { samplePpt } = require('../../lib/powerPointThumbnailFixture.cjs');
+  const bytes = samplePpt();
+  const id = db.uid('powerpoint');
+  const cleanups = [
+    seed(board, id, 'order.ppt', 'application/vnd.ms-powerpoint', bytes),
+    seed(board, id + 'broken', 'broken.ppt', 'application/vnd.ms-powerpoint', Buffer.from('broken presentation')),
+  ];
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    const image = page.locator('.attachment-document-thumbnail[title="order.ppt"]');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(node => [node.naturalWidth, node.naturalHeight])).toEqual([512, 512]);
+    expect(await image.evaluate(node => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const context = canvas.getContext('2d');
+      context.drawImage(node, 0, 0);
+      return context.getImageData(24, 24, 160, 50).data.some((value, index) => index % 4 !== 3 && value < 100);
+    })).toBe(true);
+    const fallback = page.locator('.attachment-item', { hasText: 'broken.ppt' }).locator('.attachment-document-fallback');
+    await fallback.scrollIntoViewIfNeeded();
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveText('ppt');
+    const base = `/cdn/storage/attachments/${id}`;
+    const original = await page.request.get(`${base}/original/order.ppt`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(bytes);
+    const anonymous = await playwrightRequest.newContext({ baseURL });
+    try {
+      expect((await anonymous.get(`${base}/thumbnail`)).status()).toBe(403);
+    } finally { await anonymous.dispose(); }
+  } finally { cleanups.forEach(cleanup => cleanup()); }
+});

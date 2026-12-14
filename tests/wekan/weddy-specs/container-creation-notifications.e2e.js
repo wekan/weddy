@@ -1064,9 +1064,12 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
       data: { cardIds, ...labels },
     });
     expect(response.status(), await response.text()).toBe(200);
+    const expected = present ? [existing._id, label._id] : [existing._id];
+    expect(await response.json()).toMatchObject({
+      updated: cardIds.map(_id => ({ _id, labelIds: expected })), notFound: [],
+    });
     for (const cardId of cardIds) {
-      expect(db.findOne('cards', { _id: cardId }).labelIds)
-        .toEqual(present ? [existing._id, label._id] : [existing._id]);
+      expect(db.findOne('cards', { _id: cardId }).labelIds).toEqual(expected);
     }
     expect(db.find('activities', { boardId, labelId: label._id })).toHaveLength(0);
     expect(notifications()).toEqual(before);

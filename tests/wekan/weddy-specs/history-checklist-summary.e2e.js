@@ -1157,6 +1157,23 @@ test('Card History records copied checklists and items on the destination card',
         _id: copiedItem._id, cardId: destination, checklistId: copy._id, title: 'Copied task',
         isFinished: true, assigneeId: user.id,
       });
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklistItems', { _id: copiedItem._id })).toBeNull();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklists', { _id: copy._id })).toBeNull();
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: source });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: source });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklists', { _id: copy._id })).toMatchObject({
+      cardId: destination, title, showChecklistAtMinicard: true,
+    });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklistItems', { _id: copiedItem._id })).toMatchObject({
+      cardId: destination, checklistId: copy._id, title: 'Copied task', isFinished: true, assigneeId: user.id,
+    });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteMany('checklistItems', { boardId, cardId: destination });

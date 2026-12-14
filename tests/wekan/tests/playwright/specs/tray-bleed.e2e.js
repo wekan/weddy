@@ -19,6 +19,10 @@ test('a client cannot add a notification entry, but can still mark one read', as
     }, user.id);
     expect(marked).toBe('ok');
     expect(db.findOne('users', { _id: user.id }).profile.notifications[0].read).toBeTruthy();
+    await page.evaluate(userId => Meteor.callAsync('/users/update', { _id: userId },
+      { $set: { 'profile.notifications.0.read': null } }), user.id);
+    expect(db.findOne('users', { _id: user.id }).profile.notifications)
+      .toEqual([{ activity: 'ownActivity1', read: null }]);
     // The attack: name an activity of another board.
     const pushed = await page.evaluate(async userId => {
       try { await Meteor.callAsync('/users/update', { _id: userId }, { $push: { 'profile.notifications': { activity: 'foreignActivity' } } }); return 'pushed'; }

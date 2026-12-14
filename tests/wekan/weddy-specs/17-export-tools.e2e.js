@@ -594,11 +594,12 @@ for (const [source, input, title] of [
     'Linear issue'],
 ]) {
   test(`${source} import method can omit Scrum planning`, async ({ loggedInPage: page }) => {
-    let boardId;
+    const boards = [];
     try {
       const imported = await page.evaluate(({ input, source }) =>
         Meteor.callAsync('importBoard', input, { importFields: ['custom-fields'] }, source), { input, source });
-      boardId = typeof imported === 'string' ? imported : imported.boardId;
+      const boardId = typeof imported === 'string' ? imported : imported.boardId;
+      boards.push(boardId);
       const card = db.findOne('cards', { boardId, title });
       expect(card).toBeTruthy();
       expect(card.scrum?.sprintId).toBeUndefined();
@@ -606,8 +607,19 @@ for (const [source, input, title] of [
       expect(card.scrum?.backlogRank).toBeUndefined();
       expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
       expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
+      const withPlanning = await page.evaluate(({ input, source }) =>
+        Meteor.callAsync('importBoard', input, { importFields: ['custom-fields', 'scrum'] }, source), { input, source });
+      const plannedBoard = typeof withPlanning === 'string' ? withPlanning : withPlanning.boardId;
+      boards.push(plannedBoard);
+      const plannedCard = db.findOne('cards', { boardId: plannedBoard, title });
+      expect(plannedCard.scrum?.sprintId).toBeTruthy();
+      expect(db.find('scrumSprints', { boardId: plannedBoard })).toHaveLength(1);
+      if (source !== 'taiga') {
+        expect(plannedCard.scrum?.releaseId).toBeTruthy();
+        expect(db.find('scrumReleases', { boardId: plannedBoard })).toHaveLength(1);
+      }
     } finally {
-      if (boardId) {
+      for (const boardId of boards) {
         db.deleteMany('scrumSprints', { boardId });
         db.deleteMany('scrumReleases', { boardId });
         db.cleanup({ boardIds: [boardId] });

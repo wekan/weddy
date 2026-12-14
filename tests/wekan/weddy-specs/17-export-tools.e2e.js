@@ -324,7 +324,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     included.milestones = [
       { name: 'Closed first', closed: true },
       { name: 'Open second', slug: 'shared-slug', estimated_start: '2026-10-10', estimated_finish: '2026-10-16' },
-      { name: 'Open third', slug: 'shared-slug', estimated_start: '2026-10-17', estimated_finish: '2026-10-23' },
+      { name: 'Open third', slug: 'shared-slug', estimated_start: '2026-10-23', estimated_finish: '2026-10-17' },
       { name: 'Closed first', closed: false },
       { name: 'Open first', slug: 'open-first-original', closed: false, estimated_start: '2026-10-01', estimated_finish: '2026-10-09' },
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
@@ -338,6 +338,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     expect(report.join(' ')).toContain('unknown sprint "Missing sprint"');
     expect(report.join(' ')).toContain('unknown sprint "shared-slug"');
+    expect(report.join(' ')).toContain('reversed planned dates were omitted');
     expect(report.join(' ')).toContain('unknown sprint "missing-original-slug"');
     const stale = db.findOne('cards', { boardId: importedId, title: 'Stale milestone reference' });
     expect(stale.scrum?.sprintId).toBeUndefined();
@@ -356,6 +357,9 @@ test('Taiga download includes typed custom attributes only when selected', async
     expect(earlier.scrum.backlogRank).toBe(1);
     const sprints = db.find('scrumSprints', { boardId: importedId });
     expect(sprints.map(sprint => sprint.name).sort()).toEqual(['Open first', 'Open second', 'Open third']);
+    const reversedSprint = sprints.find(sprint => sprint.name === 'Open third');
+    expect(reversedSprint.plannedStart ?? null).toBeNull();
+    expect(reversedSprint.plannedEnd ?? null).toBeNull();
     const firstSprint = sprints.find(sprint => sprint.name === 'Open first');
     const secondSprint = sprints.find(sprint => sprint.name === 'Open second');
     expect(db.findOne('cards', { boardId: importedId, title: 'Named sprint story' }).scrum.sprintId)

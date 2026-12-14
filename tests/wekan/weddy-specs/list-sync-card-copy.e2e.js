@@ -42,6 +42,7 @@ test('A REST card copy leaves source synchronization state on the original', asy
   const sourceSettings = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
   };
   db.updateOne('lists', { _id: sourceList._id }, { $set: sourceSettings });
   db.insertOne('listSyncCredentials', {
@@ -57,6 +58,8 @@ test('A REST card copy leaves source synchronization state on the original', asy
     const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: sourceList.title });
     expect(copiedList).not.toHaveProperty('syncSource');
     expect(copiedList).not.toHaveProperty('syncRevision');
+    expect(copiedList).not.toHaveProperty('syncCredentialGeneration');
+    expect(copiedList).not.toHaveProperty('syncCredentialFence');
     expect(db.findOne('lists', { _id: sourceList._id })).toMatchObject(sourceSettings);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
     expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);
@@ -85,6 +88,7 @@ test('Standalone list copy gives the new list its own credential identity', asyn
   const sourceSettings = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
   };
   db.updateOne('lists', { _id: listId }, { $set: sourceSettings });
   db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
@@ -99,6 +103,8 @@ test('Standalone list copy gives the new list its own credential identity', asyn
     expect(copy).toMatchObject({ title: 'Copied sync list', swimlaneId });
     expect(copy).not.toHaveProperty('syncSource');
     expect(copy).not.toHaveProperty('syncRevision');
+    expect(copy).not.toHaveProperty('syncCredentialGeneration');
+    expect(copy).not.toHaveProperty('syncCredentialFence');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(sourceSettings);
     expect(copy.syncCredentialIncarnation).toBeTruthy();
     expect(copy.syncCredentialIncarnation).not.toBe(incarnation);
@@ -129,6 +135,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   const sourceSettings = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
   };
   db.updateOne('lists', { _id: listId }, { $set: sourceSettings });
   db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
@@ -144,6 +151,8 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     expect(restCopy.sort).toBeLessThan(db.findOne('lists', { _id: listId }).sort);
     expect(restCopy).not.toHaveProperty('syncSource');
     expect(restCopy).not.toHaveProperty('syncRevision');
+    expect(restCopy).not.toHaveProperty('syncCredentialGeneration');
+    expect(restCopy).not.toHaveProperty('syncCredentialFence');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(sourceSettings);
     expect(restCopy.syncCredentialIncarnation).toBeTruthy();
     expect(restCopy.syncCredentialIncarnation).not.toBe(incarnation);
@@ -227,6 +236,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
   const syncFields = {
     syncCredentialIncarnation: incarnation, syncRevision: credentialId,
     syncSource: { type: 'jira', projectKey: 'DEMO' },
+    syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
   };
   const destination = db.seedBoard({ ownerId: user.id });
   try {
@@ -285,6 +295,8 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
       expect(copiedList.sort).toBe(11);
     }
     expect(copiedList).not.toHaveProperty('syncRevision');
+    expect(copiedList).not.toHaveProperty('syncCredentialGeneration');
+    expect(copiedList).not.toHaveProperty('syncCredentialFence');
     expect(copiedList).not.toHaveProperty('syncSource');
     expect(db.findOne('lists', { _id: listId })).toMatchObject(syncFields);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
@@ -317,6 +329,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
       lists: [{
         _id: listId, title: 'Imported list', sort: 0,
         syncSource: { type: 'jira', projectKey: 'DEMO' },
+        syncCredentialGeneration: 7, syncCredentialFence: 'source-fence',
         syncRevision: revision, syncCredentialIncarnation: 'original-incarnation',
       }],
     } },
@@ -335,6 +348,8 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
       listIds.add(imported._id);
       expect(imported).not.toHaveProperty('syncSource');
       expect(imported).not.toHaveProperty('syncRevision');
+      expect(imported).not.toHaveProperty('syncCredentialGeneration');
+      expect(imported).not.toHaveProperty('syncCredentialFence');
       expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
       expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
       const card = db.findOne('cards', { boardId: importedId, listId: imported._id, title: 'Imported card' });

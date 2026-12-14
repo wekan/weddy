@@ -96,6 +96,8 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     '^(?:(?:(?<left>a{600})\\r?\\n)?(?:(?<right>b{601})\\r?\\n)?){2,}?!$',
     'a'.repeat(600) + '\r\n' + 'b'.repeat(601) + '\n!', 'a'.repeat(600) + '/' + 'b'.repeat(601),
     '$<left>/$<right>', true, ''],
+  ['nested single-letter alternatives inside a lazy repeat',
+    '^(?:(?<last>a{600}(?:d|e))?){2,}?!$', 'a'.repeat(600) + 'd' + 'a'.repeat(600) + 'e!', 'a'.repeat(600) + 'e'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {

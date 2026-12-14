@@ -561,4 +561,15 @@ test('minicard completion control saves and clears completion', async ({ boardPa
     await page.reload();
     await expect(control).toHaveAttribute('data-complete', String(!complete));
   }
+
+  for (const [direction, key, complete] of [['undo', 'undone', true], ['redo', 'redone', false]]) {
+    const response = await page.request.post('/_methods/changeHistory.' + direction + 'Last', {
+      data: [board.boardId],
+    });
+    expect(response.ok()).toBe(true);
+    expect(await response.json()).toMatchObject({ result: { [key]: true } });
+    await expect.poll(() => db.findOne('cards', selector).dueComplete).toBe(complete);
+    await page.reload();
+    await expect(control).toHaveAttribute('data-complete', String(!complete));
+  }
 });

@@ -124,6 +124,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [dddyy]',
   },
+  {
+    name: 'String Template clears captures in a required empty iteration',
+    regex: '^(?:(?<inner>(?:a{600}|b{700})(?<mark>x)?)?){2,10000}!$',
+    flags: '',
+    value: 'a'.repeat(600) + 'x!',
+    capture: 'mark',
+    expected: 'Matched []',
+  },
 ];
 
 for (const fixture of cases) {

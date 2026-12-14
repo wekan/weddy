@@ -132,6 +132,14 @@ const cases = [
     capture: 'mark',
     expected: 'Matched []',
   },
+  {
+    name: 'String Template handles long required counts in lazy nullable ranges',
+    regex: '^(?:(?<inner>(?:a{600}|b{700})(?<mark>x)?)?){1200,10000}?!$',
+    flags: '',
+    value: 'a'.repeat(600) + 'x!',
+    capture: 'mark',
+    expected: 'Matched []',
+  },
 ];
 
 for (const fixture of cases) {

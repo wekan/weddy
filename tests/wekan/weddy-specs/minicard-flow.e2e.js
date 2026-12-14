@@ -146,3 +146,26 @@ test('minicards show the forecast icon when enough finished cards exist', async 
   await page.reload();
   await expect(badge).toHaveCount(0);
 });
+
+test('minicards show the default dependency icon and count', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  const targetId = db.findCardIdByTitle({ boardId, title: 'Beta Card' });
+  const badge = page.locator(`.js-minicard[data-card-id="${cardId}"] .minicard-dependencies`);
+  await expect(badge).toHaveCount(0);
+
+  const url = `/api/boards/${boardId}/cards/${cardId}/dependencies`;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const added = await page.request.post(url, { headers, data: { cardId: targetId, type: 'blocks' } });
+  expect(added.status()).toBe(200);
+  await page.reload();
+  await expect(badge).toHaveText('1');
+  const icon = badge.locator('.fa-link');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('🔗︎'));
+
+  const removed = await page.request.delete(`${url}/${targetId}`, { headers });
+  expect(removed.status()).toBe(200);
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+});

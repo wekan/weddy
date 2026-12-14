@@ -504,3 +504,19 @@ test('Appearance limits boards to private visibility', async ({ browser, baseURL
     if (before) db.insertOne(collection, before);
   }
 });
+
+test('Member settings show list card counts above the chosen threshold', async ({ boardPage: page }) => {
+  const count = page.locator('.js-list .cardCount', { hasText: /^1 Card$/ });
+  async function setThreshold(value) {
+    await page.locator('.js-open-header-member-menu').first().click();
+    await page.locator('.js-pop-over .js-change-settings').click();
+    const settings = page.locator('.js-pop-over[data-popup=changeSettingsPopup]');
+    await settings.locator('#show-cards-count-at').fill(value);
+    await Promise.all([page.waitForEvent('load'), settings.locator('.js-apply-user-settings').click()]);
+  }
+  await expect(count).toHaveCount(0);
+  await setThreshold('0');
+  await expect(count.filter({ visible: true }).first()).toBeVisible();
+  await setThreshold('1');
+  await expect(count).toHaveCount(0);
+});

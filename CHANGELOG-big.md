@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show list card counts above each member’s chosen threshold](https://github.com/wekan/caddy-wekan-plugin/commit/9be8f473baf9a73072506a5aa46d930d5cbf4bcf). Members can set the minimum in Change Settings. A list with exactly the threshold number of cards keeps its count hidden. Verified in both apps on macOS WebKit.
+
 - [Expose the private-only board setting in Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/8a081fdabe3e0aab3f4b7207d91363975561b721). The board page hides existing public and instance boards while the setting is active, and the visibility picker offers only Private. The two board policy browser tests passed in both apps on macOS WebKit.
 
 - [Let site admins restrict board creation from Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/aa7618e63b80e5711abc01cedc95a98b41611a16). Both apps use the shared board creation setting. The focused macOS WebKit test verifies that enabling it hides creation controls for regular users and clearing it restores them.

@@ -108,6 +108,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [' + 'y'.repeat(601) + ']',
   },
+  {
+    name: 'String Template matches ranged nested repeats with an empty branch',
+    regex: '^(?:(?<inner>ab|(?:c??|d){1,2}yy)?){1,10000}!$',
+    flags: '',
+    value: 'abddyy!',
+    capture: 'inner',
+    expected: 'Matched [ddyy]',
+  },
 ];
 
 for (const fixture of cases) {

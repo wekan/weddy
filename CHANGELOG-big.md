@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify public card vote privacy for non-members](https://github.com/wekan/weddy/commit/40135e176bf5cbe49c1883bf63db61d3c3d83ffb). The focused macOS WebKit test passed in both apps and verifies that the tally shows the count before the reader joins the board and shows the voter name after they join.
+
 - [Show voters on public card votes](https://github.com/wekan/caddy-wekan-plugin/commit/57b4c136429e5cb2aaa1de913c450538c28bd726). Active board members can see who voted for or against. The focused macOS WebKit test passed in both apps and verifies that private votes hide names.
 
 - [Set an optional deadline during card vote setup](https://github.com/wekan/caddy-wekan-plugin/commit/fe36ee0547c19aae9aa47f9f0f0afbcfdf835d4a). The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.

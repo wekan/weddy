@@ -318,7 +318,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     included.user_stories.push({ ref: 1001, subject: 'Ambiguous sprint story', status: first.status,
       milestone: 'shared-slug' });
     included.user_stories.push({ ref: 1002, subject: 'Named sprint story', status: first.status,
-      milestone: 'Open second' });
+      milestone: { name: 'Open second' } });
     included.milestones = [
       { name: 'Closed first', closed: true },
       { name: 'Open second', slug: 'shared-slug', estimated_start: '2026-10-10', estimated_finish: '2026-10-16' },
@@ -328,7 +328,7 @@ test('Taiga download includes typed custom attributes only when selected', async
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
     ];
     story(included).milestone = 'Closed first';
-    first.milestone = 'open-first-original';
+    first.milestone = { name: 'Old name', slug: 'open-first-original' };
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(included));
     await page.locator('.js-import-without-mapping').click();

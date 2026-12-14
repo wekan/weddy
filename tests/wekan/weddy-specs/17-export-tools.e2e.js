@@ -582,3 +582,37 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     db.deleteOne('scrumSprints', { _id: sprintId });
   }
 });
+
+test('Mailbox and Evernote exports include custom fields only when selected', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fieldId = db.uid('field');
+  db.insertOne('customFields', { _id: fieldId, boardIds: [boardId], name: 'Batch & reference', type: 'text' });
+  try {
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      description: 'Original card description',
+      customFields: [{ _id: fieldId, value: 'Batch <42>' }],
+    } });
+    for (const [format, fieldText] of [
+      ['mbox', 'Batch & reference: Batch <42>'],
+      ['enex', 'Batch &amp; reference: Batch &lt;42&gt;'],
+    ]) {
+      for (const [fields, includesDescription, includesField] of [
+        ['description,custom-fields', true, true],
+        ['custom-fields', false, true],
+        ['description', true, false],
+      ]) {
+        const response = await request.get(`/api/boards/${boardId}/export/${format}`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          params: { fields },
+        });
+        expect(response.status()).toBe(200);
+        const body = await response.text();
+        expect(body.includes('Original card description')).toBe(includesDescription);
+        expect(body.includes(fieldText)).toBe(includesField);
+      }
+    }
+  } finally {
+    db.deleteOne('customFields', { _id: fieldId });
+  }
+});

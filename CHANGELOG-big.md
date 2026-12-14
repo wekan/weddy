@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Include selected custom fields in Mailbox and Evernote exports](https://github.com/wekan/caddy-wekan-plugin/commit/3c9c06f31a61f6668803b80df8ca129de9594a44). The shared macOS WebKit test passed in both apps for custom fields alone, descriptions alone, and both together.
+
 - Verify that Pivotal Tracker CSV exports retain a lone iteration start or end date and omit cancelled iterations. The shared macOS WebKit regression passed in both apps.
 
 - Verify the localized Export all boards popup. The shared macOS WebKit tests verify the workbook and ZIP explanations in Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.

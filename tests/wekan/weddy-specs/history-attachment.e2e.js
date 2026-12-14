@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
 test('Card History restores a removed attachment and its original bytes', async ({ boardPage: page, board, user }) => {
   const boardId = board.boardId;
@@ -217,7 +218,7 @@ test('Card History records setting and clearing an attachment cover', async ({ b
   }
 });
 
-test('Board History records setting and clearing an attachment background', async ({ boardPage: page, board, user }) => {
+test('Board History records setting and clearing an attachment background', async ({ boardPage: page, board, user, user2, browser, baseURL }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const id = db.uid('attachment');
@@ -251,6 +252,21 @@ test('Board History records setting and clearing an attachment background', asyn
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(db.findOne('boards', { _id: boardId }).backgroundImageURL ?? '').toBe('');
     const saved = db.find('changeHistory', scope).find(row => row.newContent.value === imageURL);
+    db.addBoardMember({ boardId, userId: user2.id });
+    const restoreAsMember = await browser.newContext({ baseURL });
+    try {
+      const memberPage = await restoreAsMember.newPage();
+      await loginWithToken(memberPage, user2.id, user2.token);
+      await memberPage.goto(`/b/${boardId}/history`);
+      const memberRow = memberPage.locator(`.js-history-row[data-id="${saved._id}"]`);
+      await expect(memberRow.locator('.history-content')).toHaveText('— → background.png');
+      await expect(memberRow.locator('.js-history-select')).toHaveCount(0);
+      const denied = await memberPage.request.post('/_methods/changeHistory.restore', { data: [[saved._id]] });
+      expect(await denied.json()).toMatchObject({ error: 'not-authorized' });
+      expect(db.findOne('boards', { _id: boardId }).backgroundImageURL ?? '').toBe('');
+    } finally {
+      await restoreAsMember.close();
+    }
     await page.goto(`/b/${boardId}/history`);
     await expect(page.locator(`.js-history-row[data-id="${saved._id}"] .history-content`)).toHaveText('— → background.png');
     const clearing = db.find('changeHistory', scope).find(row => row.newContent.value === '');

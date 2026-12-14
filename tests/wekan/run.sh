@@ -59,7 +59,7 @@ cat > "$WORK/Caddyfile" <<CADDY
 		database_listen 127.0.0.1:$DBPORT
 	}
 }
-http://127.0.0.1:$PORT {
+http://127.0.0.1:$PORT, http://localhost:$PORT {
 	wekan
 }
 CADDY

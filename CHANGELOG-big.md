@@ -17,7 +17,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - The shared History test verifies that selecting a REST label deletion in the History table restores the board label, its card assignment, and its original position. It also checks the author and source shown in the table and verifies the restore audit row. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/4e06e665db2f6c90793315fb7d0735df8a6bb5e5).
 
-- Pivotal CSV import preserves planned start and end dates when different stories supply them for the same iteration. Both stories keep their sprint assignment. The shared regression passed in macOS WebKit on Weddy and WeLite.
+- Pivotal CSV import preserves planned start and end dates when different stories supply them for the same iteration. Both stories keep their sprint assignment. When dates supplied on different rows form a reversed range, import drops both dates and preserves both assignments. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/2fdbc723850c9680af5bc742bc07a0fe3295ee73).
 
 - The shared Pivotal export test verifies that the largest safe iteration number is preserved while an out-of-range source number receives a generated value. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8078d7ce5508f4b3101c6665ecd900d0e8635690).
 

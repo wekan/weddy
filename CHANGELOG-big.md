@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Run the upstream regression for Flow fields hidden by default. The shared macOS WebKit test verifies that Blocked, Class of Service, MoSCoW, and WSJF stay hidden in card details until the board enables them.
+
 - [Render the Add List icon in list headers](https://github.com/wekan/caddy-wekan-plugin/commit/618149bca8ddae67cc329cb946b5cdbb6128e30d). Shared macOS WebKit coverage verifies the icon, accessible name, and inline list creation.
 
 - [Render the minicard checklist count icon](https://github.com/wekan/caddy-wekan-plugin/commit/50ef991ba4bb76bd2429da59ff9c0b4cf9309e66). Shared macOS WebKit coverage verifies the checkbox icon and the count updating when an item is completed.

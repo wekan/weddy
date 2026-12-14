@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show edits to and from empty comment text in History](https://github.com/wekan/caddy-wekan-plugin/commit/4a008bbe8867a97634d5d53c6a0db01f49e418ca). All five shared macOS WebKit comment History tests passed in both apps.
+
 - [Show before and after states for bulk checklist edits in History](https://github.com/wekan/caddy-wekan-plugin/commit/c6b06afa6a75874f509543903c602edc5d68043b). The focused shared macOS WebKit test passed in both apps. The full checklist editor workflow also passed, covering preview, cancellation, stale confirmation, undo and redo, and rejection of a stale undo.
 
 - [Show deletion timestamp changes in History](https://github.com/wekan/caddy-wekan-plugin/commit/2e7031a77a847a7b1c35d3c6009aebdaf762ddbc). The shared macOS WebKit tests passed in both apps for card deletion summaries and archive restoration. The shared list and swimlane deletion summary tests also passed in both apps.

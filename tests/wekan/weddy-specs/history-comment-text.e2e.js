@@ -119,3 +119,30 @@ test('History undoes and redoes a comment edit', async ({ page, board, user }) =
     db.deleteMany('card_comments', { _id: commentId });
   }
 });
+
+test('Card History shows edits from and to empty comment text', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const commentId = db.uid('comment');
+  const scope = { boardId, cardId, entityId: commentId, entityType: 'comment' };
+  const rows = [
+    { id: db.uid('comment-history'), before: '', after: 'Review complete', text: '— → Review complete' },
+    { id: db.uid('comment-history'), before: 'Review complete', after: '', text: 'Review complete → —' },
+  ];
+  try {
+    db.insertOne('card_comments', { _id: commentId, boardId, cardId, userId: user.id, text: 'Review complete' });
+    for (const { id, before, after } of rows) {
+      db.insertOne('changeHistory', { ...scope, _id: id, userId: user.id,
+        group: 'comments', changeType: 'edited', createdAt: new Date(),
+        previousContent: { field: 'text', value: before }, newContent: { field: 'text', value: after } });
+    }
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const { id, text } of rows) {
+      await expect(page.locator(`.js-history-row[data-id="${id}"] .history-content`)).toHaveText(text);
+    }
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('card_comments', { _id: commentId });
+  }
+});

@@ -424,7 +424,7 @@ test('documents without rendered thumbnails show their extension on the card', a
 });
 
 test('the card displays a private PDF thumbnail and falls back for a damaged document', async ({
-  boardPage: page, board, baseURL,
+  boardPage: page, board, baseURL, user2,
 }) => {
   const PDFDocument = require('pdfkit');
   const pdf = await new Promise((resolve, reject) => {
@@ -453,6 +453,13 @@ test('the card displays a private PDF thumbnail and falls back for a damaged doc
     try {
       expect((await anonymous.get(url)).status()).toBe(403);
     } finally { await anonymous.dispose(); }
+    const outsider = await playwrightRequest.newContext({
+      baseURL, extraHTTPHeaders: { Authorization: `Bearer ${user2.token}` },
+    });
+    try {
+      expect((await outsider.get(url)).status()).toBe(404);
+      expect((await outsider.get(url, { headers: { 'If-None-Match': response.headers().etag } })).status()).toBe(404);
+    } finally { await outsider.dispose(); }
 
     await openBoard(page, board.boardId, board.slug);
     await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();

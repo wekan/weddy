@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render both voting icons on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/4661a4a01828dc250596a6c531cf33417b8e7354). Shared macOS WebKit coverage verifies both icons, their respective counts, and the board setting that hides the badge.
+
 - [Render location, activity and Planning Poker minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/236383cb8aa8170b7bcebad9c602ba3b2d3a4cd8). Shared macOS WebKit coverage verifies all three icons and checks that location and activity stay hidden until enabled.
 
 - [Render Story and Task minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/5b2ccb16d538e26f092c41306bcb4bec504a3fae). Shared macOS WebKit coverage verifies that the badges show distinct icons and that cards without a kind show neither badge.

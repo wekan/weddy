@@ -230,3 +230,24 @@ test('minicards show location, recent activity and Planning Poker icons', async 
     await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
   }
 });
+
+test('minicards distinguish positive and negative vote counts with icons', async ({ boardPage: page, board, user }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const badge = page.locator(`.js-minicard[data-card-id="${card._id}"] .minicard-vote`);
+  await expect(badge).toHaveCount(0);
+
+  db.updateOne('cards', selector, { $set: { vote: { question: 'Ready to ship?', positive: [user.id], negative: [] } } });
+  await page.reload();
+  await expect(badge).toHaveAttribute('title', 'Ready to ship?');
+  await expect(badge.locator('.badge-text')).toHaveText(['1', '0']);
+  for (const [direction, glyph] of [['up', '👍︎'], ['down', '👎︎']]) {
+    const icon = badge.locator(`.fa-thumbs-${direction}`);
+    await expect(icon).toBeVisible();
+    await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
+  }
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsVoteOnMinicard: false } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+});

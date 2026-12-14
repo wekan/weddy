@@ -98,6 +98,14 @@ test('hiding the minicard cover preserves the card details cover', async ({ boar
   const original = '/cdn/storage/attachments/' + coverId;
   await expect(cover).toHaveAttribute('src', new RegExp('^' + original + '(/thumbnail)?$'));
 
+  const otherCard = db.findOne('cards', { boardId, title: 'Beta Card' });
+  db.updateOne('cards', { _id: otherCard._id }, { $set: { coverId } });
+  await page.reload();
+  const otherMini = page.locator('.js-minicard[data-card-id="' + otherCard._id + '"]');
+  await expect(otherMini).toBeVisible();
+  await expect(otherMini.locator('.minicard-cover img')).toHaveCount(0);
+  await expect(cover).toHaveAttribute('src', new RegExp('^' + original + '(/thumbnail)?$'));
+
   db.updateOne('boards', { _id: boardId }, { $set: { allowsCoverAttachmentOnMinicard: false } });
   await page.reload();
   await expect(cover).toHaveCount(0);

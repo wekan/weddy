@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show deletion timestamp changes in History](https://github.com/wekan/caddy-wekan-plugin/commit/2e7031a77a847a7b1c35d3c6009aebdaf762ddbc). The shared macOS WebKit tests passed in both apps for card deletion summaries and archive restoration.
+
 - [Allow dismissing an individual notification](https://github.com/wekan/caddy-wekan-plugin/commit/ab073585ce074767e3e0efee127b55196c06cb07). The shared macOS WebKit test passed in both apps and verifies that the other notification remains.
 
 - [Allow per-entry notification read updates](https://github.com/wekan/caddy-wekan-plugin/commit/00d6620606c277c5005f4296351e86ad936f8266). The shared macOS WebKit test passed in Weddy and WeLite. It verifies that an existing notification can be marked read and unread, and that adding entries is denied and recorded.

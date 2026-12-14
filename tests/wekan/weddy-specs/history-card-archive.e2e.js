@@ -37,3 +37,26 @@ for (const [state, archived] of [['unarchived', false], ['archived', true]]) {
     }
   });
 }
+
+test('Card History shows deletion timestamp transitions', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const deleted = { field: 'deletedAt', value: Date.parse('2026-10-01T10:20:00Z'), isDate: true };
+  const active = { field: 'deletedAt', value: null };
+  const rowIds = [db.uid('delete-history'), db.uid('restore-history')];
+  try {
+    for (const [index, previousContent, newContent] of [[0, active, deleted], [1, deleted, active]]) {
+      db.insertOne('changeHistory', {
+        _id: rowIds[index], boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+        group: 'lifecycle', changeType: 'edited', createdAt: new Date(), previousContent, newContent,
+      });
+    }
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const summary = id => page.locator(`.js-history-row[data-id="${id}"] .history-content`);
+    await expect(summary(rowIds[0])).toHaveText(/^— → .+$/);
+    await expect(summary(rowIds[1])).toHaveText(/^.+ → —$/);
+  } finally {
+    db.deleteMany('changeHistory', { boardId, _id: { $in: rowIds } });
+  }
+});

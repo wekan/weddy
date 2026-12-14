@@ -100,6 +100,37 @@ test('Standalone list copy gives the new list its own credential identity', asyn
   }
 });
 
+test('REST list copy gives the new list its own credential identity', async ({ request, board, user }) => {
+  const { boardId, swimlaneId, listIds } = board;
+  const listId = listIds[0];
+  const sourceCard = db.findOne('cards', { boardId, listId });
+  const syncState = { syncExternalId: 'DEMO-456', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
+  const incarnation = db.uid('sync-incarnation');
+  const credentialId = db.uid('sync-credential');
+  db.updateOne('lists', { _id: listId }, { $set: { syncCredentialIncarnation: incarnation } });
+  db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
+  db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
+  try {
+    const rest = await request.post(`/api/boards/${boardId}/lists/${listId}/copy`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { toBoardId: boardId, toSwimlaneId: swimlaneId },
+    });
+    expect(rest.status()).toBe(200);
+    const { _id: restListId } = await rest.json();
+    const restCopy = db.findOne('lists', { _id: restListId, boardId });
+    expect(restCopy.syncCredentialIncarnation).toBeTruthy();
+    expect(restCopy.syncCredentialIncarnation).not.toBe(incarnation);
+    expect(db.find('listSyncCredentials', { listId: restListId })).toHaveLength(0);
+    const restCard = db.findOne('cards', { boardId, listId: restListId, title: sourceCard.title });
+    expect(restCard.description).toBe('List copy content');
+    for (const field of Object.keys(syncState)) expect(restCard).not.toHaveProperty(field);
+    expect(db.findOne('listSyncCredentials', { _id: credentialId })).toMatchObject({ listId, incarnation });
+    expect(db.findOne('cards', { _id: sourceCard._id })).toMatchObject(syncState);
+  } finally {
+    db.deleteMany('listSyncCredentials', { _id: credentialId });
+  }
+});
+
 test('Cross-board swimlane copy isolates List Sync credentials and card bindings', async ({ boardPage: page, board, user }) => {
   const { boardId, swimlaneId, listIds } = board;
   const listId = listIds[0];

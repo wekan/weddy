@@ -187,10 +187,12 @@ test('Bulk export includes a repeated board selection only once', async ({ board
   expect(strFromU8(Object.values(archive)[0])).toContain('# ' + title);
 });
 
-test('Bulk Excel export gives case-insensitively colliding board titles distinct sheets', async ({ loggedInPage: page, user }) => {
+test('Bulk Excel export gives colliding board titles distinct sheets', async ({ loggedInPage: page, user }) => {
   const db = require('../tests/playwright/helpers/db');
   const ExcelJS = require('../node_modules/@wekanteam/exceljs');
-  const boards = ['Release Notes', 'release notes'].map(title => db.seedBoard({ ownerId: user.id, title }));
+  const prefix = 'x'.repeat(31);
+  const titles = ['Release Notes', 'release notes', prefix + ' one', prefix + ' two'];
+  const boards = titles.map(title => db.seedBoard({ ownerId: user.id, title }));
   try {
     const response = await page.request.get('/api/export-all-boards/excel', {
       params: { boardIds: boards.map(board => board.boardId).join(',') },
@@ -199,7 +201,7 @@ test('Bulk Excel export gives case-insensitively colliding board titles distinct
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await response.body());
     expect(workbook.worksheets.map(sheet => sheet.name.toLowerCase()).sort())
-      .toEqual(['release notes', 'release notes (2)']);
+      .toEqual(['release notes', 'release notes (2)', prefix.slice(0, 27) + ' (2)', prefix].sort());
   } finally {
     db.cleanup({ boardIds: boards.map(board => board.boardId) });
   }

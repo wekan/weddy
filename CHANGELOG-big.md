@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify member list card counts in mobile mode](https://github.com/wekan/welite/commit/29d080997146af0de5272a37968b3fd644ac3810). The focused test passed in both apps on macOS WebKit and checks compact and expanded list headers.
+
 - [Show list card counts above each member’s chosen threshold](https://github.com/wekan/caddy-wekan-plugin/commit/9be8f473baf9a73072506a5aa46d930d5cbf4bcf). Members can set the minimum in Change Settings. A list with exactly the threshold number of cards keeps its count hidden. Verified in both apps on macOS WebKit.
 
 - [Expose the private-only board setting in Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/8a081fdabe3e0aab3f4b7207d91363975561b721). The board page hides existing public and instance boards while the setting is active, and the visibility picker offers only Private. The two board policy browser tests passed in both apps on macOS WebKit.

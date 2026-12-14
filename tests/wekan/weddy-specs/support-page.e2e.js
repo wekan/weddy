@@ -505,7 +505,7 @@ test('Appearance limits boards to private visibility', async ({ browser, baseURL
   }
 });
 
-test('Member settings show list card counts above the chosen threshold', async ({ boardPage: page }) => {
+test('Member settings show list card counts above the chosen threshold', async ({ boardPage: page, board }) => {
   const count = page.locator('.js-list .cardCount', { hasText: /^1 Card$/ });
   async function setThreshold(value) {
     await page.locator('.js-open-header-member-menu').first().click();
@@ -517,6 +517,13 @@ test('Member settings show list card counts above the chosen threshold', async (
   await expect(count).toHaveCount(0);
   await setThreshold('0');
   await expect(count.filter({ visible: true }).first()).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('wekan-mobile-mode', 'true'));
+  await page.reload();
+  const compact = page.locator(`.mini-list.js-select-list[data-list="${board.listIds[0]}"]`);
+  await expect(compact.locator('.cardCount')).toHaveText('1 Card');
+  await compact.click();
+  const expanded = page.locator(`.list.js-list[data-list="${board.listIds[0]}"]`);
+  await expect(expanded.locator('.cardCount')).toHaveText('1 Card');
   await setThreshold('1');
   await expect(count).toHaveCount(0);
 });

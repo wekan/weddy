@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify Restore for cleared Planning Poker estimates](https://github.com/wekan/weddy/commit/e259a6f4b045cda8382f5f3c34d8e8f1999deb6a). Restore clears a newer estimate, records the displaced value, and preserves current ballots. All eight shared macOS WebKit voting History tests passed in both apps.
+
 - [Verify zero estimate removal in Planning Poker History](https://github.com/wekan/weddy/commit/7189ea10d8bdef48e0fe0692ca0efc7050e118b6). Undo restores zero, and History displays the removal as `0 → —`. All eight shared macOS WebKit voting History tests passed in both apps.
 
 - [Verify removal of estimate-only Planning Poker](https://github.com/wekan/weddy/commit/3ad517c8a62200ca9585756a89b2db7fbdc3c580). Undo recovers the estimate without recovering deleted ballots. All eight shared macOS WebKit voting History tests passed in both apps.

@@ -177,6 +177,19 @@ test('Card History records setting and clearing an attachment cover', async ({ b
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();
+    const newerCoverId = db.uid('newer-cover');
+    db.insertOne('attachments', {
+      _id: newerCoverId, name: 'newer.png', type: 'image/png', userId: user.id,
+      meta: { boardId, cardId },
+    });
+    try {
+      db.updateOne('cards', { _id: cardId }, { $set: { coverId: newerCoverId } });
+      expect((await replay('undo')).result?.undone).not.toBe(true);
+      expect(db.findOne('cards', { _id: cardId }).coverId).toBe(newerCoverId);
+    } finally {
+      db.updateOne('cards', { _id: cardId }, { $unset: { coverId: '' } });
+      db.deleteOne('attachments', { _id: newerCoverId });
+    }
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     expect(db.findOne('cards', { _id: cardId }).coverId).toBe(id);
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });

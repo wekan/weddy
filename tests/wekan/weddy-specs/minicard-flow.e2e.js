@@ -541,3 +541,19 @@ test('site admins can hide and restore Flow fields on an open board', { tag: '@s
     await admin.close();
   }
 });
+
+test('minicard completion control saves and clears completion', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const control = page.locator('.js-minicard[data-card-id="' + card._id + '"] .js-toggle-card-complete');
+  await expect(control).toHaveCount(0);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsDueCompleteOnMinicard: true } });
+  await page.reload();
+  for (const complete of [true, false]) {
+    await expect(control).toHaveAttribute('data-complete', String(complete));
+    await control.click();
+    await expect.poll(() => db.findOne('cards', selector).dueComplete).toBe(complete);
+    await page.reload();
+    await expect(control).toHaveAttribute('data-complete', String(!complete));
+  }
+});

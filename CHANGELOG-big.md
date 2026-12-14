@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Customize private and public descriptions in the board visibility picker](https://github.com/wekan/caddy-wekan-plugin/commit/7178a30989607275953e80409960cf2fa030d1cb). Instance admins can set the descriptions in Appearance. Clearing either field restores the translated default. Verified in both apps on macOS WebKit.
+
 - [Show member avatars on opted-in All Boards tiles](https://github.com/wekan/caddy-wekan-plugin/commit/0fea46ba682e890310c628a467e1fb480fd35a85). Board admins can enable avatars from the board menu. The instance Appearance setting hides and restores them across boards. Verified in both apps on macOS WebKit.
 
 - [Let board admins enable per-list card counters on All Boards](https://github.com/wekan/caddy-wekan-plugin/commit/1936dccfd031fc1185db018ab04df049d7d81e20). The focused test passed in both apps on macOS WebKit and verifies that the board menu can enable counters and that the instance-wide setting still controls their visibility.

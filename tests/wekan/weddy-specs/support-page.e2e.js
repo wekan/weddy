@@ -385,3 +385,49 @@ test('Appearance hides the board activities section without changing boards', as
     db.updateOne('settings', {}, { $set, $unset });
   }
 });
+
+test('Appearance customizes board visibility descriptions', async ({ browser, baseURL, adminUser, boardPage }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('settings', {});
+  const context = await browser.newContext({ baseURL });
+  const admin = await context.newPage();
+  const fields = { private: 'customPrivateBoardDesc', public: 'customPublicBoardDesc' };
+  const labels = { private: 'Only project members <internal>', public: 'Visible to partner teams' };
+  const picker = boardPage.locator('.js-change-visibility');
+  const description = mode => boardPage.locator(`.js-pop-over form:has([value="${mode}"]) .sub-name`);
+  try {
+    db.updateOne('settings', {}, { $unset: Object.fromEntries(Object.values(fields).map(field => [field, ''])) });
+    await boardPage.reload();
+    await picker.click();
+    const defaults = {};
+    for (const mode of Object.keys(fields)) {
+      await expect(description(mode)).toBeVisible();
+      defaults[mode] = await description(mode).textContent();
+      expect(defaults[mode]).toBeTruthy();
+    }
+    await loginWithToken(admin, adminUser.id, adminUser.token);
+    await admin.goto('/admin/settings/appearance');
+    const form = admin.locator('.js-admin-login-text');
+    for (const [mode, field] of Object.entries(fields)) {
+      await form.locator(`[name=${field}]`).fill(`  ${labels[mode]}  `);
+    }
+    await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await boardPage.reload();
+    await picker.click();
+    for (const mode of Object.keys(fields)) await expect(description(mode)).toHaveText(labels[mode]);
+
+    for (const field of Object.values(fields)) await form.locator(`[name=${field}]`).fill('   ');
+    await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await boardPage.reload();
+    await picker.click();
+    for (const mode of Object.keys(fields)) await expect(description(mode)).toHaveText(defaults[mode]);
+  } finally {
+    await context.close();
+    const $set = {}, $unset = {};
+    for (const field of Object.values(fields)) {
+      if (Object.hasOwn(before, field)) $set[field] = before[field];
+      else $unset[field] = '';
+    }
+    db.updateOne('settings', {}, { $set, $unset });
+  }
+});

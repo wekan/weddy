@@ -104,6 +104,10 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   const { boardId, swimlaneId, listIds } = board;
   const listId = listIds[0];
   const sourceCard = db.findOne('cards', { boardId, listId });
+  const otherLaneId = db.uid('copy-lane');
+  db.insertOne('swimlanes', { _id: otherLaneId, boardId, title: 'Second lane', archived: false, sort: 10 });
+  const otherCard = db.findOne('cards', { boardId, listId: listIds[1] });
+  db.updateOne('cards', { _id: otherCard._id }, { $set: { listId, swimlaneId: otherLaneId } });
   const syncState = { syncExternalId: 'DEMO-456', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
   const incarnation = db.uid('sync-incarnation');
   const credentialId = db.uid('sync-credential');
@@ -113,7 +117,7 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   try {
     const rest = await request.post(`/api/boards/${boardId}/lists/${listId}/copy`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      data: { toBoardId: boardId, toSwimlaneId: swimlaneId },
+      data: { toBoardId: boardId },
     });
     expect(rest.status()).toBe(200);
     const { _id: restListId } = await rest.json();
@@ -122,6 +126,8 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     expect(restCopy.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: restListId })).toHaveLength(0);
     const restCard = db.findOne('cards', { boardId, listId: restListId, title: sourceCard.title });
+    expect(restCard.swimlaneId).toBe(swimlaneId);
+    expect(db.findOne('cards', { boardId, listId: restListId, title: otherCard.title }).swimlaneId).toBe(otherLaneId);
     expect(restCard.description).toBe('List copy content');
     for (const field of Object.keys(syncState)) expect(restCard).not.toHaveProperty(field);
     expect(db.findOne('listSyncCredentials', { _id: credentialId })).toMatchObject({ listId, incarnation });

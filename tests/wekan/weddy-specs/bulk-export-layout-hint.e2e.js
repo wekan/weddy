@@ -17,3 +17,41 @@ for (const language of ['ht', 'mg', 'ga', 'gd', 'ig']) {
     await expect(page.locator('.export-all-boards-format').filter({ hasText: 'Excel' })).toBeVisible();
   });
 }
+
+test('All Boards export links deliver one workbook and one file per board in the ZIP', async ({ loggedInPage: page, user }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const { unzipSync, strFromU8 } = require('fflate');
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const titles = ['Workbook Alpha', 'Workbook Beta'];
+  const boards = titles.map(title => db.seedBoard({ ownerId: user.id, title }));
+  try {
+    await navigateInApp(page, '/');
+    const control = page.locator('.js-export-all-boards');
+    if (!(await control.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
+    const inline = control.locator('summary');
+    if (await inline.count()) await inline.click();
+    else await control.click();
+
+    async function download(format) {
+      const link = page.locator('.export-all-boards-format').filter({ hasText: format });
+      const [file] = await Promise.all([page.waitForEvent('download'), link.click()]);
+      const stream = await file.createReadStream();
+      const chunks = [];
+      for await (const chunk of stream) chunks.push(chunk);
+      return Buffer.concat(chunks);
+    }
+
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(await download('Excel'));
+    expect(workbook.worksheets.map(sheet => sheet.name).filter(name => titles.includes(name)).sort())
+      .toEqual(titles);
+
+    const archive = unzipSync(await download('Markdown'));
+    for (const title of titles) {
+      const entries = Object.values(archive).filter(bytes => strFromU8(bytes).startsWith('# ' + title + '\n'));
+      expect(entries).toHaveLength(1);
+    }
+  } finally {
+    db.cleanup({ boardIds: boards.map(board => board.boardId) });
+  }
+});

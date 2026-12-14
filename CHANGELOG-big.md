@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Asana round-trip verifies that parent links, blockers and completed checklist subtasks survive export and reimport. It passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/31032ec74fc7039ba6a9584ad8c50ad1747482d6).
+
 - Asana imports preserve blockers listed under either dependencies or dependents and store a single link when both describe the same pair. All three shared Asana import tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/87198f6f5bb9bbcef683c594de652ff44594de31).
 
 - Shared Asana import coverage verifies parent links, blockers and checklist-only subtasks. All three shared Asana import tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/30b54bcd495a201e917f3a788a3c484e68d4a9f3).

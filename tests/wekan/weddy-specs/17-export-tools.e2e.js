@@ -841,6 +841,19 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     checkLinks(embedded);
     const issueLinks = embedded.elements.find(row => row.subject === card.title)._links;
     expect(issueLinks.version).toEqual(issueLinks.targetVersions[0]);
+    const secondary = db.uid('secondary-openproject-release');
+    db.insertOne('scrumReleases', { _id: secondary, boardId, name: 'Earlier catalogue version', state: 'planned' });
+    try {
+      db.updateOne('cards', { _id: card._id }, {
+        $set: { 'scrum.releaseIds': [missingRelease, releaseId, secondary] },
+      });
+      const multiple = await download();
+      const links = multiple.elements.find(row => row.subject === card.title)._links;
+      expect(links.targetVersions.map(version => version.title)).toEqual(['Version', 'Earlier catalogue version']);
+      expect(links.version).toEqual(links.targetVersions[0]);
+    } finally {
+      db.deleteOne('scrumReleases', { _id: secondary });
+    }
     const cancelledRelease = db.uid('cancelled-openproject-release');
     db.insertOne('scrumReleases', { _id: cancelledRelease, boardId, name: 'Cancelled version', state: 'cancelled' });
     try {

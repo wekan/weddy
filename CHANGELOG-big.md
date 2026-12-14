@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card date restoration from History](https://github.com/wekan/weddy/commit/7e95ce83a689f41e9b44ebc8ca987b7be99b5c86). Four shared macOS WebKit cases verified that History restores the exact Received, Start, Due and End timestamps after they have been cleared and records each restoration.
+
 - [Verify List Sync isolation on cross-board swimlane copies](https://github.com/wekan/weddy/commit/a9954eff64294cb0ad7ff86a6c7be74986120e5c). The shared macOS WebKit test confirmed fresh list credential identities and retained local card content, with private credentials and Jira bindings staying on the source.
 
 - [Give REST list copies fresh List Sync credential identities](https://github.com/wekan/caddy-wekan-plugin/commit/b1fbe17c5a1c6015322f2fe7f935c794d09a7037). The shared macOS WebKit test also verified that a standalone list copy gets a fresh credential identity, keeps local card content, and leaves the private credential and Jira bindings on the source.

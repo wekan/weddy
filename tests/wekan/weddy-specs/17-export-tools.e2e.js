@@ -708,7 +708,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', Estimate: '-1', Priority: 'p9 - Invalid', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
       { ...reversed.story, Id: '3801', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
-      { ...reversed.story, Id: '3802', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
+      { ...reversed.story, Id: '3802', Title: 'End only', Estimate: 'invalid estimate', Priority: 'none', Iteration: '38', 'Iteration End': '10/10/2026' },
       { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted', 'Accepted at': '10/10/2026' },
       { ...reversed.story, Id: '40-1', Title: 'Release with deadline', Type: 'release', Deadline: '10/10/2026' },
     ];
@@ -726,6 +726,10 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(report.join(' ')).toContain('a resolved Pivotal Tracker blocker is not imported');
     expect(report.join(' ')).toContain('a Pivotal Tracker blocker that names no single story (#id) is not imported');
     expect(report.join(' ')).toContain('linked item is not part of this import');
+    expect(report.join(' ')).toContain('Pivotal Tracker estimate "invalid estimate" is not a number of points');
+    expect(report.join(' ')).toContain('Pivotal Tracker priority "p9 - Invalid" is not p0 to p3');
+    expect(report.join(' ')).not.toContain('Pivotal Tracker estimate "-1"');
+    expect(report.join(' ')).not.toContain('Pivotal Tracker priority "none"');
     expect(report.join(' ')).toContain('1 Pivotal Tracker pull request(s) of this story are not imported');
     expect(report.join(' ')).toMatch(/1 Pivotal Tracker git branch\(e?s\) of this story are not imported/);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];

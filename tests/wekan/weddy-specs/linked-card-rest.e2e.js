@@ -120,6 +120,18 @@ test('cross-board mirrors use the source labels and respect source write access'
     await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
     await expect(details.locator('.card-details-item-labels')).toContainText('Source label');
 
+    const history = { boardId: sourceBoard.boardId, cardId: source._id, group: 'labels' };
+    await expect.poll(() => db.findOne('changeHistory', history)).toMatchObject({
+      previousContent: { field: 'labelIds', value: [] },
+      newContent: { field: 'labelIds', value: [labelId] },
+    });
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [sourceBoard.boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([]);
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [sourceBoard.boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
+
     const memberships = db.findOne('boards', { _id: sourceBoard.boardId }).members;
     db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: { members: memberships.map(member =>
       member.userId === user.id ? { ...member, isReadOnly: true } : member) } });

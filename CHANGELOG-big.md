@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Offer an Accessibility statement draft](https://github.com/wekan/caddy-wekan-plugin/commit/53d8a4fca8b0339b193e58a2a8c24ae3ed25842b). The editor inserts section prompts into empty content and preserves existing text. All four shared Support and Accessibility tests passed in both apps on macOS WebKit.
+
 - [Edit the Accessibility statement from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/fb1c7b7e629f411a361aa46e2f08b0a80dd9c1fd). Site admins can enable the statement and save its title and content. All four shared Support and Accessibility tests passed in both apps on macOS WebKit, including refusal of a regular member’s save.
 
 - [Link to Accessibility from the board sidebar](https://github.com/wekan/caddy-wekan-plugin/commit/a6b47d84267f700a440f19b99bdad23aefd84ffd). The shared macOS WebKit tests passed in both apps and verify that the sidebar link opens the enabled statement and is absent when the statement is disabled.

@@ -122,7 +122,13 @@ test('Site admins can save the Accessibility statement from Appearance', async (
     const form = page.locator('.js-admin-accessibility');
     await form.locator('[name=enabled]').check();
     await form.locator('[name=title]').fill('Saved accessibility title');
-    await form.locator('[name=body]').fill('Saved accessibility body');
+    const body = form.locator('[name=body]');
+    await body.fill('');
+    await form.locator('.js-accessibility-draft').click();
+    await expect(body).toHaveValue(/## Feedback and contact/);
+    await body.fill('Saved accessibility body');
+    await form.locator('.js-accessibility-draft').click();
+    await expect(body).toHaveValue('Saved accessibility body');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await expect(form.locator('[name=enabled]')).toBeChecked();
     await expect(form.locator('[name=body]')).toHaveValue('Saved accessibility body');

@@ -81,6 +81,14 @@ test('Card History shows deletion timestamp transitions', async ({ page, board, 
     await expect(summary(titleRow)).toContainText('Before + review');
     await expect(summary(rowIds[0])).toHaveCount(0);
     await expect(summary(rowIds[1])).toHaveCount(0);
+
+    await controls.locator('.js-history-group').selectOption('lifecycle');
+    await controls.locator('button[type="submit"]').click();
+    await expect(controls.locator('.js-history-group')).toHaveValue('lifecycle');
+    await expect(controls.locator('.js-history-search')).toHaveValue(/before \+ review/i);
+    await expect(summary(titleRow)).toHaveCount(0);
+    await expect(summary(rowIds[0])).toHaveCount(0);
+    await expect(summary(rowIds[1])).toHaveCount(0);
   } finally {
     db.deleteMany('changeHistory', { boardId, _id: { $in: [...rowIds, titleRow] } });
   }

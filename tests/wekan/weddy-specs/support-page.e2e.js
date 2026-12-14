@@ -662,3 +662,16 @@ test('Parent card filter shows direct subtasks and clears from the sidebar', asy
   await expect(cards).toHaveCount(3);
   expect(db.findOne('cards', { _id: beta._id }).parentId).toBe(alpha._id);
 });
+
+test('Subtasks shortcut on a card without children shows an empty filter', async ({ boardPage: page, board }) => {
+  const parent = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  await page.locator('.js-minicard', { hasText: 'Alpha Card' }).click();
+  await page.locator('.js-card-details .js-open-subtasks-menu').click();
+  await page.locator('.js-pop-over .js-filter-subtasks').click();
+  await expect(page.locator('.js-card-details')).toHaveCount(0);
+  const option = page.locator(`.js-toggle-parent-filter[data-parent-id="${parent._id}"]`);
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.board-canvas .js-minicard')).toHaveCount(0);
+  await option.click();
+  await expect(page.locator('.board-canvas .js-minicard')).toHaveCount(3);
+});

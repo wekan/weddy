@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Enabled the upstream String Template wide-repeat spec in both shared browser manifests. Both macOS WebKit cases passed, covering the final capture of a 1,200-iteration fixed repeat and the inner capture of a nullable range with a 10,000-iteration upper bound.
+
 - A shared macOS WebKit regression verified the named capture in an open-ended lazy sequence with optional terms of 600 and 601 characters.
 
 - [Use optional term widths to bound lazy nullable sequences](https://github.com/wekan/caddy-wekan-plugin/commit/9982b4da64b60b4c124f68b7cada6445be11de87). The shared macOS WebKit regression passed in both apps for a range with a 1,000-iteration upper bound and two optional 600-character terms. The open-ended form also passed as part of the 20-case shared macOS WebKit suite.

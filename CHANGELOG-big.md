@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The meeting availability endpoint returns 404 for archived boards, including requests from board members. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6e5fd8d8a33f093c0e601f741ef578e7a96aa007).
+
 - The shared Admin Panel test verifies that site-wide standup and retrospective switches reach board members through the uncached meeting availability endpoint. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b1016f18b07e8cfd5611b03ebe49347c69879c48).
 
 - The shared Card History test verifies that redo preserves a newer cover and succeeds when retried after the conflict is cleared. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/18f623632d781ea8f4f7f36061edbe54e6aa56dc).

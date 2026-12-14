@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- GitHub, Gitea and Forgejo exports convert selected legacy decimal-string time estimates from hours to seconds. WeLite now matches Weddy for these stored values. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/58439d7e9ba1eb378e2df4b8dad966beb93e4d7f).
+
 - WeLite GitLab exports map the selected Time estimate (hours) custom field to time_estimate in seconds, alongside total_time_spent when Dates is selected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/e9c649758e597844d2809ab7b6b833d0d43dcc12).
 
 - Zenkit exports preserve selected typed custom fields, including numeric zero, unchecked checkboxes and dropdown labels, and omit them when deselected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/c984ea2577a4bc7c692bb4aabd52375588dc1979).

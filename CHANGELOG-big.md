@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Configure the custom Help destination](https://github.com/wekan/caddy-wekan-plugin/commit/8c2fb429993ba6227a70b68df63e2d6a90fdaf7b). The focused test passed in both apps on macOS WebKit and verifies the saved destination and external link attributes in the signed-in header.
+
 - [Verify rendered sign-in background and invalid color fallback](https://github.com/wekan/weddy/commit/970f08a2c67c404cf74f980f27a40018d84e3bf9). The focused test passed in both apps on macOS WebKit and checks the computed color before and after an invalid stored value.
 
 - [Configure sign-in background color from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/4f98d88947a7095c2aa39d8b24be1500ee1df64e). The focused test passed in both apps on macOS WebKit and verifies the saved hexadecimal color on the anonymous sign-in page.

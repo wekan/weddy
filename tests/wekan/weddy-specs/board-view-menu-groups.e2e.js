@@ -266,3 +266,17 @@ test('REST saves board view order and the menu uses it', async ({ boardPage: pag
     .evaluateAll(entries => entries.map(entry => entry.classList.contains('js-open-time-view') ? 'time' : 'cal'));
   expect(views).toEqual(['time', 'cal']);
 });
+
+test('REST rejects a stale board view settings revision', async ({ boardPage: page, board, user }) => {
+  const url = `/api/boards/${board.boardId}/boardViewSettings`;
+  const auth = { Authorization: `Bearer ${user.token}` };
+  const initial = await page.request.get(url, { headers: auth });
+  const headers = { ...auth, 'If-Match': initial.headers().etag };
+  expect(headers['If-Match']).toBeTruthy();
+  const saved = await page.request.put(url, { headers, data: { defaultPrivateBoardView: 'board-view-time' } });
+  expect(saved.status()).toBe(200);
+  const stale = await page.request.put(url, { headers, data: { defaultPrivateBoardView: 'board-view-cal' } });
+  expect(stale.status()).toBe(412);
+  const latest = await page.request.get(url, { headers: auth });
+  expect(await latest.json()).toMatchObject({ defaultPrivateBoardView: 'board-view-time' });
+});

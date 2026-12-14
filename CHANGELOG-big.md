@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the configured Accessibility page](https://github.com/wekan/caddy-wekan-plugin/commit/67f260c6827b5f732ea31a333f8e3d26c2ac14ae). The shared macOS WebKit test passed in both apps and verifies the configured title and statement, signed-out redirects and the disabled state.
+
 - [Display the configured Support page heading](https://github.com/wekan/caddy-wekan-plugin/commit/b7269d8fa6877ccde5b9ddd8e9a5dd768a10943f). The shared Support tests passed in both apps on macOS WebKit and verify the visible heading and private title visibility.
 
 - [Show a readable message for private Support pages](https://github.com/wekan/caddy-wekan-plugin/commit/dbbc35e0041589b33bfc932d695bf93d0aa648f7). The shared Support tests passed in both apps on macOS WebKit. Signed-out responses show the sign-in message and omit the private title and text.

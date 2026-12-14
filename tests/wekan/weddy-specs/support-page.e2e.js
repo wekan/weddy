@@ -80,3 +80,26 @@ test('Site admins can save Support settings from Appearance', async ({ page, adm
     db.updateOne('settings', {}, { $set, $unset });
   }
 });
+
+test('Accessibility page displays the configured statement to signed-in users', async ({ request, boardPage }) => {
+  const before = db.findOne('accessibilitySettings', {});
+  const id = before?._id ?? db.uid('accessibility');
+  const statement = { enabled: true, title: 'Accessibility statement title', body: 'Accessibility statement body' };
+  try {
+    if (before) db.updateOne('accessibilitySettings', { _id: id }, { $set: statement });
+    else db.insertOne('accessibilitySettings', { _id: id, ...statement });
+    const guest = await request.get('/accessibility', { maxRedirects: 0 });
+    expect(guest.status()).toBe(303);
+    expect(await guest.text()).not.toContain(statement.body);
+    await boardPage.goto('/accessibility');
+    await expect(boardPage.getByRole('heading', { name: statement.title })).toBeVisible();
+    await expect(boardPage.locator('.accessibility-page-content')).toContainText(statement.body);
+    db.updateOne('accessibilitySettings', { _id: id }, { $set: { enabled: false } });
+    await boardPage.reload();
+    await expect(boardPage.locator('.accessibility-page-content')).toContainText('Accessibility info has not been added yet');
+    expect(await boardPage.content()).not.toContain(statement.body);
+  } finally {
+    db.deleteMany('accessibilitySettings', { _id: id });
+    if (before) db.insertOne('accessibilitySettings', before);
+  }
+});

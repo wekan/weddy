@@ -17,9 +17,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
   Remaining shared coverage includes additional History row types.
-  The remaining regex cases include open-ended
-  captures with more complex nullable bodies in the portable matcher and
-  ranges beyond the bounded expansion limits.
+  Remaining String Template regex work includes nullable bodies beyond the
+  tested nested optional sequences and ranges that exceed the current
+  expansion budget after accounting for the input length.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

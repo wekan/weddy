@@ -678,6 +678,21 @@ for (const [source, input, title] of [
         expect(csv.errors).toEqual([]);
         expect(csv.data).toHaveLength(2);
         expect(csv.data.map(issue => issue['Cycle Number'])).toEqual(['4', '4']);
+        db.updateOne('scrumSprints', { _id: sprint._id }, { $set: { 'provenance.recordId': '#1' } });
+        const localSprintId = db.uid('linear-local-sprint');
+        db.insertOne('scrumSprints', {
+          _id: localSprintId, boardId: plannedBoard, name: 'Local sprint', state: 'planned',
+          plannedStart: new Date('2026-09-01T00:00:00Z'),
+        });
+        db.updateOne('cards', { _id: plannedCard._id }, { $set: { 'scrum.sprintId': localSprintId } });
+        const scoped = await request.get(`/api/boards/${plannedBoard}/export/linear`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          params: { fields: 'scrum', cardId: plannedCard._id },
+        });
+        expect(scoped.status()).toBe(200);
+        const scopedCSV = require('papaparse').parse(await scoped.text(), { header: true, skipEmptyLines: true });
+        expect(scopedCSV.errors).toEqual([]);
+        expect(scopedCSV.data).toMatchObject([{ Title: 'Linear issue', 'Cycle Number': '2' }]);
         expect(db.findOne('cards', { boardId: plannedBoard, title: 'Second Linear issue' }).scrum?.sprintId).toBe(sprint._id);
       }
       if (source !== 'taiga') {

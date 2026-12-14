@@ -59,3 +59,26 @@ test('board view menus hide saved entries and omit empty groups', async ({ board
   await expect(menu.locator('.js-open-time-view, .js-open-sprints-view')).toHaveCount(0);
   await expect(menu.locator('.board-view-group-heading', { hasText: /^Scrum$/ })).toHaveCount(0);
 });
+
+test('public board view menus distinguish visitors from members', async ({ boardPage: member, browser, board, baseURL }) => {
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    permission: 'public',
+    boardViewSettings: {
+      'board-view-time': { showOnPrivate: true, showOnPublic: false },
+      'board-view-cal': { showOnPrivate: false, showOnPublic: true },
+    },
+  } });
+  const visitor = await browser.newPage({ baseURL });
+  try {
+    await member.reload();
+    await visitor.goto(`/b/${board.boardId}/${board.slug}`);
+    for (const [page, visible, hidden] of [[member, 'time', 'cal'], [visitor, 'cal', 'time']]) {
+      await page.locator('.js-toggle-board-view').first().click();
+      const menu = page.locator('.js-pop-over .pop-over-list');
+      await expect(menu.locator(`.js-open-${visible}-view`)).toBeVisible();
+      await expect(menu.locator(`.js-open-${hidden}-view`)).toHaveCount(0);
+    }
+  } finally {
+    await visitor.close();
+  }
+});

@@ -697,6 +697,8 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         secondBlocker: 'Already resolved #3802',
         ambiguousBlocker: 'Wait for #3801 and #3802',
         missingBlocker: 'Wait for #99999',
+        'Pull Request': 'https://example.test/repo/pull/42',
+        'Git Branch': 'feature/review',
         'Blocker Status': 'unresolved',
         secondBlockerStatus: 'resolved',
         Task: 'Review requirements',
@@ -724,6 +726,8 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(report.join(' ')).toContain('a resolved Pivotal Tracker blocker is not imported');
     expect(report.join(' ')).toContain('a Pivotal Tracker blocker that names no single story (#id) is not imported');
     expect(report.join(' ')).toContain('linked item is not part of this import');
+    expect(report.join(' ')).toContain('1 Pivotal Tracker pull request(s) of this story are not imported');
+    expect(report.join(' ')).toMatch(/1 Pivotal Tracker git branch\(e?s\) of this story are not imported/);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
     const points = db.findOne('customFields', { boardIds: importedId, name: 'Story points' });

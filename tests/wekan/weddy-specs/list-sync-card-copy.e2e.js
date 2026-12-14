@@ -36,6 +36,13 @@ test('A REST card copy leaves source synchronization state on the original', asy
   } finally {
     db.cleanup({ boardIds: [other.boardId] });
   }
+  const sourceList = db.findOne('lists', { _id: source.listId });
+  const incarnation = db.uid('sync-incarnation');
+  const credentialId = db.uid('sync-credential');
+  db.updateOne('lists', { _id: sourceList._id }, { $set: { syncCredentialIncarnation: incarnation } });
+  db.insertOne('listSyncCredentials', {
+    _id: credentialId, listId: sourceList._id, sourceKey: syncState.syncSourceKey, incarnation,
+  });
   const boardCopy = await request.post(`/api/boards/${boardId}/copy`, {
     headers: { Authorization: `Bearer ${user.token}` },
     data: { title: 'Detached copy' },
@@ -43,6 +50,11 @@ test('A REST card copy leaves source synchronization state on the original', asy
   expect(boardCopy.status()).toBe(200);
   const copiedBoardId = await boardCopy.json();
   try {
+    const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: sourceList.title });
+    expect(copiedList.syncCredentialIncarnation).toBeTruthy();
+    expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);
+    expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);
+    expect(db.findOne('listSyncCredentials', { _id: credentialId }).listId).toBe(sourceList._id);
     const copies = db.find('cards', { boardId: copiedBoardId, title: source.title });
     expect(copies).toHaveLength(2);
     for (const card of copies) {
@@ -51,6 +63,7 @@ test('A REST card copy leaves source synchronization state on the original', asy
     }
   } finally {
     db.cleanup({ boardIds: [copiedBoardId] });
+    db.deleteMany('listSyncCredentials', { _id: credentialId });
   }
   expect(db.findOne('cards', { _id: source._id })).toMatchObject(syncState);
 });

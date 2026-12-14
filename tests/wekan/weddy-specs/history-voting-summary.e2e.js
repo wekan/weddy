@@ -9,6 +9,8 @@ test('History shows vote questions and poker estimate transitions without voter 
   const fixtures = [
     ['vote', { question: 'Ship <today>?', positive: ['hidden-voter'] },
       { question: 'Ship tomorrow?', negative: ['hidden-voter'] }, 'Ship <today>? → Ship tomorrow?', 'Voting question'],
+    ['poker', { question: 'Size A', zero: ['hidden-voter'] },
+      { question: 'Size B' }, 'Size A → Size B', 'Planning Poker'],
     ['poker', { estimation: 0, zero: ['hidden-voter'] },
       { estimation: 3.5 }, '0 → 3.5', 'Planning poker estimate'],
   ];

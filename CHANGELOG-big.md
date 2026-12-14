@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Preview JPEG attachments with JFIF and JPE extensions](https://github.com/wekan/caddy-wekan-plugin/commit/44b2228a713ad95fa1bda4a5daee9e43f6921b40). The shared macOS WebKit test passed in both apps for generic uploads, thumbnails, Excel embedding and byte-for-byte original downloads.
+
 - Verify selected custom fields in Vikunja archives. The shared macOS WebKit test passed in both apps and verifies Boolean completion, numeric priority, bounded progress and escaped custom notes.
 
 - Verify selected custom fields in Wrike workbooks. The shared macOS WebKit test passed in both apps and verifies normalized priority, duration, typed values and reserved columns.

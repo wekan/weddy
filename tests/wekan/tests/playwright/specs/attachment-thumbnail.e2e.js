@@ -146,3 +146,37 @@ test('a private attachment is private and revalidated in every response', async 
     cleanup();
   }
 });
+
+test('generic JFIF and JPE attachments get thumbnails and Excel previews', async ({ boardPage: page, board }) => {
+  const { unzipSync } = require('fflate');
+  const jpeg = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 20;
+    canvas.height = 10;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#3366aa';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg').split(',')[1];
+  }), 'base64');
+  const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
+  for (const extension of ['JFIF', 'JPE']) {
+    const name = `photo.${extension}`;
+    const scope = { 'meta.cardId': cardId, name };
+    await page.locator('.card-attachmentGallery .js-add-attachment').click();
+    await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
+      name, mimeType: 'application/octet-stream', buffer: jpeg,
+    });
+    await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
+    const { _id: id } = db.findOne('attachments', scope);
+    const base = `/cdn/storage/attachments/${id}`;
+    expect((await page.request.get(`${base}/thumbnail`)).status()).toBe(200);
+    const original = await page.request.get(`${base}/original/${name}`);
+    expect(original.status()).toBe(200);
+    expect(await original.body()).toEqual(jpeg);
+  }
+  const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
+  expect(workbook.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await workbook.body()));
+  expect(Object.keys(files).filter(name => /^xl\/media\//.test(name)).length).toBeGreaterThan(0);
+});

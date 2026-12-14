@@ -112,7 +112,7 @@ test('History restores a swimlane color changed from the board', async ({ page, 
 });
 
 for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], ['dueAt', 'Due'], ['endAt', 'End']]) {
-  test(`History shows when a card ${label} date is set, changed and cleared`, async ({ boardPage: page, board, user }) => {
+  test(`History shows when a card ${label} date is set, changed, cleared and restored`, async ({ boardPage: page, board, user }) => {
     const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
     const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
     for (const date of ['2027-01-02T10:00:00Z', '2027-02-03T11:00:00Z', null]) {
@@ -126,6 +126,18 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     await expect(details.nth(0)).toHaveText(/.+ → —/);
     await expect(details.nth(1)).toHaveText(/[^—]+ → [^—]+/);
     await expect(details.nth(2)).toHaveText(/— → .+/);
+    const scope = { boardId: board.boardId, cardId, 'newContent.field': field };
+    const originalDate = new Date('2027-01-02T10:00:00Z');
+    const dated = db.findOne('changeHistory', { ...scope, 'newContent.value': originalDate.getTime() });
+    expect(dated?.newContent.isDate).toBe(true);
+    await page.locator(`.js-history-row[data-id="${dated._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => {
+      const value = db.findOne('cards', { _id: cardId })[field];
+      return value == null ? null : new Date(value).toISOString();
+    }).toBe(originalDate.toISOString());
+    await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: dated._id }))
+      .toMatchObject({ changeType: 'restored', newContent: dated.newContent });
   });
 }
 

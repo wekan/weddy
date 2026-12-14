@@ -678,6 +678,8 @@ for (const [source, input, title] of [
         expect(csv.errors).toEqual([]);
         expect(csv.data).toHaveLength(2);
         expect(csv.data.map(issue => issue['Cycle Number'])).toEqual(['4', '4']);
+        expect(csv.data.map(issue => [issue['Project Milestone ID'], issue['Project Milestone']]))
+          .toEqual([['ship', 'Ship'], ['ship', 'Ship']]);
         db.updateOne('scrumSprints', { _id: sprint._id }, { $set: { 'provenance.recordId': '#1' } });
         const localSprintId = db.uid('linear-local-sprint');
         db.insertOne('scrumSprints', {

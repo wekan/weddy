@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared cross-board REST list-copy test verifies that reusing a matching destination preserves both existing cards’ List Sync bindings while the new card has its own local state. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f8396804cdb4a2918a35d73e0f4816dfe49d95d4).
+
 - The shared board-copy tests verify that REST and board-method copies leave List Sync credential generation, the credential fence and write-back errors on the original list. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/00e7d8f3c82977e40f776c7198de89d1a046d6e3).
 
 - The shared History test verifies that undoing and redoing WIP enablement through board methods preserves the configured limit and soft flag. Both WIP History cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/16581db5412bc18c10fea81451253dd4ffe9ac71).

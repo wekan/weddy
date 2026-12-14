@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record cross-board checklist moves in both boards](https://github.com/wekan/caddy-wekan-plugin/commit/b05e9e5c05919cb8b434d10b6924790c62e77e34). Each entry refers to its own board and card. Both focused macOS WebKit tests passed in both apps.
+
 - [Show card names in whole-checklist move History](https://github.com/wekan/caddy-wekan-plugin/commit/a6c1de6515a123391b6fa363600c00765490fb92). Both shared macOS WebKit move tests passed in both apps.
 
 - [Restore saved whole checklist moves within a board](https://github.com/wekan/caddy-wekan-plugin/commit/1453114831b69f83fbb8c0f015ccb6a61649a321). The shared macOS WebKit test passed in both apps for selected Restore, item transfer, and recording the restore.

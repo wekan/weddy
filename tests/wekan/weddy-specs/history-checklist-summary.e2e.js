@@ -1071,3 +1071,46 @@ test('Card History records a whole checklist moved to another card', async ({ pa
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('Cross-board checklist moves record board-local History entries', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: source } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const targetBoard = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Destination card']] });
+  const { _id: destination } = db.findOne('cards', { boardId: targetBoard.boardId, title: 'Destination card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const scope = { entityType: 'checklist', entityId: checklistId };
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId: source, title: 'Moving checklist', sort: 0 });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId: source, checklistId, title: 'Moving item', sort: 0, modifiedAt: new Date(),
+    });
+    await loginWithToken(page, user.id, user.token);
+    const response = await page.request.post(`/b/${boardId}/cards/${source}/checklists/${checklistId}/move-to`, {
+      form: { boardId: targetBoard.boardId, cardId: destination },
+      maxRedirects: 0,
+    });
+    expect([200, 303]).toContain(response.status());
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ boardId: targetBoard.boardId, cardId: destination });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({
+      boardId: targetBoard.boardId, cardId: destination, checklistId,
+    });
+    const departure = db.findOne('changeHistory', { ...scope, boardId });
+    const arrival = db.findOne('changeHistory', { ...scope, boardId: targetBoard.boardId });
+    expect(departure).toMatchObject({
+      cardId: source, changeType: 'moved', previousContent: { document: { title: 'Moving checklist' } },
+    });
+    expect(arrival).toMatchObject({
+      cardId: destination, changeType: 'moved', newContent: { document: { title: 'Moving checklist' } },
+    });
+    expect(JSON.stringify(departure)).not.toContain(destination);
+    expect(JSON.stringify(departure)).not.toContain(targetBoard.boardId);
+    expect(JSON.stringify(arrival)).not.toContain(source);
+    expect(JSON.stringify(arrival)).not.toContain(boardId);
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+    db.cleanup({ boardIds: [targetBoard.boardId] });
+  }
+});

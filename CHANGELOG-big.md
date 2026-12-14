@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support bounded lazy nullable sequences in the portable matcher](https://github.com/wekan/welite/commit/a90fb940814d20e2fa2bf835774c4cc35969d7c5). All 12 shared macOS WebKit tests passed in both apps, including a named capture inside a lazy nullable range with two required iterations and a suffix.
+
 - [Replay cleared card dates in History](https://github.com/wekan/caddy-wekan-plugin/commit/c00cc9d21f3b0948e7ab9fc4b89cfc7511f89d33). Undo restores the previous timestamp and redo clears it again for Received, Start, Due and End dates. The same four shared macOS WebKit tests also verified that undo removes a first assignment and redo restores its exact timestamp in both apps.
 
 - [Verify card date History undo and redo](https://github.com/wekan/weddy/commit/4f14ed3cbca3c56d0a47cc92c700269055aa1b11). Four shared macOS WebKit tests verified that undo and redo recover the exact Received, Start, Due and End timestamps.

@@ -45,6 +45,8 @@ for (const [mode, regex, value, captured] of [
   ['subject limit', '^(?<last>a{1}){10000}$', 'a'.repeat(9999) + 'A', 'A'],
   ['wide nullable range', '^(?:(?<last>a{600})?){1,10000}!$', 'a'.repeat(599) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide greedy range with a suffix', '^(?<last>a{2}){1199,1200}A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
+  ['lazy nullable sequence range with a suffix', '^(?:(?<last>a{600})?b?){2,20}?!$',
+    'a'.repeat(599) + 'Ab' + 'a'.repeat(599) + 'Ab!', 'a'.repeat(599) + 'A'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template renders the final named capture for ${mode}`, async ({ boardPage: page, board }) => {

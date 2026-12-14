@@ -301,12 +301,18 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
 test('REST board import leaves incoming lists detached from List Sync', async ({ request, user }) => {
   const listId = db.uid('import-list');
   const revision = db.uid('import-revision');
+  const cardId = db.uid('import-card');
+  const binding = {
+    syncExternalId: 'DEMO-123', syncSourceType: 'jira', syncSourceKey: 'import-source',
+    syncLastSource: { title: 'Remote title' }, syncClosedByWeKan: true,
+  };
   let importedId;
   try {
     const response = await request.post('/api/boards/import', {
       headers: { Authorization: 'Bearer ' + user.token },
       data: { board: {
-        _format: 'wekan-board-1.0.0', title: 'Detached List Sync import', swimlanes: [], cards: [],
+        _format: 'wekan-board-1.0.0', title: 'Detached List Sync import', swimlanes: [],
+        cards: [{ _id: cardId, listId, title: 'Imported card', description: 'Local description', ...binding }],
         lists: [{
           _id: listId, title: 'Imported list', sort: 0,
           syncSource: { type: 'jira', projectKey: 'DEMO' },
@@ -324,6 +330,10 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
     expect(imported).not.toHaveProperty('syncRevision');
     expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
     expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
+    const card = db.findOne('cards', { boardId: importedId, listId: imported._id, title: 'Imported card' });
+    expect(card).toMatchObject({ description: 'Local description' });
+    expect(card._id).not.toBe(cardId);
+    for (const field of Object.keys(binding)) expect(card).not.toHaveProperty(field);
   } finally {
     if (importedId) db.cleanup({ boardIds: [importedId] });
   }

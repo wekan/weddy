@@ -102,6 +102,9 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     '^(?:(?<inner>a{600,602}x|(?:b{700,702}|c{700,702}?){2,3}y{1,2})?){1,10000}!$',
     'a'.repeat(601) + 'x' + 'b'.repeat(700) + 'c'.repeat(701) + 'yy!',
     'b'.repeat(700) + 'c'.repeat(701) + 'yy', '$<inner>', true, ''],
+  ['1200 required nullable iterations clearing the nested capture',
+    '^(?:(?<inner>(?:a{600}|b{700})(?<mark>x)?)?){1200,10000}?!$',
+    'a'.repeat(600) + 'x!', '', '$<mark>', true, ''],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {

@@ -25,21 +25,21 @@ test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wi
       ]);
       await expect(form.locator('[name=standup]')).toBeChecked({ checked: standup });
       await expect(form.locator('[name=retrospective]')).toBeChecked({ checked: retrospective });
-      const availability = await memberPage.request.get(`/b/${board.boardId}/meeting-features`);
-      expect(availability.status()).toBe(200);
-      expect(availability.headers()['cache-control']).toBe('no-store');
-      expect(await availability.json()).toEqual({ standup, retrospective });
+      for (const [boardStandup, boardRetrospective] of [[true, true], [false, true], [true, false]]) {
+        db.updateOne('boards', { _id: board.boardId }, {
+          $set: { 'scrum.standupTimer': boardStandup, 'scrum.retrospectiveBoard': boardRetrospective },
+        });
+        const availability = await memberPage.request.get(`/b/${board.boardId}/meeting-features`);
+        expect(availability.status()).toBe(200);
+        expect(availability.headers()['cache-control']).toBe('no-store');
+        expect(await availability.json()).toEqual({
+          standup: standup && boardStandup,
+          retrospective: retrospective && boardRetrospective,
+        });
+      }
       expect(read()).toEqual({
         ...saved.featureStates, 'standup-timer': standup, 'retrospective-board': retrospective,
       });
-    }
-    for (const [standup, retrospective] of [[false, true], [true, false]]) {
-      db.updateOne('boards', { _id: board.boardId }, {
-        $set: { 'scrum.standupTimer': standup, 'scrum.retrospectiveBoard': retrospective },
-      });
-      const availability = await memberPage.request.get(`/b/${board.boardId}/meeting-features`);
-      expect(availability.status()).toBe(200);
-      expect(await availability.json()).toEqual({ standup, retrospective });
     }
     db.updateOne('boards', { _id: board.boardId }, { $set: { archived: true } });
     try {

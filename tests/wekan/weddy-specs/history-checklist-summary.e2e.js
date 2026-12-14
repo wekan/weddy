@@ -671,3 +671,52 @@ test('History undoes and redoes whole checklist removal without overwriting newe
     db.deleteOne('checklists', { _id: otherChecklistId });
   }
 });
+
+test('History records rule-driven checklist completion and reopening', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const ruleId = db.uid('rule');
+  const triggerId = db.uid('trigger');
+  const actionId = db.uid('action');
+  const scope = { boardId, cardId, entityId: itemId, entityType: 'checklistItem', changeType: 'edited' };
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Rule checklist', sort: 0 });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId, checklistId, title: 'Review', sort: 0,
+      isFinished: false, modifiedAt: new Date(),
+    });
+    db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'button', buttonType: 'card' });
+    db.insertOne('actions', { _id: actionId, boardId, actionType: 'checkAll', checklistName: 'Rule checklist' });
+    db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Change checklist', enabled: true });
+    await loginWithToken(page, user.id, user.token);
+    for (const [actionType, finished, count] of [['checkAll', true, 1], ['checkAll', true, 1], ['uncheckItem', false, 2]]) {
+      db.updateOne('actions', { _id: actionId }, { $set: { actionType, checkItemName: 'Review' } });
+      const response = await page.request.post('/_methods/rules.runButton', { data: [ruleId, cardId] });
+      expect(response.status()).toBe(200);
+      expect(db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(finished);
+      const rows = db.find('changeHistory', scope);
+      expect(rows).toHaveLength(count);
+      expect(rows).toEqual(expect.arrayContaining([expect.objectContaining({
+        previousContent: { field: 'isFinished', value: !finished },
+        newContent: { field: 'isFinished', value: finished },
+      })]));
+    }
+    const reopen = db.find('changeHistory', scope).find(row => row.newContent.value === false);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);
+    const restore = await page.request.post('/_methods/changeHistory.restore', { data: [[reopen._id]] });
+    expect(await restore.json()).toMatchObject({ result: { restored: 1 } });
+    expect(db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
+  } finally {
+    db.deleteMany('changeHistory', { boardId, cardId, entityId: itemId });
+    db.deleteOne('rules', { _id: ruleId });
+    db.deleteOne('triggers', { _id: triggerId });
+    db.deleteOne('actions', { _id: actionId });
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

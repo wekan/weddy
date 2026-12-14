@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record rule-driven checklist completion and reopening in History](https://github.com/wekan/caddy-wekan-plugin/commit/15d54003d5556a7a4d6274f3a79e71459534d99d). The shared macOS WebKit regression passed in both apps for undo, restore, and a repeated action that creates no extra row.
+
 - [Record whole checklists removed by rules](https://github.com/wekan/caddy-wekan-plugin/commit/400a605eb47a4a2cb76ef9f3113bd2216894c91e). History retains the checklist and its items and can restore them. The shared macOS WebKit rule button regression passed in both apps.
 
 - [Redo whole-checklist removal](https://github.com/wekan/caddy-wekan-plugin/commit/a20a332fbfe9a1456442083f036489b3380ade62). The shared macOS WebKit regression passed in both apps and verifies that redo preserves edited items.

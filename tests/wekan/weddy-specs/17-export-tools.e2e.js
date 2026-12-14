@@ -581,6 +581,39 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
   }
 });
 
+for (const [source, input, title] of [
+  ['taiga', {
+    name: 'Taiga planning fixture',
+    milestones: [{ name: 'Sprint', slug: 'sprint', closed: false }],
+    user_stories: [{ ref: 1, subject: 'Taiga story', status: 'New', milestone: 'Sprint', backlog_order: 0 }],
+  }, 'Taiga story'],
+  ['linear',
+    'ID,Title,Status,Cycle Number,Cycle Name,Project Milestone ID,Project Milestone\nAPP-1,Linear issue,Todo,4,Cycle 4,ship,Ship',
+    'Linear issue'],
+]) {
+  test(`${source} import method can omit Scrum planning`, async ({ loggedInPage: page }) => {
+    let boardId;
+    try {
+      const imported = await page.evaluate(({ input, source }) =>
+        Meteor.callAsync('importBoard', input, { importFields: ['custom-fields'] }, source), { input, source });
+      boardId = typeof imported === 'string' ? imported : imported.boardId;
+      const card = db.findOne('cards', { boardId, title });
+      expect(card).toBeTruthy();
+      expect(card.scrum?.sprintId).toBeUndefined();
+      expect(card.scrum?.releaseId).toBeUndefined();
+      expect(card.scrum?.backlogRank).toBeUndefined();
+      expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+      expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
+    } finally {
+      if (boardId) {
+        db.deleteMany('scrumSprints', { boardId });
+        db.deleteMany('scrumReleases', { boardId });
+        db.cleanup({ boardIds: [boardId] });
+      }
+    }
+  });
+}
+
 test('OpenProject import can omit Scrum while keeping work packages', async ({ loggedInPage: page }) => {
   const input = { _embedded: {
     sprints: [{ id: 1, name: 'Sprint' }],

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Delete card votes from the card](https://github.com/wekan/caddy-wekan-plugin/commit/0a776ab9dcbc941286778d615133159217c6c0e3). The focused macOS WebKit test passed in both apps and covers the warning, cancellation, and History undo after deletion.
+
 - [Edit existing card votes](https://github.com/wekan/caddy-wekan-plugin/commit/812eeebff11b8850e768e2d5f327b69318b775fb). Board admins can update the question, voter visibility and guest access while preserving current ballots. Both focused macOS WebKit tests passed in both apps.
 
 - [Set up card voting from the card](https://github.com/wekan/caddy-wekan-plugin/commit/717c4d11624bab3cf3e02f58020d68c612365687). Board admins can enter a question and choose voter visibility and guest access. The focused macOS WebKit test passed in both apps.

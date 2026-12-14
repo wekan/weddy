@@ -147,8 +147,19 @@ test('Removing a vote records the question without retaining ballots in History'
   const readVote = () => db.findOne('cards', { _id: cardId }).vote;
   try {
     db.updateOne('cards', { _id: cardId }, { $set: { vote: { question, positive: [user.id], negative: [] } } });
-    const removed = await page.request.post('/_methods/cards.unsetVote', { data: [cardId] });
-    expect(await removed.json()).toMatchObject({ result: 1 });
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const remove = page.locator('.card-details-group-vote').getByRole('button', { name: 'Delete', exact: true });
+    const confirmation = new Promise(resolve => page.once('dialog', async dialog => {
+      const message = dialog.message();
+      await dialog.dismiss();
+      resolve(message);
+    }));
+    await remove.click();
+    expect(await confirmation).toContain('Deleting is permanent.');
+    expect(readVote()).toMatchObject({ question, positive: [user.id] });
+    page.once('dialog', dialog => dialog.accept());
+    await remove.click();
+    await expect(remove).toHaveCount(0);
     expect(readVote()).toBeUndefined();
     const row = db.findOne('changeHistory', scope);
     expect(row.previousContent.value).toEqual({ question });

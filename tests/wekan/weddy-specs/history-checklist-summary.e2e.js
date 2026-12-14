@@ -881,11 +881,14 @@ test('Card History records and restores checklist item positions', async ({ page
     expect(reorder.ok()).toBe(true);
     const rows = db.find('changeHistory', scope);
     expect(rows).toHaveLength(2);
+    await page.reload();
     for (const [id, before, after] of [[first, 0, 1], [second, 1, 0]]) {
-      expect(rows.find(row => row.entityId === id)).toMatchObject({
+      const row = rows.find(row => row.entityId === id);
+      expect(row).toMatchObject({
         previousContent: { field: 'sort', value: before },
         newContent: { field: 'sort', value: after },
       });
+      await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toHaveText(`${before} → ${after}`);
     }
     for (let i = 0; i < 2; i++) {
       const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Show previous and new checklist item positions in History](https://github.com/wekan/caddy-wekan-plugin/commit/3a98d4286c7769c664fd8a55b7fa092e02df6ba2). The shared macOS WebKit reorder test passed in both apps.
+
 - [Show source and destination checklist names in History](https://github.com/wekan/caddy-wekan-plugin/commit/a46e1a0b983ccce97c4530343b730dce8cacaf34). The shared macOS WebKit test passed in both apps.
 
 - [Restore saved checklist item moves](https://github.com/wekan/caddy-wekan-plugin/commit/cd2ad22cb92a83d4cb53f382e3a139f551ccd47d). The shared macOS WebKit test passed in both apps for preserving newer positions and recording a successful restore.

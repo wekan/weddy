@@ -414,6 +414,7 @@ test('documents without rendered thumbnails show their extension on the card', a
     await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
     for (const ext of ['pdf', 'dxf', 'doc', 'xls', 'ppt']) {
       const row = page.locator('.attachment-item', { hasText: `damaged.${ext}` });
+      await row.scrollIntoViewIfNeeded();
       await expect(row.locator('.attachment-document-fallback')).toHaveText(ext);
       await expect(row.locator('.attachment-document-fallback')).toBeVisible();
       await expect(row.locator('.js-download')).toBeVisible();

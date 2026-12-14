@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify all 17 manifest-selected attachment thumbnail cases on macOS WebKit in both apps. The document fallback regression scrolls each lazy-loaded tile into view before checking its extension.
+
 - [Show first-slide text thumbnails for legacy PowerPoint attachments](https://github.com/wekan/caddy-wekan-plugin/commit/1afc5430921c4350706ee161e5863e2a3d7debb1). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails, fallback for a damaged presentation and byte-for-byte original downloads.
 
 - [Show first-worksheet thumbnails for legacy BIFF8 Excel attachments](https://github.com/wekan/caddy-wekan-plugin/commit/b692d48ca6de38264783fa39aef6a9b79e6c260b). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails, fallback for a damaged workbook and byte-for-byte original downloads.

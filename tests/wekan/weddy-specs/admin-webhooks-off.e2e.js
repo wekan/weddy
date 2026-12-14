@@ -19,6 +19,17 @@ test('Features can pause webhook writes and restore the board menu', { tag: '@si
   try {
     expect((await boardPage.goto('/admin/settings/features')).status()).toBe(404);
     await loginWithToken(page, adminUser.id, adminUser.token);
+    await openBoard(page, boardId, slug);
+    const menu = page.locator('.board-sidebar .js-open-board-menu');
+    const webhookLink = page.locator('.pop-over .js-outgoing-webhooks');
+    if (!(await menu.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
+    await menu.click();
+    await expect(webhookLink).toBeVisible();
+    const editorUrl = await webhookLink.getAttribute('href');
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET !== 'welite-html5') {
+      expect((await page.request.get(editorUrl)).status()).toBe(200);
+    }
+
     await page.goto('/admin/settings/features');
     const toggle = page.getByRole('checkbox', { name: 'Turn off all webhooks' });
     await expect(toggle).not.toBeChecked();
@@ -26,6 +37,9 @@ test('Features can pause webhook writes and restore the board menu', { tag: '@si
     await expect.poll(() => db.findOne('settings', selector).webhooksDisabled).toBe(true);
     await page.reload();
     await expect(toggle).toBeChecked();
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET !== 'welite-html5') {
+      expect((await page.request.get(editorUrl)).status()).toBe(404);
+    }
 
     const rejected = await page.request.post(`/api/boards/${boardId}/integrations`, {
       headers: { Authorization: `Bearer ${adminUser.token}` },
@@ -36,7 +50,6 @@ test('Features can pause webhook writes and restore the board menu', { tag: '@si
     expect(db.findOne('integrations', { _id: hookId }).url).toBe('https://hooks.example/kept');
 
     await openBoard(page, boardId, slug);
-    const menu = page.locator('.board-sidebar .js-open-board-menu');
     if (!(await menu.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
     await menu.click();
     await expect(page.locator('.pop-over .js-open-board-notifications')).toBeVisible();

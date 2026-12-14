@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify that the board webhook editor returns 404 while webhooks are paused, even when opened directly.
+
 - [Expose Turn off all webhooks in Admin Features](https://github.com/wekan/caddy-wekan-plugin/commit/11ebc26c9793754e6b3a7e2fe9823c9584958f80). Shared macOS WebKit coverage verifies that the switch persists, refuses new webhook writes, preserves saved webhooks, and restores the board menu when switched off.
 
 - [Place Flow visibility switches in Admin Panel Settings → Features](https://github.com/wekan/caddy-wekan-plugin/commit/7b87b17bafd76a358984e68ec51e659105afc378) to match WeKan. Verified from the Features pane in both apps on macOS WebKit.

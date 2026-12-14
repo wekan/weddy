@@ -356,6 +356,12 @@ test('Card History restores the minicard list-title preference', async ({ boardP
     const disabled = db.findOne('changeHistory', { ...scope, 'newContent.value': false });
     expect(enabled?.previousContent.value).toBe(false);
     expect(disabled?.previousContent.value).toBe(true);
+    for (const [method, key, value] of [['undoLast', 'undone', true], ['redoLast', 'redone', false]]) {
+      const result = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      expect(result.status()).toBe(200);
+      expect(await result.json()).toMatchObject({ result: { [key]: true } });
+      await expect.poll(() => db.findOne('cards', { _id: cardId }).showListOnMinicard).toBe(value);
+    }
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const row = page.locator(`.js-history-row[data-id="${enabled._id}"]`);
     await expect(row.locator('.history-group')).toHaveText('Show List on Minicard');

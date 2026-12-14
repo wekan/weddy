@@ -23,6 +23,15 @@ test('Card History restores a removed attachment and its original bytes', async 
     });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await expect(page.locator(`.js-history-row[data-id="${upload._id}"] .history-content`)).toHaveText(name);
+    const renamed = 'newer-notes.txt';
+    db.updateOne('attachments', { _id: id }, { $set: { name: renamed } });
+    const conflict = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect((await conflict.json()).result?.undone).not.toBe(true);
+    expect(db.findOne('attachments', { _id: id })).toMatchObject({ name: renamed });
+    const renamedFile = await page.request.get(`/cdn/storage/attachments/${id}/original/${renamed}`);
+    expect(renamedFile.status()).toBe(200);
+    expect(await renamedFile.body()).toEqual(bytes);
+    db.updateOne('attachments', { _id: id }, { $set: { name } });
     const undoUpload = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
     expect(await undoUpload.json()).toMatchObject({ result: { undone: true } });
     const fileURL = `/cdn/storage/attachments/${id}/original/${name}`;

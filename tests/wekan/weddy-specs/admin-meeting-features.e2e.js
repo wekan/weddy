@@ -33,6 +33,12 @@ test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wi
         ...saved.featureStates, 'standup-timer': enabled, 'retrospective-board': enabled,
       });
     }
+    db.updateOne('boards', { _id: board.boardId }, { $set: { archived: true } });
+    try {
+      expect((await memberPage.request.get(`/b/${board.boardId}/meeting-features`)).status()).toBe(404);
+    } finally {
+      db.updateOne('boards', { _id: board.boardId }, { $set: { archived: false } });
+    }
   } finally {
     await memberContext.close();
     db.updateOne('settings', { _id: saved._id }, saved.featureStates

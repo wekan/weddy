@@ -786,10 +786,11 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(completedCSV.data[0].Iteration ?? '').toBe('');
     const datedExport = await request.get(`/api/boards/${importedId}/export/pivotal`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'dates,labels,people,description,custom-fields' },
+      params: { fields: 'dates,labels,people,description,custom-fields,checklists' },
     });
     expect(datedExport.status()).toBe(200);
-    const datedCSV = Papa.parse(await datedExport.text(), { header: true, skipEmptyLines: true });
+    const datedText = await datedExport.text();
+    const datedCSV = Papa.parse(datedText, { header: true, skipEmptyLines: true });
     expect(datedCSV.errors).toEqual([]);
     expect(datedCSV.meta.fields.filter(field => field.startsWith('Owned By'))).toEqual(['Owned By']);
     expect(datedCSV.data.find(story => story.Title === 'Release with deadline'))
@@ -805,6 +806,10 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     const undatedCSV = Papa.parse(await withoutDates.text(), { header: true, skipEmptyLines: true });
     expect(undatedCSV.errors).toEqual([]);
     expect(undatedCSV.data).toMatchObject([{ Title: 'Release with deadline', Type: 'release', Deadline: '' }]);
+    const [checklistHeaders, ...checklistRows] = Papa.parse(datedText, { skipEmptyLines: true }).data;
+    const taskColumns = checklistHeaders.flatMap((header, index) => /^Task(?: Status)?$/.test(header) ? [index] : []);
+    const storyRow = checklistRows.find(row => row[checklistHeaders.indexOf('Title')] === card.title);
+    expect(taskColumns.map(index => storyRow[index])).toEqual(['Review requirements', 'completed', 'Publish notes', 'not completed']);
     const storyFields = title => datedCSV.data.find(story => story.Title === title);
     expect(storyFields(card.title)).toMatchObject({ Estimate: '0', Priority: 'p1 - High' });
     expect(storyFields('Reversed end')).toMatchObject({ Estimate: '', Priority: '' });

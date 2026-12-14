@@ -437,3 +437,35 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
     if (typeof copiedBoardId === 'string' && copiedBoardId !== boardId) db.cleanup({ boardIds: [copiedBoardId] });
   }
 });
+
+test('WeLite assigns distinct List Sync identities to fallback import lists', async ({ request, user }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite creates a fallback list when the import supplies only cards');
+  const boardIds = [];
+  const identities = new Set();
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await request.post('/api/boards/import', {
+        headers: { Authorization: 'Bearer ' + user.token },
+        data: { board: {
+          _format: 'wekan-board-1.0.0', title: 'Fallback list import', lists: [],
+          cards: [{ _id: 'source-card', title: 'Card without a list' }],
+        } },
+      });
+      expect(response.status(), await response.text()).toBe(200);
+      const { _id: boardId } = await response.json();
+      expect(boardId).toBeTruthy();
+      boardIds.push(boardId);
+      const lists = db.find('lists', { boardId });
+      expect(lists).toHaveLength(1);
+      const [list] = lists;
+      expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
+      expect(list.syncCredentialIncarnation).not.toBe('');
+      expect(identities.has(list.syncCredentialIncarnation)).toBe(false);
+      identities.add(list.syncCredentialIncarnation);
+      const card = db.findOne('cards', { boardId, title: 'Card without a list' });
+      expect(card?.listId).toBe(list._id);
+    }
+  } finally {
+    if (boardIds.length) db.cleanup({ boardIds });
+  }
+});

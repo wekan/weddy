@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify attachment rename undo and redo](https://github.com/wekan/weddy/commit/405a649822afffad1d4205f0889ba0320f9b09be). Both shared macOS WebKit attachment History tests passed in both apps and confirmed that renaming preserves file bytes.
+
 - [Verify deletion redo preserves a newer attachment filename](https://github.com/wekan/weddy/commit/f30f6230b026353cd24da60ba73986f0740ab381). Both shared macOS WebKit attachment History tests passed in both apps.
 
 - [Undo and redo attachment deletion](https://github.com/wekan/caddy-wekan-plugin/commit/5be7dea0d8c8b125df9701dfec2eac4cc0da2977). Both shared macOS WebKit attachment History tests passed in both apps.

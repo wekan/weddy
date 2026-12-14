@@ -368,6 +368,19 @@ for (const source of ['card details', 'REST']) {
           return value == null ? null : new Date(value).toISOString();
         };
         await replayHistoryEdit(page, boardId, deadline, at, null);
+        const newer = new Date('2026-10-02T10:20:00.000Z');
+        const clearedRow = rows.find(row => !row.newContent.isDate);
+        try {
+          db.updateOne(collection, { _id: id }, { $set: { dueAt: newer } });
+          const response = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+          const outcome = await response.json();
+          if (outcome.error) expect(outcome.error).toBe('history-conflict');
+          else expect(outcome.result).toMatchObject({ undone: false });
+          expect(deadline()).toBe(newer.toISOString());
+          expect(db.findOne('changeHistory', { _id: clearedRow._id }).undone).not.toBe(true);
+        } finally {
+          db.updateOne(collection, { _id: id }, { $unset: { dueAt: '' } });
+        }
       }
       await page.goto(`/b/${boardId}/history?card=${cardId}`);
       const datedRows = [];

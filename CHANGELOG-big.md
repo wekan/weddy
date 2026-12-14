@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Match Weddy comment creation History in WeLite](https://github.com/wekan/welite/commit/db1de24d6f9ff78b303fe960adae75364eb1a556). All six shared macOS WebKit comment History tests passed in both apps, including creation through REST and rules.
+
 - [Record rule-driven checklist completion and reopening in History](https://github.com/wekan/caddy-wekan-plugin/commit/15d54003d5556a7a4d6274f3a79e71459534d99d). The shared macOS WebKit regression passed in both apps for undo, restore, and a repeated action that creates no extra row.
 
 - [Record whole checklists removed by rules](https://github.com/wekan/caddy-wekan-plugin/commit/400a605eb47a4a2cb76ef9f3113bd2216894c91e). History retains the checklist and its items and can restore them. The shared macOS WebKit rule button regression passed in both apps.

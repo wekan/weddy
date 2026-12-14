@@ -161,3 +161,40 @@ test('Card History shows edits from and to empty comment text', async ({ page, b
     db.deleteOne('card_comments', { _id: commentId });
   }
 });
+
+test('Card History records comments added through REST and rules', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const ruleId = db.uid('rule');
+  const triggerId = db.uid('trigger');
+  const actionId = db.uid('action');
+  const messages = ['Comment from REST', 'Comment from rule'];
+  const scope = { boardId, cardId, entityType: 'comment', changeType: 'added' };
+  try {
+    await loginWithToken(page, user.id, user.token);
+    const rest = await page.request.post(`/api/boards/${boardId}/cards/${cardId}/comments`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { comment: messages[0] },
+    });
+    expect(rest.status()).toBe(200);
+    db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'button', buttonType: 'card' });
+    db.insertOne('actions', { _id: actionId, boardId, actionType: 'addComment', comment: messages[1] });
+    db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Add comment', enabled: true });
+    const button = await page.request.post('/_methods/rules.runButton', { data: [ruleId, cardId] });
+    expect(button.status()).toBe(200);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const text of messages) {
+      const comment = db.findOne('card_comments', { boardId, cardId, text });
+      expect(comment).toMatchObject({ userId: user.id, text });
+      const row = db.findOne('changeHistory', { ...scope, entityId: comment._id });
+      expect(row?.newContent.document).toMatchObject({ _id: comment._id, boardId, cardId, userId: user.id, text });
+      await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toContainText(text);
+    }
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    for (const text of messages) db.deleteMany('card_comments', { boardId, cardId, text });
+    db.deleteOne('rules', { _id: ruleId });
+    db.deleteOne('triggers', { _id: triggerId });
+    db.deleteOne('actions', { _id: actionId });
+  }
+});

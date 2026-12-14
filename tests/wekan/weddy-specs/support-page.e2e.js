@@ -318,3 +318,31 @@ test('Site admins can enable and disable an instance announcement', async ({ bro
     if (before) db.insertOne('announcements', before);
   }
 });
+
+test('Appearance hides the board activities section without changing boards', async ({ browser, baseURL, adminUser, boardPage, board }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('settings', {});
+  const context = await browser.newContext({ baseURL });
+  const admin = await context.newPage();
+  const field = 'hideBoardActivitiesOnAllBoards';
+  try {
+    db.updateOne('settings', {}, { $set: { [field]: false } });
+    const path = `/b/${board.boardId}/${board.slug}`;
+    await boardPage.goto(path);
+    await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
+    const original = db.findOne('boards', { _id: board.boardId }).showActivities;
+    await loginWithToken(admin, adminUser.id, adminUser.token);
+    await admin.goto('/admin/settings/appearance');
+    const form = admin.locator('.js-admin-login-text');
+    await form.locator('[name=hideBoardActivities]').check();
+    await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await boardPage.reload();
+    await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(0);
+    expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
+  } finally {
+    await context.close();
+    db.updateOne('settings', {}, Object.hasOwn(before, field)
+      ? { $set: { [field]: before[field] } }
+      : { $unset: { [field]: '' } });
+  }
+});

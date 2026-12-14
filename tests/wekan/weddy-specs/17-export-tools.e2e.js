@@ -317,9 +317,12 @@ test('Taiga download includes typed custom attributes only when selected', async
       milestone: 'Missing sprint' });
     included.user_stories.push({ ref: 1001, subject: 'Ambiguous sprint story', status: first.status,
       milestone: 'shared-slug' });
+    included.user_stories.push({ ref: 1002, subject: 'Named sprint story', status: first.status,
+      milestone: 'Open second' });
     included.milestones = [
-      { name: 'Closed first', slug: 'shared-slug', closed: true },
-      { name: 'Closed second', slug: 'shared-slug', closed: true },
+      { name: 'Closed first', closed: true },
+      { name: 'Open second', slug: 'shared-slug', estimated_start: '2026-10-10', estimated_finish: '2026-10-16' },
+      { name: 'Open third', slug: 'shared-slug', estimated_start: '2026-10-17', estimated_finish: '2026-10-23' },
       { name: 'Closed first', closed: false },
       { name: 'Open first', slug: 'open-first-original', closed: false, estimated_start: '2026-10-01', estimated_finish: '2026-10-09' },
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
@@ -347,16 +350,22 @@ test('Taiga download includes typed custom attributes only when selected', async
     const earlier = db.findOne('cards', { boardId: importedId, title: first.subject });
     expect(earlier.scrum.backlogRank).toBe(1);
     const sprints = db.find('scrumSprints', { boardId: importedId });
-    expect(sprints.map(sprint => sprint.name)).toEqual(['Open first']);
-    expect(earlier.scrum.sprintId).toBe(sprints[0]._id);
-    expect(new Date(sprints[0].plannedStart).toISOString().slice(0, 10)).toBe('2026-10-01');
-    expect(sprints[0].provenance).toEqual({ system: 'taiga', recordId: 'open-first-original' });
+    expect(sprints.map(sprint => sprint.name).sort()).toEqual(['Open first', 'Open second', 'Open third']);
+    const firstSprint = sprints.find(sprint => sprint.name === 'Open first');
+    const secondSprint = sprints.find(sprint => sprint.name === 'Open second');
+    expect(db.findOne('cards', { boardId: importedId, title: 'Named sprint story' }).scrum.sprintId)
+      .toBe(secondSprint._id);
+    expect(earlier.scrum.sprintId).toBe(firstSprint._id);
+    expect(new Date(firstSprint.plannedStart).toISOString().slice(0, 10)).toBe('2026-10-01');
+    expect(firstSprint.provenance).toEqual({ system: 'taiga', recordId: 'open-first-original' });
     const reexport = await request.get('/api/boards/' + importedId + '/export/taiga?fields=scrum', {
       headers: { Authorization: 'Bearer ' + user.token },
     });
     expect(reexport.status()).toBe(200);
-    expect((await reexport.json()).milestones).toMatchObject([{ name: 'Open first', slug: 'open-first-original' }]);
-    expect(earlier.scrum.sprintId).toBe(sprints[0]._id);
+    expect((await reexport.json()).milestones).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'Open first', slug: 'open-first-original' }),
+    ]));
+    expect(earlier.scrum.sprintId).toBe(firstSprint._id);
     expect(importedStory.scrum.sprintId).toBeUndefined();
     expect(importedStory.flow).toEqual({ blocked: true, blockedReason: 'Waiting for review' });
     expect(importedStory.customFields).toContainEqual(expect.objectContaining({ _id: importedField._id, value: 0 }));

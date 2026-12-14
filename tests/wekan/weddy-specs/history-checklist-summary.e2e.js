@@ -364,18 +364,22 @@ test('History records checklist and item deadline edits', async ({ page, board, 
       await replayHistoryEdit(page, boardId, deadline, at, null);
     }
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
-    const restoreIds = [];
+    const datedRows = [];
+    const clearedRows = [];
     for (const row of db.find('changeHistory', scope).filter(row => row.changeType !== 'restored')) {
       const entry = page.locator(`.js-history-row[data-id="${row._id}"]`);
       await expect(entry.locator('.history-group')).toHaveText(words['card-due']);
       await expect(entry.locator('.history-content')).toHaveText(row.newContent.isDate ? /^— → .+$/ : /^.+ → —$/);
-      if (row.newContent.isDate) restoreIds.push(row._id);
+      (row.newContent.isDate ? datedRows : clearedRows).push(row._id);
     }
-    expect(restoreIds).toHaveLength(2);
-    const response = await page.request.post('/_methods/changeHistory.restore', { data: [restoreIds] });
-    expect(await response.json()).toMatchObject({ result: { restored: 2 } });
-    for (const [collection, id] of [['checklists', checklistId], ['checklistItems', itemId]]) {
-      await expect.poll(() => db.findOne(collection, { _id: id }).dueAt ?? null).toBe(at);
+    for (const [ids, expected] of [[datedRows, at], [clearedRows, null]]) {
+      expect(ids).toHaveLength(2);
+      const response = await page.request.post('/_methods/changeHistory.restore', { data: [ids] });
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ result: { restored: 2 } });
+      for (const [collection, id] of [['checklists', checklistId], ['checklistItems', itemId]]) {
+        await expect.poll(() => db.findOne(collection, { _id: id }).dueAt ?? null).toBe(expected);
+      }
     }
   } finally {
     db.deleteMany('changeHistory', scope);

@@ -326,7 +326,11 @@ test('Appearance hides the board activities section without changing boards', as
   const admin = await context.newPage();
   const field = 'hideBoardActivitiesOnAllBoards';
   try {
-    db.updateOne('settings', {}, { $set: { [field]: false } });
+    db.updateOne('settings', {}, { $set: { [field]: false, hideCardCounterList: false } });
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardCounterList: true } });
+    await boardPage.goto('/allboards/remaining');
+    const tile = boardPage.locator(`.js-board[data-id="${board.boardId}"]`);
+    await expect(tile.locator('.minicard-lists .item').first()).toContainText('(1)');
     const path = `/b/${board.boardId}/${board.slug}`;
     await boardPage.goto(path);
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
@@ -335,20 +339,29 @@ test('Appearance hides the board activities section without changing boards', as
     await admin.goto('/admin/settings/appearance');
     const form = admin.locator('.js-admin-login-text');
     await form.locator('[name=hideBoardActivities]').check();
+    await form.locator('[name=hideCardCounters]').check();
     await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.reload();
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(0);
     expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
+    await boardPage.goto('/allboards/remaining');
+    await expect(tile.locator('.minicard-lists')).toHaveCount(0);
     await form.locator('[name=hideBoardActivities]').uncheck();
+    await form.locator('[name=hideCardCounters]').uncheck();
     await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await boardPage.reload();
+    await expect(tile.locator('.minicard-lists .item').first()).toContainText('(1)');
+    await boardPage.goto(path);
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
     expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
 
   } finally {
     await context.close();
-    db.updateOne('settings', {}, Object.hasOwn(before, field)
-      ? { $set: { [field]: before[field] } }
-      : { $unset: { [field]: '' } });
+    const $set = {}, $unset = {};
+    for (const key of [field, 'hideCardCounterList']) {
+      if (Object.hasOwn(before, key)) $set[key] = before[key];
+      else $unset[key] = '';
+    }
+    db.updateOne('settings', {}, { $set, $unset });
   }
 });

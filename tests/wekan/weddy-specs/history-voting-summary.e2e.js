@@ -292,8 +292,14 @@ test('Removing Planning Poker records enablement without retaining ballots in Hi
   const readPoker = () => db.findOne('cards', { _id: cardId }).poker;
   try {
     db.updateOne('cards', { _id: cardId }, { $set: { poker: { question, estimation: 8, five: [user.id] } } });
-    const removed = await page.request.post('/_methods/cards.unsetPoker', { data: [cardId] });
-    expect(await removed.json()).toMatchObject({ result: 1 });
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const remove = page.locator('.card-details-group-poker').getByRole('button', { name: 'Delete', exact: true });
+    page.once('dialog', dialog => dialog.dismiss());
+    await remove.click();
+    expect(readPoker()).toMatchObject({ question, estimation: 8, five: [user.id] });
+    page.once('dialog', dialog => dialog.accept());
+    await remove.click();
+    await expect(page.getByRole('button', { name: 'Edit Planning Poker', exact: true })).toBeVisible();
     expect(readPoker()).toBeUndefined();
     const row = db.findOne('changeHistory', scope);
     expect(row.previousContent.value).toEqual({ question });

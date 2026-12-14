@@ -1058,20 +1058,33 @@ test('Pivotal import can omit Scrum while preserving estimates', async ({ logged
 });
 
 test('Pivotal import method can omit Scrum while preserving estimates', async ({ loggedInPage: page }) => {
-  let boardId;
+  const boards = [];
+  const csv = 'Title,Current State,Estimate,Iteration\nSized story,unstarted,2.5,12';
   try {
-    const imported = await page.evaluate(() => Meteor.callAsync('importBoard',
-      'Title,Current State,Estimate,Iteration\nSized story,unstarted,2.5,12',
-      { importFields: ['custom-fields'] }, 'pivotal'));
-    boardId = typeof imported === 'string' ? imported : imported.boardId;
+    const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input,
+      { importFields: ['custom-fields'] }, 'pivotal'), csv);
+    const boardId = typeof imported === 'string' ? imported : imported.boardId;
+    boards.push(boardId);
     const card = db.findOne('cards', { boardId, title: 'Sized story' });
     const field = db.findOne('customFields', { boardIds: boardId, name: 'Story points' });
     expect(card.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value: 2.5 }));
     expect(card.scrum?.sprintId).toBeUndefined();
     expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
     expect(db.findOne('boards', { _id: boardId }).scrum?.estimateCustomFieldId).toBeFalsy();
+    const withScrum = await page.evaluate(input => Meteor.callAsync('importBoard', input,
+      { importFields: ['custom-fields', 'scrum'] }, 'pivotal'), csv);
+    const plannedBoard = typeof withScrum === 'string' ? withScrum : withScrum.boardId;
+    boards.push(plannedBoard);
+    const plannedCard = db.findOne('cards', { boardId: plannedBoard, title: 'Sized story' });
+    const plannedField = db.findOne('customFields', { boardIds: plannedBoard, name: 'Story points' });
+    const sprint = db.findOne('scrumSprints', { boardId: plannedBoard, 'provenance.recordId': '12' });
+    expect(plannedCard.scrum?.sprintId).toBe(sprint._id);
+    expect(plannedCard.customFields).toContainEqual(expect.objectContaining({ _id: plannedField._id, value: 2.5 }));
+    expect(db.findOne('boards', { _id: plannedBoard }).scrum).toMatchObject({
+      enabled: true, estimateCustomFieldId: plannedField._id, estimateSource: 'customField', estimateUnit: 'points',
+    });
   } finally {
-    if (boardId) {
+    for (const boardId of boards) {
       db.deleteMany('scrumSprints', { boardId });
       db.cleanup({ boardIds: [boardId] });
     }

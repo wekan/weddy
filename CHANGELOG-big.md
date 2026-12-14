@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit login and header logo URLs from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/43fdce6996fad1d783be5b729d1a64be9f39e911). The focused macOS WebKit test passed in both apps and verifies the saved header URL and the sign-in image URL in the anonymous response.
+
 - [Verify sign-in text after a failed login](https://github.com/wekan/weddy/commit/7ec409f329927b946aad98aa2fcf4c89c50e5233). The shared macOS WebKit test passed in both apps and verifies that the page shows both the login error and the configured Markdown instructions.
 
 - [Configure sign-in page text from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/914194e1821d11c3cd25fa69bbb678c9795527d4). The shared macOS WebKit test passed in both apps and verifies saving the text and rendering it as Markdown on the anonymous sign-in page.

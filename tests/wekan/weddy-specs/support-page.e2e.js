@@ -149,12 +149,19 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     await loginWithToken(page, adminUser.id, adminUser.token);
     await page.goto('/admin/settings/appearance');
     const form = page.locator('.js-admin-login-text');
+    const loginLogo = 'https://example.invalid/login-logo.png';
+    const headerLogo = 'https://example.invalid/header-logo.png';
+    await form.locator('[name=loginLogo]').fill(loginLogo);
+    await form.locator('[name=headerLogo]').fill(headerLogo);
     await form.locator('textarea').fill('**Sign-in instructions**');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await expect(form.locator('textarea')).toHaveValue('**Sign-in instructions**');
     const response = await request.get('/sign-in');
     expect(response.status()).toBe(200);
-    expect(await response.text()).toContain('<strong>Sign-in instructions</strong>');
+    const signInHtml = await response.text();
+    expect(signInHtml).toContain('<strong>Sign-in instructions</strong>');
+    expect(signInHtml).toContain(loginLogo);
+    await expect(form.locator('[name=headerLogo]')).toHaveValue(headerLogo);
     const failed = await request.post('/sign-in', {
       form: { username: db.uid('unknown-user'), password: 'invalid-test-password' },
       maxRedirects: 0,
@@ -164,8 +171,11 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     expect(html).toContain('js-login-error');
     expect(html).toContain('<strong>Sign-in instructions</strong>');
   } finally {
-    db.updateOne('settings', {}, Object.hasOwn(before, 'textBelowCustomLoginLogo')
-      ? { $set: { textBelowCustomLoginLogo: before.textBelowCustomLoginLogo } }
-      : { $unset: { textBelowCustomLoginLogo: '' } });
+    const $set = {}, $unset = {};
+    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl']) {
+      if (Object.hasOwn(before, field)) $set[field] = before[field];
+      else $unset[field] = '';
+    }
+    db.updateOne('settings', {}, { $set, $unset });
   }
 });

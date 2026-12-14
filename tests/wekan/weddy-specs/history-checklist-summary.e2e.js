@@ -370,14 +370,26 @@ for (const source of ['card details', 'REST']) {
         await replayHistoryEdit(page, boardId, deadline, at, null);
         const newer = new Date('2026-10-02T10:20:00.000Z');
         const clearedRow = rows.find(row => !row.newContent.isDate);
-        try {
+        const checkConflict = async (method, result, undone) => {
           db.updateOne(collection, { _id: id }, { $set: { dueAt: newer } });
-          const response = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+          const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
           const outcome = await response.json();
           if (outcome.error) expect(outcome.error).toBe('history-conflict');
-          else expect(outcome.result).toMatchObject({ undone: false });
+          else expect(outcome.result[result]).toBe(false);
           expect(deadline()).toBe(newer.toISOString());
-          expect(db.findOne('changeHistory', { _id: clearedRow._id }).undone).not.toBe(true);
+          expect(Boolean(db.findOne('changeHistory', { _id: clearedRow._id }).undone)).toBe(undone);
+        };
+        try {
+          await checkConflict('undoLast', 'undone', false);
+          db.updateOne(collection, { _id: id }, { $unset: { dueAt: '' } });
+          const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+          expect(await undo.json()).toMatchObject({ result: { undone: true } });
+          expect(deadline()).toBe(at);
+          await checkConflict('redoLast', 'redone', true);
+          db.updateOne(collection, { _id: id }, { $set: { dueAt: new Date(at) } });
+          const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+          expect(await redo.json()).toMatchObject({ result: { redone: true } });
+          expect(deadline()).toBeNull();
         } finally {
           db.updateOne(collection, { _id: id }, { $unset: { dueAt: '' } });
         }

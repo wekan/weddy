@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Select and save multiple parent cards in board filters](https://github.com/wekan/caddy-wekan-plugin/commit/46e7eeaff85819457727baad40d88d9d6a2c1274). The filter shows direct subtasks of any selected parent. All five shared parent-filter and preset browser tests passed in both apps on macOS WebKit.
+
 - [Include legacy parentIds relationships in the Subtasks filter](https://github.com/wekan/caddy-wekan-plugin/commit/68ba5483a0c55be570a9ae8b4ae09ff0682ab9a8). Both apps find direct subtasks and show valid parent choices for cards stored with parentId or parentIds. The board-admin and read-only-member cases passed on macOS WebKit.
 
 - [Save and restore parent-card selections in board filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/c2af29da327fc4a38bccc627b853da352922b179). All three shared preset browser tests passed in both apps on macOS WebKit, including restoring the direct-subtasks filter after clearing it.

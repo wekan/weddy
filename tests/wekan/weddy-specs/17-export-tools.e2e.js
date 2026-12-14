@@ -683,6 +683,8 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         ...reversed.story,
         Description: "'=literal description",
         'Iteration Start': 'Oct 10, 2026',
+        Estimate: '0',
+        Priority: 'p1 - High',
         'Created at': '10/1/2026',
         'Accepted at': '10/10/2026',
         Deadline: '10/10/2026',
@@ -691,7 +693,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         secondOwner: 'Other external owner',
         Comment: 'Ready for review (Alex - 10/1/2026)',
       },
-      { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
+      { ...reversed.story, Id: '37-2', Title: 'Reversed end', Estimate: '-1', Priority: 'p9 - Invalid', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
       { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
       { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
       { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted', 'Accepted at': '10/10/2026' },
@@ -742,7 +744,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(completedCSV.data[0].Iteration ?? '').toBe('');
     const datedExport = await request.get(`/api/boards/${importedId}/export/pivotal`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'dates,labels,people,description' },
+      params: { fields: 'dates,labels,people,description,custom-fields' },
     });
     expect(datedExport.status()).toBe(200);
     const datedCSV = Papa.parse(await datedExport.text(), { header: true, skipEmptyLines: true });
@@ -752,6 +754,9 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       .toMatchObject({ Type: 'release', Deadline: 'Oct 10, 2026' });
     expect(datedCSV.data.find(story => story.Title === card.title))
       .toMatchObject({ Type: 'feature', Deadline: '', 'Requested By': 'External requester', 'Owned By': user.username, Description: "'=literal description" });
+    const storyFields = title => datedCSV.data.find(story => story.Title === title);
+    expect(storyFields(card.title)).toMatchObject({ Estimate: '0', Priority: 'p1 - High' });
+    expect(storyFields('Reversed end')).toMatchObject({ Estimate: '', Priority: '' });
     const withoutPeople = await request.get(`/api/boards/${importedId}/export/pivotal`, {
       headers: { Authorization: `Bearer ${user.token}` },
       params: { fields: 'dates,labels', cardId: restored._id },

@@ -67,7 +67,7 @@ test('Site admins can save Support settings from Appearance', async ({ page, adm
       supportPageEnabled: true, supportPagePublic: true,
       supportTitle: 'Support test title', supportPageText: 'Support test content',
     });
-    await page.goto('/support');
+    await form.getByRole('link', { name: /^support$/i }).click();
     await expect(page).toHaveTitle(/Support test title/);
     await expect(page.getByRole('heading', { name: 'Support test title', exact: true })).toBeVisible();
     await expect(page.locator('.support-page-content')).toContainText('Support test content');

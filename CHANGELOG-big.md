@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Link to the saved Support page from its editor](https://github.com/wekan/caddy-wekan-plugin/commit/afa1ed31765e3d8c72e50a77101a4d2fae2777cb). The shared edit-to-preview check passed in both apps on macOS WebKit.
+
 - [Link to the saved Accessibility statement from its editor](https://github.com/wekan/caddy-wekan-plugin/commit/88afc52919175174c41bf1c38442bce3d82a2973). The shared edit-to-preview check passed in both apps on macOS WebKit.
 
 - [Offer an Accessibility statement draft](https://github.com/wekan/caddy-wekan-plugin/commit/53d8a4fca8b0339b193e58a2a8c24ae3ed25842b). The editor inserts section prompts into empty content and preserves existing text. All four shared Support and Accessibility tests passed in both apps on macOS WebKit.

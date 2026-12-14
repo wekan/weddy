@@ -257,3 +257,27 @@ test('Card History records visibility edits from checklist controls', async ({ p
     db.deleteMany('checklists', { _id: checklistId });
   }
 });
+
+test('Card History shows bulk checklist text changes before and after', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const rowId = db.uid('checklist-history');
+  const snapshot = isFinished => ({ field: 'checklistItemsAsText',
+    value: [{ title: 'Keep me', value: { isFinished } }] });
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Checklist' });
+    db.insertOne('changeHistory', {
+      _id: rowId, boardId, cardId, entityId: checklistId, entityType: 'checklist',
+      group: 'checklists', userId: user.id, changeType: 'edited', createdAt: new Date(),
+      previousContent: snapshot(false), newContent: snapshot(true),
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await expect(page.locator(`.js-history-row[data-id="${rowId}"] .history-content`))
+      .toHaveText('[ ] Keep me → [x] Keep me');
+  } finally {
+    db.deleteOne('changeHistory', { _id: rowId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

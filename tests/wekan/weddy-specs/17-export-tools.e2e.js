@@ -611,7 +611,7 @@ for (const [source, input, title] of [
     user_stories: [{ ref: 1, subject: 'Taiga story', status: 'New', milestone: 'Sprint', backlog_order: 0 }],
   }, 'Taiga story'],
   ['linear',
-    'ID,Title,Status,Cycle Number,Cycle Name,Project Milestone ID,Project Milestone,Cycle Start,Cycle End\nAPP-1,Linear issue,Todo,4,Cycle 4,ship,Ship,2026-10-01,invalid',
+    'ID,Title,Status,Cycle Number,Cycle Name,Project Milestone ID,Project Milestone,Cycle Start,Cycle End\nAPP-1,Linear issue,Todo,4,Cycle 4,ship,Ship,2026-10-01,invalid\nAPP-2,Second Linear issue,Todo,4,Cycle 4,ship,Ship,,2026-10-10',
     'Linear issue'],
 ]) {
   test(`${source} import method can omit Scrum planning`, async ({ loggedInPage: page }) => {
@@ -640,7 +640,8 @@ for (const [source, input, title] of [
       if (source === 'linear') {
         const [sprint] = db.find('scrumSprints', { boardId: plannedBoard });
         expect(new Date(sprint.plannedStart)).toEqual(new Date('2026-10-01T00:00:00Z'));
-        expect(sprint.plannedEnd ?? null).toBeNull();
+        expect(new Date(sprint.plannedEnd)).toEqual(new Date('2026-10-10T00:00:00Z'));
+        expect(db.findOne('cards', { boardId: plannedBoard, title: 'Second Linear issue' }).scrum?.sprintId).toBe(sprint._id);
       }
       if (source !== 'taiga') {
         expect(plannedCard.scrum?.releaseId || plannedCard.scrum?.releaseIds?.[0]).toBeTruthy();

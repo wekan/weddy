@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that copying a list across boards into a matching destination preserves existing card content and sync bindings while leaving the new copy detached from source sync. [Shared test](https://github.com/wekan/weddy/commit/4a430531f7842a4cbc8154b1e0d88259db382a41).
+
 - Shared macOS WebKit coverage verifies that Enter activates the focused minicard completion control and that its accessible name reflects the action available in each state. [Shared test](https://github.com/wekan/weddy/commit/7de8262771023f91c7489e8a1bc2bbc8db1a2fcd).
 
 - Shared macOS WebKit coverage verifies that restoring a selected completion entry in card History updates the saved completion value and the minicard control. [Shared test](https://github.com/wekan/weddy/commit/981fd788865ecae76e2dd426e316f7e593ebb94a).

@@ -36,5 +36,21 @@ test('A REST card copy leaves source synchronization state on the original', asy
   } finally {
     db.cleanup({ boardIds: [other.boardId] });
   }
+  const boardCopy = await request.post(`/api/boards/${boardId}/copy`, {
+    headers: { Authorization: `Bearer ${user.token}` },
+    data: { title: 'Detached copy' },
+  });
+  expect(boardCopy.status()).toBe(200);
+  const copiedBoardId = await boardCopy.json();
+  try {
+    const copies = db.find('cards', { boardId: copiedBoardId, title: source.title });
+    expect(copies).toHaveLength(2);
+    for (const card of copies) {
+      expect(card.description).toBe('Keep local description');
+      for (const field of Object.keys(syncState)) expect(card).not.toHaveProperty(field);
+    }
+  } finally {
+    db.cleanup({ boardIds: [copiedBoardId] });
+  }
   expect(db.findOne('cards', { _id: source._id })).toMatchObject(syncState);
 });

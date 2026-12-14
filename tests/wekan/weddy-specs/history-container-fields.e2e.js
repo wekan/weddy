@@ -338,3 +338,32 @@ test('History rejects invalid spent time and restores a valid correction', async
     db.deleteMany('changeHistory', scope);
   }
 });
+
+test('Card History restores the minicard list-title preference', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  db.updateOne('cards', { _id: cardId }, { $set: { showListOnMinicard: false } });
+  const scope = { boardId, cardId, 'newContent.field': 'showListOnMinicard' };
+  try {
+    for (const enabled of [true, false]) {
+      await page.goto(`/b/${boardId}/${board.slug}`);
+      const card = page.locator(`.js-minicard[data-card-id="${cardId}"]`);
+      await card.locator('.js-open-minicard-details-menu').click();
+      await page.locator('.js-pop-over .js-toggle-show-list-on-minicard').click();
+      await expect.poll(() => db.findOne('cards', { _id: cardId }).showListOnMinicard).toBe(enabled);
+    }
+    const enabled = db.findOne('changeHistory', { ...scope, 'newContent.value': true });
+    const disabled = db.findOne('changeHistory', { ...scope, 'newContent.value': false });
+    expect(enabled?.previousContent.value).toBe(false);
+    expect(disabled?.previousContent.value).toBe(true);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const row = page.locator(`.js-history-row[data-id="${enabled._id}"]`);
+    await expect(row.locator('.history-group')).toHaveText('Show List on Minicard');
+    await expect(row.locator('.history-content')).toHaveText('No → Yes');
+    await row.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).showListOnMinicard).toBe(true);
+  } finally {
+    db.deleteMany('changeHistory', scope);
+  }
+});

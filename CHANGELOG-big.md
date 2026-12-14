@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit test verified that Jira export preserves the order of planned and released fix versions on the same issue, along with their release status.
+
 - [Omit reversed sprint date ranges from Taiga export](https://github.com/wekan/caddy-wekan-plugin/commit/dc3d193bb8f9703762f89203b5743a6ceecb057f). The shared macOS WebKit test passed in both apps and verified that a sprint ending before it starts does not become an exported milestone. The same test verified that a sprint starting and finishing on the same calendar day exports with its card milestone link.
 
 - A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link. Reimporting two planned milestones restored both sprints and each card’s corresponding assignment. A second export retained the restored milestones’ names, slugs and date ranges. When milestones claimed the same source slug, the export retained it once and assigned distinct slugs to the others. A closed milestone without snapshots was reported as skipped, and its card returned to the backlog.

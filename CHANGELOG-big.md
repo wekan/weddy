@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Let board admins enable per-list card counters on All Boards](https://github.com/wekan/caddy-wekan-plugin/commit/1936dccfd031fc1185db018ab04df049d7d81e20). The focused test passed in both apps on macOS WebKit and verifies that the board menu can enable counters and that the instance-wide setting still controls their visibility.
+
 - [Show per-list card counters on opted-in board tiles](https://github.com/wekan/caddy-wekan-plugin/commit/f66fd53a8c15dca465429eace28538313d5eb94e). The focused test passed in both apps on macOS WebKit and verifies that the administrator can hide and restore counters on All Boards.
 
 - [Skip loading hidden board activity rows](https://github.com/wekan/caddy-wekan-plugin/commit/b8999912199d2b8a1999290b3345c35792956ee2). The focused test passed in both apps on macOS WebKit and verifies that clearing the instance setting restores the Activities section while preserving the saved board preference.

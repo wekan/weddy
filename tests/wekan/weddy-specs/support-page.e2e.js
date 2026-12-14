@@ -327,11 +327,20 @@ test('Appearance hides the board activities section without changing boards', as
   const field = 'hideBoardActivitiesOnAllBoards';
   try {
     db.updateOne('settings', {}, { $set: { [field]: false, hideCardCounterList: false } });
-    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardCounterList: true } });
-    await boardPage.goto('/allboards/remaining');
-    const tile = boardPage.locator(`.js-board[data-id="${board.boardId}"]`);
-    await expect(tile.locator('.minicard-lists .item').first()).toContainText('(1)');
     const path = `/b/${board.boardId}/${board.slug}`;
+    const tile = boardPage.locator(`.js-board[data-id="${board.boardId}"]`);
+    await boardPage.goto('/allboards/remaining');
+    await expect(tile).toBeVisible();
+    await expect(tile.locator('.minicard-lists')).toHaveCount(0);
+    await boardPage.goto(path);
+    const menu = boardPage.locator('.board-sidebar .js-open-board-menu');
+    if (!(await menu.isVisible())) await boardPage.locator('.js-toggle-page-sidebar').first().click();
+    await menu.click();
+    const counters = boardPage.locator('.js-pop-over .js-board-list-counters');
+    await counters.locator('[name=enabled]').check();
+    await Promise.all([boardPage.waitForEvent('load'), counters.locator('button').click()]);
+    await boardPage.goto('/allboards/remaining');
+    await expect(tile.locator('.minicard-lists .item').first()).toContainText('(1)');
     await boardPage.goto(path);
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
     const original = db.findOne('boards', { _id: board.boardId }).showActivities;

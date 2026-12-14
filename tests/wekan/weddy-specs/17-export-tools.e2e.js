@@ -1098,3 +1098,28 @@ test('GitLab keeps original iteration and milestone IDs when Scrum is selected',
     db.cleanup({ boardIds });
   }
 });
+
+test('GitLab generated planning IIDs stay within the safe integer range', async ({ request, board, user }) => {
+  const max = Number.MAX_SAFE_INTEGER;
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  for (const [collection, field] of [['scrumSprints', 'sprintId'], ['scrumReleases', 'releaseId']]) {
+    const assigned = db.uid('planning');
+    db.insertOne(collection, {
+      _id: assigned, boardId, name: 'Assigned planning', state: 'planned',
+      provenance: { system: 'gitlab', recordId: String(max) },
+    });
+    db.insertOne(collection, {
+      _id: db.uid('planning'), boardId, name: 'Reserved IID', state: 'planned',
+      provenance: { system: 'gitlab', recordId: '4', gitlabIID: String(max) },
+    });
+    db.updateOne('cards', { _id: card._id }, { $set: { ['scrum.' + field]: assigned } });
+  }
+  const response = await request.get(`/api/boards/${boardId}/export/gitlab`, {
+    headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'scrum' },
+  });
+  expect(response.status()).toBe(200);
+  const issue = (await response.json()).find(item => item.title === card.title);
+  expect(issue?.iteration).toMatchObject({ id: max, iid: 1 });
+  expect(issue?.milestone).toMatchObject({ id: max, iid: 1 });
+});

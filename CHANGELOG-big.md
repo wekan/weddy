@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify stale dismissals preserve updated announcements](https://github.com/wekan/weddy/commit/e2dfd9bb4d0b0446b3455aca4826b5bcb14038ed). The focused test passed in both apps on macOS WebKit and verifies that dismissing a previous version leaves the updated notice visible.
+
 - [Persist per-user dismissal of instance announcements](https://github.com/wekan/caddy-wekan-plugin/commit/2087023b9ca1c4d4cf7182df4856d96f9081acc8). The focused test passed in both apps on macOS WebKit and verifies dismissal persists after reload, applies only to the current user, and clears when the notice changes.
 
 - [Configure instance announcements from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/a925f179df08cf5b1494e5fb30286923bc6fd2b7). The focused test passed in both apps on macOS WebKit and verifies admin-only saves, Markdown rendering for signed-in members, and removal when disabled.

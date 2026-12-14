@@ -17,6 +17,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
   Remaining shared coverage includes additional History row types.
+  Port document thumbnails for PDF, DXF and legacy Office attachments.
+  Verify the thumbnail route, card gallery and extension fallback with the
+  shared Playwright cases.
   The remaining regex cases include open-ended
   captures with more complex nullable bodies in the portable matcher and
   ranges beyond the bounded expansion limits.

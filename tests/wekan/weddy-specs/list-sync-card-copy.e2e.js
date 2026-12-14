@@ -75,7 +75,11 @@ test('Standalone list copy gives the new list its own credential identity', asyn
   const syncState = { syncExternalId: 'DEMO-456', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
   const incarnation = db.uid('sync-incarnation');
   const credentialId = db.uid('sync-credential');
-  db.updateOne('lists', { _id: listId }, { $set: { syncCredentialIncarnation: incarnation } });
+  const sourceSettings = {
+    syncCredentialIncarnation: incarnation, syncRevision: credentialId,
+    syncSource: { type: 'jira', projectKey: 'DEMO' },
+  };
+  db.updateOne('lists', { _id: listId }, { $set: sourceSettings });
   db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
   db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
   try {
@@ -86,6 +90,9 @@ test('Standalone list copy gives the new list its own credential identity', asyn
     expect(response.status(), JSON.stringify(body)).toBe(200);
     const copy = db.findOne('lists', { _id: body.result, boardId });
     expect(copy).toMatchObject({ title: 'Copied sync list', swimlaneId });
+    expect(copy).not.toHaveProperty('syncSource');
+    expect(copy).not.toHaveProperty('syncRevision');
+    expect(db.findOne('lists', { _id: listId })).toMatchObject(sourceSettings);
     expect(copy.syncCredentialIncarnation).toBeTruthy();
     expect(copy.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: copy._id })).toHaveLength(0);
@@ -112,7 +119,11 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   const syncState = { syncExternalId: 'DEMO-456', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
   const incarnation = db.uid('sync-incarnation');
   const credentialId = db.uid('sync-credential');
-  db.updateOne('lists', { _id: listId }, { $set: { syncCredentialIncarnation: incarnation } });
+  const sourceSettings = {
+    syncCredentialIncarnation: incarnation, syncRevision: credentialId,
+    syncSource: { type: 'jira', projectKey: 'DEMO' },
+  };
+  db.updateOne('lists', { _id: listId }, { $set: sourceSettings });
   db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'List copy content' } });
   db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
   try {
@@ -124,6 +135,9 @@ test('REST list copy gives the new list its own credential identity', async ({ r
     const { _id: restListId } = await rest.json();
     const restCopy = db.findOne('lists', { _id: restListId, boardId });
     expect(restCopy.sort).toBeLessThan(db.findOne('lists', { _id: listId }).sort);
+    expect(restCopy).not.toHaveProperty('syncSource');
+    expect(restCopy).not.toHaveProperty('syncRevision');
+    expect(db.findOne('lists', { _id: listId })).toMatchObject(sourceSettings);
     expect(restCopy.syncCredentialIncarnation).toBeTruthy();
     expect(restCopy.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: restListId })).toHaveLength(0);

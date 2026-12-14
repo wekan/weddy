@@ -224,18 +224,19 @@ test('History replays a Planning Poker question without changing the estimate or
   const settings = { estimation: 8, zero: [user.id] };
   try {
     db.updateOne('cards', { _id: cardId }, { $set: { poker: settings } });
-    const response = await page.request.post('/_methods/cards.setPokerQuestion', { data: [cardId, revised, true] });
-    expect(await response.json()).toMatchObject({ result: 1 });
-    expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: true });
+    const boardUrl = `/b/${boardId}/${board.slug}`;
+    await page.goto(`${boardUrl}/${cardId}`);
+    await page.getByRole('button', { name: 'Edit Planning Poker', exact: true }).click();
+    await expect(page.locator('.js-poker-vote-five')).toBeVisible();
+    expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: false });
     const recorded = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
     expect(recorded.previousContent.value).toEqual({ question: previous });
     expect(recorded.newContent.value).toEqual({ question: revised });
     const rowId = recorded._id;
-    const guestsOnly = await page.request.post('/_methods/cards.setPokerQuestion', { data: [cardId, revised, false] });
+    const guestsOnly = await page.request.post('/_methods/cards.setPokerQuestion', { data: [cardId, revised, true] });
     expect(await guestsOnly.json()).toMatchObject({ result: 1 });
-    expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: false });
+    expect(poker()).toMatchObject({ ...settings, question: revised, allowNonBoardMembers: true });
     expect(db.find('changeHistory', { ...scope, changeType: 'edited' }).map(row => row._id)).toEqual([rowId]);
-    const boardUrl = `/b/${boardId}/${board.slug}`;
     await page.goto(boardUrl);
     await expect(page.locator('.minicard-poker')).toHaveAttribute('title', 'Planning Poker');
     await page.goto(`${boardUrl}/${cardId}`);
@@ -250,7 +251,8 @@ test('History replays a Planning Poker question without changing the estimate or
     await page.goto(boardUrl);
     await expect(page.locator('.minicard-poker')).toHaveCount(0);
     await page.goto(`${boardUrl}/${cardId}`);
-    await expect(page.locator('.card-details-group-poker')).toHaveCount(0);
+    await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Edit Planning Poker', exact: true })).toBeVisible();
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(poker()).toMatchObject({ ...settings, question: revised });
     await page.goto(boardUrl);
@@ -263,7 +265,7 @@ test('History replays a Planning Poker question without changing the estimate or
     await page.goto(boardUrl);
     await expect(page.locator('.minicard-poker')).toHaveCount(0);
     await page.goto(`${boardUrl}/${cardId}`);
-    await expect(page.locator('.card-details-group-poker')).toHaveCount(0);
+    await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await page.locator(`.js-history-row[data-id="${rowId}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();

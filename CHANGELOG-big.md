@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Enable Planning Poker from the card](https://github.com/wekan/caddy-wekan-plugin/commit/aa7e96eb6cbd899bfb69453760fb6f4bef4fd29b). Board admins can open a round on a card where Planning Poker is inactive. The focused macOS WebKit test passed in both apps.
+
 - [Clear Planning Poker estimates from the card](https://github.com/wekan/caddy-wekan-plugin/commit/41a6a2b80fb81c8a27aaf6a16043ee49a339d9bb). The focused macOS WebKit test passed in both apps and verifies the History entry and preserved round deadline.
 
 - [Show the estimate on finished Planning Poker rounds](https://github.com/wekan/caddy-wekan-plugin/commit/4f8671e175123bdbc3dfe8f8b7fb7ee81d5910c6). Both focused macOS WebKit tests passed in both apps, including fractional estimates and a zero estimate visible to a public board reader.

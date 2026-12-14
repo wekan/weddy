@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify ballot privacy during active Planning Poker](https://github.com/wekan/weddy/commit/4f629f480437f39f006c7abb3f0bf64f534507b8). The focused macOS WebKit test passed in both apps and verifies that a board member can see voter names after the round ends.
+
 - [Explain permanent Planning Poker removal](https://github.com/wekan/caddy-wekan-plugin/commit/26374f6a5900ad629179740ee1ab51152ca266c1). The confirmation uses WeKan's translated deletion warning. The focused macOS WebKit test passed in both apps.
 
 - [Remove Planning Poker from the card](https://github.com/wekan/caddy-wekan-plugin/commit/e4bff79eb1a3bf6087021175e0c297ba71b5f2b4). The focused macOS WebKit test passed in both apps and covers canceling, confirming, and replaying the recorded removal.

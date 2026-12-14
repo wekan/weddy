@@ -147,3 +147,30 @@ test('choosing a Scrum view remembers it for that board', async ({ boardPage: pa
     await expect(page.locator('.scrum-view').getByRole('heading', { name: title, exact: true }).first()).toBeVisible();
   }
 });
+
+test('board admins can change the default and hide another view from settings', async ({ boardPage: page, board }) => {
+  const openSettings = async () => {
+    const menu = page.locator('.board-sidebar .js-open-board-menu');
+    if (!(await menu.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
+    await menu.click();
+    await page.locator('.js-pop-over .js-open-board-view-settings').click();
+    return page.locator('.js-pop-over .board-view-settings');
+  };
+  let popup = await openSettings();
+  const time = popup.locator('[data-view="board-view-time"]');
+  await time.locator('.js-board-view-default[data-visibility="private"]').click();
+  await expect.poll(() => db.getBoard(board.boardId).defaultPrivateBoardView).toBe('board-view-time');
+
+  await page.reload();
+  popup = await openSettings();
+  await expect(popup.locator('[data-view="board-view-time"] .js-board-view-default[data-visibility="private"]'))
+    .toHaveClass(/is-checked/);
+  const calendar = popup.locator('[data-view="board-view-cal"] .js-board-view-show[data-visibility="private"]');
+  await calendar.click();
+  await expect.poll(() => db.getBoard(board.boardId).boardViewSettings?.['board-view-cal']?.showOnPrivate).toBe(false);
+
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await expect(page.locator('.js-pop-over .js-open-time-view')).toBeVisible();
+  await expect(page.locator('.js-pop-over .js-open-cal-view')).toHaveCount(0);
+});

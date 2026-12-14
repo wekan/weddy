@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit board view defaults and visibility from Board Settings](https://github.com/wekan/caddy-wekan-plugin/commit/6b219cd626f8f5bbd3df7668d90b47ebc1510cd2). Shared macOS WebKit coverage verifies that a board admin can save Time as the private default, hide Calendar and see the updated Board View menu.
+
 - [Remember personal Scrum board views](https://github.com/wekan/caddy-wekan-plugin/commit/b3d9be0416c425255da1f971a4b569fe3e70cf5e). Shared macOS WebKit coverage verifies that choosing Sprints, Product Backlog, Velocity or Sprint Report saves it for that board and that a plain board link reopens it.
 
 - [Remember Time as a personal board view](https://github.com/wekan/caddy-wekan-plugin/commit/208c79af6c77e11bbd0288d4d55ddff863f9ea34). Shared macOS WebKit coverage verifies that choosing Time saves it for the current board and that a plain board link reopens it.

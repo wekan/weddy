@@ -203,9 +203,13 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
   const syncState = { syncExternalId: 'DEMO-789', syncSourceType: 'jira', syncSourceKey: 'example-jira-source' };
   const incarnation = db.uid('sync-incarnation');
   const credentialId = db.uid('sync-credential');
+  const syncFields = {
+    syncCredentialIncarnation: incarnation, syncRevision: credentialId,
+    syncSource: { type: 'jira', projectKey: 'DEMO' },
+  };
   const destination = db.seedBoard({ ownerId: user.id });
   try {
-    db.updateOne('lists', { _id: listId }, { $set: { syncCredentialIncarnation: incarnation } });
+    db.updateOne('lists', { _id: listId }, { $set: syncFields });
     db.updateOne('cards', { _id: sourceCard._id }, { $set: { ...syncState, description: 'Swimlane copy content' } });
     db.insertOne('listSyncCredentials', { _id: credentialId, listId, sourceKey: syncState.syncSourceKey, incarnation });
     if (transport === 'REST') {
@@ -259,6 +263,9 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
       expect(earlierCopy.sort).toBe(3);
       expect(copiedList.sort).toBe(11);
     }
+    expect(copiedList).not.toHaveProperty('syncRevision');
+    expect(copiedList).not.toHaveProperty('syncSource');
+    expect(db.findOne('lists', { _id: listId })).toMatchObject(syncFields);
     expect(copiedList.syncCredentialIncarnation).toBeTruthy();
     expect(copiedList.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);

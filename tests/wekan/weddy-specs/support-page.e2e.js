@@ -132,7 +132,7 @@ test('Site admins can save the Accessibility statement from Appearance', async (
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await expect(form.locator('[name=enabled]')).toBeChecked();
     await expect(form.locator('[name=body]')).toHaveValue('Saved accessibility body');
-    await page.goto('/accessibility');
+    await form.getByRole('link', { name: 'Accessibility' }).click();
     await expect(page.getByRole('heading', { name: 'Saved accessibility title' })).toBeVisible();
     await expect(page.locator('.accessibility-page-content')).toContainText('Saved accessibility body');
   } finally {

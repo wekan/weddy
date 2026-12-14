@@ -52,6 +52,14 @@ const cases = [
     capture: 'mark',
     expected: 'Matched []',
   },
+  {
+    name: 'String Template matches variable-width branches inside nullable repeats',
+    regex: '^(?:(?<inner>a{600,602}|b{700,702}?)?){1,10000}!$',
+    flags: '',
+    value: 'a'.repeat(601) + 'b'.repeat(701) + '!',
+    capture: 'inner',
+    expected: 'Matched [' + 'b'.repeat(701) + ']',
+  },
 ];
 
 for (const fixture of cases) {

@@ -1050,10 +1050,14 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
   });
   const notifications = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
   const before = notifications();
-  for (const [field, present] of [['addLabelIds', true], ['removeLabelIds', false]]) {
+  for (const [labels, present] of [
+    [{ addLabelIds: [label._id] }, true],
+    [{ addLabelIds: [label._id], removeLabelIds: [label._id] }, true],
+    [{ removeLabelIds: [label._id] }, false],
+  ]) {
     const response = await request.post('/api/boards/' + boardId + '/cards/labels', {
       headers: { Authorization: 'Bearer ' + user.token },
-      data: { cardIds, [field]: [label._id] },
+      data: { cardIds, ...labels },
     });
     expect(response.status(), await response.text()).toBe(200);
     for (const cardId of cardIds) {

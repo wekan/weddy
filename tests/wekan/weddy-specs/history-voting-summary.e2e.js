@@ -57,12 +57,13 @@ test('History replays a vote question without changing current ballots', async (
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(readVote()).toMatchObject({ question: revised, positive: [user.id], negative: [] });
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    db.updateOne('cards', { _id: cardId }, { $set: { 'vote.question': 'Ship next week?' } });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await page.locator(`.js-history-row[data-id="${rowId}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
     await expect.poll(readVote).toMatchObject({ question: revised, positive: [user.id], negative: [] });
     expect(db.findOne('changeHistory', { ...scope, restoredFromId: rowId })).toMatchObject({
-      previousContent: { field: 'vote', value: { question: initial } },
+      previousContent: { field: 'vote', value: { question: 'Ship next week?' } },
       newContent: { field: 'vote', value: { question: revised } },
     });
   } finally {
@@ -100,13 +101,14 @@ test('History replays a Planning Poker estimate without changing current ballots
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(poker()).toMatchObject({ question: 'Estimate', estimation: 3.5, zero: [user.id] });
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    db.updateOne('cards', { _id: cardId }, { $set: { 'poker.estimation': 13 } });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await page.locator(`.js-history-row[data-id="${rowId}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
     await expect.poll(poker).toMatchObject({ question: 'Estimate', estimation: 3.5, zero: [user.id] });
     const restored = db.findOne('changeHistory', { ...scope, restoredFromId: rowId });
     expect(restored).toMatchObject({
-      previousContent: { field: 'poker', value: { estimation: 0 } },
+      previousContent: { field: 'poker', value: { estimation: 13 } },
       newContent: { field: 'poker', value: { estimation: 3.5 } },
     });
     expect(restored.previousContent.value).not.toHaveProperty('zero');

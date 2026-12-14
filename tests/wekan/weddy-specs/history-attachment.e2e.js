@@ -113,6 +113,19 @@ test('Card History restores a removed attachment and its original bytes', async 
     expect(await replay('redoLast')).toMatchObject({ redone: true });
     expect(db.findOne('attachments', { _id: id })).toMatchObject({ name: revisedName });
     expect(await (await page.request.get(revisedURL)).body()).toEqual(bytes);
+    const renameEntry = db.findOne('changeHistory', {
+      boardId, cardId, entityId: id, group: 'attachments', changeType: 'edited',
+    });
+    expect(await replay('undoLast')).toMatchObject({ undone: true });
+    await page.reload();
+    await page.locator(`.js-history-row[data-id="${renameEntry._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('attachments', { _id: id })?.name).toBe(revisedName);
+    expect(await (await page.request.get(revisedURL)).body()).toEqual(bytes);
+    expect(db.findOne('changeHistory', { boardId, entityId: id, restoredFromId: renameEntry._id })).toMatchObject({
+      previousContent: { field: 'name', value: name },
+      newContent: { field: 'name', value: revisedName },
+    });
   } finally {
     db.deleteMany('changeHistory', { boardId, cardId, entityType: 'attachment' });
     db.deleteMany('attachments', { 'meta.cardId': cardId });

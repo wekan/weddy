@@ -22,6 +22,17 @@ test('minicard text note count includes only live notes for that card and board'
     await page.reload();
     await expect(badge).toHaveText('2');
 
+    db.updateOne('card_text_notes', { _id: notes[0]._id }, { $set: { deletedAt: new Date() } });
+    await page.reload();
+    await expect(badge).toHaveText('1');
+    db.updateOne('card_text_notes', { _id: notes[1]._id }, { $set: { deletedAt: new Date() } });
+    await page.reload();
+    await expect(badge).toHaveCount(0);
+
+    db.updateOne('card_text_notes', { _id: notes[0]._id }, { $unset: { deletedAt: '' } });
+    await page.reload();
+    await expect(badge).toHaveText('1');
+
     db.updateOne('boards', { _id: board.boardId }, { $set: { allowsTextNotesOnMinicard: false } });
     await page.reload();
     await expect(mini).toBeVisible();

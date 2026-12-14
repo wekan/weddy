@@ -814,3 +814,44 @@ test('Wrike workbook exports selected priority duration and typed fields', async
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });
+
+test('Vikunja archive maps selected completion fields and retains custom notes', async ({ request, board, user }) => {
+  const { unzipSync, strFromU8 } = require('fflate');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    ['Done', 'checkbox', true],
+    ['Percent Done', 'number', 125],
+    ['Priority', 'number', 3],
+    ['Reference', 'text', 'Batch <42>'],
+  ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
+  const download = async selection => {
+    const response = await request.get(`/api/boards/${boardId}/export/vikunja`, {
+      headers: { Authorization: `Bearer ${user.token}` }, params: { fields: selection },
+    });
+    expect(response.status()).toBe(200);
+    const files = unzipSync(new Uint8Array(await response.body()));
+    const projects = JSON.parse(strFromU8(files['data.json']));
+    return projects.flatMap(project => project.tasks).find(task => task.title === card.title);
+  };
+  try {
+    db.insertMany('customFields', fields.map(({ value, ...field }) => ({ ...field, boardIds: [boardId] })));
+    const write = doneId => db.updateOne('cards', { _id: card._id }, { $set: { customFields: [
+      { _id: doneId, value: doneId === fields[0]._id ? true : 'true' },
+      ...fields.slice(1, 4).map(({ _id, value }) => ({ _id, value })),
+    ] } });
+    write(fields[0]._id);
+    const selected = await download('custom-fields');
+    expect(selected).toMatchObject({ done: true, percent_done: 1, priority: 3 });
+    expect(selected.description).toContain('Reference: Batch &lt;42&gt;');
+    expect(selected.description).not.toContain('Percent Done:');
+    expect(await download('description')).toMatchObject({ done: false, percent_done: 0, priority: 0 });
+    const textDone = db.uid('field');
+    fields.push({ _id: textDone });
+    db.insertOne('customFields', { _id: textDone, name: 'Done', type: 'text', boardIds: [boardId] });
+    write(textDone);
+    expect(await download('custom-fields')).toMatchObject({ done: false });
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});

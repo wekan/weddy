@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify selected custom fields in Vikunja archives. The shared macOS WebKit test passed in both apps and verifies Boolean completion, numeric priority, bounded progress and escaped custom notes.
+
 - Verify selected custom fields in Wrike workbooks. The shared macOS WebKit test passed in both apps and verifies normalized priority, duration, typed values and reserved columns.
 
 - Verify selected custom fields in Businessmap workbooks. The shared macOS WebKit test passed in both apps and verifies normalized priority, typed values, parent card IDs and reserved columns.

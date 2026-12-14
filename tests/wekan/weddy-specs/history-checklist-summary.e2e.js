@@ -1016,7 +1016,7 @@ test('History undoes and redoes a checklist item move', async ({ page, board, us
 test('Card History records a whole checklist moved to another card', async ({ page, board, user }) => {
   const { boardId } = board;
   const { _id: source } = db.findOne('cards', { boardId, title: 'Alpha Card' });
-  const { _id: destination } = db.find('cards', { boardId }).find(card => card._id !== source);
+  const { _id: destination, title: destinationTitle } = db.find('cards', { boardId }).find(card => card._id !== source);
   const checklistId = db.uid('checklist');
   const itemId = db.uid('checklist-item');
   const scope = { boardId, entityType: 'checklist', entityId: checklistId };
@@ -1056,6 +1056,7 @@ test('Card History records a whole checklist moved to another card', async ({ pa
     expect(await undoAgain.json()).toMatchObject({ result: { undone: true } });
     await page.goto(`/b/${boardId}/history?card=${destination}`);
     const entry = page.locator(`.js-history-row[data-id="${move._id}"]`);
+    await expect(entry.locator('.history-content')).toHaveText(`Alpha Card → ${destinationTitle}`);
     await entry.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: destination });

@@ -216,3 +216,35 @@ test('Card History records setting and clearing an attachment cover', async ({ b
     db.deleteOne('attachments', { _id: id });
   }
 });
+
+test('Board History records setting and clearing an attachment background', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const id = db.uid('attachment');
+  const scope = { boardId, entityType: 'board', entityId: boardId, group: 'attachments', changeType: 'edited' };
+  const path = `/b/${boardId}/cards/${cardId}/attachments/${id}/background`;
+  const imageURL = `/cdn/storage/attachments/${id}`;
+  try {
+    db.insertOne('attachments', {
+      _id: id, name: 'background.png', type: 'image/png', userId: user.id,
+      meta: { boardId, cardId },
+    });
+    expect((await page.request.post(path)).ok()).toBe(true);
+    expect(db.findOne('boards', { _id: boardId }).backgroundImageURL).toBe(imageURL);
+    expect((await page.request.post(path)).ok()).toBe(true);
+    expect(db.findOne('boards', { _id: boardId }).backgroundImageURL ?? '').toBe('');
+    expect(db.find('changeHistory', scope)).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        previousContent: { field: 'backgroundImageURL', value: '' },
+        newContent: { field: 'backgroundImageURL', value: imageURL },
+      }),
+      expect.objectContaining({
+        previousContent: { field: 'backgroundImageURL', value: imageURL },
+        newContent: { field: 'backgroundImageURL', value: '' },
+      }),
+    ]));
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteOne('attachments', { _id: id });
+  }
+});

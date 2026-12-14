@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Show first-worksheet thumbnails for legacy BIFF8 Excel attachments](https://github.com/wekan/caddy-wekan-plugin/commit/b692d48ca6de38264783fa39aef6a9b79e6c260b). The macOS WebKit test verifies private thumbnails, fallback for a damaged workbook and byte-for-byte original downloads.
+- [Show first-worksheet thumbnails for legacy BIFF8 Excel attachments](https://github.com/wekan/caddy-wekan-plugin/commit/b692d48ca6de38264783fa39aef6a9b79e6c260b). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails, fallback for a damaged workbook and byte-for-byte original downloads.
 
 - [Show text thumbnails for legacy Word attachments](https://github.com/wekan/caddy-wekan-plugin/commit/b7a4531784dedfd19641e43ce094079b220c5be9). The shared macOS WebKit test passed in Weddy and WeLite, verifying private previews, fallback for encrypted Word documents and byte-for-byte original downloads.
 

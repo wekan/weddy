@@ -210,3 +210,36 @@ test('a listless swimlane import creates a list in the imported swimlane', async
   const card = db.findOne('cards', { boardId: board.boardId, title: file.cards[0].title });
   expect(card).toMatchObject({ listId: list._id, swimlaneId: lane._id });
 });
+
+test('a listless multi-swimlane import creates a fallback list per occupied swimlane', async ({ boardPage: page, board }) => {
+  const title = 'Multiple swimlanes without lists';
+  const swimlanes = ['First', 'Second', 'Empty'].map(name => ({ _id: name.toLowerCase(), title: title + ' ' + name }));
+  const cards = ['first', 'second', 'second'].map((swimlaneId, index) => ({
+    _id: 'source-card-' + index, swimlaneId, title: 'Imported card ' + index,
+  }));
+  await page.locator('.js-open-swimlane-menu').first().click();
+  await page.locator('.js-pop-over .js-import-swimlane').click();
+  await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
+    name: 'swimlanes.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ _format: 'wekan-board-1.0.0', title, swimlanes, lists: [], cards })),
+  });
+  await expect(page.locator('.js-pop-over .js-scope-import-status')).toContainText('Imported:');
+  const identities = new Set();
+  for (const source of swimlanes) {
+    const lane = db.findOne('swimlanes', { boardId: board.boardId, title: source.title });
+    expect(lane?._id).toBeTruthy();
+    const expectedCards = cards.filter(card => card.swimlaneId === source._id);
+    const lists = db.find('lists', { boardId: board.boardId, swimlaneId: lane._id });
+    expect(lists).toHaveLength(expectedCards.length ? 1 : 0);
+    if (!expectedCards.length) continue;
+    const [list] = lists;
+    expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
+    expect(list.syncCredentialIncarnation).not.toBe('');
+    identities.add(list.syncCredentialIncarnation);
+    for (const card of expectedCards) {
+      expect(db.findOne('cards', { boardId: board.boardId, title: card.title }))
+        .toMatchObject({ listId: list._id, swimlaneId: lane._id });
+    }
+  }
+  expect(identities.size).toBe(2);
+});

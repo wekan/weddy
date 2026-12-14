@@ -88,10 +88,16 @@ test('History undoes and redoes the first saved vote question', async ({ boardPa
   const readVote = () => db.findOne('cards', { _id: cardId }).vote;
   const cardUrl = `/b/${boardId}/${slug}/${cardId}`;
   try {
-    const saved = await page.request.post('/_methods/cards.setVoteQuestion', {
-      data: [cardId, question, true, false],
-    });
-    expect(await saved.json()).toMatchObject({ result: 1 });
+    db.updateOne('boards', { _id: boardId }, { $set: { allowsVote: false } });
+    await page.goto(cardUrl);
+    await expect(page.locator('.js-vote-setup')).toHaveCount(0);
+    db.updateOne('boards', { _id: boardId }, { $set: { allowsVote: true } });
+    await page.goto(cardUrl);
+    const setup = page.locator('.js-vote-setup');
+    await setup.getByRole('textbox', { name: 'Voting question' }).fill(question);
+    await setup.getByRole('checkbox', { name: 'Show who voted what' }).check();
+    await setup.getByRole('button', { name: 'Edit voting' }).click();
+    await expect(page.locator('.js-vote-positive')).toBeVisible();
     const row = db.findOne('changeHistory', scope);
     expect(row.previousContent.value).toEqual({ question: '' });
     expect(row.newContent.value).toEqual({ question });
@@ -104,7 +110,7 @@ test('History undoes and redoes the first saved vote question', async ({ boardPa
     expect(readVote()).toHaveProperty('question', '');
     expect(readVote()).toMatchObject({ positive: [user.id], public: true, allowNonBoardMembers: false });
     await page.goto(cardUrl);
-    await expect(page.locator('.card-details-group-vote')).toHaveCount(0);
+    await expect(page.locator('.js-vote-positive')).toHaveCount(0);
 
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(readVote()).toMatchObject({ question, positive: [user.id] });
@@ -116,7 +122,7 @@ test('History undoes and redoes the first saved vote question', async ({ boardPa
     expect(await cleared.json()).toMatchObject({ result: 1 });
     expect(readVote()).toMatchObject({ question: '', positive: [user.id] });
     await page.reload();
-    await expect(page.locator('.card-details-group-vote')).toHaveCount(0);
+    await expect(page.locator('.js-vote-positive')).toHaveCount(0);
 
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     expect(readVote()).toMatchObject({ question, positive: [user.id] });

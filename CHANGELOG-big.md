@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Choose contrasting text for sign-in instructions](https://github.com/wekan/caddy-wekan-plugin/commit/75a1956a01bcf6285c1dc0e06104dc5de3d11eff). The focused test passed in both apps on macOS WebKit and verifies white text on a dark background and black text on a light background.
+
 - [Apply the sign-in background to the entire page](https://github.com/wekan/caddy-wekan-plugin/commit/bc472f3b80adc314fa6c4398f3855d2b00ffce30). The focused test passed in both apps on macOS WebKit and verifies the computed page background color and the invalid-value fallback.
 
 - [Verify sign-in logo alternative text](https://github.com/wekan/weddy/commit/e9bc13d21206d170e10936d27696c8829e8b5f0a). The focused test passed in both apps on macOS WebKit and verifies the signed-out logo uses the same product name as the header logo.

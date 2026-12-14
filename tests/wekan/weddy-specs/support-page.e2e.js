@@ -179,6 +179,11 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
       await login.goto(new URL('/sign-in', page.url()).href);
       await expect(login.locator('body')).toHaveCSS('background-color', 'rgb(27, 54, 93)');
       await expect(login.locator('.auth-logo')).toHaveAttribute('alt', 'Example Workspace');
+      await expect(login.locator('.textBelowCustomLoginLogo')).toHaveCSS('background-color', 'rgb(27, 54, 93)');
+      await expect(login.locator('.textBelowCustomLoginLogo strong')).toHaveCSS('color', 'rgb(255, 255, 255)');
+      db.updateOne('settings', {}, { $set: { loginBackgroundColor: '#eee' } });
+      await login.reload();
+      await expect(login.locator('.textBelowCustomLoginLogo strong')).toHaveCSS('color', 'rgb(0, 0, 0)');
       db.updateOne('settings', {}, { $set: { loginBackgroundColor: 'blue' } });
       await login.reload();
       await expect(login.locator('body')).not.toHaveCSS('background-color', 'rgb(27, 54, 93)');

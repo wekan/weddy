@@ -115,27 +115,38 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
   test(`History shows when a card ${label} date is set, changed, cleared and restored`, async ({ boardPage: page, board, user }) => {
     const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
     const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
-    for (const date of ['2027-01-02T10:00:00Z', '2027-02-03T11:00:00Z', null]) {
+    const [first, second] = ['2027-01-02T10:00:00.000Z', '2027-02-03T11:00:00.000Z'];
+    const readDate = () => {
+      const value = db.findOne('cards', { _id: cardId })[field];
+      return value == null ? null : new Date(value).toISOString();
+    };
+    for (const date of [first, second]) {
       const response = await updateWithRevision(page.request, url, user.token, { [field]: date });
       expect(response.ok()).toBe(true);
     }
+    for (const [method, key, date] of [['undoLast', 'undone', first], ['redoLast', 'redone', second]]) {
+      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ result: { [key]: true } });
+      await expect.poll(readDate).toBe(date);
+    }
+    const clear = await updateWithRevision(page.request, url, user.token, { [field]: null });
+    expect(clear.ok()).toBe(true);
     await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
-    const details = page.locator('.js-history-row').filter({ has: page.locator('.history-group').getByText(label, { exact: true }) })
-      .locator('.history-content').filter({ hasText: ' → ' });
-    await expect(details).toHaveCount(3);
-    await expect(details.nth(0)).toHaveText(/.+ → —/);
-    await expect(details.nth(1)).toHaveText(/[^—]+ → [^—]+/);
-    await expect(details.nth(2)).toHaveText(/— → .+/);
-    const scope = { boardId: board.boardId, cardId, 'newContent.field': field };
-    const originalDate = new Date('2027-01-02T10:00:00Z');
-    const dated = db.findOne('changeHistory', { ...scope, 'newContent.value': originalDate.getTime() });
+    const scope = { boardId: board.boardId, cardId, group: 'dates' };
+    const dated = db.findOne('changeHistory', { ...scope, changeType: 'added', 'newContent.field': field, 'newContent.value': Date.parse(first) });
+    const edited = db.findOne('changeHistory', { ...scope, changeType: 'edited', 'newContent.field': field, 'newContent.value': Date.parse(second) });
+    const cleared = db.findOne('changeHistory', { ...scope, changeType: 'removed', 'previousContent.field': field, 'previousContent.value': Date.parse(second) });
     expect(dated?.newContent.isDate).toBe(true);
+    for (const [entry, text] of [[dated, /— → .+/], [edited, /[^—]+ → [^—]+/], [cleared, /.+ → —/]]) {
+      expect(entry).toBeTruthy();
+      const row = page.locator(`.js-history-row[data-id="${entry._id}"]`);
+      await expect(row.locator('.history-group')).toHaveText(label);
+      await expect(row.locator('.history-content')).toHaveText(text);
+    }
     await page.locator(`.js-history-row[data-id="${dated._id}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
-    await expect.poll(() => {
-      const value = db.findOne('cards', { _id: cardId })[field];
-      return value == null ? null : new Date(value).toISOString();
-    }).toBe(originalDate.toISOString());
+    await expect.poll(readDate).toBe(first);
     await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: dated._id }))
       .toMatchObject({ changeType: 'restored', newContent: dated.newContent });
   });

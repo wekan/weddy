@@ -520,8 +520,11 @@ test('DXF model geometry renders in the card gallery and binary DXF falls back',
     0, 'ENDSEC', 0, 'EOF', '',
   ].join('\n'));
   const id = db.uid('dxf');
+  const incomplete = Buffer.from(dxf.toString().replace('0\nENDSEC',
+    '0\nPOLYLINE\n70\n0\n0\nVERTEX\n10\n5\n20\n5\n0\nENDSEC'));
   const cleanups = [
     seed(board, id, 'part.dxf', 'application/octet-stream', dxf),
+    seed(board, id + 'incomplete', 'incomplete.dxf', 'image/vnd.dxf', incomplete),
     seed(board, id + 'broken', 'binary.dxf', 'application/dxf', Buffer.from('AutoCAD Binary DXF\r\n\0')),
   ];
   try {
@@ -548,6 +551,11 @@ test('DXF model geometry renders in the card gallery and binary DXF falls back',
     await fallback.scrollIntoViewIfNeeded();
     await expect(fallback).toBeVisible();
     await expect(fallback).toHaveText('dxf');
+    const incompleteURL = `/cdn/storage/attachments/${id}incomplete`;
+    expect((await page.request.get(`${incompleteURL}/thumbnail`)).status()).toBe(404);
+    const incompleteOriginal = await page.request.get(`${incompleteURL}/original/incomplete.dxf`);
+    expect(incompleteOriginal.status()).toBe(200);
+    expect(await incompleteOriginal.body()).toEqual(incomplete);
     const anonymous = await playwrightRequest.newContext({ baseURL });
     try {
       expect((await anonymous.get(`/cdn/storage/attachments/${id}/thumbnail`)).status()).toBe(403);

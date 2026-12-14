@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Decline DXF thumbnails for incomplete polylines](https://github.com/wekan/caddy-wekan-plugin/commit/dc3217e2747f0840aa1c6838db46e445deb06a09). The shared macOS WebKit test passed in both apps and verifies the original bytes remain downloadable.
+
 - Verify original downloads remain byte-for-byte intact when DXF and PDF attachments exceed their 2 MiB and 16 MiB thumbnail limits. The shared macOS WebKit test passed in both apps.
 
 - [Render model geometry from ASCII DXF attachments](https://github.com/wekan/caddy-wekan-plugin/commit/d07d1cc38170e1d1b14e7dad23b78510955c395d). The shared macOS WebKit test passed in Weddy and WeLite, verifying private thumbnails and the extension fallback for binary DXF. It also verifies that a generic DXF attachment renders model-space geometry without paper-space geometry and retains its exact original bytes.

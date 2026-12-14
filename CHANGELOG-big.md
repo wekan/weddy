@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify voting deadline redo with stored dates](https://github.com/wekan/weddy/commit/01777485b3dfa768b82c00c130999518182280a7). The focused macOS WebKit test passed in both apps.
+
 - [Verify voting deadline Restore with stored dates](https://github.com/wekan/weddy/commit/847860f2d34bab1ed5fd5fad8558b97a846279b2). The focused macOS WebKit test passed in both apps.
 
 - [Verify voting deadline History conflicts and explicit Restore](https://github.com/wekan/weddy/commit/7853efe41bf228178342364243836f47c209ab55). The focused macOS WebKit test passed in both apps.

@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Keep List Sync source state on the original card](https://github.com/wekan/caddy-wekan-plugin/commit/59358cd79c61a1a39f1f0fb4230a72c2c29a076a). The shared macOS WebKit regression verified that a REST copy retained local card content and left the Jira binding and source tracking fields on the original.
+- [Keep List Sync source state on the original card](https://github.com/wekan/caddy-wekan-plugin/commit/59358cd79c61a1a39f1f0fb4230a72c2c29a076a). The shared macOS WebKit regression verified that both same-board and cross-board REST copies retained local card content and left the Jira binding and source tracking fields on the original.
 
 - The shared macOS WebKit test verified a 10,000-iteration nullable range with a 600-character named capture on minicards and in card details. The capture retained the original letter case.
 

@@ -1,10 +1,11 @@
 'use strict';
 
 const { test, expect } = require('../tests/playwright/fixtures');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
 const db = require('../tests/playwright/helpers/db');
 const { rowHashIsValid } = require('../models/lib/changeHistoryIntegrity');
 
-test('#6973: REST label deletion records the label and its assignments', async ({ request, user, board }) => {
+test('#6973: REST label deletion records the label and its assignments', async ({ request, page, user, board }) => {
   const boardUrl = '/api/boards/' + board.boardId;
   const label = { _id: db.uid('label'), name: 'Undo this label', color: 'green' };
   const existing = { _id: db.uid('label'), name: 'Keep this label', color: 'red' };
@@ -22,16 +23,12 @@ test('#6973: REST label deletion records the label and its assignments', async (
   expect(history).toMatchObject({ entityType: 'board', changeType: 'removed', userId: user.id, source: 'rest' });
   expect(rowHashIsValid({ ...history, createdAt: new Date(history.createdAt) })).toBe(true);
   expect(history.previousContent).toEqual({ label, index: 0, cardIds: [card._id] });
-  const panel = await request.get('/b/' + board.boardId + '/history', {
-    headers: { Cookie: 'meteor_login_token=' + user.token },
-  });
-  expect(panel.status()).toBe(200);
-  const markup = await panel.text();
-  const row = markup.match(/<tr[^>]*>[^]*?<\/tr>/g).find(html => html.includes(label.name));
-  expect(row).toContain('history-author');
-  expect(row).toContain(user.username);
-  expect(row).toContain('history-source');
-  expect(row).toContain('REST API');
+  await loginWithToken(page, user.id, user.token);
+  await page.goto('/b/' + board.boardId + '/history');
+  const row = page.locator(`.js-history-row[data-id="${history._id}"]`);
+  await expect(row.locator('.history-content')).toContainText(label.name);
+  await expect(row.locator('.history-author')).toContainText(user.username);
+  await expect(row.locator('.history-source')).toContainText('REST API');
   const replay = async (method, id) => {
     const response = await request.post('/_methods/changeHistory.' + method, {
       headers: { Cookie: 'meteor_login_token=' + user.token }, data: [id],
@@ -47,7 +44,13 @@ test('#6973: REST label deletion records the label and its assignments', async (
   expect(await replay('redoLast', board.boardId)).toMatchObject({ redone: true, entityId: label._id });
   expect(db.findOne('boards', { _id: board.boardId }).labels).toEqual([existing]);
   expect(db.findOne('cards', { _id: card._id }).labelIds).toEqual([existing._id]);
-  expect(await replay('restore', history._id)).toMatchObject({ restored: 1 });
-  expect(db.findOne('boards', { _id: board.boardId }).labels).toEqual([label, existing]);
-  expect(db.findOne('cards', { _id: card._id }).labelIds).toContain(label._id);
+  await page.reload();
+  await row.locator('.js-history-select').check();
+  await page.locator('.js-history-restore').click();
+  await expect.poll(() => db.findOne('boards', { _id: board.boardId }).labels).toEqual([label, existing]);
+  await expect.poll(() => db.findOne('cards', { _id: card._id }).labelIds)
+    .toEqual(expect.arrayContaining([label._id, existing._id]));
+  await expect.poll(() => db.findOne('changeHistory', {
+    restoredFromId: history._id, changeType: 'restored', 'newContent.label._id': label._id,
+  })).toMatchObject({ userId: user.id, source: 'web' });
 });

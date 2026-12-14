@@ -12,7 +12,7 @@ test('a list export includes only the selected list', async ({ boardPage: page, 
   await page.locator(`#js-list-${list} .js-open-list-menu`).first().click();
   await page.locator('.js-pop-over .js-export-list').click();
   await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Export list');
-  const json = page.locator('.js-pop-over a.js-scope-link[data-path="export"]:not([data-query*="attachments=false"])');
+  const json = page.locator('.js-pop-over a.js-scope-link[data-path="export"]:not([data-format]):not([data-query*="attachments=false"])');
   const href = await json.getAttribute('href');
   expect(new URL(href, page.url()).searchParams.get('listId')).toBe(list);
   // Untick Comments: the links say so.
@@ -131,17 +131,13 @@ for (const format of ['json', 'zip']) {
     for (const id of listIds) {
       const list = db.findOne('lists', { _id: id, boardId: board.boardId });
       expect(list?._id).toBeTruthy();
-      if (process.env.WELITE_TEST_RESULTS) {
-        expect(list.swimlaneId).toBe(imported._id);
-        expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
-        expect(list.syncCredentialIncarnation).not.toBe('');
-        expect(identities.has(list.syncCredentialIncarnation)).toBe(false);
-        identities.add(list.syncCredentialIncarnation);
-        expect(list).not.toHaveProperty('syncSource');
-        expect(list).not.toHaveProperty('importSyncStatus');
-      } else {
-        expect(board.listIds).toContain(id);
-      }
+      expect(list.swimlaneId).toBe(imported._id);
+      expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
+      expect(list.syncCredentialIncarnation).not.toBe('');
+      expect(identities.has(list.syncCredentialIncarnation)).toBe(false);
+      identities.add(list.syncCredentialIncarnation);
+      expect(list).not.toHaveProperty('syncSource');
+      expect(list).not.toHaveProperty('importSyncStatus');
     }
     expect(db.findOne('lists', { _id: sourceList })).toMatchObject(syncState);
   });

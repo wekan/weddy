@@ -190,6 +190,20 @@ test('Card History records comments added through REST and rules', async ({ page
       expect(row?.newContent.document).toMatchObject({ _id: comment._id, boardId, cardId, userId: user.id, text });
       await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toContainText(text);
     }
+    const comment = db.findOne('card_comments', { boardId, cardId, text: messages[1] });
+    db.updateOne('card_comments', { _id: comment._id }, { $set: { text: 'New text' } });
+    const conflict = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect((await conflict.json()).result?.undone).not.toBe(true);
+    expect(db.findOne('card_comments', { _id: comment._id }).text).toBe('New text');
+    db.updateOne('card_comments', { _id: comment._id }, { $set: { text: messages[1] } });
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('card_comments', { _id: comment._id })).toBeNull();
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('card_comments', { _id: comment._id })).toMatchObject({
+      boardId, cardId, userId: user.id, text: messages[1],
+    });
   } finally {
     db.deleteMany('changeHistory', scope);
     for (const text of messages) db.deleteMany('card_comments', { boardId, cardId, text });

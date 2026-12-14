@@ -496,3 +496,32 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     db.deleteMany('scrumReleases', { boardId });
   }
 });
+
+test('Pivotal CSV preserves iterations and omits reversed dates', async ({ request, board, user }) => {
+  const Papa = require('papaparse');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const sprintId = boardId + '-sprint';
+  const start = new Date('2026-10-01T00:00:00Z');
+  const end = new Date('2026-10-10T00:00:00Z');
+  try {
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'planned',
+      plannedStart: start, plannedEnd: end });
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
+    const download = async () => {
+      const response = await request.get(`/api/boards/${boardId}/export/pivotal?fields=scrum&cardId=${card._id}`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      const csv = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
+      expect(csv.errors).toEqual([]);
+      expect(csv.data).toHaveLength(1);
+      return csv.data[0];
+    };
+    expect(await download()).toMatchObject({ Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 10, 2026' });
+    db.updateOne('scrumSprints', { _id: sprintId }, { $set: { plannedStart: end, plannedEnd: start } });
+    expect(await download()).toMatchObject({ Iteration: '1', 'Iteration Start': '', 'Iteration End': '' });
+  } finally {
+    db.deleteOne('scrumSprints', { _id: sprintId });
+  }
+});

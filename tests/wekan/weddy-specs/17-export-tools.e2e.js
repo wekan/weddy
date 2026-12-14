@@ -914,3 +914,27 @@ test('GitLab exports map selected time estimates without replacing spent time', 
     db.deleteOne('customFields', { _id: fieldId });
   }
 });
+
+test('GitHub-compatible exports map legacy string time estimates only when selected', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fieldId = db.uid('estimate');
+  db.insertOne('customFields', { _id: fieldId, boardIds: [boardId], name: 'Time estimate (hours)', type: 'text' });
+  try {
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: [{ _id: fieldId, value: '1.25' }] } });
+    for (const format of ['github', 'gitea', 'forgejo']) {
+      for (const fields of ['custom-fields', 'dates']) {
+        const response = await request.get(`/api/boards/${boardId}/export/${format}`, {
+          headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+        });
+        expect(response.status()).toBe(200);
+        const issue = (await response.json()).find(item => item.title === card.title);
+        expect(issue).toBeTruthy();
+        if (fields === 'custom-fields') expect(issue.time_estimate).toBe(4500);
+        else expect(issue).not.toHaveProperty('time_estimate');
+      }
+    }
+  } finally {
+    db.deleteOne('customFields', { _id: fieldId });
+  }
+});

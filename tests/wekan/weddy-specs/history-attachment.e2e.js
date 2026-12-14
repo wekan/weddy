@@ -193,6 +193,14 @@ test('Card History records setting and clearing an attachment cover', async ({ b
     expect(db.findOne('changeHistory', { boardId, entityId: cardId, restoredFromId: coverRow._id })).toMatchObject({
       newContent: { field: 'coverId', value: id },
     });
+    const clearEntry = page.locator(`.js-history-row[data-id="${clearRow._id}"]`);
+    await clearEntry.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).coverId ?? '').toBe('');
+    expect(db.findOne('changeHistory', { boardId, entityId: cardId, restoredFromId: clearRow._id })).toMatchObject({
+      previousContent: { field: 'coverId', value: id },
+      newContent: { field: 'coverId', value: '' },
+    });
     const replacement = db.uid('attachment');
     const deletion = await page.request.delete(`/api/attachment/delete/${id}`, {
       headers: { Authorization: `Bearer ${user.token}` },

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify that restoring a cleared card cover from History removes the current cover and records the previous attachment and cleared value. The shared macOS WebKit test passed in both apps.
+
 - Verify that History redo of a checklist item move preserves a newer item position and succeeds once the expected position returns. The shared macOS WebKit test passed in both apps.
 
 - Verify redo of checklist item reordering from History. The shared macOS WebKit regression checks both item positions after undo, redo and explicit restore.

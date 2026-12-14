@@ -594,3 +594,36 @@ test('Board links can filter by member username and label name', async ({ boardP
   await expect(page).not.toHaveURL(/[?&]label=/);
   await expect(page).toHaveURL(/xlabels=urgent-url/);
 });
+
+test('Minicard checklist folds persist across reloads on right-to-left boards', async ({ boardPage: page, board, user }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': 'fa' } });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { sharedListHeaders: true } });
+  db.insertOne('checklists', {
+    _id: checklistId, boardId: board.boardId, cardId: card._id,
+    title: 'Checklist for fold testing', sort: 0, showChecklistAtMinicard: true,
+  });
+  db.insertOne('checklistItems', {
+    _id: db.uid('item'), boardId: board.boardId, cardId: card._id,
+    checklistId, title: 'Check this item', sort: 0, isFinished: false,
+  });
+  const group = page.locator(`.js-minicard[data-card-id="${card._id}"] .minicard-checklist`);
+  const caret = group.locator('.js-collapse-checklist');
+  const item = group.locator('.js-checklist-item');
+  const stored = () => db.findOne('users', { _id: user.id }).profile.collapsedCardSections?.[card._id]?.[`checklist-${checklistId}`];
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(item).toBeVisible();
+  await caret.click();
+  await expect.poll(stored).toBe(true);
+  await page.reload();
+  await expect(caret).toHaveAttribute('aria-expanded', 'false');
+  await expect(item).toHaveCount(0);
+  await caret.click();
+  await expect.poll(stored).not.toBe(true);
+  await page.reload();
+  await expect(caret).toHaveAttribute('aria-expanded', 'true');
+  await expect(item).toBeVisible();
+  await expect(page.locator('.js-card-details')).toHaveCount(0);
+});

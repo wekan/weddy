@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
 test('minicards show enabled Flow badges from readable cards', async ({ boardPage: page, board, user2 }) => {
   const selector = { boardId: board.boardId, title: 'Alpha Card' };
@@ -394,4 +395,52 @@ test('an opened card refuses a second open Expedite and frees the slot when clea
   await open(beta);
   await select.selectOption('expedite');
   await expect.poll(() => db.findOne('cards', beta).flow?.classOfService).toBe('expedite');
+});
+
+test('site admins can hide and restore Flow fields on an open board', { tag: '@site-wide' }, async ({ boardPage: page, board, browser, baseURL, adminUser }) => {
+  const { boardId } = board;
+  const selector = { boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  db.updateOne('boards', { _id: boardId }, { $set: {
+    allowsBlockedOnCard: true, allowsBlockedOnMinicard: true,
+    allowsClassOfServiceOnCard: true, allowsClassOfServiceOnMinicard: true,
+    allowsMoscowOnCard: true, allowsMoscowOnMinicard: true,
+    allowsWsjfOnCard: true, allowsWsjfOnMinicard: true,
+  } });
+  db.updateOne('cards', selector, { $set: { flow: {
+    blocked: true, classOfService: 'standard', moscow: 'must',
+    wsjf: { businessValue: 8, timeCriticality: 5, riskReduction: 3, jobSize: 2 },
+  } } });
+  await page.reload();
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  await mini.locator('.minicard-title').click();
+  const admin = await browser.newContext({ baseURL });
+  const appearance = await admin.newPage();
+  const settings = db.findOne('settings', {});
+  try {
+    await loginWithToken(appearance, adminUser.id, adminUser.token);
+    await appearance.goto('/admin/settings/appearance');
+    for (const [field, badgeKey] of [['blocked', 'blocked'], ['classOfService', 'class'], ['moscow', 'moscow'], ['wsjf', 'wsjf']]) {
+      const toggle = appearance.locator(`.js-admin-minicard-control[data-field="${field}"]`);
+      const badge = mini.locator(`.minicard-flow-${badgeKey}`);
+      const row = page.locator(`.card-details-item-flow-${badgeKey}`);
+      await expect(badge).toBeVisible();
+      await expect(row).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-checked', 'true');
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-checked', 'false');
+      await expect.poll(() => db.findOne('settings', { _id: settings._id }).cardFieldStates?.[field]).toBe(false);
+      await expect(badge).toHaveCount(0);
+      await expect(row).toHaveCount(0);
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-checked', 'true');
+      await expect(badge).toBeVisible();
+      await expect(row).toBeVisible();
+    }
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, settings.cardFieldStates === undefined
+      ? { $unset: { cardFieldStates: '' } }
+      : { $set: { cardFieldStates: settings.cardFieldStates } });
+    await admin.close();
+  }
 });

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Add site-wide Flow field visibility switches to Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/d9ddf6be9ad482156382f3de7cb80049c8c761b0). Shared macOS WebKit coverage verifies that hiding or restoring each Flow field updates open cards and minicards in another browser session. Both test manifests now include the full upstream Flow fields spec.
+
 - [Edit Class of Service in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/a76c623f6692b1ce8f1311239742149fb98960a3). Shared macOS WebKit coverage verifies editing all four Flow fields together, refusing a second open Expedite card, and freeing the Expedite slot by clearing the first card.
 
 - [Edit WSJF components in opened cards](https://github.com/wekan/caddy-wekan-plugin/commit/6119bccc8d46dc2cee3c8bc4024c03a616c8a885). Shared macOS WebKit coverage verifies score recalculation on the card and minicard, clearing an individual component, and rejection of off-scale values.

@@ -467,6 +467,7 @@ corsican-rule-controls.e2e.js: Latin rule import dialog explains partial convers
 corsican-rule-controls.e2e.js: Latin workflow toolbox distinguishes its trigger and action labels
 inactive-account-security.e2e.js: admin-created administrator flags persist and ordinary users cannot create accounts
 inactive-account-security.e2e.js: People Active control uses the authorized method and persists its change
+weddy-specs/list-sync-card-copy.e2e.js
 list-sync-estimate.e2e.js: dotted checkbox writes emit false once and removing a valued field emits an unset
 rules-back-to-board-6852.e2e.js: #6852 Rules page Back to the board › Back on the Rules page opens the board
 rules-blocks.e2e.js: Blocks keeps rule writes restricted to board admins

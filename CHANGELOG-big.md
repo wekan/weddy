@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify background Restore preserves the replacement image](https://github.com/wekan/weddy/commit/45a95760525fa252e796d6637f0d170d795ebf2b) when the saved attachment has been deleted. The shared macOS WebKit test passed in both apps.
+
 - [Show board background filenames in History](https://github.com/wekan/caddy-wekan-plugin/commit/11337b330739340f26deabe6de0e7304cb27c667). Both focused macOS WebKit tests passed in both apps.
 
 - [Undo, redo and restore board backgrounds](https://github.com/wekan/caddy-wekan-plugin/commit/8fb5ff69c0c3b5a029788667765bb34ac18e5b85). The shared macOS WebKit background test passed in both apps.

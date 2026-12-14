@@ -1000,3 +1000,36 @@ test('GitLab issue weight survives import and selected export, including zero', 
     db.cleanup({ boardIds: [boardId] });
   }
 });
+
+test('GitLab task completion survives import and selected export', async ({ loggedInPage: page, user }) => {
+  const fixtures = [
+    { id: 1, title: 'Started issue', task_completion_status: { count: 4, completed_count: 2 } },
+    { id: 2, title: 'Unstarted issue', task_completion_status: { count: 3, completed_count: 0 } },
+    { id: 3, title: 'Issue without tasks' },
+  ];
+  const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'gitlab'), fixtures);
+  const boardId = typeof imported === 'string' ? imported : imported.boardId;
+  expect(boardId).toBeTruthy();
+  try {
+    const field = db.findOne('customFields', { boardIds: boardId, name: 'Tasks' });
+    expect(field).toMatchObject({ type: 'text' });
+    for (const fields of ['custom-fields', 'dates']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/gitlab`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+      });
+      expect(response.status()).toBe(200);
+      const issues = await response.json();
+      for (const fixture of fixtures) {
+        const card = db.findOne('cards', { boardId, title: fixture.title });
+        const issue = issues.find(item => item.title === fixture.title);
+        const status = fixture.task_completion_status;
+        expect(issue).toBeTruthy();
+        expect(card.customFields ?? []).toEqual(status ? [{ _id: field._id, value: status.completed_count + '/' + status.count }] : []);
+        if (fields === 'custom-fields' && status) expect(issue.task_completion_status).toEqual(status);
+        else expect(issue).not.toHaveProperty('task_completion_status');
+      }
+    }
+  } finally {
+    db.cleanup({ boardIds: [boardId] });
+  }
+});

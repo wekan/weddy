@@ -33,5 +33,17 @@ for (const [language, direction] of [['en', 'ltr'], ['ar', 'rtl']]) {
     expect(row.menuTop).toBeCloseTo(row.caretTop, 0);
     await header.locator('.js-open-list-menu').click();
     await expect(page.locator('.js-pop-over')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await title.click();
+    const editor = header.locator('textarea.list-name-input');
+    await expect(editor).toHaveValue(text);
+    const editorBounds = await editor.boundingBox();
+    const renameBounds = await header.locator('.list-rename').boundingBox();
+    expect(editorBounds.x).toBeGreaterThanOrEqual(renameBounds.x - 1);
+    expect(editorBounds.x + editorBounds.width).toBeLessThanOrEqual(renameBounds.x + renameBounds.width + 1);
+    await editor.fill('Updated list title');
+    await header.locator('.list-rename button[type="submit"]').click();
+    await expect(title).toHaveText('Updated list title');
+
   });
 }

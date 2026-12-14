@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render location, activity and Planning Poker minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/236383cb8aa8170b7bcebad9c602ba3b2d3a4cd8). Shared macOS WebKit coverage verifies all three icons and checks that location and activity stay hidden until enabled.
+
 - [Render Story and Task minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/5b2ccb16d538e26f092c41306bcb4bec504a3fae). Shared macOS WebKit coverage verifies that the badges show distinct icons and that cards without a kind show neither badge.
 
 - [Render WeKan dependency icon choices on minicards](https://github.com/wekan/caddy-wekan-plugin/commit/3bd27a85825dda7b9f6dab1c876ae3265435f2bf). Shared macOS WebKit coverage verifies that all 16 dependency icon choices render.

@@ -200,3 +200,33 @@ test('minicards distinguish Story and Task with visible card-kind icons', async 
     await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
   }
 });
+
+test('minicards show location, recent activity and Planning Poker icons', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  db.updateOne('cards', selector, { $set: {
+    locations: [{ name: 'Workshop' }],
+    dateLastActivity: new Date(),
+    poker: { question: 'Estimate this' },
+  } });
+  await page.reload();
+  await expect(mini.locator('.minicard-location, .minicard-last-activity')).toHaveCount(0);
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsLocationOnMinicard: true,
+    allowsActivitiesOnMinicard: true,
+  } });
+  await page.reload();
+  await expect(mini.locator('.minicard-location')).toHaveText('Workshop');
+  await expect(mini.locator('.minicard-poker')).toHaveAttribute('title', 'Estimate this');
+  for (const [selector, glyph] of [
+    ['.minicard-location .fa-map-marker', '📍︎'],
+    ['.minicard-last-activity .fa-history', '↺'],
+    ['.minicard-poker .fa-check-square', '☑︎'],
+  ]) {
+    const icon = mini.locator(selector);
+    await expect(icon).toBeVisible();
+    await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
+  }
+});

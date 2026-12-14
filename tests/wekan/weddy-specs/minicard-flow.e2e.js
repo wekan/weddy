@@ -275,6 +275,20 @@ test('minicard checklist counts show a checkbox icon and completion', async ({ b
   await page.reload();
   await expect(badge).toHaveText('1/1');
   await expect(badge).toHaveClass(/is-finished/);
+
+  db.updateOne('checklists', { _id: checklistId }, {
+    $set: { showChecklistAtMinicard: true, hideCheckedChecklistItems: true },
+  });
+  const mini = page.locator(`.js-minicard[data-card-id="${cardId}"]`);
+  await page.reload();
+  await expect(mini).not.toContainText('Verify package');
+  await expect(badge).toHaveText('1/1');
+  await expect(badge).toHaveClass(/is-finished/);
+
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsChecklistCountBadgeOnMinicard: false } });
+  await page.reload();
+  await expect(mini).toBeVisible();
+  await expect(badge).toHaveCount(0);
 });
 
 test('an opened card can be blocked with a reason and unblocked', async ({ boardPage: page, board, user }) => {

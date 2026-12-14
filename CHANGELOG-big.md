@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Save and restore parent-card selections in board filter presets](https://github.com/wekan/caddy-wekan-plugin/commit/c2af29da327fc4a38bccc627b853da352922b179). All three shared preset browser tests passed in both apps on macOS WebKit, including restoring the direct-subtasks filter after clearing it.
+
 - [Keep the Subtasks filter active when a card has no children](https://github.com/wekan/caddy-wekan-plugin/commit/7897f520276a25bb5daa0417c9a531951e8954b9). The selected parent stays available to clear in the sidebar. The empty-result, board-admin and read-only-member cases passed in both apps on macOS WebKit.
 
 - [Open the parent filter from the card’s Subtasks menu](https://github.com/wekan/caddy-wekan-plugin/commit/6fbc6663134681ad4d8e818ccbfcb2f7e2a008d1). Board admins and read-only members can close the card and show its direct subtasks without changing any cards. Both shared browser cases passed on macOS WebKit.

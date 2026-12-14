@@ -134,3 +134,23 @@ test('restores and deletes a supported WeKan preset and keeps other owners priva
   expect(db.find('savedCardFilters', { _id: id })).toHaveLength(0);
 
 });
+
+test('Saved parent-card filter restores through the preset picker', async ({ boardPage: page, board }) => {
+  const scope = { boardId: board.boardId };
+  const parent = db.findOne('cards', { ...scope, title: 'Alpha Card' });
+  db.updateOne('cards', { ...scope, title: 'Beta Card' }, { $set: { parentId: parent._id } });
+  await page.goto(`/b/${board.boardId}/${board.slug}?parent=${parent._id}`);
+  const preset = page.locator('.js-board-filter-presets');
+  if (!(await preset.isVisible())) await page.locator('.js-open-filter-view:visible').first().click();
+  await preset.locator('.js-filter-preset-name').fill('Direct subtasks');
+  await preset.locator('.js-save-filter-preset button').click();
+  const select = preset.locator('.js-filter-preset-select');
+  await expect(select.locator('option', { hasText: 'Direct subtasks' })).toHaveCount(1);
+  await page.locator('.js-toggle-parent-filter[aria-pressed=true]').click();
+  const cards = page.locator('.board-canvas .js-minicard');
+  await expect(cards).toHaveCount(3);
+  await select.selectOption({ label: 'Direct subtasks' });
+  await preset.locator('.js-apply-filter-preset').click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Beta Card');
+});

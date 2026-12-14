@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card date History undo and redo](https://github.com/wekan/weddy/commit/4f14ed3cbca3c56d0a47cc92c700269055aa1b11). Four shared macOS WebKit tests verified that undo and redo recover the exact Received, Start, Due and End timestamps.
+
 - [Verify overtime and due completion History replay](https://github.com/wekan/weddy/commit/2ee81e07c422668ec63e32899679311aa4d7f764). Shared macOS WebKit tests verified that undo restores both flags to true and redo restores them to false.
 
 - [Verify requester and assigner removal restoration from History](https://github.com/wekan/weddy/commit/6e2d9f058517624f4991958394cb06bd36489c07). Two shared macOS WebKit tests verified that the History rows show the names added or removed and that restoring a removal clears the selection and writes a restoration row.

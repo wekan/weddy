@@ -470,6 +470,8 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
     await page.getByRole('button', { name: 'Finish', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Replay', exact: true })).toBeVisible();
     await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
+    await expect(page.locator('.poker-tally dd')).toHaveText(Array(choices.length).fill('0'));
+    await expect(page.locator('.poker-tally [data-winner="true"]')).toHaveCount(0);
     expect(db.findOne('cards', filter).poker.end).toBeTruthy();
     await page.getByRole('spinbutton', { name: 'Set Estimation' }).fill('3.5');
     await page.getByRole('button', { name: 'Set Estimation' }).click();

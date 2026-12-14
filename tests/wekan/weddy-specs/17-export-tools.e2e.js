@@ -678,7 +678,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     const reversed = await download();
     expect(reversed.story).toMatchObject({ Iteration: '37', 'Iteration Start': '', 'Iteration End': '' });
     await navigateInApp(page, '/import/pivotal');
-    await page.locator('#import-textarea').fill(Papa.unparse([
+    const stories = [
       {
         ...reversed.story,
         'Iteration Start': 'Oct 10, 2026',
@@ -687,6 +687,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         Deadline: '10/10/2026',
         'Requested By': 'External requester',
         'Owned By': 'External owner',
+        secondOwner: 'Other external owner',
         Comment: 'Ready for review (Alex - 10/1/2026)',
       },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
@@ -694,7 +695,11 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
       { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted', 'Accepted at': '10/10/2026' },
       { ...reversed.story, Id: '40-1', Title: 'Release with deadline', Type: 'release', Deadline: '10/10/2026' },
-    ]));
+    ];
+    const columns = Object.keys(stories[0]);
+    const csvRows = [columns.map(column => column === 'secondOwner' ? 'Owned By' : column),
+      ...stories.map(story => columns.map(column => story[column] ?? ''))];
+    await page.locator('#import-textarea').fill(Papa.unparse(csvRows));
     await page.locator('.js-import-members-mode[data-mode="me"]').click();
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -740,6 +745,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(datedExport.status()).toBe(200);
     const datedCSV = Papa.parse(await datedExport.text(), { header: true, skipEmptyLines: true });
     expect(datedCSV.errors).toEqual([]);
+    expect(datedCSV.meta.fields.filter(field => field.startsWith('Owned By'))).toEqual(['Owned By']);
     expect(datedCSV.data.find(story => story.Title === 'Release with deadline'))
       .toMatchObject({ Type: 'release', Deadline: 'Oct 10, 2026' });
     expect(datedCSV.data.find(story => story.Title === card.title))

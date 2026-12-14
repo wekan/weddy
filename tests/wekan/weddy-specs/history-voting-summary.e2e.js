@@ -11,6 +11,7 @@ test('History shows vote questions and poker estimate transitions without voter 
       { question: 'Ship tomorrow?', negative: ['hidden-voter'] }, 'Ship <today>? → Ship tomorrow?', 'Voting question'],
     ['poker', { question: 'Size A', zero: ['hidden-voter'] },
       { question: 'Size B' }, 'Size A → Size B', 'Planning Poker'],
+    ['poker', { question: false }, { question: true }, 'No → Yes', 'Planning Poker'],
     ['poker', { estimation: 0, zero: ['hidden-voter'] },
       { estimation: 3.5 }, '0 → 3.5', 'Planning poker estimate'],
   ];
@@ -127,8 +128,8 @@ test('History replays a Planning Poker question without changing the estimate or
   const rowId = db.uid('poker-question-history');
   const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
   const poker = () => db.findOne('cards', { _id: cardId }).poker;
-  const previous = 'Size this?';
-  const revised = 'Size this story?';
+  const previous = false;
+  const revised = true;
   const current = 'Size the prototype?';
   const settings = { estimation: 8, zero: [user.id] };
   try {

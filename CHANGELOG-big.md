@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that linked minicards show attachment counts and names from readable source cards and hide both after source access is revoked. [Shared test](https://github.com/wekan/weddy/commit/6544f2b14acbfdfa90a78f405ed2036a2ccbfc81).
+
 - Shared macOS WebKit coverage uploads two files, deletes one, and verifies that the minicard attachment count and names omit the deleted file and follow independent board settings. [Shared test](https://github.com/wekan/weddy/commit/82397d1084a688e1748d5926867c365481ca4cea).
 
 - Shared macOS WebKit coverage checks the last named capture in a lazy repeat that matches each alternative in succession. [Shared test](https://github.com/wekan/weddy/commit/269f788f6c690ac017e23aa5c43bc24a55649b7c).

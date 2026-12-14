@@ -8,9 +8,9 @@ test('History shows vote questions and poker estimate transitions without voter 
   const card = db.findOne('cards', { boardId });
   const fixtures = [
     ['vote', { question: 'Ship <today>?', positive: ['hidden-voter'] },
-      { question: 'Ship tomorrow?', negative: ['hidden-voter'] }, 'Ship <today>? → Ship tomorrow?'],
+      { question: 'Ship tomorrow?', negative: ['hidden-voter'] }, 'Ship <today>? → Ship tomorrow?', 'Voting question'],
     ['poker', { estimation: 0, zero: ['hidden-voter'] },
-      { estimation: 3.5 }, '0 → 3.5'],
+      { estimation: 3.5 }, '0 → 3.5', 'Planning poker estimate'],
   ];
   const ids = [];
   try {
@@ -25,8 +25,9 @@ test('History shows vote questions and poker estimate transitions without voter 
     }
     await page.goto(`/b/${boardId}/history?card=${card._id}`);
     for (const [index, id] of ids.entries()) {
-      await expect(page.locator(`.js-history-row[data-id="${id}"] .history-content`))
-        .toHaveText(fixtures[index][3]);
+      const row = page.locator(`.js-history-row[data-id="${id}"]`);
+      await expect(row.locator('.history-content')).toHaveText(fixtures[index][3]);
+      await expect(row.locator('.history-group')).toHaveText(fixtures[index][4]);
     }
     await expect(page.locator('.history-rows')).not.toContainText('hidden-voter');
   } finally {

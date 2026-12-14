@@ -1194,7 +1194,8 @@ test('Asana task relationships survive import without duplicate subtasks', async
       ] },
       { gid: 'child', name: 'Child', parent: { gid: 'parent' },
         dependencies: [{ gid: 'blocker' }] },
-      { gid: 'blocker', name: 'Blocker' },
+      { gid: 'blocker', name: 'Blocker', dependents: [{ gid: 'child' }] },
+      { gid: 'reverse-only', name: 'Reverse only', dependents: [{ gid: 'child' }] },
     ],
   });
   const boardId = typeof imported === 'string' ? imported : imported.boardId;
@@ -1204,8 +1205,10 @@ test('Asana task relationships survive import without duplicate subtasks', async
     const child = db.findOne('cards', { boardId, title: 'Child' });
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
     expect(child.parentId).toBe(parent._id);
+    const reverse = db.findOne('cards', { boardId, title: 'Reverse only' });
     expect(child.cardDependencies).toEqual([
       expect.objectContaining({ cardId: blocker._id, type: 'is-blocked-by' }),
+      expect.objectContaining({ cardId: reverse._id, type: 'is-blocked-by' }),
     ]);
     const checklist = db.findOne('checklists', { cardId: parent._id });
     expect(db.find('checklistItems', { checklistId: checklist._id })).toEqual([

@@ -805,3 +805,55 @@ test('History undoes and redoes checklist item creation', async ({ page, board, 
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('History undoes and redoes checklist creation after its initial item', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const api = `/api/boards/${boardId}/cards/${cardId}/checklists`;
+  let checklistId;
+  let itemId;
+  const extraId = db.uid('checklist-item');
+  try {
+    const response = await page.request.post(api, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { title: 'New checklist', items: ['Initial task'] },
+    });
+    expect(response.status()).toBe(200);
+    ({ _id: checklistId } = await response.json());
+    const initial = db.findOne('checklistItems', { checklistId, title: 'Initial task' });
+    itemId = initial._id;
+    await loginWithToken(page, user.id, user.token);
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true, entityId: itemId } });
+    expect(db.findOne('checklistItems', { _id: itemId })).toBeNull();
+    db.insertOne('checklistItems', {
+      _id: extraId, boardId, cardId, checklistId, title: 'Newer task', sort: 0, modifiedAt: new Date(),
+    });
+    expect((await replay('undo')).result?.undone).not.toBe(true);
+    expect(db.findOne('checklistItems', { _id: extraId })).toMatchObject({ title: 'Newer task' });
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ title: 'New checklist' });
+    db.deleteOne('checklistItems', { _id: extraId });
+    db.updateOne('checklists', { _id: checklistId }, { $set: { title: 'Changed checklist' } });
+    expect((await replay('undo')).result?.undone).not.toBe(true);
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ title: 'Changed checklist' });
+    db.updateOne('checklists', { _id: checklistId }, { $set: { title: 'New checklist' } });
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(db.findOne('checklists', { _id: checklistId })).toBeNull();
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId, title: 'New checklist' });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ checklistId, title: 'Initial task' });
+  } finally {
+    db.deleteOne('checklistItems', { _id: extraId });
+    if (itemId) {
+      db.deleteMany('changeHistory', { boardId, cardId, entityId: itemId });
+      db.deleteOne('checklistItems', { _id: itemId });
+    }
+    if (checklistId) {
+      db.deleteMany('changeHistory', { boardId, cardId, entityId: checklistId });
+      db.deleteOne('checklists', { _id: checklistId });
+    }
+  }
+});

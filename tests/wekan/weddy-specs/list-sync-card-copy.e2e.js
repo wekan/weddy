@@ -202,7 +202,15 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   const destination = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [[], ['Existing destination card']] });
   const [first, matching] = destination.listIds;
   const existing = db.findOne('cards', { boardId: destination.boardId, listId: matching });
-  const retained = { description: 'Existing destination content', syncExternalId: 'DEMO-DEST' };
+  const retained = {
+    description: 'Existing destination content', syncExternalId: 'DEMO-DEST',
+    syncSourceKey: 'destination-source', syncSourceType: 'jira',
+    syncLastSource: { title: 'Destination title' }, syncClosedByWeKan: true,
+  };
+  const sourceBinding = {
+    syncExternalId: 'DEMO-789', syncSourceKey: 'original-source', syncSourceType: 'jira',
+    syncLastSource: { title: 'Source title' }, syncClosedByWeKan: true,
+  };
   const destinationSettings = {
     syncSource: { type: 'jira', projectKey: 'DEST' },
     importSyncStatus: { sourceKey: 'destination-source', statusId: '42' },
@@ -220,7 +228,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
     } });
     db.updateOne('lists', { _id: first }, { $set: { title: 'Unrelated list', sort: 0 } });
     db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing', syncRevision: credential._id, ...destinationSettings } });
-    db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content', sort: 12.5 } });
+    db.updateOne('cards', { _id: card._id }, { $set: { ...sourceBinding, description: 'Local content', sort: 12.5 } });
     db.updateOne('cards', { _id: existing._id }, { $set: retained });
     const response = await request.post(`/api/boards/${boardId}/lists/${source._id}/copy`, {
       headers: { Authorization: `Bearer ${user.token}` },
@@ -239,7 +247,8 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
     expect(copied.swimlaneId).toBe(destination.swimlaneId);
     expect(copied.sort).toBe(12.5);
     expect(db.findOne('cards', { _id: existing._id })).toMatchObject({ ...retained, listId: matching });
-    expect(copied).not.toHaveProperty('syncExternalId');
+    for (const field of Object.keys(sourceBinding)) expect(copied).not.toHaveProperty(field);
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject(sourceBinding);
   } finally {
     db.deleteMany('listSyncCredentials', { _id: credential._id });
     db.cleanup({ boardIds: [destination.boardId] });

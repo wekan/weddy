@@ -2347,6 +2347,9 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     const archivedResponse = await page.request.get(await archivedLink.getAttribute('href'));
     expect(archivedResponse.status()).toBe(200);
     const archivedCsv = await archivedResponse.text();
+    const planningResponse = await page.request.get(href, { params: { archived: 'true', fields: 'scrum,dates,description' } });
+    expect(planningResponse.status()).toBe(200);
+    const planningCsv = await planningResponse.text();
     expect(Papa.parse(archivedCsv, { header: true, skipEmptyLines: true }).data)
       .toContainEqual(expect.objectContaining({ ID: archived._id, Archived: '2026-09-26T12:00:00.000Z' }));
     for (const [fields, timestamp] of [['dates', '2026-09-26T12:00:00.000Z'], ['description', '']]) {
@@ -2398,13 +2401,13 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(cards.find(card => card.title === 'Canceled issue').scrum?.sprintId).toBeUndefined();
     const [release] = db.find('scrumReleases', { boardId });
     expect(sprint).toMatchObject({ name: 'October cycle', state: 'planned' });
-    expect(release).toMatchObject({ name: 'October release', state: 'planned' });
+    expect(release).toMatchObject({ name: 'October release', state: 'planned',
+      provenance: { system: 'linear', recordId: 'm1' } });
     expect(open.scrum.sprintId).toBe(sprint._id);
-    const releaseId = release._id;
     try {
       for (const [fields, planning] of [
         ['scrum', { 'Cycle Number': '3', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
-          'Cycle End': '2026-10-08', 'Project Milestone ID': releaseId, 'Project Milestone': 'October release' }],
+          'Cycle End': '2026-10-08', 'Project Milestone ID': 'm1', 'Project Milestone': 'October release' }],
         ['description', { 'Cycle Number': '', 'Cycle Name': '', 'Cycle Start': '',
           'Cycle End': '', 'Project Milestone ID': '', 'Project Milestone': '' }],
       ]) {
@@ -2424,17 +2427,25 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
     await navigateInApp(page, '/import/linear');
-    await page.locator('#import-textarea').fill(archivedCsv);
+    await page.locator('#import-textarea').fill(planningCsv);
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     roundTripBoardId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: roundTripBoardId, title: archived.title });
     const restoredChild = db.findOne('cards', { boardId: roundTripBoardId, title: child.title });
+    const restoredRelease = db.findOne('scrumReleases', { boardId: roundTripBoardId, name: 'October release' });
+    expect(restoredRelease).toMatchObject({ provenance: { system: 'linear', recordId: 'm1' } });
+    const restoredOpen = db.findOne('cards', { boardId: roundTripBoardId, title: open.title });
+    expect(restoredOpen.scrum.releaseIds ?? [restoredOpen.scrum.releaseId]).toContain(restoredRelease._id);
     expect(restoredChild.description).toBe('=1+1');
     expect(restored).toMatchObject({ archived: true });
     expect(new Date(restored.archivedAt).toISOString()).toBe('2026-09-26T12:00:00.000Z');
   } finally {
     const importedBoards = [boardId, roundTripBoardId].filter(Boolean);
+    for (const id of importedBoards) {
+      db.deleteMany('scrumSprints', { boardId: id });
+      db.deleteMany('scrumReleases', { boardId: id });
+    }
     if (importedBoards.length) db.cleanup({ boardIds: importedBoards });
   }
 });

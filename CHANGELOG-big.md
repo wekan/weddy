@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared Asana import coverage verifies parent links, blockers and checklist-only subtasks. All three shared Asana import tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/30b54bcd495a201e917f3a788a3c484e68d4a9f3).
+
 - The Asana import form can omit Scrum planning while keeping milestones and their blockers as cards. Both Asana import cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e79cc4a98df3959259c1633094d629269be9649c).
 
 - The shared Asana import test verifies warnings for missing blockers, overlapping milestone assignments and reversed milestone dates in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/45dc3cf841317bd91d387d2b2c334039923252a5).

@@ -1121,3 +1121,47 @@ test('Cross-board checklist moves record board-local History entries', async ({ 
     db.cleanup({ boardIds: [targetBoard.boardId] });
   }
 });
+
+test('Card History records copied checklists and items on the destination card', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: source } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const { _id: destination } = db.findOne('cards', { boardId, title: 'Beta Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const title = 'Copied checklist';
+  const scope = { boardId, cardId: destination, group: 'checklists', changeType: 'added' };
+  try {
+    db.insertOne('checklists', {
+      _id: checklistId, boardId, cardId: source, title, sort: 0, showChecklistAtMinicard: true,
+    });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId: source, checklistId, title: 'Copied task', sort: 0,
+      isFinished: true, assigneeId: user.id, modifiedAt: new Date(),
+    });
+    await loginWithToken(page, user.id, user.token);
+    const response = await page.request.post(`/b/${boardId}/cards/${source}/checklists/${checklistId}/copy-to`, {
+      form: { boardId, cardId: destination },
+      maxRedirects: 0,
+    });
+    expect([200, 303]).toContain(response.status());
+    const copy = db.findOne('checklists', { boardId, cardId: destination, title });
+    const copiedItem = db.findOne('checklistItems', { boardId, cardId: destination, checklistId: copy._id });
+    expect(copy._id).not.toBe(checklistId);
+    expect(copiedItem._id).not.toBe(itemId);
+    expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: source });
+    expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: source });
+    expect(db.findOne('changeHistory', { ...scope, entityType: 'checklist', entityId: copy._id })?.newContent.document)
+      .toMatchObject({ _id: copy._id, cardId: destination, title, showChecklistAtMinicard: true });
+    expect(db.findOne('changeHistory', { ...scope, entityType: 'checklistItem', entityId: copiedItem._id })?.newContent.document)
+      .toMatchObject({
+        _id: copiedItem._id, cardId: destination, checklistId: copy._id, title: 'Copied task',
+        isFinished: true, assigneeId: user.id,
+      });
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.deleteMany('checklistItems', { boardId, cardId: destination });
+    db.deleteMany('checklists', { boardId, cardId: destination, title });
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

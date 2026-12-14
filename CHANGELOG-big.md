@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared list History suite verifies that undo and redo of a REST WIP edit restore the limit value and both enabled and soft flags together. Both WIP History cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6b756616ba1c107f8b46f27bee8ab6f8dc92f54d).
+
 - The shared Asana regression verifies that Subtasks exports parent links and Checklists exports embedded checklist items. Both field selections passed independently in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/afd38a020b6867180cba51779e9f56128d148653).
 
 - Asana exports retain explicit task completion when Dates is deselected and omit the completion timestamp. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/955b2672233e71a982d732f9c6d9e7e52c0304e9).

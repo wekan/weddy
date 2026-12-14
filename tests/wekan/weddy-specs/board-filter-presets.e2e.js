@@ -226,3 +226,31 @@ test('List age filters hide only old cards in the selected list and restore from
   await page.reload();
   await expect(cards.filter({ hasText: 'Edited old card' })).toBeVisible();
 });
+
+test('Board bulk moves refresh list age only when cards change lists', async ({ boardPage: page, board }) => {
+  const scope = { boardId: board.boardId };
+  const alpha = db.findOne('cards', { ...scope, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { ...scope, title: 'Beta Card' });
+  const original = new Date(Date.now() - 60 * 86400000);
+  db.updateOne('cards', { _id: alpha._id }, { $set: { listEnteredAt: original } });
+  db.updateOne('cards', { _id: beta._id }, { $set: { listEnteredAt: original } });
+  const current = card => db.findOne('cards', { _id: card._id });
+  const move = async (cards, listId) => {
+    const response = await page.request.post('/_methods/moveBoardObjects', {
+      data: [board.boardId, cards.map(card => ({ kind: 'card', id: card._id })),
+        { boardId: board.boardId, swimlaneId: board.swimlaneId, listId }],
+    });
+    expect(response.ok()).toBe(true);
+    expect((await response.json()).result.moved).toBe(cards.length);
+  };
+
+  await move([alpha], alpha.listId);
+  expect(new Date(current(alpha).listEnteredAt)).toEqual(original);
+  await move([alpha, beta], beta.listId);
+  expect(current(alpha).listId).toBe(beta.listId);
+  expect(new Date(current(alpha).listEnteredAt).getTime()).toBeGreaterThan(original.getTime());
+  expect(new Date(current(beta).listEnteredAt)).toEqual(original);
+  await page.goto(`/b/${board.boardId}/${board.slug}?columnAgeList=${beta.listId}&columnAgeDays=30`);
+  await expect(page.locator('.js-minicard', { hasText: 'Alpha Card' })).toBeVisible();
+  await expect(page.locator('.js-minicard', { hasText: 'Beta Card' })).toHaveCount(0);
+});

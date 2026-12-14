@@ -322,7 +322,7 @@ test('Taiga download includes typed custom attributes only when selected', async
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
     ];
     story(included).milestone = 'Closed first';
-    first.milestone = 'Open first';
+    first.milestone = 'open-first-original';
     await navigateInApp(page, '/import/taiga');
     await page.locator('#import-textarea').fill(JSON.stringify(included));
     await page.locator('.js-import-without-mapping').click();
@@ -342,6 +342,7 @@ test('Taiga download includes typed custom attributes only when selected', async
     expect(earlier.scrum.backlogRank).toBe(1);
     const sprints = db.find('scrumSprints', { boardId: importedId });
     expect(sprints.map(sprint => sprint.name)).toEqual(['Open first']);
+    expect(earlier.scrum.sprintId).toBe(sprints[0]._id);
     expect(new Date(sprints[0].plannedStart).toISOString().slice(0, 10)).toBe('2026-10-01');
     expect(sprints[0].provenance).toEqual({ system: 'taiga', recordId: 'open-first-original' });
     const reexport = await request.get('/api/boards/' + importedId + '/export/taiga?fields=scrum', {

@@ -479,6 +479,7 @@ test('Replaying Planning Poker starts a round and records the cleared deadline',
     await page.getByRole('button', { name: 'Set Estimation' }).click();
     await expect.poll(() => db.findOne('cards', filter).poker.estimation).toBe(3.5);
     await expect(page.getByRole('spinbutton', { name: 'Set Estimation' })).toHaveValue('3.5');
+    await expect(page.locator('.poker-estimate-value')).toHaveText('3.5');
     expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
       newContent: { field: 'poker', value: { estimation: 3.5 } },
     }));
@@ -493,7 +494,7 @@ test('Finished Planning Poker hides voter names from non-members', async ({ brow
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   db.updateOne('boards', { _id: boardId }, { $set: { permission: 'public' } });
   db.updateOne('cards', { _id: cardId }, { $set: { poker: {
-    question: true, allowNonBoardMembers: true, five: [user.id], end: new Date(Date.now() - 86400000),
+    question: true, allowNonBoardMembers: true, five: [user.id], estimation: 0, end: new Date(Date.now() - 86400000),
   } } });
   const readerContext = await browser.newContext({ baseURL });
   try {
@@ -502,6 +503,7 @@ test('Finished Planning Poker hides voter names from non-members', async ({ brow
     await reader.goto(`/b/${boardId}/${slug}/${cardId}`);
     const tally = reader.locator('.poker-tally');
     await expect(tally.locator('[data-choice="five"] .poker-count')).toHaveText('1');
+    await expect(reader.locator('.poker-estimate-value')).toHaveText('0');
     await expect(tally.locator('.poker-voter')).toHaveCount(0);
     await expect(tally).not.toContainText(user.username);
     await expect(reader.getByRole('button', { name: 'Replay', exact: true })).toHaveCount(0);

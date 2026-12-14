@@ -1,5 +1,7 @@
 # Platforms
 
+- Card History search finds a previous title despite different casing and surrounding spaces, and treats a plus sign literally. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/7070f6808c16c9df5eb552ca3750d41b350abf97).
+
 - The Card History lifecycle filter retains deletion and restoration rows and hides unrelated title edits. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0a99ad43a5e2527372a74a6b23d3ad285bea0be1).
 
 Weddy - Caddy with the Caddy plugins of WeKan kanban, Gitea version control and

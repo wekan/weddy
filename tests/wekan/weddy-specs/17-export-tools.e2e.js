@@ -690,7 +690,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
       { ...reversed.story, Id: '38-1', Title: 'Start only', Iteration: '38', 'Iteration Start': '10/1/2026' },
       { ...reversed.story, Id: '38-2', Title: 'End only', Iteration: '38', 'Iteration End': '10/10/2026' },
-      { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted' },
+      { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted', 'Accepted at': '10/10/2026' },
     ]));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -717,6 +717,17 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(accepted.dueComplete).toBe(true);
     expect(accepted.scrum?.sprintId ?? '').toBe('');
     expect(db.findOne('scrumSprints', { boardId: importedId, 'provenance.recordId': '39' })).toBeNull();
+    const completedExport = await request.get(`/api/boards/${importedId}/export/pivotal`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      params: { fields: 'scrum,dates', cardId: accepted._id },
+    });
+    expect(completedExport.status()).toBe(200);
+    const completedCSV = Papa.parse(await completedExport.text(), { header: true, skipEmptyLines: true });
+    expect(completedCSV.errors).toEqual([]);
+    expect(completedCSV.data).toMatchObject([
+      { Title: 'Accepted only', 'Current State': 'accepted', 'Accepted at': 'Oct 10, 2026' },
+    ]);
+    expect(completedCSV.data[0].Iteration ?? '').toBe('');
     for (const title of ['Start only', 'End only']) {
       const story = db.findOne('cards', { boardId: importedId, title });
       expect(story.scrum.sprintId).toBe(combined._id);

@@ -223,16 +223,28 @@ for (const action of ['skip mapping', 'default import', 'mapped import']) {
         await page.getByRole('textbox', { name: 'First Person', exact: true }).fill(user.username);
       }
       await page.locator(action === 'skip mapping' ? '.js-trello-skip-mapping' : '.js-import-without-mapping').click();
+      const results = page.locator('.js-import-many-results');
+      await expect(results).toBeVisible();
+      await expect(results.locator('li a')).toHaveCount(documents.length);
+      const links = [];
       for (const doc of documents) {
         await expect.poll(() => db.findOne('boards', { title: doc.name })?._id).toBeTruthy();
         const board = db.findOne('boards', { title: doc.name });
-        await expect(page.locator('.js-import-many-results').getByRole('link', { name: doc.name, exact: true })).toHaveAttribute('href', new RegExp('/b/' + board._id + '/'));
+        const link = results.getByRole('link', { name: doc.name, exact: true });
+        await expect(link).toHaveAttribute('href', new RegExp('/b/' + board._id + '/'));
+        links.push(await link.getAttribute('href'));
         const card = db.findOne('cards', { boardId: board._id, title: doc.cards[0].name });
         expect(card.members).toHaveLength(1);
         if (action === 'mapped import') expect(card.members).toEqual([user.id]);
         else {
           expect(card.members[0]).not.toBe(user.id);
           expect(db.findOne('users', { _id: card.members[0] }).profile.fullname).toBe(doc.members[0].fullName);
+        }
+      }
+      if (action === 'default import') {
+        for (const [index, href] of links.entries()) {
+          await page.goto(href);
+          await expect(page.locator('.js-minicard').filter({ hasText: documents[index].cards[0].name })).toBeVisible();
         }
       }
     } finally {

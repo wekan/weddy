@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that REST bulk label additions and removals update every selected card without creating label activity or watcher notifications. [Shared test](https://github.com/wekan/weddy/commit/cfb222359c2263cd960fcbd498839db10c158f43).
+
 - Shared macOS WebKit coverage verifies that toggling a missing card label returns HTTP 404 and creates neither label activity nor watcher notifications. Successful changes notify a user watching both the card and the board once per change. [Overlapping watcher test](https://github.com/wekan/weddy/commit/03861298fd4dfe6d2b9f18818c2d9c941783428e). [Notification assertion](https://github.com/wekan/weddy/commit/aa79078f287582dcec6e38bf932d0914cdccfe78). [Shared test](https://github.com/wekan/weddy/commit/da4326ff7c2275efdc827f7e530b554266cdb535).
 
 - Shared macOS WebKit coverage verifies that deleting the last text note hides the minicard count badge and restoring a note brings it back after reload. [Shared test](https://github.com/wekan/weddy/commit/2fc550ad7898f04d0dfc65482bc39e4717d70574).

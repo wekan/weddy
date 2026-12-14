@@ -1158,8 +1158,11 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     }
     expect(db.findOne('cards', { boardId, title: 'Later' }).scrum.releaseId).toBe(later._id);
     expect(db.findOne('cards', { boardId, title: 'Independent' })).not.toHaveProperty('scrum.releaseId');
-    const exportWith = fields => page.request.get(`/api/boards/${boardId}/export/asana`, {
-      headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+    db.insertOne('scrumReleases', {
+      _id: db.uid('release'), boardId, name: 'Unassigned release', state: 'planned',
+    });
+    const exportWith = (fields, scope = {}) => page.request.get(`/api/boards/${boardId}/export/asana`, {
+      headers: { Authorization: `Bearer ${user.token}` }, params: { fields, ...scope },
     });
     const withScrum = await exportWith('scrum');
     expect(withScrum.status()).toBe(200);
@@ -1168,6 +1171,13 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect(milestone).toMatchObject({ completed: true });
     expect(new Date(milestone.completed_at).toISOString()).toBe('2026-11-18T08:00:00.000Z');
     expect(new Date(milestone.due_on).toISOString()).toBe('2026-11-20T00:00:00.000Z');
+    expect(exported.data.find(task => task.name === 'Unassigned release')).toMatchObject({
+      resource_subtype: 'milestone', completed: false,
+    });
+    const blockerId = db.findOne('cards', { boardId, title: 'Direct blocker' })._id;
+    const scoped = await exportWith('scrum', { cardId: blockerId });
+    expect(scoped.status()).toBe(200);
+    expect((await scoped.json()).data.map(task => task.name).sort()).toEqual(['Direct blocker', 'Ship']);
     const withoutScrum = await exportWith('dates');
     expect(withoutScrum.status()).toBe(200);
     expect((await withoutScrum.json()).data.some(task => task.resource_subtype === 'milestone')).toBe(false);

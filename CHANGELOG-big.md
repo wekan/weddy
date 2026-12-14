@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Support full Planning Poker removal](https://github.com/wekan/caddy-wekan-plugin/commit/de276e0a07b4050149f5a141179e730d85127278). The `cards.unsetPoker` method removes the settings and ballots. History can replay the previous enabled state. All seven shared macOS WebKit voting History tests passed in both apps.
+
 - [Support full vote removal](https://github.com/wekan/caddy-wekan-plugin/commit/a71e3ecd8816c57e3ceffc1d8c1d06cb6096a12d). The `cards.unsetVote` method removes the vote and its ballots. History can recover the question text. All six shared macOS WebKit voting History tests passed in both apps.
 
 - [Keep guest-voting updates out of Planning Poker question History](https://github.com/wekan/caddy-wekan-plugin/commit/3a03c36bd8e8cae0e318ee68accf542d1f10e7d2). All five shared macOS WebKit voting History tests passed in both apps.

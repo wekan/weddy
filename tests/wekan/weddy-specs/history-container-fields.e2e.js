@@ -304,3 +304,37 @@ for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlan
     }
   });
 }
+
+test('History rejects invalid spent time and restores a valid correction', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const { _id: cardId, listId } = db.findOne('cards', { boardId });
+  const path = `/api/boards/${boardId}/lists/${listId}/cards/${cardId}`;
+  const scope = { boardId, entityId: cardId, entityType: 'card', 'newContent.field': 'spentTime' };
+  try {
+    const original = db.findOne('cards', { _id: cardId }).spentTime;
+    const rejected = await updateWithRevision(page.request, path, user.token, { spentTime: -1 });
+    expect(rejected.status()).toBe(400);
+    expect(db.findOne('cards', { _id: cardId }).spentTime).toBe(original);
+    expect(db.find('changeHistory', scope)).toHaveLength(0);
+
+    for (const spentTime of [1.5, 0]) {
+      const result = await updateWithRevision(page.request, path, user.token, { spentTime });
+      expect(result.status()).toBe(200);
+    }
+    const first = db.findOne('changeHistory', { ...scope, 'newContent.value': 1.5 });
+    const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': 0 });
+    expect(first?.group).toBe('dates');
+    expect(cleared?.previousContent.value).toBe(1.5);
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
+    await expect(row(cleared._id).locator('.history-content')).toHaveText('1.5 → 0');
+    await row(first._id).locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).spentTime).toBe(1.5);
+    await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: first._id }))
+      .toMatchObject({ changeType: 'restored', newContent: { field: 'spentTime', value: 1.5 } });
+  } finally {
+    db.deleteMany('changeHistory', scope);
+  }
+});

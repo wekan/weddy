@@ -166,3 +166,23 @@ test('Bulk export does not identify an inaccessible requested board', async ({ l
     db.cleanup({ boardIds: [board.boardId] });
   }
 });
+
+test('Bulk export includes a repeated board selection only once', async ({ boardPage: page, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const { unzipSync, strFromU8 } = require('fflate');
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const { title } = db.findOne('boards', { _id: board.boardId });
+  const params = { boardIds: [board.boardId, ' ' + board.boardId, board.boardId].join(',') };
+
+  const excel = await page.request.get('/api/export-all-boards/excel', { params });
+  expect(excel.status()).toBe(200);
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(await excel.body());
+  expect(workbook.worksheets.map(sheet => sheet.name)).toEqual([title]);
+
+  const markdown = await page.request.get('/api/export-all-boards/markdown', { params });
+  expect(markdown.status()).toBe(200);
+  const archive = unzipSync(new Uint8Array(await markdown.body()));
+  expect(Object.keys(archive)).toHaveLength(1);
+  expect(strFromU8(Object.values(archive)[0])).toContain('# ' + title);
+});

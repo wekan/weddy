@@ -207,7 +207,7 @@ test('minicards show location, recent activity and Planning Poker icons', async 
   const card = db.findOne('cards', selector);
   const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
   db.updateOne('cards', selector, { $set: {
-    locations: [{ name: 'Workshop' }],
+    locations: [{ name: 'Workshop' }, { name: 'Remote <lab>' }],
     dateLastActivity: new Date(),
     poker: { question: 'Estimate this' },
   } });
@@ -219,17 +219,30 @@ test('minicards show location, recent activity and Planning Poker icons', async 
     allowsActivitiesOnMinicard: true,
   } });
   await page.reload();
-  await expect(mini.locator('.minicard-location')).toHaveText('Workshop');
+  await expect(mini.locator('.minicard-location')).toHaveText(['Workshop', 'Remote <lab>']);
   await expect(mini.locator('.minicard-poker')).toHaveAttribute('title', 'Estimate this');
   for (const [selector, glyph] of [
     ['.minicard-location .fa-map-marker', '📍︎'],
     ['.minicard-last-activity .fa-history', '↺'],
     ['.minicard-poker .fa-check-square', '☑︎'],
   ]) {
-    const icon = mini.locator(selector);
+    const icon = mini.locator(selector).first();
     await expect(icon).toBeVisible();
     await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
   }
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsLocationOnMinicard: false } });
+  await page.reload();
+  await expect(mini.locator('.minicard-location')).toHaveCount(0);
+  await expect(mini.locator('.minicard-last-activity')).toBeVisible();
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    allowsActivitiesOnMinicard: false,
+    allowsLocationOnMinicard: true,
+  } });
+  await page.reload();
+  await expect(mini.locator('.minicard-last-activity')).toHaveCount(0);
+  await expect(mini.locator('.minicard-location')).toHaveText(['Workshop', 'Remote <lab>']);
 });
 
 test('minicards distinguish positive and negative vote counts with icons', async ({ boardPage: page, board, user }) => {

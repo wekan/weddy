@@ -87,8 +87,16 @@ test('History replays a Planning Poker estimate without changing current ballots
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();
+    db.updateOne('cards', { _id: cardId }, { $set: { 'poker.estimation': 8 } });
+    expect((await replay('undo')).result?.undone).not.toBe(true);
+    expect(poker()).toMatchObject({ estimation: 8, zero: [user.id] });
+    db.updateOne('cards', { _id: cardId }, { $set: { 'poker.estimation': 3.5 } });
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     expect(poker()).toMatchObject({ question: 'Estimate', estimation: 0, zero: [user.id] });
+    db.updateOne('cards', { _id: cardId }, { $set: { 'poker.estimation': 13 } });
+    expect((await replay('redo')).result?.redone).not.toBe(true);
+    expect(poker()).toMatchObject({ estimation: 13, zero: [user.id] });
+    db.updateOne('cards', { _id: cardId }, { $set: { 'poker.estimation': 0 } });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(poker()).toMatchObject({ question: 'Estimate', estimation: 3.5, zero: [user.id] });
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });

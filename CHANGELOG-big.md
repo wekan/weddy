@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify all nine committed raster attachment tests on macOS WebKit in both apps, including private download behavior, thumbnail fallbacks and Excel embedding. The test manifests name these cases explicitly.
+
 - [Preview BMP attachments uploaded as image/x-bmp](https://github.com/wekan/caddy-wekan-plugin/commit/79a24ca93b9a4acaa46ec1139d32ca7a18192a09). The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across generic and legacy BMP MIME types.
 
 - [Preview JPEG attachments uploaded as image/x-jpeg](https://github.com/wekan/caddy-wekan-plugin/commit/935b7176bdd06e133bac4b941c7f3d1162a43851). The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across image/jpg, image/x-jpeg and image/pjpeg.

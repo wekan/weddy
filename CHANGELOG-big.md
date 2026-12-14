@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Pivotal CSV import recognizes numeric dates in comment metadata and keeps the comment body separate. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ead8835b3b96a18b5024065c4e508e5e4b6a9cd2).
+
 - The shared Pivotal CSV test now verifies numeric iteration dates split across stories. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d8ea6f8331881c31df672fc5aa4fb33d77565f1f).
 
 - The Weddy macOS WebKit import form test verifies service-specific attachment credential fields for Jira, Deck, OpenProject, Asana and GitLab, and confirms that Trello, Zenkit and Gitea omit them. Token fields start empty and use password inputs with the new-password autocomplete hint. [Test](https://github.com/wekan/weddy/commit/cc19a686ebba020cea3212e93afc62513f02c8ae).

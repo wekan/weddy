@@ -896,6 +896,16 @@ test('Card History records and restores checklist item positions', async ({ page
     }
     expect(db.findOne('checklistItems', { _id: first }).sort).toBe(0);
     expect(db.findOne('checklistItems', { _id: second }).sort).toBe(1);
+    for (let i = 0; i < 2; i++) {
+      const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+      expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    }
+    expect(db.findOne('checklistItems', { _id: first }).sort).toBe(1);
+    expect(db.findOne('checklistItems', { _id: second }).sort).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+      expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    }
     const restore = await page.request.post('/_methods/changeHistory.restore', { data: [rows.map(row => row._id)] });
     expect(await restore.json()).toMatchObject({ result: { restored: 2 } });
     expect(db.findOne('checklistItems', { _id: first }).sort).toBe(1);

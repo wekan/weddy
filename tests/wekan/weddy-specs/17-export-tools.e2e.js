@@ -686,6 +686,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         'Accepted at': '10/10/2026',
         Deadline: '10/10/2026',
         'Requested By': 'External requester',
+        'Owned By': 'External owner',
         Comment: 'Ready for review (Alex - 10/1/2026)',
       },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
@@ -694,6 +695,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       { ...reversed.story, Id: '39-1', Title: 'Accepted only', Iteration: '39', 'Current State': 'accepted', 'Accepted at': '10/10/2026' },
       { ...reversed.story, Id: '40-1', Title: 'Release with deadline', Type: 'release', Deadline: '10/10/2026' },
     ]));
+    await page.locator('.js-import-members-mode[data-mode="me"]').click();
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
@@ -741,7 +743,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(datedCSV.data.find(story => story.Title === 'Release with deadline'))
       .toMatchObject({ Type: 'release', Deadline: 'Oct 10, 2026' });
     expect(datedCSV.data.find(story => story.Title === card.title))
-      .toMatchObject({ Type: 'feature', Deadline: '', 'Requested By': 'External requester' });
+      .toMatchObject({ Type: 'feature', Deadline: '', 'Requested By': 'External requester', 'Owned By': user.username });
     for (const title of ['Start only', 'End only']) {
       const story = db.findOne('cards', { boardId: importedId, title });
       expect(story.scrum.sprintId).toBe(combined._id);

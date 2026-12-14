@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Verify saving, applying, replacing and deleting localized board filter presets. The English, Central Kurdish and Yiddish cases passed in both apps on macOS WebKit.
+- Verify saving, applying, replacing and deleting localized board filter presets. All 67 locale cases passed in both apps on macOS WebKit.
 
 - [Keep keyboard focus on people and due-date filters after a board redraw](https://github.com/wekan/caddy-wekan-plugin/commit/13259dd447b7c37e868b61fbf9f8d2f5395e7362). The shared keyboard-filter test passed in both apps on macOS WebKit.
 

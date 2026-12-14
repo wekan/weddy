@@ -32,3 +32,22 @@ test('copying a description code block stays on the card and copies its text', a
   expect(page.url()).toBe(url);
   await expect(page.locator('.js-new-description-input')).toHaveCount(0);
 });
+
+test('copied code can be pasted through the browser clipboard', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const code = 'echo copy-' + board.boardId;
+  db.updateOne('cards', { _id: card._id }, { $set: { description: '\n```\n' + code + '\n```' } });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${card._id}`);
+  const viewer = page.locator('.card-details-group-description .viewer');
+  await viewer.getByRole('button', { name: 'Copy to clipboard' }).click();
+  await expect(viewer.locator('.js-copy-code-status')).toHaveText('Copied!');
+  await page.evaluate(() => {
+    const input = document.createElement('textarea');
+    input.id = 'clipboard-probe';
+    document.body.prepend(input);
+    input.focus();
+  });
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.keyboard.press(modifier + '+v');
+  await expect(page.locator('#clipboard-probe')).toHaveValue(await viewer.locator('pre > code').textContent());
+});

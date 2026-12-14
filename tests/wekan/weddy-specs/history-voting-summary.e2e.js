@@ -541,6 +541,14 @@ test('Planning Poker setup can save a deadline', async ({ boardPage: page, board
     expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
       newContent: { field: 'poker.end', value: millis, isDate: true },
     }));
+    const editor = page.locator('.js-poker-deadline');
+    await expect(editor.locator('input')).toHaveValue(localDate);
+    await editor.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).poker.end).toBeUndefined();
+    expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
+      previousContent: { field: 'poker.end', value: millis, isDate: true },
+      newContent: { field: 'poker.end', value: null },
+    }));
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });

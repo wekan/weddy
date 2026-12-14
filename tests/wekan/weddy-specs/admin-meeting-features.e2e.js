@@ -37,13 +37,20 @@ test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wi
           retrospective: retrospective && boardRetrospective,
         });
       }
+      if (!retrospective) {
+        const denied = await memberPage.request.post(`/b/${board.boardId}/retrospective`, { maxRedirects: 0 });
+        expect(denied.status()).toBe(403);
+      }
       expect(read()).toEqual({
         ...saved.featureStates, 'standup-timer': standup, 'retrospective-board': retrospective,
       });
     }
+    const boardDisabled = await memberPage.request.post(`/b/${board.boardId}/retrospective`, { maxRedirects: 0 });
+    expect(boardDisabled.status()).toBe(403);
     db.updateOne('boards', { _id: board.boardId }, { $set: { archived: true } });
     try {
       expect((await memberPage.request.get(`/b/${board.boardId}/meeting-features`)).status()).toBe(404);
+      expect((await memberPage.request.post(`/b/${board.boardId}/retrospective`, { maxRedirects: 0 })).status()).toBe(404);
     } finally {
       db.updateOne('boards', { _id: board.boardId }, { $set: { archived: false } });
     }

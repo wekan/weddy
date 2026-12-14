@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that deleting the last text note hides the minicard count badge and restoring a note brings it back after reload. [Shared test](https://github.com/wekan/weddy/commit/2fc550ad7898f04d0dfc65482bc39e4717d70574).
+
 - Shared macOS WebKit coverage verifies that a cross-board REST list copy preserves the matching destination list’s sync configuration, credential cleanup state and previous write-back error. [Shared test](https://github.com/wekan/weddy/commit/198909d815c1b628935c07de4cc193f3d1db2315).
 
 - Copied and imported lists discard the original list’s last List Sync write-back error. All eight shared macOS WebKit copy and import tests pass. [Shared tests](https://github.com/wekan/weddy/commit/7ea9e8a4e28552965fc7b6be6e179a1cf418bcbe).

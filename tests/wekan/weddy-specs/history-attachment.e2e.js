@@ -261,9 +261,30 @@ test('Board History records setting and clearing an attachment background', asyn
     expect(db.findOne('changeHistory', { boardId, entityId: boardId, restoredFromId: saved._id })).toMatchObject({
       newContent: { field: 'backgroundImageURL', value: imageURL },
     });
+    const replacement = db.uid('attachment');
+    const deletion = await page.request.delete(`/api/attachment/delete/${id}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(deletion.status()).toBe(200);
+    db.insertOne('attachments', {
+      _id: replacement, name: 'replacement-background.png', type: 'image/png', userId: user.id,
+      meta: { boardId, cardId },
+    });
+    try {
+      const replacementURL = `/cdn/storage/attachments/${replacement}`;
+      const setReplacement = await page.request.post(`/b/${boardId}/cards/${cardId}/attachments/${replacement}/background`);
+      expect(setReplacement.ok()).toBe(true);
+      const unavailable = await page.request.post('/_methods/changeHistory.restore', { data: [[saved._id]] });
+      expect(await unavailable.json()).toMatchObject({ result: { restored: 0 } });
+      expect(db.findOne('boards', { _id: boardId }).backgroundImageURL).toBe(replacementURL);
+      expect(db.find('changeHistory', { boardId, entityId: boardId, restoredFromId: saved._id })).toHaveLength(1);
+    } finally {
+      db.deleteOne('attachments', { _id: replacement });
+    }
   } finally {
     db.deleteMany('changeHistory', { boardId, entityId: boardId, group: 'attachments' });
     db.updateOne('boards', { _id: boardId }, { $set: { backgroundImageURL: '', backgroundImageId: '' } });
+    db.deleteMany('changeHistory', { boardId, entityType: 'attachment', entityId: id });
     db.deleteOne('attachments', { _id: id });
   }
 });

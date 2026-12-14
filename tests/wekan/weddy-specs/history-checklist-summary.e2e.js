@@ -857,3 +857,49 @@ test('History undoes and redoes checklist creation after its initial item', asyn
     }
   }
 });
+
+test('Card History records and restores checklist item positions', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const first = db.uid('checklist-item');
+  const second = db.uid('checklist-item');
+  const scope = { boardId, cardId, entityType: 'checklistItem', group: 'checklists', changeType: 'edited' };
+  try {
+    db.updateOne('boards', { _id: boardId }, { $set: { allowsChecklistItemDragging: true } });
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Checklist', sort: 0 });
+    for (const [id, sort] of [[first, 0], [second, 1]]) {
+      db.insertOne('checklistItems', { _id: id, boardId, cardId, checklistId, title: id, sort, modifiedAt: new Date() });
+    }
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const url = `/b/${boardId}/cards/${cardId}/checklists/${checklistId}/items/sort`;
+    const reorder = await page.request.post(url, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      data: new URLSearchParams([['item', second], ['item', first]]).toString(),
+    });
+    expect(reorder.ok()).toBe(true);
+    const rows = db.find('changeHistory', scope);
+    expect(rows).toHaveLength(2);
+    for (const [id, before, after] of [[first, 0, 1], [second, 1, 0]]) {
+      expect(rows.find(row => row.entityId === id)).toMatchObject({
+        previousContent: { field: 'sort', value: before },
+        newContent: { field: 'sort', value: after },
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+      expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    }
+    expect(db.findOne('checklistItems', { _id: first }).sort).toBe(0);
+    expect(db.findOne('checklistItems', { _id: second }).sort).toBe(1);
+    const restore = await page.request.post('/_methods/changeHistory.restore', { data: [rows.map(row => row._id)] });
+    expect(await restore.json()).toMatchObject({ result: { restored: 2 } });
+    expect(db.findOne('checklistItems', { _id: first }).sort).toBe(1);
+    expect(db.findOne('checklistItems', { _id: second }).sort).toBe(0);
+  } finally {
+    db.deleteMany('changeHistory', { boardId, cardId, entityType: 'checklistItem' });
+    db.deleteMany('checklistItems', { checklistId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

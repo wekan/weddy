@@ -485,7 +485,15 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
       expect(response.status()).toBe(200);
       return (await response.json())._embedded;
     };
+    const checkLinks = embedded => {
+      const workPackage = embedded.elements.find(row => row.subject === card.title);
+      expect(workPackage._links).toMatchObject({
+        sprint: { href: `/api/v3/sprints/${embedded.sprints[0].id}`, title: 'Sprint' },
+        targetVersions: [{ href: `/api/v3/versions/${embedded.versions[0].id}`, title: 'Version' }],
+      });
+    };
     const embedded = await download();
+    checkLinks(embedded);
     const [sprint] = embedded.sprints;
     const [version] = embedded.versions;
     expect(sprint.name).toBe('Sprint');
@@ -501,6 +509,7 @@ test('OpenProject export omits reversed planning dates', async ({ request, board
     expect(partial.sprints[0]).not.toHaveProperty('finishDate');
     expect(partial.versions[0]).toMatchObject({ endDate: '2026-11-01' });
     expect(partial.versions[0]).not.toHaveProperty('startDate');
+    checkLinks(partial);
   } finally {
     db.deleteMany('scrumSprints', { boardId });
     db.deleteMany('scrumReleases', { boardId });

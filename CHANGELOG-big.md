@@ -19,7 +19,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Omit reversed iteration dates from Pivotal CSV](https://github.com/wekan/caddy-wekan-plugin/commit/5cde70e03c376e349e179b2b37771b4063dedb1f). Story assignments are preserved. Reimport restores the story in a planned iteration with both dates unset. The shared macOS WebKit test passed in both apps.
 
-- [Omit reversed sprint and version dates from OpenProject export](https://github.com/wekan/caddy-wekan-plugin/commit/a449d75c0bc8039c22117d647df3b68e7ac607a2). The shared macOS WebKit test passed in both apps. The test also verifies that a start-only sprint and an end-only version keep their available dates.
+- [Omit reversed sprint and version dates from OpenProject export](https://github.com/wekan/caddy-wekan-plugin/commit/a449d75c0bc8039c22117d647df3b68e7ac607a2). The shared macOS WebKit test passed in both apps. The test also verifies that a start-only sprint and an end-only version keep their available dates. The work package still links to the exported sprint and version in both cases.
 
 - [Omit reversed planning dates from GitLab export](https://github.com/wekan/caddy-wekan-plugin/commit/09a2e1f49dd4fc38a43fb4a0ae34bff78d9be10d). Iteration and milestone assignments are preserved. The test also verifies that one-day iterations and milestones keep both dates and that cancelled planning is omitted. The shared macOS WebKit test passed in both apps.
 

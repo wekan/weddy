@@ -122,3 +122,32 @@ test('Member Settings switches columns and opens the profile form', async ({ boa
   await expect(menu).toHaveCount(0);
   await expect(page.locator('.js-pop-over .js-edit-profile-form')).toBeVisible();
 });
+
+test('a long label picker uses columns and opens a separate create form', async ({ boardPage: page, board }) => {
+  const CardPage = require('../tests/playwright/pages/CardPage');
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const labels = Array.from({ length: 12 }, (_, i) => ({
+    _id: db.uid('label'), name: 'Column label ' + i, color: 'green',
+  }));
+  db.updateOne('boards', { _id: board.boardId }, { $set: { labels } });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/b/' + board.boardId + '/' + board.slug + '/' + card._id);
+  const cardPage = new CardPage(page);
+  await cardPage.openLabelSelector();
+  const picker = page.locator('.js-pop-over[data-popup="cardLabelsPopup"]');
+  const list = picker.locator('.edit-labels-pop-over');
+  const rows = list.locator('.js-card-label-item');
+  await expect(rows).toHaveCount(12);
+  await expect(list).toHaveCSS('column-count', '2');
+  expect(await rows.evaluateAll(nodes => new Set(nodes.map(node =>
+    Math.round(node.getBoundingClientRect().left))).size)).toBe(2);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(list).toHaveCSS('column-count', 'auto');
+  await rows.filter({ hasText: 'Column label 11' }).locator('.js-select-label').click();
+  await expect.poll(() => db.findOne('cards', { _id: card._id }).labelIds).toContain(labels[11]._id);
+  if (!(await picker.isVisible())) await cardPage.openLabelSelector();
+  await picker.locator('.js-add-label').click();
+  await expect(picker).toHaveCount(0);
+  await expect(page.locator('.js-pop-over form.create-label')).toBeVisible();
+});

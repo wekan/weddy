@@ -3,7 +3,12 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 
 test('#6714 inline lists create individually or retain multiline names', async ({ boardPage: page, board }) => {
-  await page.locator(`#js-list-${board.listIds[0]} .js-add-list-here`).click();
+  const trigger = page.locator(`#js-list-${board.listIds[0]} .js-add-list-here`);
+  await expect(trigger).toHaveAccessibleName('Add List');
+  const icon = trigger.locator('.fa-plus-square-o');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('⊞'));
+  await trigger.click();
   const form = page.locator('.js-add-list-inline-form');
   await expect(form.locator('.multiline-title-choice')).toBeVisible();
   await form.locator('textarea.list-name-input').fill('Pasted A\nPasted B');

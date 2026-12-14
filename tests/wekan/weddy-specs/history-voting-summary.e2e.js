@@ -141,7 +141,7 @@ test('History replays a Planning Poker question without changing the estimate or
   const poker = () => db.findOne('cards', { _id: cardId }).poker;
   const previous = null;
   const revised = true;
-  const current = 'Size the prototype?';
+  const current = false;
   const settings = { estimation: 8, zero: [user.id] };
   try {
     db.updateOne('cards', { _id: cardId }, { $set: { poker: settings } });
@@ -177,6 +177,10 @@ test('History replays a Planning Poker question without changing the estimate or
     db.updateOne('cards', { _id: cardId }, { $set: { 'poker.question': current } });
     expect((await replay('undo')).result?.undone).not.toBe(true);
     expect(poker()).toMatchObject({ ...settings, question: current });
+    await page.goto(boardUrl);
+    await expect(page.locator('.minicard-poker')).toHaveCount(0);
+    await page.goto(`${boardUrl}/${cardId}`);
+    await expect(page.locator('.card-details-group-poker')).toHaveCount(0);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await page.locator(`.js-history-row[data-id="${rowId}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
@@ -184,6 +188,10 @@ test('History replays a Planning Poker question without changing the estimate or
     const restored = db.findOne('changeHistory', { ...scope, restoredFromId: rowId });
     expect(restored.previousContent.value).toEqual({ question: current });
     expect(restored.newContent.value).toEqual({ question: revised });
+    await page.goto(boardUrl);
+    await expect(page.locator('.minicard-poker')).toHaveAttribute('title', 'Planning Poker');
+    await page.goto(`${boardUrl}/${cardId}`);
+    await expect(page.locator('.card-details-group-poker')).toBeVisible();
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });

@@ -157,6 +157,9 @@ test('board admins can change the default and hide another view from settings', 
     return page.locator('.js-pop-over .board-view-settings');
   };
   let popup = await openSettings();
+  await expect(popup.locator('.board-view-settings-head h4')).toHaveText([
+    'Default on Public Board', 'Show on Public Board', 'Default on Private Board', 'Show on Private Board', 'Description',
+  ]);
   const time = popup.locator('[data-view="board-view-time"]');
   await time.locator('.js-board-view-default[data-visibility="private"]').click();
   await expect.poll(() => db.getBoard(board.boardId).defaultPrivateBoardView).toBe('board-view-time');

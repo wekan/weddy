@@ -466,3 +466,33 @@ test('Linear CSV excludes cancelled cycles and milestones', async ({ request, bo
     db.deleteMany('scrumReleases', { boardId });
   }
 });
+
+test('OpenProject export omits reversed planning dates', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const sprintId = boardId + '-sprint';
+  const releaseId = boardId + '-release';
+  const dates = { plannedStart: new Date('2026-11-10T00:00:00Z'),
+    plannedEnd: new Date('2026-11-01T00:00:00Z') };
+  try {
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'planned', ...dates });
+    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Version', state: 'planned', ...dates });
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId, releaseIds: [releaseId] } } });
+    const response = await request.get(`/api/boards/${boardId}/export/openproject?fields=scrum`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    expect(response.status()).toBe(200);
+    const { _embedded: embedded } = await response.json();
+    const [sprint] = embedded.sprints;
+    const [version] = embedded.versions;
+    expect(sprint.name).toBe('Sprint');
+    expect(sprint).not.toHaveProperty('startDate');
+    expect(sprint).not.toHaveProperty('finishDate');
+    expect(version.name).toBe('Version');
+    expect(version).not.toHaveProperty('startDate');
+    expect(version).not.toHaveProperty('endDate');
+  } finally {
+    db.deleteMany('scrumSprints', { boardId });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

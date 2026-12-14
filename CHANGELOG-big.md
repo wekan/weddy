@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Omit reversed sprint and version dates from OpenProject export](https://github.com/wekan/caddy-wekan-plugin/commit/a449d75c0bc8039c22117d647df3b68e7ac607a2). The shared macOS WebKit test passed in both apps.
+
 - [Omit reversed planning dates from GitLab export](https://github.com/wekan/caddy-wekan-plugin/commit/09a2e1f49dd4fc38a43fb4a0ae34bff78d9be10d). Iteration and milestone assignments are preserved. The shared macOS WebKit test passed in both apps.
 
 - [Preserve imported Linear milestone IDs in CSV](https://github.com/wekan/caddy-wekan-plugin/commit/d8ee8e0462e7f59a7f2c706fe4c31915cbac0365). Releases created locally still export their local IDs. The Linear CSV import and export test also verifies that reimport restores the original milestone ID and the card’s release assignment. The shared macOS WebKit test passed in both apps.

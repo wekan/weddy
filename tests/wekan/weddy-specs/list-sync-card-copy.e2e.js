@@ -164,7 +164,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   try {
     db.updateOne('lists', { _id: first }, { $set: { title: 'Unrelated list', sort: 0 } });
     db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing' } });
-    db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content' } });
+    db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content', sort: 12.5 } });
     const response = await request.post(`/api/boards/${boardId}/lists/${source._id}/copy`, {
       headers: { Authorization: `Bearer ${user.token}` },
       data: { toBoardId: destination.boardId, toSwimlaneId: destination.swimlaneId, position: 0 },
@@ -177,6 +177,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
     expect(db.find('lists', { boardId: destination.boardId, title: source.title })).toHaveLength(1);
     const copied = db.findOne('cards', { boardId: destination.boardId, listId: matching, description: 'Local content' });
     expect(copied.swimlaneId).toBe(destination.swimlaneId);
+    expect(copied.sort).toBe(12.5);
     expect(copied).not.toHaveProperty('syncExternalId');
   } finally {
     db.cleanup({ boardIds: [destination.boardId] });

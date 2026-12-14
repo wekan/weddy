@@ -4,13 +4,16 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
-test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wide' }, async ({ page, adminUser, user }) => {
+test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wide' }, async ({ page, adminUser, user, board, browser }) => {
   const saved = db.findOne('settings', {});
   const read = () => db.findOne('settings', { _id: saved._id }).featureStates;
   await loginWithToken(page, user.id, user.token);
   expect((await page.goto('/admin/settings/features')).status()).toBe(404);
   await loginWithToken(page, adminUser.id, adminUser.token);
+  const memberContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
+    const memberPage = await memberContext.newPage();
+    await loginWithToken(memberPage, user.id, user.token);
     await page.goto('/admin/settings/features');
     const form = page.locator('.js-admin-meeting-features');
     for (const enabled of [false, true]) {
@@ -22,11 +25,16 @@ test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wi
       ]);
       await expect(form.locator('[name=standup]')).toBeChecked({ checked: enabled });
       await expect(form.locator('[name=retrospective]')).toBeChecked({ checked: enabled });
+      const availability = await memberPage.request.get(`/b/${board.boardId}/meeting-features`);
+      expect(availability.status()).toBe(200);
+      expect(availability.headers()['cache-control']).toBe('no-store');
+      expect(await availability.json()).toEqual({ standup: enabled, retrospective: enabled });
       expect(read()).toEqual({
         ...saved.featureStates, 'standup-timer': enabled, 'retrospective-board': enabled,
       });
     }
   } finally {
+    await memberContext.close();
     db.updateOne('settings', { _id: saved._id }, saved.featureStates
       ? { $set: { featureStates: saved.featureStates } } : { $unset: { featureStates: 1 } });
   }

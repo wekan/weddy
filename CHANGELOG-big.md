@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Asana import test verifies warnings for missing blockers, overlapping milestone assignments and reversed milestone dates in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/45dc3cf841317bd91d387d2b2c334039923252a5).
+
 - The shared Asana import test verifies milestone dates and states, plus card assignments from dependencies and dependents. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b924b9e8d6065e670f3339991257b05dc2c5b8da).
 
 - Generated GitLab planning IIDs stay within the safe integer range when an imported IID reserves the maximum value. Both shared planning regressions passed in macOS WebKit on Weddy and WeLite. [Boundary test](https://github.com/wekan/weddy/commit/f0e441f8a668ba133956f3048aa5ad23dbbe65f1).

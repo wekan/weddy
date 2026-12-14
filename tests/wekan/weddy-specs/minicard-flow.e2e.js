@@ -275,3 +275,27 @@ test('minicard checklist counts show a checkbox icon and completion', async ({ b
   await expect(badge).toHaveText('1/1');
   await expect(badge).toHaveClass(/is-finished/);
 });
+
+test('an opened card can be blocked with a reason and unblocked', async ({ boardPage: page, board, user }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsBlockedOnCard: true, allowsBlockedOnMinicard: true } });
+  await page.reload();
+  const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
+  await mini.locator('.minicard-title').click();
+  const toggle = page.locator('.js-card-flow-blocked');
+  const reason = page.locator('.js-card-flow-blocked-reason');
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await expect(reason).toBeVisible();
+  await expect(page.locator('.card-flow-blocked-since')).toBeVisible();
+  await reason.fill('Waiting for review');
+  await reason.press('Tab');
+  const badge = mini.locator('.js-minicard-flow-blocked');
+  await expect(badge).toHaveAttribute('title', 'Blocked: Waiting for review');
+  expect(db.findOne('cards', selector).flow).toMatchObject({ blocked: true, blockedBy: user.id, blockedReason: 'Waiting for review' });
+  await toggle.uncheck();
+  await expect(reason).toHaveCount(0);
+  await expect(badge).toHaveCount(0);
+  expect(db.findOne('cards', selector).flow).not.toHaveProperty('blockedAt');
+});

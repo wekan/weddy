@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify empty Planning Poker results](https://github.com/wekan/weddy/commit/780e632e3319ee20303d0ce2dcdca80fa6211092). The focused macOS WebKit test passed in both apps and verifies that finishing a round without ballots shows zero counts and no winner.
+
 - [Highlight the winning Planning Poker choice](https://github.com/wekan/caddy-wekan-plugin/commit/dbf3223ee4203637e48c3219af9757240f52802f). The focused macOS WebKit test passed in both apps and verifies the higher numeric choice wins a tie.
 
 - [Show counts for finished Planning Poker rounds](https://github.com/wekan/caddy-wekan-plugin/commit/0d4f354730578afa2cd71f2fa18d3e147919e69d). The focused macOS WebKit test passed in both apps and verifies that Replay hides the tally until the round ends.

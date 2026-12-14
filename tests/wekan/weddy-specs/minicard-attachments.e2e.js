@@ -40,3 +40,40 @@ test('minicard attachment names and counts follow independent settings and exclu
   await expect(count).toHaveCount(0);
   await expect(names).toHaveText(['second.txt']);
 });
+
+test('linked minicard attachments disappear when source access is revoked', async ({ boardPage: page, board, user, user2 }) => {
+  const sourceBoard = db.seedBoard({ ownerId: user2.id, cardTitlesPerList: [['Source card']] });
+  const source = db.findOne('cards', { boardId: sourceBoard.boardId });
+  const link = db.uid('linked-card');
+  try {
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: { permission: 'private' } });
+    db.updateOne('cards', { _id: source._id }, { $set: { type: 'cardType-card' } });
+    db.addBoardMember({ boardId: sourceBoard.boardId, userId: user.id });
+    db.insertOne('attachments', {
+      _id: db.uid('attachment'), name: 'Source notes.txt', createdAt: new Date(),
+      meta: { boardId: sourceBoard.boardId, cardId: source._id },
+    });
+    db.insertOne('cards', {
+      _id: link, boardId: board.boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+      type: 'cardType-linkedCard', linkedId: source._id, title: 'Linked card', archived: false, sort: 900,
+    });
+    db.updateOne('boards', { _id: board.boardId }, {
+      $set: { allowsBadgeAttachmentOnMinicard: true, allowsAttachmentListOnMinicard: true },
+    });
+    await page.reload();
+    const mini = page.locator(`.js-minicard[data-card-id="${link}"]`);
+    const count = mini.locator('.minicard-attachment-count');
+    const names = mini.locator('.minicard-attachment-name');
+    await expect(count).toHaveText('1');
+    await expect(names).toHaveText(['Source notes.txt']);
+
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $pull: { members: { userId: user.id } } });
+    await page.reload();
+    await expect(mini).toBeVisible();
+    await expect(count).toHaveCount(0);
+    await expect(names).toHaveCount(0);
+  } finally {
+    db.deleteMany('attachments', { 'meta.cardId': source._id });
+    db.cleanup({ boardIds: [sourceBoard.boardId] });
+  }
+});

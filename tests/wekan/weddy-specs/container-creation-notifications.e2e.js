@@ -1075,6 +1075,16 @@ test('REST bulk labels update cards without emitting toggle notifications', asyn
     expect(db.find('activities', { boardId, labelId: label._id })).toHaveLength(0);
     expect(notifications()).toEqual(before);
   }
+
+  const missingIds = [missing, db.uid('missing-card')];
+  const response = await request.post('/api/boards/' + boardId + '/cards/labels', {
+    headers: { Authorization: 'Bearer ' + user.token },
+    data: { cardIds: missingIds, addLabelIds: [label._id] },
+  });
+  expect(response.status(), await response.text()).toBe(200);
+  expect(await response.json()).toMatchObject({ updated: [], notFound: missingIds });
+  expect(db.find('activities', { boardId, labelId: label._id })).toHaveLength(0);
+  expect(notifications()).toEqual(before);
 });
 
 test('bulk members retain a user listed for both addition and removal', async ({ boardPage: page, board, user2 }) => {

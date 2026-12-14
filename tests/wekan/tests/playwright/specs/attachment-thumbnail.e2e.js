@@ -481,6 +481,8 @@ test('generic PDF uploads render a card thumbnail and retain their original byte
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
     doc.text('First page');
+    doc.addPage({ size: [200, 400] });
+    doc.text('Second page');
     doc.end();
   });
   const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
@@ -496,7 +498,7 @@ test('generic PDF uploads render a card thumbnail and retain their original byte
   const base = `/cdn/storage/attachments/${id}`;
   const image = page.locator('.attachment-document-thumbnail[title="generic.PDF"]');
   await image.scrollIntoViewIfNeeded();
-  await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(512);
+  await expect.poll(() => image.evaluate(node => [node.naturalWidth, node.naturalHeight])).toEqual([512, 256]);
   const original = await page.request.get(`${base}/original/${name}`);
   expect(original.status()).toBe(200);
   expect(await original.body()).toEqual(bytes);

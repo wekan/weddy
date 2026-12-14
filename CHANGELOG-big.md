@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Verify PDF previews for generic uploads. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified an unchanged original download.
+- Verify PDF previews for generic uploads. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified that the preview uses the first page’s aspect ratio and the original download retains both pages.
 
 - [Show PDF thumbnails in the card gallery](https://github.com/wekan/caddy-wekan-plugin/commit/0eeb2c8c2b9d86d889580669bf8b634d11c7b67c). The shared macOS WebKit test passed in both apps for private previews, extension fallback after a failed render and the board preview setting.
 

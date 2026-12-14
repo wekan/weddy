@@ -824,7 +824,7 @@ test('Pivotal estimates without iterations configure points without enabling Scr
   let importedId;
   try {
     await navigateInApp(page, '/import/pivotal');
-    await page.locator('#import-textarea').fill('Title,Current State,Estimate,Type\nSized story,unstarted,2.5,BUG\nUnknown state,unexpected,,unknown-kind\nBlank state,,,');
+    await page.locator('#import-textarea').fill('Title,Current State,Estimate,Type\nSized story,unstarted,2.5,BUG\nUnknown state,unexpected,,unknown-kind\nBlank state,,,\n,started,8,release');
     await page.locator('.js-import-without-mapping').click();
     const report = await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
@@ -839,6 +839,8 @@ test('Pivotal estimates without iterations configure points without enabling Scr
     const story = db.findOne('cards', { boardId: importedId, title: 'Sized story' });
     expect(story.customFields).toContainEqual(expect.objectContaining({ _id: points._id, value: 2.5 }));
     expect(report.join(' ')).toContain('Pivotal Tracker state "unexpected"');
+    expect(report.join(' ')).toContain('a Pivotal Tracker story without a title is not imported');
+    expect(db.find('cards', { boardId: importedId })).toHaveLength(3);
     expect(report.join(' ')).toContain('Pivotal Tracker type "unknown-kind"');
     for (const [title, type] of [['Sized story', 'bug'], ['Unknown state', 'feature'], ['Blank state', 'feature']]) {
       const card = db.findOne('cards', { boardId: importedId, title });

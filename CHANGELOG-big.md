@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified a 10,000-iteration nullable range with a 600-character named capture on minicards and in card details. The capture retained the original letter case.
+
 - Ten shared String Template tests passed on macOS WebKit in both apps. The new cases verify the final named capture in greedy and lazy ranges of 1,199–1,200 iterations when the required suffix forces 1,199.
 
 - The shared macOS WebKit String Template tests verified the final named capture across a 10,000-character input on minicards and in card details. All eight cases passed in Weddy and WeLite.

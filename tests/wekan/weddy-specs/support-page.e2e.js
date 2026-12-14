@@ -159,6 +159,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     await form.locator('[name=loginLink]').fill(loginLink);
     await form.locator('[name=headerLink]').fill(headerLink);
     await form.locator('[name=headerHeight]').fill('42');
+    await form.locator('[name=loginBackground]').fill('#1b365d');
     await form.locator('textarea').fill('**Sign-in instructions**');
     await Promise.all([page.waitForEvent('load'), form.locator('button[type=submit]').click()]);
     await expect(form.locator('textarea')).toHaveValue('**Sign-in instructions**');
@@ -167,6 +168,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     const signInHtml = await response.text();
     expect(signInHtml).toContain('<strong>Sign-in instructions</strong>');
     expect(signInHtml).toContain(loginLogo);
+    expect(signInHtml).toContain('background-color:#1b365d');
     expect(signInHtml).toContain('href="' + loginLink + '"');
     await expect(form.locator('[name=headerLogo]')).toHaveValue(headerLogo);
     await page.goto('/');
@@ -187,7 +189,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     expect(html).toContain('<strong>Sign-in instructions</strong>');
   } finally {
     const $set = {}, $unset = {};
-    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl', 'customTopLeftCornerLogoLinkUrl', 'customLoginLogoLinkUrl', 'customTopLeftCornerLogoHeight', 'hideLogo']) {
+    for (const field of ['textBelowCustomLoginLogo', 'customLoginLogoImageUrl', 'customTopLeftCornerLogoImageUrl', 'customTopLeftCornerLogoLinkUrl', 'customLoginLogoLinkUrl', 'customTopLeftCornerLogoHeight', 'loginBackgroundColor', 'hideLogo']) {
       if (Object.hasOwn(before, field)) $set[field] = before[field];
       else $unset[field] = '';
     }

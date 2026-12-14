@@ -1036,26 +1036,39 @@ test('GitLab task completion survives import and selected export', async ({ logg
 
 test('GitLab keeps original iteration and milestone IDs when Scrum is selected', async ({ loggedInPage: page, user }) => {
   const fixtures = [
-    { id: 1, title: 'Planned issue', iteration: { id: 37, title: 'Iteration 37', state: 1 },
-      milestone: { id: 89, title: 'Milestone 89', state: 'active' } },
-    { id: 2, title: 'Another planned issue', iteration: { id: 37, title: 'Iteration 37', state: 1 },
-      milestone: { id: 89, title: 'Milestone 89', state: 'active' } },
+    { id: 1, title: 'Planned issue', iteration: { id: 1, title: 'Iteration 1', state: 1 },
+      milestone: { id: 1, title: 'Milestone 1', state: 'active' } },
+    { id: 2, title: 'Another planned issue', iteration: { id: 1, title: 'Iteration 1', state: 1 },
+      milestone: { id: 1, title: 'Milestone 1', state: 'active' } },
+    { id: 3, title: 'Locally planned issue' },
   ];
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'gitlab'), fixtures);
   const boardId = typeof imported === 'string' ? imported : imported.boardId;
   expect(boardId).toBeTruthy();
   try {
+    const sprintId = db.uid('local-sprint');
+    const releaseId = db.uid('local-release');
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Local iteration', state: 'planned' });
+    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Local milestone', state: 'planned' });
+    db.updateOne('cards', { boardId, title: 'Locally planned issue' }, {
+      $set: { 'scrum.sprintId': sprintId, 'scrum.releaseId': releaseId },
+    });
     for (const fields of ['scrum', 'dates']) {
       const response = await page.request.get(`/api/boards/${boardId}/export/gitlab`, {
         headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
       });
       expect(response.status()).toBe(200);
       const issues = await response.json();
-      expect(issues).toHaveLength(2);
+      expect(issues).toHaveLength(3);
       for (const issue of issues) {
         if (fields === 'scrum') {
-          expect(issue.iteration).toMatchObject({ id: 37, iid: 37, title: 'Iteration 37' });
-          expect(issue.milestone).toMatchObject({ id: 89, iid: 89, title: 'Milestone 89' });
+          if (issue.title === 'Locally planned issue') {
+            expect(issue.iteration).toMatchObject({ id: 2, iid: 2, title: 'Local iteration' });
+            expect(issue.milestone).toMatchObject({ id: 2, iid: 2, title: 'Local milestone' });
+          } else {
+            expect(issue.iteration).toMatchObject({ id: 1, iid: 1, title: 'Iteration 1' });
+            expect(issue.milestone).toMatchObject({ id: 1, iid: 1, title: 'Milestone 1' });
+          }
         } else {
           expect(issue).not.toHaveProperty('iteration');
           expect(issue).not.toHaveProperty('milestone');

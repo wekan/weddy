@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verifies that marking a minicard complete or incomplete records the old and new completion values in card History. [Shared test](https://github.com/wekan/weddy/commit/09598758a52002de37a691a4ca10476ddba97b6d).
+
 - Shared macOS WebKit coverage verifies that the minicard completion control is hidden by default and can mark the card complete or incomplete after it is enabled. Both changes persist after reloading. [Shared test](https://github.com/wekan/weddy/commit/bd07aa146e964e281379991d8b42f22896e1b6e8).
 
 - Shared macOS WebKit coverage verifies that an attachment can serve as the minicard cover only on its own card, even when another card on the same board references it. [Shared test](https://github.com/wekan/weddy/commit/1d66f8096371ae5e3f8a04bb380b2ff435d68226).

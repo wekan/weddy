@@ -24,3 +24,31 @@ test('minicard stickers respect the board visibility setting', async ({ boardPag
   await expect(mini).toBeVisible();
   await expect(stickers).toHaveCount(0);
 });
+
+test('linked minicards show stickers only while the source card is readable', async ({ boardPage: page, board, user, user2 }) => {
+  const sourceBoard = db.seedBoard({ ownerId: user2.id, cardTitlesPerList: [['Source card']] });
+  const source = db.findOne('cards', { boardId: sourceBoard.boardId });
+  const link = db.uid('linked-card');
+  try {
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $set: { permission: 'private' } });
+    db.updateOne('cards', { _id: source._id }, { $set: { type: 'cardType-card', stickers: [
+      { icon: 'star', name: 'Linked review' },
+    ] } });
+    db.addBoardMember({ boardId: sourceBoard.boardId, userId: user.id });
+    db.insertOne('cards', {
+      _id: link, boardId: board.boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+      type: 'cardType-linkedCard', linkedId: source._id, title: 'Linked card', archived: false, sort: 900,
+    });
+    await page.reload();
+    const mini = page.locator('.js-minicard[data-card-id="' + link + '"]');
+    const sticker = mini.locator('.minicard-sticker');
+    await expect(sticker).toHaveAttribute('title', 'Linked review');
+
+    db.updateOne('boards', { _id: sourceBoard.boardId }, { $pull: { members: { userId: user.id } } });
+    await page.reload();
+    await expect(mini).toBeVisible();
+    await expect(sticker).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [sourceBoard.boardId] });
+  }
+});

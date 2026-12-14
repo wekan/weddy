@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared board-copy tests verify that REST and board-method copies leave List Sync credential generation, the credential fence and write-back errors on the original list. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/00e7d8f3c82977e40f776c7198de89d1a046d6e3).
+
 - The shared History test verifies that undoing and redoing WIP enablement through board methods preserves the configured limit and soft flag. Both WIP History cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/16581db5412bc18c10fea81451253dd4ffe9ac71).
 
 - The shared list History suite verifies that undo and redo of a REST WIP edit restore the limit value and both enabled and soft flags together. Both WIP History cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6b756616ba1c107f8b46f27bee8ab6f8dc92f54d).

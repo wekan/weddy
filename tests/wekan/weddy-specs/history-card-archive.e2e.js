@@ -49,6 +49,7 @@ test('Card History shows deletion timestamp transitions', async ({ page, board, 
     db.insertOne('changeHistory', {
       _id: titleRow, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
       group: 'title', changeType: 'edited', createdAt: new Date(),
+      previousContent: { field: 'title', value: 'Before + review' },
       newContent: { field: 'title', value: 'Title changed' },
     });
     for (const [index, previousContent, newContent] of [[0, active, deleted], [1, deleted, active]]) {
@@ -73,6 +74,13 @@ test('Card History shows deletion timestamp transitions', async ({ page, board, 
     await expect(summary(titleRow)).toHaveCount(0);
     await expect(label(rowIds[0])).toHaveText('Removed');
     await expect(label(rowIds[1])).toHaveText('Restored');
+
+    await controls.locator('.js-history-group').selectOption('');
+    await controls.locator('.js-history-search').fill(' BEFORE + REVIEW ');
+    await controls.locator('button[type="submit"]').click();
+    await expect(summary(titleRow)).toContainText('Before + review');
+    await expect(summary(rowIds[0])).toHaveCount(0);
+    await expect(summary(rowIds[1])).toHaveCount(0);
   } finally {
     db.deleteMany('changeHistory', { boardId, _id: { $in: [...rowIds, titleRow] } });
   }

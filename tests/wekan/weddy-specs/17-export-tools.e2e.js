@@ -186,7 +186,7 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
     db.insertOne('scrumReleases', { _id: release, boardId, name: 'Version 1', state: 'released',
       releasedAt: new Date('2026-10-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10050' } });
     db.insertOne('scrumReleases', { _id: unreleased, boardId, name: 'Version 2', state: 'planned',
-      dueAt: new Date('2026-11-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10051' } });
+      plannedEnd: new Date('2026-11-10T00:00:00Z'), provenance: { system: 'jira', recordId: '10051' } });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { issueType: 'Bug', releaseIds: [unreleased, release] },
       customFields: [{ _id: other, value: 'retained' }, { _id: estimate, value: 0 }] } });
     db.updateOne('lists', { _id: card.listId }, { $set: { scrum: { category: 'doing' } } });
@@ -204,7 +204,7 @@ test('Jira download includes mapped issue metadata and releases when Scrum is se
       issuetype: { name: 'Bug' },
       status: { statusCategory: { key: 'indeterminate' } },
       fixVersions: [
-        { id: '10051', name: 'Version 2', released: false },
+        { id: '10051', name: 'Version 2', released: false, releaseDate: '2026-11-10' },
         { id: '10050', name: 'Version 1', released: true, releaseDate: '2026-10-10' },
       ],
     });

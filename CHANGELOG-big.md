@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- A shared macOS WebKit test verified that Jira export preserves the order of planned and released fix versions on the same issue, along with their release status.
+- A shared macOS WebKit test verified that Jira export preserves the order of planned and released fix versions on the same issue, along with their release status and dates. The planned version uses its planned finish date, and the released version falls back to its actual release date when no planned finish is set.
 
 - [Omit reversed sprint date ranges from Taiga export](https://github.com/wekan/caddy-wekan-plugin/commit/dc3d193bb8f9703762f89203b5743a6ceecb057f). The shared macOS WebKit test passed in both apps and verified that a sprint ending before it starts does not become an exported milestone. The same test verified that a sprint starting and finishing on the same calendar day exports with its card milestone link.
 

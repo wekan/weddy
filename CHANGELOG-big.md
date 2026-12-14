@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- New card composers preserve unfinished titles when closed or reloaded in the same tab, and saving clears only the submitted draft. Shared macOS WebKit tests verify list and account separation.
+
 - Verify checklist text wrapping in card details. The shared macOS WebKit test opens a real card at desktop and mobile widths and checks that checklist paragraphs fill the item title and wrap long words without horizontal overflow.
 
 - [Keep shared swimlane resize handles in view while scrolling](https://github.com/wekan/caddy-wekan-plugin/commit/9f0caed7ba6195297a72e93fb5ee5e855071948c). Shared macOS WebKit coverage checks both edges at the start, halfway and at the end of the scroll range, then resizes from the far edge in both English (left-to-right) and Arabic (right-to-left).

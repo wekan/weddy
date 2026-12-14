@@ -330,6 +330,7 @@ test('Taiga download includes typed custom attributes only when selected', async
       { name: 'Closed first', closed: false },
       { name: 'Open first', slug: 'open-first-original', closed: false, estimated_start: '2026-10-01', estimated_finish: '2026-10-09' },
       { name: 'Open first', closed: false, estimated_start: '2026-11-01' },
+      { name: 'Partial sprint', estimated_start: '2026-11-02', estimated_finish: 'invalid' },
     ];
     story(included).milestone = 'Closed first';
     first.milestone = { name: 'Old name', slug: 'open-first-original' };
@@ -358,7 +359,11 @@ test('Taiga download includes typed custom attributes only when selected', async
     const earlier = db.findOne('cards', { boardId: importedId, title: first.subject });
     expect(earlier.scrum.backlogRank).toBe(1);
     const sprints = db.find('scrumSprints', { boardId: importedId });
-    expect(sprints.map(sprint => sprint.name).sort()).toEqual(['Open first', 'Open second', 'Open third']);
+    expect(sprints.map(sprint => sprint.name).sort()).toEqual(['Open first', 'Open second', 'Open third', 'Partial sprint']);
+    const partial = sprints.find(sprint => sprint.name === 'Partial sprint');
+    expect(new Date(partial.plannedStart).toISOString().slice(0, 10)).toBe('2026-11-02');
+    expect(partial.plannedEnd ?? null).toBeNull();
+    expect(report.join(' ')).toContain('/estimated_finish');
     const reversedSprint = sprints.find(sprint => sprint.name === 'Open third');
     expect(reversedSprint.plannedStart ?? null).toBeNull();
     expect(reversedSprint.plannedEnd ?? null).toBeNull();

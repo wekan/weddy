@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
+const { unzipSync } = require('fflate');
 
 test('portable raster uploads render thumbnails and retain original bytes', async ({ boardPage: page, board }) => {
   const fixtures = new Map([
@@ -11,6 +12,12 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
     ['pixel.farbfeld', Buffer.from('6661726266656c640000000100000001ffff000000008080', 'hex')],
     ['pixels.wbmp', Buffer.from([0, 0, 2, 1, 128])],
     ['pixels.ppm', Buffer.concat([Buffer.from('P6\n2 1\n255\n'), Buffer.from([255, 0, 0, 0, 0, 255])])],
+    ['pixels.xbm', Buffer.from('#define sample_width 2\n#define sample_height 1\nstatic unsigned char sample_bits[] = {0x01};')],
+    ['pixels.pam', Buffer.concat([
+      Buffer.from('P7\nWIDTH 2\nHEIGHT 1\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n'),
+      Buffer.from([255, 0, 0, 128, 0, 0, 255, 255]),
+    ])],
+    ['pixels.tga', Buffer.from('0000020000000000000000000200010018200000ffff0000', 'hex')],
     ['damaged.qoi', Buffer.from('qoif')],
   ]);
   const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
@@ -45,4 +52,8 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
     expect(original.status()).toBe(200);
     expect(await original.body()).toEqual(buffer);
   }
+  const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
+  expect(workbook.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await workbook.body()));
+  expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name))).toHaveLength(fixtures.size - 1);
 });

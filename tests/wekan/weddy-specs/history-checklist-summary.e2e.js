@@ -286,17 +286,26 @@ test('Checklist minicard visibility can be changed and restored from History', a
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const boardUrl = `/b/${boardId}/${board.slug}`;
+  const minicard = page.locator(`.minicard-checklist[data-checklist="${checklistId}"]`);
   const scope = { boardId, cardId, entityId: checklistId, entityType: 'checklist' };
   try {
     db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Minicard tasks', sort: 0 });
+    db.insertOne('checklistItems', { _id: itemId, boardId, cardId, checklistId, title: 'Review draft', sort: 0 });
     await loginWithToken(page, user.id, user.token);
     await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
     const toggle = page.locator(`.js-checklist[data-checklist="${checklistId}"] button[name="showChecklistAtMinicard"]`);
     await toggle.click();
     await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(true);
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await page.goto(boardUrl);
+    await expect(minicard).toContainText('Review draft');
+    await page.goto(`${boardUrl}/${cardId}`);
     await toggle.click();
     await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(false);
+    await page.goto(boardUrl);
+    await expect(minicard).toHaveCount(0);
     const row = db.findOne('changeHistory', { ...scope, 'newContent.value': true });
     expect(row.previousContent).toEqual({ field: 'showChecklistAtMinicard', value: false });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
@@ -306,8 +315,11 @@ test('Checklist minicard visibility can be changed and restored from History', a
     await entry.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('checklists', { _id: checklistId }).showChecklistAtMinicard).toBe(true);
+    await page.goto(boardUrl);
+    await expect(minicard).toContainText('Review draft');
   } finally {
     db.deleteMany('changeHistory', scope);
+    db.deleteOne('checklistItems', { _id: itemId });
     db.deleteOne('checklists', { _id: checklistId });
   }
 });

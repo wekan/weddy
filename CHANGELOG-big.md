@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit test verified that selecting only an assigned-cards-only board returns HTTP 404 with “No board to export” and no Excel or Markdown download.
+
 - A shared macOS WebKit test verified that disabling exports hides the All Boards export menu and returns HTTP 403 for Excel and Markdown bulk downloads.
 
 - A shared macOS WebKit regression downloaded both formats from All Boards in Weddy and WeLite. It verified a named worksheet per board in the Excel workbook and one Markdown file per board in the ZIP. Both downloads included private boards where the exporter was an active member or co-admin, and omitted an inaccessible private board. Both downloads omitted a board where the exporter could see only assigned cards, and the Markdown ZIP listed it in skipped.txt. Both formats also skipped a board with administrator-only custom fields for an ordinary member. A board with the same restriction was included when the exporter was a co-admin.

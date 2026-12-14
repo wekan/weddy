@@ -120,3 +120,25 @@ test('Disabling exports hides the bulk menu and refuses both download formats', 
       : { $set: { disableAllExport: settings.disableAllExport } });
   }
 });
+
+test('Bulk export returns no download when the selected board is assigned-only', async ({ boardPage: page, board, user }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const selector = { _id: board.boardId };
+  const { members } = db.findOne('boards', selector);
+  db.updateOne('boards', selector, { $set: { members: members.map(member =>
+    member.userId === user.id ? { ...member, isAdmin: false, isReadAssignedOnly: true } : member,
+  ) } });
+  try {
+    for (const format of ['excel', 'markdown']) {
+      const response = await page.request.get('/api/export-all-boards/' + format, {
+        params: { boardIds: board.boardId, download: '1' },
+      });
+      expect(response.status()).toBe(404);
+      expect(response.headers()['content-disposition']).toBeUndefined();
+      const body = await response.json();
+      expect(body.reason ?? body.error).toBe('No board to export');
+    }
+  } finally {
+    db.updateOne('boards', selector, { $set: { members } });
+  }
+});

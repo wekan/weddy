@@ -1131,8 +1131,9 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
       { gid: 'reverse', name: 'Reverse blocker', dependents: [{ gid: 'ship' }] },
       { gid: 'ship', name: 'Ship', resource_subtype: 'milestone', completed: true,
         completed_at: '2026-11-18T08:00:00Z', due_on: '2026-11-20',
-        dependencies: [{ gid: 'direct' }] },
-      { gid: 'later', name: 'Later', resource_subtype: 'milestone', dependencies: [{ gid: 'reverse' }] },
+        dependencies: [{ gid: 'direct' }, { gid: 'missing' }] },
+      { gid: 'later', name: 'Later', resource_subtype: 'milestone', start_on: '2026-12-01',
+        due_on: '2026-11-01', dependencies: [{ gid: 'reverse' }] },
       { gid: 'independent', name: 'Independent' },
     ],
   });
@@ -1145,6 +1146,12 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect(new Date(ship.plannedEnd).toISOString()).toBe('2026-11-20T00:00:00.000Z');
     expect(new Date(ship.releasedAt).toISOString()).toBe('2026-11-18T08:00:00.000Z');
     expect(later).toMatchObject({ state: 'planned' });
+    expect(later).not.toHaveProperty('plannedStart');
+    const reports = await page.evaluate(id => Meteor.callAsync('importReportForBoard', id), boardId);
+    const detail = reports.map(report => report.detail).join('\n');
+    expect(detail).toContain('task missing of the milestone was absent from the import');
+    expect(detail).toContain('belongs to multiple milestones');
+    expect(detail).toContain('reversed planned dates were omitted');
     for (const title of ['Ship', 'Direct blocker', 'Reverse blocker']) {
       expect(db.findOne('cards', { boardId, title }).scrum.releaseId).toBe(ship._id);
     }

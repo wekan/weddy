@@ -50,3 +50,19 @@ test('List Actions switches columns and opens its width editor', async ({ boardP
   await expect(menu).toHaveCount(0);
   await expect(page.locator('.js-pop-over #js-list-width-edit')).toBeVisible();
 });
+
+test('Swimlane Actions keeps its color form usable at both widths', async ({ boardPage: page, board }) => {
+  const button = page.locator('.js-open-swimlane-menu').first();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await button.click();
+  const menu = page.locator('.js-pop-over[data-popup="swimlaneActionPopup"] > .pop-over-list');
+  const form = menu.locator('.js-swimlane-color-form');
+  await expect(menu).toHaveCSS('column-count', '2');
+  await expect(form.locator('input[type="color"]')).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(menu).toHaveCSS('column-count', 'auto');
+  await form.locator('input[type="color"]').fill('#123456');
+  await form.locator('button[type="submit"]').first().click();
+  await expect.poll(() => db.findOne('swimlanes', { _id: board.swimlaneId }).color).toBe('#123456');
+});

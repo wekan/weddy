@@ -471,3 +471,33 @@ test('the card displays a private PDF thumbnail and falls back for a damaged doc
     await expect(page.locator('img.attachment-document-thumbnail')).toHaveCount(0);
   } finally { cleanups.forEach(cleanup => cleanup()); }
 });
+
+test('generic PDF uploads render a card thumbnail and retain their original bytes', async ({ boardPage: page, board }) => {
+  const PDFDocument = require('pdfkit');
+  const bytes = await new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: [400, 200] });
+    const chunks = [];
+    doc.on('data', chunk => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+    doc.text('First page');
+    doc.end();
+  });
+  const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
+  const name = 'generic.PDF';
+  const scope = { 'meta.cardId': cardId, name };
+  await page.locator('.card-attachmentGallery .js-add-attachment').click();
+  await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
+    name, mimeType: 'application/octet-stream', buffer: bytes,
+  });
+  await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
+  const { _id: id } = db.findOne('attachments', scope);
+  const base = `/cdn/storage/attachments/${id}`;
+  const image = page.locator('.attachment-document-thumbnail[title="generic.PDF"]');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(512);
+  const original = await page.request.get(`${base}/original/${name}`);
+  expect(original.status()).toBe(200);
+  expect(await original.body()).toEqual(bytes);
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify the PDF thumbnail route with Poppler](https://github.com/wekan/caddy-wekan-plugin/commit/33e8f74255d43614a19bdd10ee32df90633b2822). Both apps use pdftoppm when installed and fall back to sips on macOS. Shared macOS WebKit tests with Poppler 26.12.0 verified private thumbnails, damaged and oversized document fallback, and unchanged download bytes. Separate macOS runs verified the sips fallback.
+
 - [Prevent duplicate mirrors in the card composer](https://github.com/wekan/caddy-wekan-plugin/commit/5a02acb8155f846ca7e5e7aa3c6eac0b0e4775db). Shared macOS WebKit coverage verifies that the picker hides already-mirrored sources and simultaneous submissions create only one mirror.
 
 - [Filter and sort the linked-card picker](https://github.com/wekan/caddy-wekan-plugin/commit/a466ca7e2b2ce253ebdd7d4df314fa3818ed28c7). Shared macOS WebKit coverage checks swimlane and list filters, natural numeric title ordering, and selection resets when the source board changes.

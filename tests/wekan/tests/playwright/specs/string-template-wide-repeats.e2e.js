@@ -116,6 +116,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [ddyy]',
   },
+  {
+    name: 'String Template matches open-ended nested repeats with an empty branch',
+    regex: '^(?:(?<inner>ab|(?:c??|d){1,}yy)?){1,10000}!$',
+    flags: '',
+    value: 'abdddyy!',
+    capture: 'inner',
+    expected: 'Matched [dddyy]',
+  },
 ];
 
 for (const fixture of cases) {

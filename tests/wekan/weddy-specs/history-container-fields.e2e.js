@@ -272,3 +272,24 @@ test('Card History restores fractional spent time and zero from selected rows', 
       .toMatchObject({ changeType: 'restored', newContent: entry.newContent });
   }
 });
+
+for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlanes']]) {
+  test(`History shows ${entityType} deletion timestamp transitions`, async ({ page, board, user }) => {
+    const { boardId } = board;
+    const { _id: entityId } = db.findOne(collection, { boardId });
+    const rowId = db.uid('container-deletion-history');
+    try {
+      db.insertOne('changeHistory', {
+        _id: rowId, boardId, entityId, entityType, userId: user.id,
+        group: 'lifecycle', changeType: 'edited', createdAt: new Date(),
+        previousContent: { field: 'deletedAt', value: null },
+        newContent: { field: 'deletedAt', value: Date.parse('2026-10-01T10:20:00Z'), isDate: true },
+      });
+      await loginWithToken(page, user.id, user.token);
+      await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
+      await expect(page.locator(`.js-history-row[data-id="${rowId}"] .history-content`)).toHaveText(/^— → .+$/);
+    } finally {
+      db.deleteOne('changeHistory', { _id: rowId });
+    }
+  });
+}

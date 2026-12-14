@@ -22,6 +22,19 @@ test('a card is added at the list, and is in WeKan\'s database', async ({ boardP
   expect(card._id).toMatch(/^[23456789ABCDEFGHJKLMNPQRSTWXYZabcdefghijkmnopqrstuvwxyz]{17}$/);
 });
 
+test('browser card creation allocates numbers beyond existing cards', async ({ boardPage: page, board }) => {
+  const { boardId, listIds } = board;
+  db.updateOne('boards', { _id: boardId }, { $set: { cardNumber: 1 } });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { cardNumber: 500 } });
+  const bp = new BoardPage(page);
+  for (const [title, number] of [['First numbered card', 501], ['Second numbered card', 502]]) {
+    await bp.openAddCardTop(listIds[1]);
+    await bp.submitNewCard(listIds[1], title);
+    await expect.poll(() => db.findOne('cards', { boardId, title })?.cardNumber).toBe(number);
+  }
+  expect(db.findOne('cards', { boardId, title: 'Alpha Card' }).cardNumber).toBe(500);
+});
+
 test('a card opens its details', async ({ boardPage: page, board }) => {
   const bp = new BoardPage(page);
   await bp.clickCard(board.listIds[1], 'Beta Card');

@@ -410,7 +410,7 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
   const card = db.findOne('cards', { boardId, listId: source._id });
   const sourceState = {
     syncCredentialIncarnation: 'source-incarnation',
-    syncRevision: 'source-revision',
+    syncRevision: db.uid('source-revision'),
     syncCredentialGeneration: 7,
     syncCredentialFence: 'source-fence',
     syncWriteBackError: 'Previous write-back failed',
@@ -418,8 +418,13 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
     importSyncStatus: { sourceKey: 'original-source', statusId: '42' },
   };
   const binding = { syncExternalId: 'DEMO-123', syncSourceKey: 'original-source', syncSourceType: 'jira' };
+  const credential = {
+    _id: sourceState.syncRevision, listId: source._id, sourceKey: binding.syncSourceKey,
+    incarnation: sourceState.syncCredentialIncarnation, runAsUserId: user.id,
+  };
   let copiedBoardId;
   try {
+    db.insertOne('listSyncCredentials', credential);
     db.updateOne('lists', { _id: source._id }, { $set: sourceState });
     db.updateOne('cards', { _id: card._id }, { $set: binding });
     const properties = { title: 'Detached List Sync board copy' };
@@ -440,12 +445,16 @@ for (const transport of ['REST', 'method']) test(`Full board copy over ${transpo
     for (const field of Object.keys(sourceState).filter(key => key !== 'syncCredentialIncarnation')) {
       expect(copiedList).not.toHaveProperty(field);
     }
+    expect(db.find('listSyncCredentials', { listId: copiedList._id })).toHaveLength(0);
+    expect(db.find('listSyncCredentials', { listId: source._id }))
+      .toEqual([expect.objectContaining(credential)]);
     const copiedCard = db.findOne('cards', { boardId: copiedBoardId, listId: copiedList._id, title: card.title });
     expect(copiedCard?._id).toBeTruthy();
     for (const field of Object.keys(binding)) expect(copiedCard).not.toHaveProperty(field);
     expect(db.findOne('lists', { _id: source._id })).toMatchObject(sourceState);
     expect(db.findOne('cards', { _id: card._id })).toMatchObject(binding);
   } finally {
+    db.deleteMany('listSyncCredentials', { _id: credential._id });
     if (typeof copiedBoardId === 'string' && copiedBoardId !== boardId) db.cleanup({ boardIds: [copiedBoardId] });
   }
 });

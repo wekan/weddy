@@ -1305,6 +1305,15 @@ test('Asana task relationships survive export and reimport without duplicate sub
     expect(response.status()).toBe(200);
     const exported = await response.json();
     expect(exported.data.find(task => task.name === 'Child').actual_time_minutes).toBe(75);
+    const noDates = await page.request.get(`/api/boards/${boardId}/export/asana`, {
+      headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'subtasks' },
+    });
+    expect(noDates.status()).toBe(200);
+    const undatedTasks = (await noDates.json()).data;
+    const completedChild = undatedTasks.find(task => task.name === 'Child');
+    expect(completedChild.completed).toBe(true);
+    expect(completedChild).not.toHaveProperty('completed_at');
+    expect(undatedTasks.find(task => task.name === 'Reverse only').completed).toBe(false);
     const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), exported);
     const reimportedId = typeof reimported === 'string' ? reimported : reimported.boardId;
     expect(reimportedId).toBeTruthy();

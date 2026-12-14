@@ -5,6 +5,11 @@ const db = require('../tests/playwright/helpers/db');
 const { unzipSync } = require('fflate');
 
 test('portable raster uploads render thumbnails and retain original bytes', async ({ boardPage: page, board }) => {
+  const pcxHeader = Buffer.alloc(128);
+  pcxHeader.set([10, 5, 0, 1]);
+  pcxHeader.writeUInt16LE(1, 8);
+  pcxHeader[65] = 1;
+  pcxHeader.writeUInt16LE(2, 66);
   const fixtures = new Map([
     ['pixel.qoi', Buffer.concat([Buffer.from('qoif'), Buffer.from([
       0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 255, 255, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -18,6 +23,15 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
       Buffer.from([255, 0, 0, 128, 0, 0, 255, 255]),
     ])],
     ['pixels.tga', Buffer.from('0000020000000000000000000200010018200000ffff0000', 'hex')],
+    ['pixels.pcx', Buffer.concat([pcxHeader, Buffer.from([0x40, 0])])],
+    ['pixels.pfm', Buffer.concat([
+      Buffer.from('PF\n2 1\n1.0\n'),
+      Buffer.from('3f800000000000000000000000000000000000003f800000', 'hex'),
+    ])],
+    ['pixels.ras', Buffer.concat([
+      Buffer.from('59a66a9500000002000000010000001800000006000000010000000000000000', 'hex'),
+      Buffer.from([0, 0, 255, 255, 0, 0]),
+    ])],
     ['damaged.qoi', Buffer.from('qoif')],
   ]);
   const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
@@ -39,7 +53,7 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
         expect(thumbnail.status()).toBe(404);
       }
     } else {
-      expect(thumbnail.status()).toBe(200);
+      expect(thumbnail.status(), name).toBe(200);
       expect(thumbnail.headers()['content-type']).toMatch(/^image\/(webp|png|jpeg)$/);
       const decoded = await page.evaluate(async url => {
         const image = new Image();

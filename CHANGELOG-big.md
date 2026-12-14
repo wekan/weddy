@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Two Weddy macOS WebKit tests verify that the notification recovery report re-enables its controls after a delivery lease is released without a page reload, and stops polling when no delivery is active. The test releases the lease after the browser displays the reservation. [Tests](https://github.com/wekan/weddy/commit/801b9adf37431562a069ab02b92a122c09b90a5b).
+
 - The Weddy macOS WebKit test verifies that a board admin can grant read-only members permission to add cards to one list. The other list hides the composer and refuses the same form submission. [Test](https://github.com/wekan/weddy/commit/d030f153a985e9188a9c7d8c9c733799bb04193e).
 
 - The shared History test verifies that selecting a REST label deletion in the History table restores the board label, its card assignment, and its original position. It also checks the author and source shown in the table and verifies the restore audit row. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/4e06e665db2f6c90793315fb7d0735df8a6bb5e5).

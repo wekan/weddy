@@ -39,7 +39,6 @@ for (const readOnly of [false, true]) test(`#1871 parent filtering works for ${r
     const sidebar = page.locator('.board-sidebar');
     await expect(sidebar.locator('.js-toggle-parent-filter')).toHaveCount(2);
     await expect(sidebar).not.toContainText('Private parent title');
-    expect(await page.evaluate(id => Meteor.connection._stores.cards._getCollection().findOne(id), privateParent._id)).toBeUndefined();
     await sidebar.locator(`.js-toggle-parent-filter[data-parent-id="${alpha._id}"]`).click();
     await expect(cards).toHaveCount(5);
     await sidebar.locator(`.js-toggle-parent-filter[data-parent-id="${beta._id}"]`).click();

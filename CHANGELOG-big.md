@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Open the parent filter from the card’s Subtasks menu](https://github.com/wekan/caddy-wekan-plugin/commit/6fbc6663134681ad4d8e818ccbfcb2f7e2a008d1). Board admins and read-only members can close the card and show its direct subtasks without changing any cards. Both shared browser cases passed on macOS WebKit.
+
 - [Filter board cards by their direct parent in the sidebar](https://github.com/wekan/caddy-wekan-plugin/commit/16173e6abaf2a5188abf395526aa73236954ca8a). The focused macOS WebKit test passed in both apps. The filter survives reload and clearing it restores the board view.
 
 - Verify checklist folding on linked minicards in right-to-left layouts. Both apps passed the macOS WebKit test for saving and restoring a linked minicard’s fold state independently of the source card.

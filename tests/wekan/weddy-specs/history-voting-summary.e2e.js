@@ -550,6 +550,14 @@ test('Planning Poker setup can save a deadline', async ({ boardPage: page, board
     await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(() => new Date(db.findOne('cards', { _id: cardId }).poker.end).getTime()).toBe(revisedMillis);
     await expect(editor.locator('input')).toHaveValue(revisedLocal);
+    const guests = page.getByRole('checkbox', { name: 'Allow all logged in users' });
+    await expect(guests).not.toBeChecked();
+    await Promise.all([page.waitForEvent('load'), guests.check()]);
+    await expect(guests).toBeChecked();
+    await expect(editor.locator('input')).toHaveValue(revisedLocal);
+    const poker = db.findOne('cards', { _id: cardId }).poker;
+    expect(new Date(poker.end).getTime()).toBe(revisedMillis);
+    expect(poker.allowNonBoardMembers).toBe(true);
     await editor.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect.poll(() => db.findOne('cards', { _id: cardId }).poker.end).toBeUndefined();
     expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({

@@ -48,10 +48,15 @@ test('History replays a vote question without changing current ballots', async (
   const readVote = () => db.findOne('cards', { _id: cardId }).vote;
   try {
     db.updateOne('cards', { _id: cardId }, { $set: { vote: { question: initial, positive: [user.id], negative: [] } } });
-    const response = await page.request.post('/_methods/cards.setVoteQuestion', {
-      data: [cardId, revised, true, false],
-    });
-    expect(await response.json()).toMatchObject({ result: 1 });
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const editor = page.locator('.js-vote-setup');
+    const question = editor.getByRole('textbox', { name: 'Voting question' });
+    await expect(question).toHaveValue(initial);
+    await question.fill(revised);
+    await editor.getByRole('checkbox', { name: 'Show who voted what' }).check();
+    await Promise.all([page.waitForEvent('load'), editor.getByRole('button', { name: 'Edit voting' }).click()]);
+    await expect(question).toHaveValue(revised);
+    await expect(editor.getByRole('checkbox', { name: 'Show who voted what' })).toBeChecked();
     expect(readVote()).toMatchObject({ question: revised, public: true, allowNonBoardMembers: false, positive: [user.id] });
     const recorded = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
     expect(recorded.previousContent.value).toEqual({ question: initial });

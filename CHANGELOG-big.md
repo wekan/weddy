@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Edit existing card votes](https://github.com/wekan/caddy-wekan-plugin/commit/812eeebff11b8850e768e2d5f327b69318b775fb). Board admins can update the question, voter visibility and guest access while preserving current ballots. Both focused macOS WebKit tests passed in both apps.
+
 - [Set up card voting from the card](https://github.com/wekan/caddy-wekan-plugin/commit/717c4d11624bab3cf3e02f58020d68c612365687). Board admins can enter a question and choose voter visibility and guest access. The focused macOS WebKit test passed in both apps.
 
 - [Verify ballot privacy during active Planning Poker](https://github.com/wekan/weddy/commit/4f629f480437f39f006c7abb3f0bf64f534507b8). The focused macOS WebKit test passed in both apps and verifies that a board member can see voter names after the round ends.

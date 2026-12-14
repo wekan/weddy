@@ -41,3 +41,34 @@ for (const changesList of [false, true]) {
     }
   });
 }
+
+test('cross-board History resolves locations only on readable boards', async ({ boardPage: page, board, user, user2 }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const source = db.seedBoard({ ownerId: user.id, title: 'Private planning' });
+  const card = db.findOne('cards', { boardId: board.boardId });
+  const rowId = db.uid('cross-board-history');
+  try {
+    db.addBoardMember({ boardId: board.boardId, userId: user2.id });
+    db.updateOne('boards', { _id: source.boardId }, { $set: { permission: 'private' } });
+    db.updateOne('lists', { _id: source.listIds[0] }, { $set: { title: 'Private review' } });
+    db.updateOne('swimlanes', { _id: source.swimlaneId }, { $set: { title: 'Private lane' } });
+    db.insertOne('changeHistory', {
+      _id: rowId, boardId: board.boardId, userId: user.id, cardId: card._id,
+      entityType: 'card', entityId: card._id, group: 'position', changeType: 'moved', createdAt: new Date(),
+      previousContent: { boardId: source.boardId, listId: source.listIds[0], swimlaneId: source.swimlaneId },
+      newContent: { boardId: board.boardId, listId: card.listId, swimlaneId: card.swimlaneId },
+    });
+    const path = '/b/' + board.boardId + '/history';
+    const row = page.locator('.js-history-row[data-id="' + rowId + '"] .history-content');
+    await page.goto(path);
+    await expect(row).toContainText('Private planning / Private lane / Private review →');
+    await loginWithToken(page, user2.id, user2.token);
+    await page.goto(path);
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText('Private');
+    await expect(row).toContainText(source.listIds[0]);
+  } finally {
+    db.deleteOne('changeHistory', { _id: rowId });
+    db.cleanup({ boardIds: [source.boardId] });
+  }
+});

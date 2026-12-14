@@ -76,6 +76,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [' + 'c'.repeat(701) + 'yy]',
   },
+  {
+    name: 'String Template matches quantified nested alternatives inside nullable repeats',
+    regex: '^(?:(?<inner>a{600,602}x|(?:b{300,302}|c{300,302}?){2,3}y{1,2})?){1,10000}!$',
+    flags: '',
+    value: 'a'.repeat(601) + 'x' + 'b'.repeat(300) + 'c'.repeat(301) + 'yy!',
+    capture: 'inner',
+    expected: 'Matched [' + 'b'.repeat(300) + 'c'.repeat(301) + 'yy]',
+  },
 ];
 
 for (const fixture of cases) {

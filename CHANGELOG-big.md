@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Weddy and WeLite create a fallback list with a fresh List Sync identity when a board import supplies cards without any lists. All 11 shared List Sync copy and import tests passed in macOS WebKit on both apps. [Shared tests](https://github.com/wekan/weddy/commit/3a1f4a7dc265613ed12f5dc48824ea887013b951).
+
 - Full board copies through REST and the board copy method give copied lists fresh List Sync identities and leave source settings, status mappings and card bindings on the original board. Both shared regressions passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/f6d8283d4353d2db2c1b7f76324ae36da5c4ac12). [Method test](https://github.com/wekan/weddy/commit/923a2c218ad0803aadb47a38f04205c2a04dfa51).
 
 - Cross-board swimlane copies leave List Sync status mappings on the original lists. Shared macOS WebKit tests passed for both REST and method copies on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/da1790e70146500b656eba47cca2877ac69e7b06).

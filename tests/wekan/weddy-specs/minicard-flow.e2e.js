@@ -547,12 +547,17 @@ test('minicard completion control saves and clears completion', async ({ boardPa
   const card = db.findOne('cards', selector);
   const control = page.locator('.js-minicard[data-card-id="' + card._id + '"] .js-toggle-card-complete');
   await expect(control).toHaveCount(0);
+  db.updateOne('cards', selector, { $set: { dueComplete: false } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsDueCompleteOnMinicard: true } });
   await page.reload();
   for (const complete of [true, false]) {
     await expect(control).toHaveAttribute('data-complete', String(complete));
     await control.click();
     await expect.poll(() => db.findOne('cards', selector).dueComplete).toBe(complete);
+    await expect.poll(() => db.findOne('changeHistory', {
+      boardId: board.boardId, cardId: card._id, group: 'dates',
+      'newContent.field': 'dueComplete', 'newContent.value': complete,
+    })).toMatchObject({ changeType: 'edited', entityType: 'card', previousContent: { value: !complete } });
     await page.reload();
     await expect(control).toHaveAttribute('data-complete', String(!complete));
   }

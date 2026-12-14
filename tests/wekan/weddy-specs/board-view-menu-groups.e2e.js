@@ -193,3 +193,23 @@ test('board admins can change the default and hide another view from settings', 
     await visitor.close();
   }
 });
+
+test('REST saves and reads audience defaults for a board', async ({ boardPage: page, board, user }) => {
+  const url = `/api/boards/${board.boardId}/boardViewSettings`;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const initial = await page.request.get(url, { headers });
+  expect(initial.status()).toBe(200);
+  expect(await initial.json()).toMatchObject({
+    defaultPublicBoardView: 'board-view-swimlanes', defaultPrivateBoardView: 'board-view-swimlanes',
+  });
+  const defaults = { defaultPublicBoardView: 'board-view-cal', defaultPrivateBoardView: 'board-view-time' };
+  const saved = await page.request.put(url, { headers: { ...headers, 'If-Match': initial.headers().etag }, data: defaults });
+  expect(saved.status()).toBe(200);
+  expect(await saved.json()).toMatchObject(defaults);
+  const reopened = await page.request.get(url, { headers });
+  expect(await reopened.json()).toMatchObject(defaults);
+  const invalid = await page.request.put(url, { headers: { ...headers, 'If-Match': reopened.headers().etag },
+    data: { defaultPublicBoardView: 'unknown' } });
+  expect(invalid.status()).toBe(400);
+  expect(await (await page.request.get(url, { headers })).json()).toMatchObject(defaults);
+});

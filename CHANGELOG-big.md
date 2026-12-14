@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify PCX, PFM and Sun Raster attachment previews](https://github.com/wekan/weddy/commit/b64143723c251d2caf8e1f8c8b655df684d6ea3b). Shared macOS WebKit coverage checks generic uploads, decoded thumbnail dimensions, original download bytes and embedded Excel previews.
+
 - [Verify History replay for label edits through cross-board mirrors](https://github.com/wekan/weddy/commit/94179cd8bb72b4b5cff8851cfa96dc31ad4cc0d6). The shared macOS WebKit regression checks that History records the edit on the source board and undo and redo update the source card. [The regression also verifies the source History summary when the mirror removes the last label.](https://github.com/wekan/weddy/commit/1cf5af036268c291bacb5c1fb095f1155719f26a)
 
 - [Preserve translucent colors in WebP thumbnails](https://github.com/wekan/caddy-wekan-plugin/commit/4fab411aac56058820c16248ce1fea1b644446a6). Use lossless WebP when a thumbnail contains transparency. The shared macOS WebKit regression checks decoded color and opacity for QOI, farbfeld and PAM.

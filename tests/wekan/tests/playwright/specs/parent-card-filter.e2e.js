@@ -16,8 +16,8 @@ for (const readOnly of [false, true]) test(`#1871 parent filtering works for ${r
     db.updateOne('cards', { _id: beta._id }, { $set: { parentId: alpha._id } });
     db.updateOne('cards', { boardId: board.boardId, title: 'Gamma Card' }, { $set: { parentId: privateParent._id } });
     db.insertMany('cards', [
-      { ...beta, _id: childId, title: 'Second child', parentId: alpha._id, sort: 10 },
-      { ...beta, _id: grandchildId, title: 'Grandchild', parentId: beta._id, sort: 20 },
+      { ...beta, _id: childId, title: 'Second child', parentId: '', parentIds: [alpha._id], sort: 10 },
+      { ...beta, _id: grandchildId, title: 'Grandchild', parentId: '', parentIds: [beta._id], sort: 20 },
     ]);
     if (readOnly) {
       const current = db.findOne('boards', { _id: board.boardId });

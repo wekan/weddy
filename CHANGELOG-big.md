@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Taiga milestone exports keep generated slugs within 50 characters when duplicate names require a suffix. The shared round-trip passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b98e1525c398eee836555647b60571f61c674a6e).
+
 - The shared retrospective creation test verifies that exactly one board creation activity is attributed to the creator on the new board. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f6c7bb05a6f9d6e36763db5b760cfcae41da2faa).
 
 - The shared retrospective creation test verifies the redirect, private board, creator membership, default swimlane and four ordered meeting lists. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/df42a2fdb7cce52a90b2467ffca0d48e34f7629a).

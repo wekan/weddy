@@ -582,6 +582,8 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
 });
 
 for (const [source, input, title] of [
+  ['gitlab', [{ id: 1, iid: 1, title: 'GitLab issue', state: 'opened',
+    iteration: { id: 4, title: 'Cycle 4' }, milestone: { id: 5, title: 'Ship' } }], 'GitLab issue'],
   ['taiga', {
     name: 'Taiga planning fixture',
     milestones: [{ name: 'Sprint', slug: 'sprint', closed: false }],

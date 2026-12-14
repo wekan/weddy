@@ -44,6 +44,14 @@ const cases = [
     capture: 'mark',
     expected: 'Matched []',
   },
+  {
+    name: 'String Template clears a nested capture when the final open-ended nullable iteration omits it',
+    regex: '^(?:(?<inner>(?:a{600}|b{700})(?<mark>x)?)?){1,}!$',
+    flags: '',
+    value: 'a'.repeat(600) + 'x' + 'b'.repeat(700) + '!',
+    capture: 'mark',
+    expected: 'Matched []',
+  },
 ];
 
 for (const fixture of cases) {

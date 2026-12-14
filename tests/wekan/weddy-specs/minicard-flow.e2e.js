@@ -31,6 +31,14 @@ test('minicards show enabled Flow badges from readable cards', async ({ boardPag
       await expect(mini.locator('.minicard-flow-moscow')).toHaveText('Must have');
       await expect(mini.locator('.minicard-flow-wsjf')).toHaveText('1.6');
       await expect(badge(id)).toHaveText('Blocked');
+      for (const [selector, glyph] of [
+        ['.minicard-flow-class .fa-road', '🛣︎'],
+        ['.minicard-flow-wsjf .fa-balance-scale', '⚖︎'],
+      ]) {
+        const icon = mini.locator(selector);
+        await expect(icon).toBeVisible();
+        await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify(glyph));
+      }
       await expect(badge(id)).toHaveCSS('background-color', 'rgb(192, 57, 43)');
       await expect(mini.locator('.minicard-flow-class')).toHaveCSS('background-color', 'rgb(211, 84, 0)');
       await expect(badge(id)).toHaveAttribute('title', 'Blocked: ' + reason);

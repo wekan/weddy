@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render class-of-service and WSJF minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/4a77acbe225a33d584e14ea35c6c762cdd6f8b84). The shared macOS WebKit test passed in both apps for regular cards and readable linked cards.
+
 - Verify all six Persian minicard checklist fold variants after the browser goes offline, returns online and reloads the board. The shared macOS WebKit test passed in both apps.
 
 - Verify six shared minicard checklist fold cases on Persian boards. Both apps passed on macOS WebKit, covering linked cards, multiple checklists, 300 earlier folds, and both swimlanes with shared list headers.

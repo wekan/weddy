@@ -647,6 +647,16 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         expect(duplicateCsv.errors).toEqual([]);
         expect(duplicateCsv.data.find(story => story.Title === earlier.title).Iteration).toBe('1');
         expect(duplicateCsv.data.find(story => story.Title === card.title).Iteration).toBe('2');
+        db.updateOne('scrumSprints', { _id: earlierId }, { $set: { 'provenance.recordId': '9007199254740991' } });
+        db.updateOne('scrumSprints', { _id: sprintId }, { $set: { 'provenance.recordId': '9007199254740992' } });
+        const boundary = await request.get(`/api/boards/${boardId}/export/pivotal`, {
+          headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'scrum' },
+        });
+        expect(boundary.status()).toBe(200);
+        const boundaryCsv = Papa.parse(await boundary.text(), { header: true, skipEmptyLines: true });
+        expect(boundaryCsv.errors).toEqual([]);
+        expect(boundaryCsv.data.find(story => story.Title === earlier.title).Iteration).toBe('9007199254740991');
+        expect(boundaryCsv.data.find(story => story.Title === card.title).Iteration).toBe('1');
       } finally {
         db.updateOne('scrumSprints', { _id: sprintId }, { $set: { 'provenance.recordId': '37' } });
         db.updateOne('cards', { _id: earlier._id }, { $unset: { 'scrum.sprintId': '' } });

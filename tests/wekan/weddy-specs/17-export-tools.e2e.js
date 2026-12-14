@@ -1192,13 +1192,15 @@ test('Asana task relationships survive export and reimport without duplicate sub
       { gid: 'parent', name: 'Parent', subtasks: [
         { gid: 'child', name: 'Child' }, { gid: 'embedded', name: 'Checklist only', completed: true },
       ] },
-      { gid: 'child', name: 'Child', parent: { gid: 'parent' },
+      { gid: 'child', name: 'Child', completed: true, completed_at: '2026-11-18T08:00:00Z',
+        memberships: [{ section: { name: 'Incoming' } }], parent: { gid: 'parent' },
         dependencies: [{ gid: 'blocker' }], custom_fields: [
           { gid: 'estimate', name: 'Estimate', resource_subtype: 'number', number_value: 0 },
           { gid: 'reference', name: 'Reference', resource_subtype: 'text', text_value: 'TASK-1' },
         ] },
       { gid: 'blocker', name: 'Blocker', dependents: [{ gid: 'child' }] },
-      { gid: 'reverse-only', name: 'Reverse only', dependents: [{ gid: 'child' }] },
+      { gid: 'reverse-only', name: 'Reverse only', completed: false,
+        memberships: [{ section: { name: 'Done' } }], dependents: [{ gid: 'child' }] },
     ],
   });
   const boardId = typeof imported === 'string' ? imported : imported.boardId;
@@ -1208,6 +1210,8 @@ test('Asana task relationships survive export and reimport without duplicate sub
     const parent = db.findOne('cards', { boardId, title: 'Parent' });
     const child = db.findOne('cards', { boardId, title: 'Child' });
     const blocker = db.findOne('cards', { boardId, title: 'Blocker' });
+    expect(child.dueComplete).toBe(true);
+    expect(new Date(child.endAt).toISOString()).toBe('2026-11-18T08:00:00.000Z');
     expect(child.parentId).toBe(parent._id);
     for (const [name, type, value] of [['Estimate', 'number', 0], ['Reference', 'text', 'TASK-1']]) {
       const field = db.findOne('customFields', { boardIds: boardId, name });
@@ -1215,6 +1219,7 @@ test('Asana task relationships survive export and reimport without duplicate sub
       expect(child.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value }));
     }
     const reverse = db.findOne('cards', { boardId, title: 'Reverse only' });
+    expect(reverse.dueComplete).toBe(false);
     expect(child.cardDependencies).toHaveLength(2);
     expect(child.cardDependencies).toEqual(expect.arrayContaining([
       expect.objectContaining({ cardId: blocker._id, type: 'is-blocked-by' }),
@@ -1229,7 +1234,7 @@ test('Asana task relationships survive export and reimport without duplicate sub
     verifyRelationships(boardId);
     const response = await page.request.get(`/api/boards/${boardId}/export/asana`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'subtasks,checklists,dependencies,custom-fields' },
+      params: { fields: 'subtasks,checklists,dependencies,custom-fields,dates' },
     });
     expect(response.status()).toBe(200);
     const exported = await response.json();

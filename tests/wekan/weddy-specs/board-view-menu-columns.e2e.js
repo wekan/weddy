@@ -151,3 +151,33 @@ test('a long label picker uses columns and opens a separate create form', async 
   await expect(picker).toHaveCount(0);
   await expect(page.locator('.js-pop-over form.create-label')).toBeVisible();
 });
+
+test('card member search stays full width while filtering columns', async ({ boardPage: page, board }) => {
+  const CardPage = require('../tests/playwright/pages/CardPage');
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const users = Array.from({ length: 9 }, (_, i) => ({
+    _id: db.uid('picker'), username: 'picker' + i + board.boardId, profile: { fullname: 'Picker Person ' + i },
+  }));
+  try {
+    db.insertMany('users', users);
+    db.updateOne('boards', { _id: board.boardId }, { $push: {
+      members: { $each: users.map(user => ({ userId: user._id, isActive: true })) },
+    } });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/b/' + board.boardId + '/' + board.slug + '/' + card._id);
+    await new CardPage(page).openMemberSelector();
+    const popup = page.locator('.js-pop-over[data-popup="cardMembersPopup"]');
+    const list = popup.locator('.js-card-member-list');
+    const search = popup.locator('.card-members-filter');
+    await expect(list).toHaveCSS('column-count', '2');
+    const width = (await popup.boundingBox()).width;
+    expect((await search.boundingBox()).width).toBeCloseTo((await list.boundingBox()).width, 0);
+    await search.fill('pIcKeR pErSoN 0');
+    await expect(list.locator('li:visible')).toHaveCount(1);
+    expect((await popup.boundingBox()).width).toBe(width);
+    await list.locator('.js-select-member:visible').click();
+    await expect.poll(() => db.findOne('cards', { _id: card._id }).members).toContain(users[0]._id);
+  } finally {
+    db.cleanup({ userIds: users.map(user => user._id) });
+  }
+});

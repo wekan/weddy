@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Recognize the legacy TIFF MIME type for previews](https://github.com/wekan/caddy-wekan-plugin/commit/d30f36c101baf6af890757edf2e76853f46afd8c). The shared macOS WebKit test passed in both apps for thumbnails, Excel embedding and byte-for-byte original downloads.
+
 - [Recognize Windows bitmap MIME type for previews](https://github.com/wekan/caddy-wekan-plugin/commit/1b3657b5eef190ab32b0ee3fc199e511d49d4618). The shared macOS WebKit test passed in both apps for thumbnails, both embedded Excel previews and byte-for-byte original downloads.
 
 - [Preview JPEG attachments with JFIF and JPE extensions](https://github.com/wekan/caddy-wekan-plugin/commit/44b2228a713ad95fa1bda4a5daee9e43f6921b40). The shared macOS WebKit test passed in both apps for generic uploads, thumbnails, Excel embedding and byte-for-byte original downloads.

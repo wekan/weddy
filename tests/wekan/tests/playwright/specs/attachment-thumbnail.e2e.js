@@ -216,3 +216,43 @@ test('BMP uploads get previews with generic and Windows bitmap MIME types', asyn
   expect(Object.keys(files).filter(name => /^xl\/drawings\/drawing\d+\.xml$/.test(name))
     .map(name => Buffer.from(files[name]).toString()).join('')).toMatch(/<xdr:pic[\s>][\s\S]*<xdr:pic[\s>]/);
 });
+
+test('legacy TIFF MIME type supports thumbnails and Excel previews', async ({ boardPage: page, board }) => {
+  const { unzipSync } = require('fflate');
+  const tags = [
+    [256, 4, 1], [257, 4, 1], [258, 3, 8], [259, 3, 1], [262, 3, 1],
+    [273, 4, 134], [277, 3, 1], [278, 4, 1], [279, 4, 1], [284, 3, 1],
+  ];
+  const tiff = Buffer.alloc(135);
+  tiff.write('II');
+  tiff.writeUInt16LE(42, 2);
+  tiff.writeUInt32LE(8, 4);
+  tiff.writeUInt16LE(tags.length, 8);
+  tags.forEach(([tag, type, value], index) => {
+    const offset = 10 + index * 12;
+    tiff.writeUInt16LE(tag, offset);
+    tiff.writeUInt16LE(type, offset + 2);
+    tiff.writeUInt32LE(1, offset + 4);
+    tiff.writeUInt32LE(value, offset + 8);
+  });
+  tiff[134] = 128;
+  const cardId = db.findCardIdByTitle({ boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${cardId}`);
+  const name = 'legacy.tiff';
+  const scope = { 'meta.cardId': cardId, name };
+  await page.locator('.card-attachmentGallery .js-add-attachment').click();
+  await page.locator('.js-pop-over input.js-attach-file').setInputFiles({
+    name, mimeType: 'image/x-tiff', buffer: tiff,
+  });
+  await expect.poll(() => db.findOne('attachments', scope)?._id).toBeTruthy();
+  const { _id: id } = db.findOne('attachments', scope);
+  const base = `/cdn/storage/attachments/${id}`;
+  expect((await page.request.get(`${base}/thumbnail`)).status()).toBe(200);
+  const original = await page.request.get(`${base}/original/${name}`);
+  expect(original.status()).toBe(200);
+  expect(await original.body()).toEqual(tiff);
+  const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
+  expect(workbook.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await workbook.body()));
+  expect(Object.keys(files).some(name => /^xl\/media\/[^/]+$/.test(name))).toBe(true);
+});

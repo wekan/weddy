@@ -30,7 +30,13 @@ test('All Boards export links deliver one workbook and one file per board in the
     $set: { permission: 'private' },
     $push: { members: { userId: user.id, isActive: true, isAdmin: true } },
   });
-  const expectedTitles = [...titles, sharedTitle].sort();
+  const memberTitle = 'Member Workbook';
+  const member = db.seedBoard({ ownerId: user2.id, title: memberTitle });
+  db.updateOne('boards', { _id: member.boardId }, {
+    $set: { permission: 'private' },
+    $push: { members: { userId: user.id, isActive: true, isAdmin: false } },
+  });
+  const expectedTitles = [...titles, sharedTitle, memberTitle].sort();
   const privateTitle = 'Private Workbook';
   const foreign = db.seedBoard({ ownerId: user2.id, title: privateTitle });
   db.updateOne('boards', { _id: foreign.boardId }, { $set: { permission: 'private' } });
@@ -64,6 +70,6 @@ test('All Boards export links deliver one workbook and one file per board in the
       expect(entries).toHaveLength(1);
     }
   } finally {
-    db.cleanup({ boardIds: [...boards, shared, foreign].map(board => board.boardId) });
+    db.cleanup({ boardIds: [...boards, shared, member, foreign].map(board => board.boardId) });
   }
 });

@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- A shared macOS WebKit regression downloaded both formats from All Boards in Weddy and WeLite. It verified a named worksheet per board in the Excel workbook and one Markdown file per board in the ZIP. Both downloads included a private board the exporter co-administered and omitted another private board the exporter could not access.
+- A shared macOS WebKit regression downloaded both formats from All Boards in Weddy and WeLite. It verified a named worksheet per board in the Excel workbook and one Markdown file per board in the ZIP. Both downloads included private boards where the exporter was an active member or co-admin, and omitted an inaccessible private board.
 
 - [Verify localized bulk export layout instructions](https://github.com/wekan/caddy-wekan-plugin/commit/784ee18636aa0003e515570a63ac24b7dc96df46). Five shared macOS WebKit tests passed in both apps for Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.
 

@@ -72,3 +72,48 @@ test('cross-board History resolves locations only on readable boards', async ({ 
     db.cleanup({ boardIds: [source.boardId] });
   }
 });
+
+for (const mode of ['REST', 'HTML5']) {
+  test(mode + ' records the original and new positions of a cross-board move', async ({ boardPage: page, board, user }) => {
+    const target = db.seedBoard({ ownerId: user.id, title: 'Destination board' });
+    const card = db.findOne('cards', { boardId: board.boardId });
+    const scope = { cardId: card._id, group: 'position' };
+    const [listId] = target.listIds;
+    try {
+      let response;
+      if (mode === 'REST') {
+        const path = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
+        const headers = { Authorization: 'Bearer ' + user.token };
+        const current = await page.request.get(path, { headers });
+        expect(current.status()).toBe(200);
+        expect(current.headers().etag).toBeTruthy();
+        response = await page.request.put(path, {
+          headers: { ...headers, 'If-Match': current.headers().etag },
+          data: { newBoardId: target.boardId, newListId: listId, newSwimlaneId: target.swimlaneId, moveReason: 'Handoff' },
+        });
+      } else {
+        response = await page.request.post('/_methods/moveBoardObjects', {
+          data: [board.boardId, [{ id: card._id, kind: 'card' }],
+            { boardId: target.boardId, listId, swimlaneId: target.swimlaneId }],
+        });
+      }
+      expect(response.status(), await response.text()).toBe(200);
+      const rows = db.find('changeHistory', scope);
+      expect(rows).toHaveLength(1);
+      const [row] = rows;
+      expect(row).toMatchObject({
+        boardId: target.boardId, changeType: 'moved',
+        previousContent: { boardId: board.boardId, listId: card.listId, swimlaneId: card.swimlaneId },
+        newContent: { boardId: target.boardId, listId, swimlaneId: target.swimlaneId },
+      });
+      if (mode === 'REST') expect(row.newContent.lastMoveReason).toBe('Handoff');
+      await page.goto('/b/' + target.boardId + '/history');
+      const summary = page.locator('.js-history-row[data-id="' + row._id + '"] .history-content');
+      await expect(summary).toContainText('→ Destination board /');
+      if (mode === 'REST') await expect(summary).toContainText('Handoff');
+    } finally {
+      db.deleteMany('changeHistory', scope);
+      db.cleanup({ boardIds: [target.boardId] });
+    }
+  });
+}

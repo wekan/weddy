@@ -339,6 +339,12 @@ test('Appearance hides the board activities section without changing boards', as
     await boardPage.reload();
     await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(0);
     expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
+    await form.locator('[name=hideBoardActivities]').uncheck();
+    await Promise.all([admin.waitForEvent('load'), form.locator('button[type=submit]').click()]);
+    await boardPage.reload();
+    await expect(boardPage.locator('.js-toggle-show-activities')).toHaveCount(1);
+    expect(db.findOne('boards', { _id: board.boardId }).showActivities).toBe(original);
+
   } finally {
     await context.close();
     db.updateOne('settings', {}, Object.hasOwn(before, field)

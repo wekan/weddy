@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Skip loading hidden board activity rows](https://github.com/wekan/caddy-wekan-plugin/commit/b8999912199d2b8a1999290b3345c35792956ee2). The focused test passed in both apps on macOS WebKit and verifies that clearing the instance setting restores the Activities section while preserving the saved board preference.
+
 - [Allow site admins to hide the board activities section](https://github.com/wekan/caddy-wekan-plugin/commit/a0a58d2d02e09e9bd4b4805a6f6a6a497b1958c4). The focused test passed in both apps on macOS WebKit and verifies that the instance setting hides the board sidebar section while preserving each board’s saved setting.
 
 - [Edit and display instance announcement titles](https://github.com/wekan/caddy-wekan-plugin/commit/5baf06ddc7a898505a58723e7d950d819cc25b77). The focused test passed in both apps on macOS WebKit and verifies that a title-only edit redisplays a dismissed notice.

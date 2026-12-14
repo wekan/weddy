@@ -184,6 +184,9 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
       const otherLaneId = db.uid('other-swimlane');
       db.insertOne('swimlanes', { _id: otherLaneId, boardId, title: 'Other lane', archived: false, sort: 10 });
       db.insertOne('cards', { ...sourceCard, _id: db.uid('other-lane-card'), swimlaneId: otherLaneId, parentId: sourceCard._id, title: 'Other lane card' });
+      const unrelated = { ...sourceCard, _id: db.uid('unrelated-lane-card'), swimlaneId: otherLaneId, title: 'Unrelated lane card' };
+      delete unrelated.parentId;
+      db.insertOne('cards', unrelated);
       db.insertOne('cards', { ...sourceCard, _id: db.uid('legacy-lane-card'), swimlaneId: '', title: 'Legacy lane card' });
     }
     const title = 'Copied sync swimlane';
@@ -200,6 +203,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     const lane = db.findOne('swimlanes', { boardId: destination.boardId, title });
     if (transport === 'REST') {
       expect(body._id).toBe(lane._id);
+      expect(db.find('cards', { boardId: destination.boardId, title: 'Unrelated lane card' })).toHaveLength(0);
       expect(db.find('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: 'Other lane card' })).toHaveLength(1);
       expect(db.find('cards', { boardId: destination.boardId, swimlaneId: lane._id, title: 'Legacy lane card' })).toHaveLength(1);
       expect(lane.sort).toBeLessThan(db.findOne('swimlanes', { _id: destination.swimlaneId }).sort);

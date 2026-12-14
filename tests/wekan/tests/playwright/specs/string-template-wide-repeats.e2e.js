@@ -68,6 +68,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [' + 'b'.repeat(701) + 'yy]',
   },
+  {
+    name: 'String Template matches nested variable-width nullable alternatives',
+    regex: '^(?:(?<inner>a{600,602}x|(?:b{700,702}|c{700,702}?)y{1,2})?){1,10000}!$',
+    flags: '',
+    value: 'a'.repeat(601) + 'x' + 'c'.repeat(701) + 'yy!',
+    capture: 'inner',
+    expected: 'Matched [' + 'c'.repeat(701) + 'yy]',
+  },
 ];
 
 for (const fixture of cases) {

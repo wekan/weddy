@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Generated GitLab planning IIDs stay within the safe integer range when an imported IID reserves the maximum value. Both shared planning regressions passed in macOS WebKit on Weddy and WeLite. [Boundary test](https://github.com/wekan/weddy/commit/f0e441f8a668ba133956f3048aa5ad23dbbe65f1).
+
 - GitLab export reserves imported iteration and milestone IIDs before assigning generated IIDs to local records. The shared collision regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/41f06ef38d6a60bfb98ec97047616aeda9b207af). Reimport and re-export preserved original and generated IDs, IIDs and issue assignments. [Round-trip test](https://github.com/wekan/weddy/commit/fe9402356b22f3df14bd1e32faa7664c14f1841a).
 
 - GitLab iteration and milestone transfers retain the original IID alongside the global ID when the two differ. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/707e8c806d0c7e284e655767661543383aecb9c3).

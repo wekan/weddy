@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Let site admins restrict board creation from Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/aa7618e63b80e5711abc01cedc95a98b41611a16). Both apps use the shared board creation setting. The focused macOS WebKit test verifies that enabling it hides creation controls for regular users and clearing it restores them.
+
 - [Translate Appearance controls using the shared WeKan catalogs](https://github.com/wekan/caddy-wekan-plugin/commit/8db7b247dee2a412e71aafd210ba1a1667c45afa). Use the translated All Boards visibility group and system-wide announcement label. All nine Support, Accessibility and Appearance browser tests passed in both apps on macOS WebKit.
 
 - [Customize private and public descriptions in the board visibility picker](https://github.com/wekan/caddy-wekan-plugin/commit/7178a30989607275953e80409960cf2fa030d1cb). Instance admins can set the descriptions in Appearance. Clearing either field restores the translated default. Verified in both apps on macOS WebKit.

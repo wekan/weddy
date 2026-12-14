@@ -431,3 +431,36 @@ test('Appearance customizes board visibility descriptions', async ({ browser, ba
     db.updateOne('settings', {}, { $set, $unset });
   }
 });
+
+test('Appearance restricts board creation to site admins', async ({ browser, baseURL, adminUser, boardPage }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const collection = 'tableVisibilityModeSettings';
+  const selector = { _id: 'tableVisibilityMode-boardCreationAdminOnly' };
+  const before = db.findOne(collection, selector);
+  const context = await browser.newContext({ baseURL });
+  const admin = await context.newPage();
+  const createBoard = page => page.locator('#header-new-board-icon');
+  try {
+    await loginWithToken(admin, adminUser.id, adminUser.token);
+    await admin.goto('/admin/settings/appearance');
+    const form = admin.locator('.js-admin-board-creation');
+    const checkbox = form.locator('[name=adminOnly]');
+    await checkbox.check();
+    await Promise.all([admin.waitForEvent('load'), form.locator('button').click()]);
+    await expect(checkbox).toBeChecked();
+    await expect(createBoard(admin)).toBeAttached();
+    await boardPage.goto('/allboards/remaining');
+    await expect(createBoard(boardPage)).toHaveCount(0);
+    await expect(boardPage.locator('.js-add-board-form')).toHaveCount(0);
+
+    await checkbox.uncheck();
+    await Promise.all([admin.waitForEvent('load'), form.locator('button').click()]);
+    await expect(checkbox).not.toBeChecked();
+    await boardPage.reload();
+    await expect(createBoard(boardPage)).toBeAttached();
+  } finally {
+    await context.close();
+    db.deleteMany(collection, selector);
+    if (before) db.insertOne(collection, before);
+  }
+});

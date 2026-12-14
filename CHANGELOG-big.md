@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Record list-entry time when a card is created](https://github.com/wekan/caddy-wekan-plugin/commit/b9f59654c522acdc6b138981a2888b677a53f361). The focused macOS WebKit test passed in both apps and verifies the stored timestamp and visibility under a one-day list-age filter.
+
 - Verify list age after a cross-board move. The focused macOS WebKit test passed in both apps and confirms the moved card is treated as newly entered while old cards already in the destination list stay hidden.
 
 - [Refresh list-entry timestamps during board bulk moves](https://github.com/wekan/caddy-wekan-plugin/commit/38f0b965f628a6a0e57b487238d5c1f6873198b7). Cards already in the destination list keep their entry times. The focused macOS WebKit test passed in both apps and verifies the resulting list-age filter.

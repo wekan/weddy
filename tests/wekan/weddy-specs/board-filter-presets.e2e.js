@@ -283,3 +283,17 @@ test('Moving a card across boards refreshes its age in the destination list', as
     db.cleanup({ boardIds: [target.boardId] });
   }
 });
+
+test('New cards get a list-entry timestamp from the server', async ({ boardPage: page, board, user, request }) => {
+  const title = 'New card with list age';
+  const started = Date.now();
+  const response = await request.post(`/api/boards/${board.boardId}/lists/${board.listIds[0]}/cards`, {
+    headers: { Authorization: `Bearer ${user.token}` },
+    data: { title, swimlaneId: board.swimlaneId },
+  });
+  expect(response.ok()).toBe(true);
+  const card = db.findOne('cards', { boardId: board.boardId, title });
+  expect(new Date(card.listEnteredAt).getTime()).toBeGreaterThanOrEqual(started);
+  await page.goto(`/b/${board.boardId}/${board.slug}?columnAgeList=${card.listId}&columnAgeDays=1`);
+  await expect(page.locator('.js-minicard', { hasText: title })).toBeVisible();
+});

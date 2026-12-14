@@ -681,6 +681,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     const stories = [
       {
         ...reversed.story,
+        Description: "'=literal description",
         'Iteration Start': 'Oct 10, 2026',
         'Created at': '10/1/2026',
         'Accepted at': '10/10/2026',
@@ -705,6 +706,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
+    expect(restored.description).toBe('=literal description');
     expect(restored.requestedBy).toBe('External requester');
     expect(new Date(restored.createdAt)).toEqual(start);
     expect(new Date(restored.endAt)).toEqual(end);
@@ -740,7 +742,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(completedCSV.data[0].Iteration ?? '').toBe('');
     const datedExport = await request.get(`/api/boards/${importedId}/export/pivotal`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'dates,labels,people' },
+      params: { fields: 'dates,labels,people,description' },
     });
     expect(datedExport.status()).toBe(200);
     const datedCSV = Papa.parse(await datedExport.text(), { header: true, skipEmptyLines: true });
@@ -749,7 +751,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(datedCSV.data.find(story => story.Title === 'Release with deadline'))
       .toMatchObject({ Type: 'release', Deadline: 'Oct 10, 2026' });
     expect(datedCSV.data.find(story => story.Title === card.title))
-      .toMatchObject({ Type: 'feature', Deadline: '', 'Requested By': 'External requester', 'Owned By': user.username });
+      .toMatchObject({ Type: 'feature', Deadline: '', 'Requested By': 'External requester', 'Owned By': user.username, Description: "'=literal description" });
     const withoutPeople = await request.get(`/api/boards/${importedId}/export/pivotal`, {
       headers: { Authorization: `Bearer ${user.token}` },
       params: { fields: 'dates,labels', cardId: restored._id },

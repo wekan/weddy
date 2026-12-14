@@ -88,10 +88,11 @@ test('card comments can copy rendered code without opening the editor', async ({
   });
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   await page.goto(`/b/${board.boardId}/${board.slug}/${card._id}`);
-  const text = 'Example\n\n```\necho comment\n```';
+  const text = 'Example line one\nExample line two\n\n```\necho comment\n```';
   await page.locator('.js-new-comment-input').fill(text);
   await page.locator('.js-add-comment').click();
   const comment = page.locator('.comment').filter({ hasText: 'echo comment' }).first();
+  await expect(comment.locator('.viewer p')).toHaveJSProperty('innerText', 'Example line one\nExample line two');
   const copy = comment.getByRole('button', { name: 'Copy to clipboard' });
   await copy.click();
   await expect(comment.getByRole('status')).toHaveText('Copied!');

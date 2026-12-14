@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify reuse of matching lists on REST copies](https://github.com/wekan/weddy/commit/d4162d625c6dc81fa6f2886abc8698ec3a42fbef). The five shared List Sync copy tests passed in both apps on macOS WebKit. The matching list keeps its credential identity and copied cards retain local content with detached source bindings.
+
 - [Verify positioning on REST list copies](https://github.com/wekan/weddy/commit/ed74682a78059df6fec09e0e40af6c06b4ed40df). The shared macOS WebKit spec passed in both apps and verifies that position zero places the copy before the original.
 
 - [Verify REST list copies preserve card swimlanes](https://github.com/wekan/weddy/commit/6d3e877858c1380174dbea5d76d0cae86fd53161). All four shared List Sync copy tests passed in both apps on macOS WebKit.

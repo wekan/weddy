@@ -510,3 +510,31 @@ test('generic PDF uploads render a card thumbnail and retain their original byte
   expect(original.status()).toBe(200);
   expect(await original.body()).toEqual(bytes);
 });
+
+test('DXF model geometry renders in the card gallery and binary DXF falls back', async ({ boardPage: page, board, baseURL }) => {
+  const dxf = Buffer.from([
+    0, 'SECTION', 2, 'ENTITIES', 0, 'LWPOLYLINE', 70, 1,
+    10, 0, 20, 0, 10, 100, 20, 0, 10, 100, 20, 50, 10, 0, 20, 50,
+    0, 'CIRCLE', 10, 25, 20, 25, 40, 8, 0, 'ENDSEC', 0, 'EOF', '',
+  ].join('\n'));
+  const id = db.uid('dxf');
+  const cleanups = [
+    seed(board, id, 'part.dxf', 'image/vnd.dxf', dxf),
+    seed(board, id + 'broken', 'binary.dxf', 'application/dxf', Buffer.from('AutoCAD Binary DXF\r\n\0')),
+  ];
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    const image = page.locator('.attachment-document-thumbnail[title="part.dxf"]');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(node => [node.naturalWidth, node.naturalHeight])).toEqual([512, 512]);
+    const fallback = page.locator('.attachment-item', { hasText: 'binary.dxf' }).locator('.attachment-document-fallback');
+    await fallback.scrollIntoViewIfNeeded();
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveText('dxf');
+    const anonymous = await playwrightRequest.newContext({ baseURL });
+    try {
+      expect((await anonymous.get(`/cdn/storage/attachments/${id}/thumbnail`)).status()).toBe(403);
+    } finally { await anonymous.dispose(); }
+  } finally { cleanups.forEach(cleanup => cleanup()); }
+});

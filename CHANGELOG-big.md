@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render model geometry from ASCII DXF attachments](https://github.com/wekan/caddy-wekan-plugin/commit/d07d1cc38170e1d1b14e7dad23b78510955c395d). The macOS WebKit test verifies private thumbnails and the extension fallback for binary DXF.
+
 - Verify PDF previews for generic uploads. The shared macOS WebKit test passed in both apps for an uppercase PDF extension and verified that the preview uses the first page’s aspect ratio and the original download retains both pages.
 
 - [Show PDF thumbnails in the card gallery](https://github.com/wekan/caddy-wekan-plugin/commit/0eeb2c8c2b9d86d889580669bf8b634d11c7b67c). The shared macOS WebKit test passed in both apps for private previews, extension fallback after a failed render and the board preview setting. A signed-in nonmember receives 404 even when supplying the preview ETag.

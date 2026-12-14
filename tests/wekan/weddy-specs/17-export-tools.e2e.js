@@ -319,6 +319,8 @@ test('Taiga download includes typed custom attributes only when selected', async
       milestone: 'shared-slug' });
     included.user_stories.push({ ref: 1002, subject: 'Named sprint story', status: first.status,
       milestone: { name: 'Open second' } });
+    included.user_stories.push({ ref: 1003, subject: 'Stale milestone reference', status: first.status,
+      milestone: { name: 'Open first', slug: 'missing-original-slug' } });
     included.milestones = [
       { name: 'Closed first', closed: true },
       { name: 'Open second', slug: 'shared-slug', estimated_start: '2026-10-10', estimated_finish: '2026-10-16' },
@@ -336,6 +338,9 @@ test('Taiga download includes typed custom attributes only when selected', async
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     expect(report.join(' ')).toContain('unknown sprint "Missing sprint"');
     expect(report.join(' ')).toContain('unknown sprint "shared-slug"');
+    expect(report.join(' ')).toContain('unknown sprint "missing-original-slug"');
+    const stale = db.findOne('cards', { boardId: importedId, title: 'Stale milestone reference' });
+    expect(stale.scrum?.sprintId).toBeUndefined();
     const ambiguous = db.findOne('cards', { boardId: importedId, title: 'Ambiguous sprint story' });
     expect(ambiguous.scrum?.sprintId).toBeUndefined();
     const unassigned = db.findOne('cards', { boardId: importedId, title: 'Unassigned story' });

@@ -375,7 +375,17 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     expect(poker).toMatchObject({ question: true, estimation: 5, five: [user.id] });
     expect(vote).not.toHaveProperty('end');
     expect(poker).not.toHaveProperty('end');
-    expect(db.find('changeHistory', scope)).toEqual([]);
+    const rows = db.find('changeHistory', scope);
+    expect(rows).toHaveLength(4);
+    for (const field of ['vote.end', 'poker.end']) {
+      const changes = rows.filter(row => row.newContent.field === field);
+      expect(changes).toEqual(expect.arrayContaining([
+        expect.objectContaining({ previousContent: { field, value: null },
+          newContent: { field, value: end.getTime(), isDate: true } }),
+        expect.objectContaining({ previousContent: { field, value: end.getTime(), isDate: true },
+          newContent: { field, value: null } }),
+      ]));
+    }
     await page.reload();
     await expect(page.locator('.js-poker-vote-five')).toBeVisible();
   } finally {

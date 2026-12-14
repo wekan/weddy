@@ -17,7 +17,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Preserve imported Linear milestone IDs in CSV](https://github.com/wekan/caddy-wekan-plugin/commit/d8ee8e0462e7f59a7f2c706fe4c31915cbac0365). Releases created locally still export their local IDs. The Linear CSV import and export test also verifies that reimport restores the original milestone ID and the card’s release assignment. The shared macOS WebKit test passed in both apps.
 
-- [Omit reversed cycle dates from Linear CSV](https://github.com/wekan/caddy-wekan-plugin/commit/0a274329f0659353d45c92fb458f16641940986d). The cycle remains assigned with both date columns blank. The shared macOS WebKit test passed in both apps.
+- [Omit reversed cycle dates from Linear CSV](https://github.com/wekan/caddy-wekan-plugin/commit/0a274329f0659353d45c92fb458f16641940986d). The cycle remains assigned with both date columns blank. The same test verifies both dates for a one-day cycle and preserves the available date when only one is set. The shared macOS WebKit test passed in both apps.
 
 - A shared macOS WebKit test verified that Linear CSV skips cancelled sprints and releases. Planned cycles retain their dates and are numbered consecutively, and planned milestones retain their card links.
 

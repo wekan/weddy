@@ -23,6 +23,13 @@ test('Card History restores a removed attachment and its original bytes', async 
     });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await expect(page.locator(`.js-history-row[data-id="${upload._id}"] .history-content`)).toHaveText(name);
+    const undoUpload = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undoUpload.json()).toMatchObject({ result: { undone: true } });
+    const fileURL = `/cdn/storage/attachments/${id}/original/${name}`;
+    expect((await page.request.get(fileURL)).status()).toBe(404);
+    const redoUpload = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redoUpload.json()).toMatchObject({ result: { redone: true } });
+    expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
     const response = await page.request.delete(`/api/attachment/delete/${id}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });

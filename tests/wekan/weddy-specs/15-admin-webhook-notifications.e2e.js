@@ -9,8 +9,10 @@ const db = require('../tests/playwright/helpers/db');
 const { loginWithToken, navigateInApp } = require('../tests/playwright/helpers/auth');
 
 test("a site admin sets the instance's notification defaults in Admin Panel", async ({ page, adminUser }) => {
-  if (!db.findOne('settings', {})) db.insertOne('settings', { _id: db.uid('settings') });
-  const before = db.findOne('settings', {}).notificationDelivery;
+  const original = db.findOne('settings', {});
+  const id = original?._id ?? db.uid('settings');
+  if (!original) db.insertOne('settings', { _id: id });
+  const before = original?.notificationDelivery;
   try {
     await loginWithToken(page, adminUser.id, adminUser.token);
     await navigateInApp(page, '/admin/people');
@@ -22,8 +24,10 @@ test("a site admin sets the instance's notification defaults in Admin Panel", as
     await expect(page.locator('.js-delivery-saved')).toBeVisible();
     await expect.poll(() => db.findOne('settings', {}).notificationDelivery?.tray).toEqual({ grouping: 'card' });
   } finally {
-    const id = db.findOne('settings', {})._id;
-    db.updateOne('settings', { _id: id }, before ? { $set: { notificationDelivery: before } } : { $unset: { notificationDelivery: '' } });
+    if (!original) db.deleteMany('settings', { _id: id });
+    else db.updateOne('settings', { _id: id }, before === undefined
+      ? { $unset: { notificationDelivery: '' } }
+      : { $set: { notificationDelivery: before } });
   }
 });
 
@@ -44,6 +48,6 @@ test("a board's admin sets one webhook's own delivery", async ({ boardPage: page
     // The board's own level is untouched by a webhook's.
     expect(db.findOne('boards', { _id: board.boardId }).notificationDelivery).toBeUndefined();
   } finally {
-    db.deleteMany('integrations', { boardId: board.boardId });
+    db.deleteMany('integrations', { _id: hookId, boardId: board.boardId });
   }
 });

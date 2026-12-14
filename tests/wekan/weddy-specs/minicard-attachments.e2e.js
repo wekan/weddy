@@ -78,7 +78,7 @@ test('linked minicard attachments disappear when source access is revoked', asyn
   }
 });
 
-test('hiding the minicard cover preserves the card details cover', async ({ boardPage: page, board }) => {
+test('hiding the minicard cover preserves the card details cover', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const path = '/b/' + boardId + '/' + board.slug;
@@ -104,4 +104,16 @@ test('hiding the minicard cover preserves the card details cover', async ({ boar
   await mini.locator('.minicard-title').click();
   await expect(page.locator('.card-details-cover-image')).toBeVisible();
   expect(db.findOne('cards', { _id: cardId }).coverId).toBe(coverId);
+
+  db.updateOne('boards', { _id: boardId }, { $set: { allowsCoverAttachmentOnMinicard: true } });
+  await page.goto(path);
+  await expect(cover).toBeVisible();
+  const removed = await page.request.delete('/api/attachment/delete/' + coverId, {
+    headers: { Authorization: 'Bearer ' + user.token },
+  });
+  expect(removed.ok()).toBe(true);
+  await page.reload();
+  await expect(cover).toHaveCount(0);
+  await mini.locator('.minicard-title').click();
+  await expect(page.locator('.card-details-cover-image')).toHaveCount(0);
 });

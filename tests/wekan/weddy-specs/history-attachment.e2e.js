@@ -216,6 +216,14 @@ test('Card History records setting and clearing an attachment cover', async ({ b
       const unavailable = await page.request.post('/_methods/changeHistory.restore', { data: [[coverRow._id]] });
       expect(await unavailable.json()).toMatchObject({ result: { restored: 0 } });
       expect(db.findOne('cards', { _id: cardId }).coverId).toBe(replacement);
+      const otherCard = db.findOne('cards', { boardId, title: 'Beta Card' });
+      db.updateOne('attachments', { _id: id }, {
+        $set: { 'meta.cardId': otherCard._id }, $unset: { deletedAt: '' },
+      });
+      expect(db.findOne('attachments', { _id: id }).meta.cardId).toBe(otherCard._id);
+      const foreign = await page.request.post('/_methods/changeHistory.restore', { data: [[coverRow._id]] });
+      expect(await foreign.json()).toMatchObject({ result: { restored: 0 } });
+      expect(db.findOne('cards', { _id: cardId }).coverId).toBe(replacement);
     } finally {
       db.deleteOne('attachments', { _id: replacement });
     }

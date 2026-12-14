@@ -72,3 +72,24 @@ test('overdue minicards render the at-risk warning icon', async ({ boardPage: pa
   await page.reload();
   await expect(mark).toHaveCount(0);
 });
+
+test('active Flowtime minicards show an icon and the interruption count', async ({ boardPage: page, board }) => {
+  const selector = { boardId: board.boardId, title: 'Alpha Card' };
+  const card = db.findOne('cards', selector);
+  const badge = page.locator(`.js-minicard[data-card-id="${card._id}"] .minicard-flowtime`);
+
+  db.updateOne('cards', selector, { $set: { flowStartAt: new Date(), flowInterruptions: 2 } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: { allowsFlowtimeOnMinicard: true } });
+  await page.reload();
+  await expect(badge).toHaveText('2 interruptions');
+  const icon = badge.locator('.fa-bolt');
+  await expect(icon).toBeVisible();
+  await expect.poll(() => icon.evaluate(element => getComputedStyle(element, '::before').content)).toBe(JSON.stringify('⚡︎'));
+
+  db.updateOne('cards', selector, { $unset: { flowStartAt: 1 } });
+  await page.reload();
+  await expect(badge).toHaveCount(0);
+});

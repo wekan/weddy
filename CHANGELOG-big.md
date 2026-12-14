@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the Flowtime minicard icon](https://github.com/wekan/caddy-wekan-plugin/commit/3b4ce4c10c54bd0b080c6eb11b20304af69a6ec1). Shared macOS WebKit coverage verifies that enabled Flowtime badges show a lightning icon and interruption count while the timer is active.
+
 - [Render at-risk minicard warning icons](https://github.com/wekan/caddy-wekan-plugin/commit/7a7e3dbe43ae6d8dc14b7d30f1fd195b08dac8bf). Shared macOS WebKit coverage verifies that overdue cards show a warning triangle and completing the due date removes it.
 
 - [Render class-of-service and WSJF minicard icons](https://github.com/wekan/caddy-wekan-plugin/commit/4a77acbe225a33d584e14ea35c6c762cdd6f8b84). The shared macOS WebKit test passed in both apps for regular cards and readable linked cards.

@@ -183,7 +183,9 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     if (transport === 'REST') {
       const otherLaneId = db.uid('other-swimlane');
       db.insertOne('swimlanes', { _id: otherLaneId, boardId, title: 'Other lane', archived: false, sort: 10 });
-      db.insertOne('cards', { ...sourceCard, _id: db.uid('other-lane-card'), swimlaneId: otherLaneId, parentId: sourceCard._id, title: 'Other lane card' });
+      const otherListId = db.uid('other-swimlane-list');
+      db.insertOne('lists', { _id: otherListId, boardId, swimlaneId: otherLaneId, title: 'Other lane list', archived: false });
+      db.insertOne('cards', { ...sourceCard, _id: db.uid('other-lane-card'), swimlaneId: otherLaneId, listId: otherListId, parentId: sourceCard._id, title: 'Other lane card' });
       const unrelated = { ...sourceCard, _id: db.uid('unrelated-lane-card'), swimlaneId: otherLaneId, title: 'Unrelated lane card' };
       delete unrelated.parentId;
       db.insertOne('cards', unrelated);
@@ -212,6 +214,7 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     if (transport === 'REST') {
       const subtask = db.findOne('cards', { boardId: destination.boardId, title: 'Other lane card' });
       expect(subtask.parentId).toBe(copiedCard._id);
+      expect(subtask.listId).toBe(copiedCard.listId);
     }
     expect(copiedCard.description).toBe('Swimlane copy content');
     for (const field of Object.keys(syncState)) expect(copiedCard).not.toHaveProperty(field);

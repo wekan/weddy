@@ -308,3 +308,23 @@ test('Invalid list ages cannot replace a saved preset', async ({ boardPage: page
   const preset = db.findOne('savedCardFilters', { boardId: board.boardId, name });
   expect(preset.state.columnAge).toEqual({ listId: board.listIds[0], days: 30 });
 });
+
+test('Switching to Calendar preserves the list-age filter', async ({ boardPage: page, board }) => {
+  const scope = { boardId: board.boardId };
+  const old = db.findOne('cards', { ...scope, title: 'Alpha Card' });
+  const recent = db.findOne('cards', { ...scope, title: 'Beta Card' });
+  const today = new Date();
+  db.updateOne('cards', { _id: old._id }, {
+    $set: { dueAt: today, listEnteredAt: new Date(today.getTime() - 60 * 86400000) },
+  });
+  db.updateOne('cards', { _id: recent._id }, { $set: { listId: old.listId, dueAt: today, listEnteredAt: today } });
+  await page.goto(`/b/${board.boardId}/${board.slug}?columnAgeList=${old.listId}&columnAgeDays=30`);
+  await page.locator('.js-toggle-board-view').click();
+  await page.locator('.js-pop-over .js-open-cal-view').click();
+  const calendar = page.locator('#calendar-view');
+  await expect(calendar).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('columnAgeList')).toBe(old.listId);
+  const events = JSON.parse(await calendar.getAttribute('data-events'));
+  expect(events.some(event => event.id === recent._id)).toBe(true);
+  expect(events.some(event => event.id === old._id)).toBe(false);
+});

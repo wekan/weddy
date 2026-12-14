@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Allow dismissing an individual notification](https://github.com/wekan/caddy-wekan-plugin/commit/ab073585ce074767e3e0efee127b55196c06cb07). The shared macOS WebKit test passed in both apps and verifies that the other notification remains.
+
 - [Allow per-entry notification read updates](https://github.com/wekan/caddy-wekan-plugin/commit/00d6620606c277c5005f4296351e86ad936f8266). The shared macOS WebKit test passed in Weddy and WeLite. It verifies that an existing notification can be marked read and unread, and that adding entries is denied and recorded.
 
 - [Record denied client writes to the notification tray](https://github.com/wekan/caddy-wekan-plugin/commit/02f42642c1c4bc3a367af219e9f82b8485c7fc69). A regression verifies that replacing the tray is refused, the stored notification remains, and the denial is recorded in Problems.

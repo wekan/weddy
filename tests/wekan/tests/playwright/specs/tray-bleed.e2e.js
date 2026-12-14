@@ -31,6 +31,11 @@ test('a client cannot add a notification entry, but can still mark one read', as
     expect(pushed).toBe('denied');
     expect(db.findOne('users', { _id: user.id }).profile.notifications.map(n => n.activity)).toEqual(['ownActivity1']);
     await expect.poll(() => db.findOne('eventlog', { bleed: 'TrayBleed', source: 'ddp:user-notifications' })?.count).toBeGreaterThan(0);
+    db.updateOne('users', { _id: user.id }, { $push: { 'profile.notifications': { activity: 'ownActivity2', read: null } } });
+    await page.evaluate(userId => Meteor.callAsync('/users/update', { _id: userId },
+      { $pull: { 'profile.notifications': { activity: 'ownActivity1' } } }), user.id);
+    expect(db.findOne('users', { _id: user.id }).profile.notifications)
+      .toEqual([{ activity: 'ownActivity2', read: null }]);
   } finally {
     db.updateOne('users', { _id: user.id }, { $unset: { loginDisabled: 1 } });
   }

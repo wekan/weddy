@@ -20,6 +20,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [' + 'a'.repeat(600) + ']',
   },
+  {
+    name: 'String Template retains the last capture across nullable alternatives of different widths',
+    regex: '^(?:(?<inner>a{600}|b{700})?){1,10000}!$',
+    flags: 'i',
+    value: 'a'.repeat(600) + 'b'.repeat(699) + 'B!',
+    capture: 'inner',
+    expected: 'Matched [' + 'b'.repeat(699) + 'B]',
+  },
 ];
 
 for (const fixture of cases) {

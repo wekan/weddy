@@ -44,7 +44,13 @@ test('Card History shows deletion timestamp transitions', async ({ page, board, 
   const deleted = { field: 'deletedAt', value: Date.parse('2026-10-01T10:20:00Z'), isDate: true };
   const active = { field: 'deletedAt', value: null };
   const rowIds = [db.uid('delete-history'), db.uid('restore-history')];
+  const titleRow = db.uid('title-history');
   try {
+    db.insertOne('changeHistory', {
+      _id: titleRow, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+      group: 'title', changeType: 'edited', createdAt: new Date(),
+      newContent: { field: 'title', value: 'Title changed' },
+    });
     for (const [index, previousContent, newContent] of [[0, active, deleted], [1, deleted, active]]) {
       db.insertOne('changeHistory', {
         _id: rowIds[index], boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
@@ -59,7 +65,15 @@ test('Card History shows deletion timestamp transitions', async ({ page, board, 
     await expect(label(rowIds[0])).toHaveText('Removed');
     await expect(label(rowIds[1])).toHaveText('Restored');
     await expect(summary(rowIds[1])).toHaveText(/^.+ → —$/);
+    await expect(summary(titleRow)).toBeVisible();
+
+    const controls = page.locator('.history-controls');
+    await controls.locator('.js-history-group').selectOption('lifecycle');
+    await controls.locator('button[type="submit"]').click();
+    await expect(summary(titleRow)).toHaveCount(0);
+    await expect(label(rowIds[0])).toHaveText('Removed');
+    await expect(label(rowIds[1])).toHaveText('Restored');
   } finally {
-    db.deleteMany('changeHistory', { boardId, _id: { $in: rowIds } });
+    db.deleteMany('changeHistory', { boardId, _id: { $in: [...rowIds, titleRow] } });
   }
 });

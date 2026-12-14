@@ -526,6 +526,14 @@ test('History retains the details of a removed checklist item', async ({ page, b
       checklistId, cardId, title: 'Signed review', sort: 3, isFinished: true,
       dueAt: dueAt.toISOString(), assigneeId: user.id,
     });
+    db.updateOne('checklistItems', { _id: itemId }, { $set: { title: 'Edited review' } });
+    const conflict = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect((await conflict.json()).result?.redone).not.toBe(true);
+    expect(db.findOne('checklistItems', { _id: itemId }).title).toBe('Edited review');
+    db.updateOne('checklistItems', { _id: itemId }, { $set: { title: 'Signed review' } });
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
+    expect(db.findOne('checklistItems', { _id: itemId })).toBeNull();
   } finally {
     db.deleteMany('changeHistory', { boardId, cardId, entityId: itemId });
     db.deleteOne('checklistItems', { _id: itemId });

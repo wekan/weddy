@@ -1151,7 +1151,8 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     const reports = await page.evaluate(id => Meteor.callAsync('importReportForBoard', id), boardId);
     const detail = reports.map(report => report.detail).join('\n');
     expect(detail).toContain('task missing of the milestone was absent from the import');
-    expect(detail).toContain('belongs to multiple milestones');
+    expect(db.findOne('cards', { boardId, title: 'Reverse blocker' }).scrum.releaseIds)
+      .toEqual(expect.arrayContaining([ship._id, later._id]));
     expect(detail).toContain('reversed planned dates were omitted');
     for (const title of ['Ship', 'Direct blocker', 'Reverse blocker']) {
       expect(db.findOne('cards', { boardId, title }).scrum.releaseId).toBe(ship._id);
@@ -1193,6 +1194,9 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     const newRelease = db.findOne('scrumReleases', { boardId: newId, name: 'Ship' });
     expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
     expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);
+    const newLater = db.findOne('scrumReleases', { boardId: newId, name: 'Later' });
+    expect(db.findOne('cards', { boardId: newId, title: 'Reverse blocker' }).scrum.releaseIds)
+      .toEqual(expect.arrayContaining([newRelease._id, newLater._id]));
     expect(db.find('cards', { boardId: newId }).map(card => card.title).sort())
       .toEqual(db.find('cards', { boardId }).map(card => card.title).sort());
   } finally {

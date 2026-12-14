@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - [Group available views in the Board View menu](https://github.com/wekan/caddy-wekan-plugin/commit/f61c31d604d62fbd7e5f8147317ff09e30f72c9c). The headings use WeKan translations. Shared macOS WebKit coverage verifies heading order, view placement and that clicking a heading leaves the menu open.
 
-- [Reset skipped captures in open-ended lazy String Template repeats](https://github.com/wekan/caddy-wekan-plugin/commit/39cdeba67f318ac87d4693c3e3e96a4816220635). A shared regression checks that nested optional branches clear a capture that participated only in an earlier iteration. All 23 nullable-capture cases passed in macOS WebKit on both apps.
+- [Reset skipped captures in open-ended lazy String Template repeats](https://github.com/wekan/caddy-wekan-plugin/commit/39cdeba67f318ac87d4693c3e3e96a4816220635). A shared regression checks that nested optional branches clear a capture that participated only in an earlier iteration. All 23 nullable-capture cases passed in macOS WebKit on both apps. A focused regression also verifies that nested named captures survive an empty required iteration and that the skipped sibling capture stays empty.
 
 - [Verify String Template captures in an open-ended lazy repeat with three unequal optional terms](https://github.com/wekan/weddy/commit/2915a3524d244e20e069f6e873f3df1d834a4c56). The shared macOS WebKit regression checks the final named capture on minicards and in card details.
 

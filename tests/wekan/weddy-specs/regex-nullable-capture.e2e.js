@@ -71,6 +71,10 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     '^(?:(?<left>a{30}(?<inner>b{31})?)?(?<right>c{32})?){2,}?!$',
     'c'.repeat(32) + 'a'.repeat(30) + 'b'.repeat(31) + '!', 'a'.repeat(30) + 'b'.repeat(31) + '/' + 'b'.repeat(31) + '/',
     '$<left>/$<inner>/$<right>'],
+  ['open-ended lazy repeat with an empty required iteration and nested optional captures',
+    '^(?:(?<left>a{30}(?<inner>b{31})?)?(?<right>c{32})?){2,}?!$',
+    'a'.repeat(30) + 'b'.repeat(31) + '!', 'a'.repeat(30) + 'b'.repeat(31) + '/' + 'b'.repeat(31) + '/',
+    '$<left>/$<inner>/$<right>'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {

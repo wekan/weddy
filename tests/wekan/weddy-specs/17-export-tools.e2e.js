@@ -657,3 +657,45 @@ test('Planner workbook maps selected progress priority and completion fields', a
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });
+
+test('Monday workbook exports selected typed fields without duplicate reserved columns', async ({ request, board, user }) => {
+  const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    ['Priority', 'text', 'High'],
+    ['Budget', 'number', 0],
+    ['Approved', 'checkbox', false],
+    ['Owner', 'text', 'Reserved alias'],
+  ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
+  try {
+    db.insertMany('customFields', fields.map(({ value, ...field }) => ({ ...field, boardIds: [boardId] })));
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      customFields: fields.map(({ _id, value }) => ({ _id, value })),
+    } });
+    for (const selection of ['custom-fields', 'dates']) {
+      const response = await request.get(`/api/boards/${boardId}/export/monday`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields: selection },
+      });
+      expect(response.status()).toBe(200);
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load(await response.body());
+      const sheet = book.worksheets[0];
+      const header = sheet.getRow(1).values;
+      const row = sheet.getRows(2, sheet.rowCount - 1).find(entry => entry.getCell(1).text === card.title);
+      expect(header).not.toContain('Owner');
+      expect(header.filter(name => name === 'Priority')).toHaveLength(1);
+      if (selection === 'custom-fields') {
+        expect(row.getCell(header.indexOf('Priority')).text).toBe('High');
+        expect(row.getCell(header.indexOf('Budget')).value).toBe(0);
+        expect(row.getCell(header.indexOf('Approved')).value).toBe(false);
+      } else {
+        expect(row.getCell(header.indexOf('Priority')).text).toBe('');
+        expect(header).not.toContain('Budget');
+        expect(header).not.toContain('Approved');
+      }
+    }
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verify selected custom fields in monday.com workbooks. The shared macOS WebKit test passed in both apps and verifies the Priority column, native zero and false cells, and suppression of reserved columns.
+
 - Verify Planner workbook mapping for selected Progress, Priority and Completed By fields. The shared macOS WebKit test passed in both apps and verifies the late flag and completion cells.
 
 - [Include selected custom fields in Mailbox and Evernote exports](https://github.com/wekan/caddy-wekan-plugin/commit/3c9c06f31a61f6668803b80df8ca129de9594a44). The shared macOS WebKit test passed in both apps for custom fields alone, descriptions alone, and both together.

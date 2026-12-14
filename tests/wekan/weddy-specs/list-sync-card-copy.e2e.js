@@ -199,6 +199,11 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   const [first, matching] = destination.listIds;
   const existing = db.findOne('cards', { boardId: destination.boardId, listId: matching });
   const retained = { description: 'Existing destination content', syncExternalId: 'DEMO-DEST' };
+  const destinationSettings = {
+    syncSource: { type: 'jira', projectKey: 'DEST' },
+    syncCredentialGeneration: 3, syncCredentialFence: 'destination-fence',
+    syncWriteBackError: 'Destination write-back failed',
+  };
   const credential = {
     _id: db.uid('sync-credential'), listId: matching, sourceKey: 'destination-source',
     incarnation: 'keep-existing', runAsUserId: user.id,
@@ -206,7 +211,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   try {
     db.insertOne('listSyncCredentials', credential);
     db.updateOne('lists', { _id: first }, { $set: { title: 'Unrelated list', sort: 0 } });
-    db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing', syncRevision: credential._id } });
+    db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing', syncRevision: credential._id, ...destinationSettings } });
     db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content', sort: 12.5 } });
     db.updateOne('cards', { _id: existing._id }, { $set: retained });
     const response = await request.post(`/api/boards/${boardId}/lists/${source._id}/copy`, {
@@ -219,6 +224,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
     expect(list.sort).toBeLessThan(0);
     expect(list.syncCredentialIncarnation).toBe('keep-existing');
     expect(list.syncRevision).toBe(credential._id);
+    expect(list).toMatchObject(destinationSettings);
     expect(db.find('listSyncCredentials', { listId: matching })).toEqual([expect.objectContaining(credential)]);
     expect(db.find('lists', { boardId: destination.boardId, title: source.title })).toHaveLength(1);
     const copied = db.findOne('cards', { boardId: destination.boardId, listId: matching, description: 'Local content' });

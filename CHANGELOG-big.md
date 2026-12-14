@@ -15,7 +15,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- [Use optional term widths to bound lazy nullable sequences](https://github.com/wekan/caddy-wekan-plugin/commit/9982b4da64b60b4c124f68b7cada6445be11de87). The shared macOS WebKit regression passed in both apps for a range with a 1,000-iteration upper bound and two optional 600-character terms.
+- [Use optional term widths to bound lazy nullable sequences](https://github.com/wekan/caddy-wekan-plugin/commit/9982b4da64b60b4c124f68b7cada6445be11de87). The shared macOS WebKit regression passed in both apps for a range with a 1,000-iteration upper bound and two optional 600-character terms. The open-ended form also passed as part of the 20-case shared macOS WebKit suite.
 
 - A shared macOS WebKit regression verified that an open-ended lazy nullable sequence returns both nested named captures from the final consuming iteration. The same pattern preserves the input when its required suffix is absent.
 

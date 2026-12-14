@@ -61,6 +61,8 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     'aaaBaaab?', '', '$<last>/$<stem>', false],
   ['wide lazy nullable sequence with long optional terms', '^(?:(?<last>a{600})?(?:b{600})?){2,1000}?!$',
     'a'.repeat(1199) + 'A!', 'a'.repeat(599) + 'A'],
+  ['open-ended lazy nullable sequence with long optional terms', '^(?:(?<last>a{600})?(?:b{600})?){2,}?!$',
+    'a'.repeat(1199) + 'A!', 'a'.repeat(599) + 'A'],
   ['wide lazy range with a suffix', '^(?<last>a{2}){1199,1200}?A!$', 'a'.repeat(2397) + 'AA!', 'aA'],
 ]) {
   test(`String Template ${matches ? "renders the final named capture for" : "preserves the input for"} ${mode}`, async ({ boardPage: page, board }) => {

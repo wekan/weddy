@@ -183,17 +183,20 @@ test('Card History records setting and clearing an attachment cover', async ({ b
       meta: { boardId, cardId },
     });
     try {
-      db.updateOne('cards', { _id: cardId }, { $set: { coverId: newerCoverId } });
-      expect((await replay('undo')).result?.undone).not.toBe(true);
-      expect(db.findOne('cards', { _id: cardId }).coverId).toBe(newerCoverId);
+      for (const [direction, key, expectedBefore, expectedAfter] of [
+        ['undo', 'undone', '', id],
+        ['redo', 'redone', id, ''],
+      ]) {
+        db.updateOne('cards', { _id: cardId }, { $set: { coverId: newerCoverId } });
+        expect((await replay(direction)).result?.[key]).not.toBe(true);
+        expect(db.findOne('cards', { _id: cardId }).coverId).toBe(newerCoverId);
+        db.updateOne('cards', { _id: cardId }, { $set: { coverId: expectedBefore } });
+        expect(await replay(direction)).toMatchObject({ result: { [key]: true } });
+        expect(db.findOne('cards', { _id: cardId }).coverId ?? '').toBe(expectedAfter);
+      }
     } finally {
-      db.updateOne('cards', { _id: cardId }, { $unset: { coverId: '' } });
       db.deleteOne('attachments', { _id: newerCoverId });
     }
-    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
-    expect(db.findOne('cards', { _id: cardId }).coverId).toBe(id);
-    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
-    expect(db.findOne('cards', { _id: cardId }).coverId ?? '').toBe('');
     const coverRow = db.find('changeHistory', scope).find(row => row.newContent.value === id);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const coverEntry = page.locator(`.js-history-row[data-id="${coverRow._id}"]`);

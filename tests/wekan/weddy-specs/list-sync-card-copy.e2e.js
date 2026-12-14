@@ -395,7 +395,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
   }
 });
 
-test('REST board copy detaches copied lists from List Sync', async ({ request, board, user }) => {
+for (const transport of ['REST', 'method']) test(`Full board copy over ${transport} detaches copied lists from List Sync`, async ({ boardPage: page, board, user }) => {
   const { boardId, listIds } = board;
   const source = db.findOne('lists', { _id: listIds[0] });
   const card = db.findOne('cards', { boardId, listId: source._id });
@@ -410,12 +410,15 @@ test('REST board copy detaches copied lists from List Sync', async ({ request, b
   try {
     db.updateOne('lists', { _id: source._id }, { $set: sourceState });
     db.updateOne('cards', { _id: card._id }, { $set: binding });
-    const response = await request.post(`/api/boards/${boardId}/copy`, {
-      headers: { Authorization: 'Bearer ' + user.token },
-      data: { title: 'Detached List Sync board copy' },
-    });
+    const properties = { title: 'Detached List Sync board copy' };
+    const response = transport === 'REST'
+      ? await page.request.post(`/api/boards/${boardId}/copy`, {
+          headers: { Authorization: 'Bearer ' + user.token }, data: properties,
+        })
+      : await page.request.post('/_methods/copyBoard', { data: [boardId, properties] });
     expect(response.status(), await response.text()).toBe(200);
-    copiedBoardId = await response.json();
+    const result = await response.json();
+    copiedBoardId = transport === 'REST' ? result : result.result;
     expect(typeof copiedBoardId).toBe('string');
     expect(copiedBoardId).not.toBe(boardId);
     const copiedList = db.findOne('lists', { boardId: copiedBoardId, title: source.title });

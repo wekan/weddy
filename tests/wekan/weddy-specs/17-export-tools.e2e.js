@@ -685,6 +685,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
         'Created at': '10/1/2026',
         'Accepted at': '10/10/2026',
         Deadline: '10/10/2026',
+        'Requested By': 'External requester',
         Comment: 'Ready for review (Alex - 10/1/2026)',
       },
       { ...reversed.story, Id: '37-2', Title: 'Reversed end', 'Iteration End': 'Oct 1, 2026', Comment: 'Check again (Alex - 2/30/2026)' },
@@ -697,6 +698,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
     const restored = db.findOne('cards', { boardId: importedId, title: card.title });
+    expect(restored.requestedBy).toBe('External requester');
     expect(new Date(restored.createdAt)).toEqual(start);
     expect(new Date(restored.endAt)).toEqual(end);
     expect(new Date(restored.dueAt)).toEqual(end);
@@ -731,7 +733,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(completedCSV.data[0].Iteration ?? '').toBe('');
     const datedExport = await request.get(`/api/boards/${importedId}/export/pivotal`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      params: { fields: 'dates,labels' },
+      params: { fields: 'dates,labels,people' },
     });
     expect(datedExport.status()).toBe(200);
     const datedCSV = Papa.parse(await datedExport.text(), { header: true, skipEmptyLines: true });
@@ -739,7 +741,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(datedCSV.data.find(story => story.Title === 'Release with deadline'))
       .toMatchObject({ Type: 'release', Deadline: 'Oct 10, 2026' });
     expect(datedCSV.data.find(story => story.Title === card.title))
-      .toMatchObject({ Type: 'feature', Deadline: '' });
+      .toMatchObject({ Type: 'feature', Deadline: '', 'Requested By': 'External requester' });
     for (const title of ['Start only', 'End only']) {
       const story = db.findOne('cards', { boardId: importedId, title });
       expect(story.scrum.sprintId).toBe(combined._id);

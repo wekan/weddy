@@ -84,6 +84,14 @@ const cases = [
     capture: 'inner',
     expected: 'Matched [' + 'b'.repeat(700) + 'c'.repeat(701) + 'yy]',
   },
+  {
+    name: 'String Template matches open-ended nested alternatives inside nullable repeats',
+    regex: '^(?:(?<inner>a{600,602}x|(?:b{700,702}|c{700,702}?)*y{600,602})?){1,10000}!$',
+    flags: '',
+    value: 'a'.repeat(601) + 'x' + 'c'.repeat(701) + 'y'.repeat(601) + '!',
+    capture: 'inner',
+    expected: 'Matched [' + 'c'.repeat(701) + 'y'.repeat(601) + ']',
+  },
 ];
 
 for (const fixture of cases) {

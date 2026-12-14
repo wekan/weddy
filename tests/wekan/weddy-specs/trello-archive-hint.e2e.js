@@ -78,3 +78,46 @@ for (const [input, mapMember] of [['pasted JSON', false], ['JSON upload', false]
     }
   });
 }
+
+test('Switching Trello import sources discards previous mapping fields', async ({ loggedInPage: page }) => {
+  const { zipSync, strToU8 } = require('fflate');
+  const source = require('../tests/fixtures/import-formats/trello.json');
+  function boardWithMember(name) {
+    return JSON.stringify({
+      ...source,
+      members: [{ id: 'member1', username: 'testperson', fullName: name }],
+      memberships: [{ idMember: 'member1', memberType: 'normal' }],
+      cards: [{ ...source.cards[0], idMembers: ['member1'] }],
+    });
+  }
+
+  await navigateInApp(page, '/import/trello');
+  const zip = page.locator('#import-zip-file');
+  const file = page.locator('#import-file');
+  const text = page.locator('#import-textarea');
+  const preview = page.locator('.js-trello-people');
+  const fields = page.locator('.js-trello-mapping-fields');
+  await zip.setInputFiles({
+    name: 'board.zip', mimeType: 'application/zip',
+    buffer: Buffer.from(zipSync({ 'board.json': strToU8(boardWithMember('ZIP Member')) })),
+  });
+  await preview.click();
+  await expect(fields.getByRole('textbox', { name: 'ZIP Member' })).toBeVisible();
+
+  await file.setInputFiles({
+    name: 'board.json', mimeType: 'application/json',
+    buffer: Buffer.from(boardWithMember('JSON Member')),
+  });
+  await expect(zip).toBeEmpty();
+  await expect(fields).toBeHidden();
+  await preview.click();
+  await expect(fields.getByRole('textbox', { name: 'JSON Member' })).toBeVisible();
+  await expect(fields).not.toContainText('ZIP Member');
+
+  await text.fill(boardWithMember('Pasted Member'));
+  await expect(file).toBeEmpty();
+  await expect(fields).toBeHidden();
+  await preview.click();
+  await expect(fields.getByRole('textbox', { name: 'Pasted Member' })).toBeVisible();
+  await expect(fields).not.toContainText('JSON Member');
+});

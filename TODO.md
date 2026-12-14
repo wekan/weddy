@@ -17,8 +17,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
   Remaining shared coverage includes additional History row types.
-  Remaining String Template regex work includes nullable bodies beyond the
-  tested nested optional sequences and ranges that exceed the current
+  Remaining String Template regex work includes deeper capture layouts and
+  nested alternation in nullable bodies, and ranges that exceed the current
   expansion budget after accounting for the input length.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)

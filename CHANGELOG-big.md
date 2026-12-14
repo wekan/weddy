@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify cross-swimlane subtasks on REST copies](https://github.com/wekan/weddy/commit/771e9e4a795ceb411e7a9fdb1bdfc28b382ab501). The focused test passed in both apps on macOS WebKit and verifies that a subtask from another swimlane follows its copied parent.
+
 - [Verify card scope on REST swimlane copies](https://github.com/wekan/weddy/commit/f3f28b24723da4f34b73d4ce9b2c192dad979a28). The copy includes legacy cards without a swimlane when copying the first swimlane and skips cards assigned to other swimlanes. All six shared tests passed in both apps on macOS WebKit.
 
 - [Verify REST swimlane copy isolation and positioning](https://github.com/wekan/weddy/commit/c13dde27e704264c8e2d4aded8a195c13a287b66). All six shared List Sync copy tests passed in both apps on macOS WebKit. Copied lists get fresh credential identities and cards retain local content with source bindings detached.

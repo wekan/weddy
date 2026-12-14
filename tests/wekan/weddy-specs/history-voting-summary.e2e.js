@@ -525,3 +525,24 @@ test('Finished Planning Poker hides voter names from non-members', async ({ brow
     await readerContext.close();
   }
 });
+
+test('Planning Poker setup can save a deadline', async ({ boardPage: page, board }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  try {
+    await page.goto(`/b/${boardId}/${slug}/${cardId}`);
+    const deadline = page.getByLabel('Change Planning Poker vote end date');
+    const localDate = '2099-06-15T12:30';
+    const millis = await page.evaluate(value => new Date(value).getTime(), localDate);
+    await deadline.fill(localDate);
+    await page.getByRole('button', { name: 'Edit Planning Poker', exact: true }).click();
+    await expect(page.locator('.js-poker-vote-five')).toBeVisible();
+    expect(db.find('changeHistory', scope)).toContainEqual(expect.objectContaining({
+      newContent: { field: 'poker.end', value: millis, isDate: true },
+    }));
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });
+  }
+});

@@ -79,3 +79,22 @@ test('plain-source card descriptions preserve fences and omit copy controls', { 
       : { $set: { alwaysShowCodeAsText: settings.alwaysShowCodeAsText } });
   }
 });
+
+test('card comments can copy rendered code without opening the editor', async ({ boardPage: page, board, user }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async value => { window.copiedCommentCode = value; } },
+    });
+  });
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  await page.goto(`/b/${board.boardId}/${board.slug}/${card._id}`);
+  const text = 'Example\n\n```\necho comment\n```';
+  await page.locator('.js-new-comment-input').fill(text);
+  await page.locator('.js-add-comment').click();
+  const comment = page.locator('.comment').filter({ hasText: 'echo comment' }).first();
+  const copy = comment.getByRole('button', { name: 'Copy to clipboard' });
+  await copy.click();
+  await expect(comment.getByRole('status')).toHaveText('Copied!');
+  await expect.poll(() => page.evaluate(() => window.copiedCommentCode?.trimEnd())).toBe('echo comment');
+  await expect(comment.locator('.js-edit-comment[open]')).toHaveCount(0);
+});

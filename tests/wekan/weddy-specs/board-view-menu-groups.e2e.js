@@ -106,3 +106,19 @@ test('board links open the audience default and allow an explicit view', async (
     await visitor.close();
   }
 });
+
+test('a hidden personal view falls back to the board default', async ({ boardPage: page, board, user }) => {
+  const view = 'profile.boardViews.' + board.boardId;
+  db.updateOne('users', { _id: user.id }, { $set: { [view]: 'board-view-cal' } });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { defaultPrivateBoardView: 'board-view-time' } });
+  const url = `/b/${board.boardId}/${board.slug}`;
+  await page.goto(url);
+  await expect(page.locator('#calendar-view')).toBeVisible();
+
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    boardViewSettings: { 'board-view-cal': { showOnPrivate: false } },
+  } });
+  await page.goto(url);
+  await expect(page.locator('.time-view')).toBeVisible();
+  expect(db.findOne('users', { _id: user.id }).profile.boardViews[board.boardId]).toBe('board-view-cal');
+});

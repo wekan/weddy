@@ -205,6 +205,7 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   const retained = { description: 'Existing destination content', syncExternalId: 'DEMO-DEST' };
   const destinationSettings = {
     syncSource: { type: 'jira', projectKey: 'DEST' },
+    importSyncStatus: { sourceKey: 'destination-source', statusId: '42' },
     syncCredentialGeneration: 3, syncCredentialFence: 'destination-fence',
     syncWriteBackError: 'Destination write-back failed',
   };
@@ -214,6 +215,9 @@ test('Cross-board REST list copy reuses and repositions a matching list', async 
   };
   try {
     db.insertOne('listSyncCredentials', credential);
+    db.updateOne('lists', { _id: source._id }, { $set: {
+      importSyncStatus: { sourceKey: 'original-source', statusId: '11' },
+    } });
     db.updateOne('lists', { _id: first }, { $set: { title: 'Unrelated list', sort: 0 } });
     db.updateOne('lists', { _id: matching }, { $set: { title: source.title, sort: 1, syncCredentialIncarnation: 'keep-existing', syncRevision: credential._id, ...destinationSettings } });
     db.updateOne('cards', { _id: card._id }, { $set: { syncExternalId: 'DEMO-789', description: 'Local content', sort: 12.5 } });

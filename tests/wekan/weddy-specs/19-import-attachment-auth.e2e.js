@@ -1,6 +1,6 @@
 'use strict';
 // WeKan's import-attachment-auth.e2e.js on Weddy, for the sources Weddy
-// imports (Jira joins when its own import does): the "Attachment files"
+// imports: the "Attachment files"
 // fields each service needs, none for one whose export carries its files,
 // and a sign-in for an address the outbound guard refuses - the import goes
 // on without the file, says why, never shows the token, and the refusal is
@@ -10,7 +10,7 @@ const db = require('../tests/playwright/helpers/db');
 const { navigateInApp } = require('../tests/playwright/helpers/auth');
 const { waitForImportedBoard } = require('../tests/playwright/helpers/import');
 
-const FIELDS = { deck: [true, true], openproject: [true, false], asana: [false, false], gitlab: [true, false] };
+const FIELDS = { jira: [true, true], deck: [true, true], openproject: [true, false], asana: [false, false], gitlab: [true, false] };
 
 test('Attachment files: the fields each service needs, on Weddy', async ({ loggedInPage: page }) => {
   for (const [source, [url, username]] of Object.entries(FIELDS)) {
@@ -20,10 +20,13 @@ test('Attachment files: the fields each service needs, on Weddy', async ({ logge
     await expect(box.locator('legend')).toHaveText('Attachment files');
     await expect(box.locator('.js-import-attachment-url')).toHaveCount(url ? 1 : 0);
     await expect(box.locator('.js-import-attachment-username')).toHaveCount(username ? 1 : 0);
-    await expect(box.locator('.js-import-attachment-token')).toHaveAttribute('type', 'password');
+    const token = box.locator('.js-import-attachment-token');
+    await expect(token).toHaveAttribute('type', 'password');
+    await expect(token).toHaveAttribute('autocomplete', 'new-password');
+    await expect(token).toHaveValue('');
   }
-  // Negative: Zenkit and Gitea (Trello's page is not in Weddy yet) get none.
-  for (const source of ['zenkit', 'gitea']) {
+  // These import forms do not request attachment credentials.
+  for (const source of ['zenkit', 'gitea', 'trello']) {
     await navigateInApp(page, `/import/${source}`);
     await expect(page.locator('.js-import-json, #import-textarea').first()).toBeVisible();
     await expect(page.locator('fieldset.import-attachment-auth')).toHaveCount(0);

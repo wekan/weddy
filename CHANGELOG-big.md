@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify rendered sign-in background and invalid color fallback](https://github.com/wekan/weddy/commit/970f08a2c67c404cf74f980f27a40018d84e3bf9). The focused test passed in both apps on macOS WebKit and checks the computed color before and after an invalid stored value.
+
 - [Configure sign-in background color from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/4f98d88947a7095c2aa39d8b24be1500ee1df64e). The focused test passed in both apps on macOS WebKit and verifies the saved hexadecimal color on the anonymous sign-in page.
 
 - [Apply the configured header logo height in the browser](https://github.com/wekan/caddy-wekan-plugin/commit/21e5fc983c42936bf56b94cce34998571c110020). The focused test passed in both apps on macOS WebKit and checks the computed image height.

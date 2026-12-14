@@ -1038,3 +1038,28 @@ for (const source of ['HTML5', 'REST']) {
     });
   }
 }
+
+test('REST bulk labels update cards without emitting toggle notifications', async ({ board, user, user2, request }) => {
+  const { boardId } = board;
+  const cardIds = db.find('cards', { boardId }).map(card => card._id);
+  expect(cardIds.length).toBeGreaterThan(1);
+  const label = { _id: db.uid('label'), name: 'Bulk label', color: 'green' };
+  db.updateOne('boards', { _id: boardId }, {
+    $push: { members: { userId: user2.id, isActive: true }, labels: label },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
+  });
+  const notifications = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
+  const before = notifications();
+  for (const [field, present] of [['addLabelIds', true], ['removeLabelIds', false]]) {
+    const response = await request.post('/api/boards/' + boardId + '/cards/labels', {
+      headers: { Authorization: 'Bearer ' + user.token },
+      data: { cardIds, [field]: [label._id] },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    for (const cardId of cardIds) {
+      expect((db.findOne('cards', { _id: cardId }).labelIds || []).includes(label._id)).toBe(present);
+    }
+    expect(db.find('activities', { boardId, labelId: label._id })).toHaveLength(0);
+    expect(notifications()).toEqual(before);
+  }
+});

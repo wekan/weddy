@@ -335,6 +335,7 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
   const importedIds = [];
   const listIds = new Set([listId]);
   const cardIds = new Set([cardId]);
+  const incarnations = new Set(['original-incarnation']);
   const submit = () => request.post('/api/boards/import', {
     headers: { Authorization: 'Bearer ' + user.token },
     data: { board: {
@@ -366,7 +367,10 @@ test('REST board import leaves incoming lists detached from List Sync', async ({
       expect(imported).not.toHaveProperty('syncCredentialGeneration');
       expect(imported).not.toHaveProperty('syncCredentialFence');
       expect(imported).not.toHaveProperty('syncWriteBackError');
-      expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
+      expect(imported.syncCredentialIncarnation).toEqual(expect.any(String));
+      expect(imported.syncCredentialIncarnation).not.toBe('');
+      expect(incarnations.has(imported.syncCredentialIncarnation)).toBe(false);
+      incarnations.add(imported.syncCredentialIncarnation);
       expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
       const card = db.findOne('cards', { boardId: importedId, listId: imported._id, title: 'Imported card' });
       expect(card).toMatchObject({ description: 'Local description' });

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Apply the configured header logo height in the browser](https://github.com/wekan/caddy-wekan-plugin/commit/21e5fc983c42936bf56b94cce34998571c110020). The focused test passed in both apps on macOS WebKit and checks the computed image height.
+
 - [Configure header logo height from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/91b86552a61a431bfffccb8c3733ae2da4712194). The focused test passed in both apps on macOS WebKit and verifies the saved height on the header image.
 
 - [Configure logo destinations from Admin Appearance](https://github.com/wekan/caddy-wekan-plugin/commit/0e4d87c7e0796c689bf89a8b6d7ae2fec85c5551). The focused test passed in both apps on macOS WebKit and verifies the saved HTTP or HTTPS links on the sign-in and header logos.

@@ -172,6 +172,7 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     await page.goto('/');
     await expect(page.locator('.header-logo')).toHaveAttribute('src', headerLogo);
     await expect(page.locator('.header-logo')).toHaveAttribute('height', '42');
+    await expect(page.locator('.header-logo')).toHaveCSS('height', '42px');
     await expect(page.locator('a').filter({ has: page.locator('.header-logo') })).toHaveAttribute('href', headerLink);
     db.updateOne('settings', {}, { $set: { hideLogo: true } });
     await page.reload();

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Ten shared String Template tests passed on macOS WebKit in both apps. The new cases verify the final named capture in greedy and lazy ranges of 1,199–1,200 iterations when the required suffix forces 1,199.
+
 - The shared macOS WebKit String Template tests verified the final named capture across a 10,000-character input on minicards and in card details. All eight cases passed in Weddy and WeLite.
 
 - The shared macOS WebKit suite now covers capture rendering with lazy open-ended nullable repeats containing alternatives of different widths. All seven cases passed in Weddy and WeLite.

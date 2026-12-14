@@ -4006,8 +4006,9 @@ test('GitLab export maps selected board planning to iterations and milestones', 
     db.insertOne('scrumSprints', { _id: sprint, boardId: board.boardId, name: 'Sprint', goal: 'Ship', state: 'active', ...dates });
     db.insertOne('scrumSprints', { _id: cancelled, boardId: board.boardId, name: 'Cancelled', state: 'cancelled', ...dates });
     db.insertOne('scrumReleases', { _id: release, boardId: board.boardId, name: 'Release', notes: 'Notes', state: 'released', ...dates });
+    db.insertOne('scrumReleases', { _id: cancelled, boardId: board.boardId, name: 'Cancelled release', state: 'cancelled', ...dates });
     db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId: sprint, releaseIds: [release] } } });
-    db.updateOne('cards', { _id: second._id }, { $set: { scrum: { sprintId: cancelled } } });
+    db.updateOne('cards', { _id: second._id }, { $set: { scrum: { sprintId: cancelled, releaseIds: [cancelled] } } });
     const href = `/api/boards/${board.boardId}/export/gitlab`;
     const response = await page.request.get(`${href}?fields=scrum`);
     expect(response.status()).toBe(200);
@@ -4015,7 +4016,9 @@ test('GitLab export maps selected board planning to iterations and milestones', 
     const issue = issues.find(row => row.title === card.title);
     expect(issue.iteration).toEqual({ id: 1, iid: 1, title: 'Sprint', description: 'Ship', state: 2, start_date: '2026-10-01', due_date: '2026-10-14' });
     expect(issue.milestone).toEqual({ id: 1, iid: 1, title: 'Release', description: 'Notes', state: 'closed', start_date: '2026-10-01', due_date: '2026-10-14' });
-    expect(issues.find(row => row.title === second.title)).not.toHaveProperty('iteration');
+    const cancelledIssue = issues.find(row => row.title === second.title);
+    expect(cancelledIssue).not.toHaveProperty('iteration');
+    expect(cancelledIssue).not.toHaveProperty('milestone');
     const reversedDates = { plannedStart: dates.plannedEnd, plannedEnd: dates.plannedStart };
     db.updateOne('scrumSprints', { _id: sprint }, { $set: reversedDates });
     db.updateOne('scrumReleases', { _id: release }, { $set: reversedDates });
@@ -4026,6 +4029,15 @@ test('GitLab export maps selected board planning to iterations and milestones', 
       const { start_date, due_date, ...expected } = issue[property];
       expect(reversedIssue[property]).toEqual(expected);
     }
+    const sameDay = { plannedStart: dates.plannedStart, plannedEnd: new Date('2026-10-01T18:00:00Z') };
+    db.updateOne('scrumSprints', { _id: sprint }, { $set: sameDay });
+    db.updateOne('scrumReleases', { _id: release }, { $set: sameDay });
+    const oneDay = await page.request.get(`${href}?fields=scrum`);
+    expect(oneDay.status()).toBe(200);
+    const oneDayIssue = (await oneDay.json()).find(row => row.title === card.title);
+    for (const property of ['iteration', 'milestone']) {
+      expect(oneDayIssue[property]).toMatchObject({ start_date: '2026-10-01', due_date: '2026-10-01' });
+    }
     const omitted = await page.request.get(`${href}?fields=description`);
     expect(omitted.status()).toBe(200);
     const omittedIssue = (await omitted.json()).find(row => row.title === card.title);
@@ -4035,7 +4047,7 @@ test('GitLab export maps selected board planning to iterations and milestones', 
     expect([401, 403]).toContain(denied.status());
   } finally {
     db.deleteMany('scrumSprints', { _id: { $in: [sprint, cancelled] } });
-    db.deleteMany('scrumReleases', { _id: release });
+    db.deleteMany('scrumReleases', { _id: { $in: [release, cancelled] } });
   }
 });
 

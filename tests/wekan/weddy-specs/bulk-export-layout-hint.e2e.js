@@ -43,6 +43,16 @@ test('All Boards export links deliver one workbook and one file per board in the
     $set: { permission: 'private' },
     $push: { members: { userId: user.id, isActive: true, isAdmin: false, isReadAssignedOnly: true } },
   });
+  const restrictedTitle = 'Restricted Workbook';
+  const restricted = db.seedBoard({ ownerId: user2.id, title: restrictedTitle });
+  db.updateOne('boards', { _id: restricted.boardId }, {
+    $push: { members: { userId: user.id, isActive: true, isAdmin: false } },
+  });
+  const fieldId = db.uid('admin-only');
+  db.insertOne('customFields', {
+    _id: fieldId, boardIds: [restricted.boardId], name: 'Restricted budget',
+    type: 'text', settings: {}, adminOnly: true,
+  });
   const privateTitle = 'Private Workbook';
   const foreign = db.seedBoard({ ownerId: user2.id, title: privateTitle });
   db.updateOne('boards', { _id: foreign.boardId }, { $set: { permission: 'private' } });
@@ -69,18 +79,21 @@ test('All Boards export links deliver one workbook and one file per board in the
       .toEqual(expectedTitles);
     expect(workbook.getWorksheet(privateTitle)).toBeUndefined();
     expect(workbook.getWorksheet(assignedTitle)).toBeUndefined();
+    expect(workbook.getWorksheet(restrictedTitle)).toBeUndefined();
 
     const archive = unzipSync(await download('Markdown'));
     const markdown = Object.entries(archive).filter(([filename]) => filename.endsWith('.md')).map(([, bytes]) => strFromU8(bytes));
-    for (const title of [privateTitle, assignedTitle]) {
+    for (const title of [privateTitle, assignedTitle, restrictedTitle]) {
       expect(markdown.some(text => text.startsWith('# ' + title + '\n'))).toBe(false);
     }
     expect(strFromU8(archive['skipped.txt'])).toContain(assignedTitle);
+    expect(strFromU8(archive['skipped.txt'])).toContain(restrictedTitle);
     for (const title of expectedTitles) {
       const entries = markdown.filter(text => text.startsWith('# ' + title + '\n'));
       expect(entries).toHaveLength(1);
     }
   } finally {
-    db.cleanup({ boardIds: [...boards, shared, member, assigned, foreign].map(board => board.boardId) });
+    db.deleteMany('customFields', { _id: fieldId });
+    db.cleanup({ boardIds: [...boards, shared, member, assigned, restricted, foreign].map(board => board.boardId) });
   }
 });

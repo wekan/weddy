@@ -1314,6 +1314,16 @@ test('Asana task relationships survive export and reimport without duplicate sub
     expect(completedChild.completed).toBe(true);
     expect(completedChild).not.toHaveProperty('completed_at');
     expect(undatedTasks.find(task => task.name === 'Reverse only').completed).toBe(false);
+    expect(completedChild.parent).toEqual({ gid: undatedTasks.find(task => task.name === 'Parent').gid });
+    expect(undatedTasks.find(task => task.name === 'Parent')).not.toHaveProperty('subtasks');
+    const checklistOnly = await page.request.get(`/api/boards/${boardId}/export/asana`, {
+      headers: { Authorization: `Bearer ${user.token}` }, params: { fields: 'checklists' },
+    });
+    expect(checklistOnly.status()).toBe(200);
+    const checklistTasks = (await checklistOnly.json()).data;
+    expect(checklistTasks.find(task => task.name === 'Child')).not.toHaveProperty('parent');
+    expect(checklistTasks.find(task => task.name === 'Parent').subtasks)
+      .toEqual([{ name: 'Checklist only', completed: true }]);
     const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), exported);
     const reimportedId = typeof reimported === 'string' ? reimported : reimported.boardId;
     expect(reimportedId).toBeTruthy();

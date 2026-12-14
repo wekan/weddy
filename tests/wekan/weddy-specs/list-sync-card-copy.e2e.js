@@ -297,3 +297,34 @@ for (const transport of ['method', 'REST']) test(`Cross-board swimlane copy over
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });
+
+test('REST board import leaves incoming lists detached from List Sync', async ({ request, user }) => {
+  const listId = db.uid('import-list');
+  const revision = db.uid('import-revision');
+  let importedId;
+  try {
+    const response = await request.post('/api/boards/import', {
+      headers: { Authorization: 'Bearer ' + user.token },
+      data: { board: {
+        _format: 'wekan-board-1.0.0', title: 'Detached List Sync import', swimlanes: [], cards: [],
+        lists: [{
+          _id: listId, title: 'Imported list', sort: 0,
+          syncSource: { type: 'jira', projectKey: 'DEMO' },
+          syncRevision: revision, syncCredentialIncarnation: 'original-incarnation',
+        }],
+      } },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    importedId = (await response.json())._id;
+    expect(importedId).toBeTruthy();
+    const imported = db.findOne('lists', { boardId: importedId, title: 'Imported list' });
+    expect(imported?._id).toBeTruthy();
+    expect(imported._id).not.toBe(listId);
+    expect(imported).not.toHaveProperty('syncSource');
+    expect(imported).not.toHaveProperty('syncRevision');
+    expect(imported.syncCredentialIncarnation).not.toBe('original-incarnation');
+    expect(db.find('listSyncCredentials', { listId: imported._id })).toHaveLength(0);
+  } finally {
+    if (importedId) db.cleanup({ boardIds: [importedId] });
+  }
+});

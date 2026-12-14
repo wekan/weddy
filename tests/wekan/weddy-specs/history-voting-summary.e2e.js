@@ -120,6 +120,14 @@ test('History replays a Planning Poker estimate without changing current ballots
       newContent: { field: 'poker', value: { estimation: 3.5 } },
     });
     expect(restored.previousContent.value).not.toHaveProperty('zero');
+    const cleared = await page.request.post('/_methods/cards.unsetPokerEstimation', { data: [cardId] });
+    expect(await cleared.json()).toMatchObject({ result: 1 });
+    expect(poker()).not.toHaveProperty('estimation');
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(poker()).toMatchObject({ estimation: 3.5, zero: [user.id] });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(poker()).not.toHaveProperty('estimation');
+    expect(poker()).toMatchObject({ zero: [user.id] });
   } finally {
     db.deleteMany('changeHistory', scope);
     db.updateOne('cards', { _id: cardId }, { $unset: { poker: '' } });

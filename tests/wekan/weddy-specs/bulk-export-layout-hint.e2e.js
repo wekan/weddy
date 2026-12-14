@@ -37,6 +37,12 @@ test('All Boards export links deliver one workbook and one file per board in the
     $push: { members: { userId: user.id, isActive: true, isAdmin: false } },
   });
   const expectedTitles = [...titles, sharedTitle, memberTitle].sort();
+  const assignedTitle = 'Assigned Cards Only';
+  const assigned = db.seedBoard({ ownerId: user2.id, title: assignedTitle });
+  db.updateOne('boards', { _id: assigned.boardId }, {
+    $set: { permission: 'private' },
+    $push: { members: { userId: user.id, isActive: true, isAdmin: false, isReadAssignedOnly: true } },
+  });
   const privateTitle = 'Private Workbook';
   const foreign = db.seedBoard({ ownerId: user2.id, title: privateTitle });
   db.updateOne('boards', { _id: foreign.boardId }, { $set: { permission: 'private' } });
@@ -62,14 +68,19 @@ test('All Boards export links deliver one workbook and one file per board in the
     expect(workbook.worksheets.map(sheet => sheet.name).filter(name => expectedTitles.includes(name)).sort())
       .toEqual(expectedTitles);
     expect(workbook.getWorksheet(privateTitle)).toBeUndefined();
+    expect(workbook.getWorksheet(assignedTitle)).toBeUndefined();
 
     const archive = unzipSync(await download('Markdown'));
-    expect(Object.values(archive).some(bytes => strFromU8(bytes).startsWith('# ' + privateTitle + '\n'))).toBe(false);
+    const markdown = Object.entries(archive).filter(([filename]) => filename.endsWith('.md')).map(([, bytes]) => strFromU8(bytes));
+    for (const title of [privateTitle, assignedTitle]) {
+      expect(markdown.some(text => text.startsWith('# ' + title + '\n'))).toBe(false);
+    }
+    expect(strFromU8(archive['skipped.txt'])).toContain(assignedTitle);
     for (const title of expectedTitles) {
-      const entries = Object.values(archive).filter(bytes => strFromU8(bytes).startsWith('# ' + title + '\n'));
+      const entries = markdown.filter(text => text.startsWith('# ' + title + '\n'));
       expect(entries).toHaveLength(1);
     }
   } finally {
-    db.cleanup({ boardIds: [...boards, shared, member, foreign].map(board => board.boardId) });
+    db.cleanup({ boardIds: [...boards, shared, member, assigned, foreign].map(board => board.boardId) });
   }
 });

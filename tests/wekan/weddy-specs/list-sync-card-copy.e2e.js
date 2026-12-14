@@ -117,11 +117,12 @@ test('REST list copy gives the new list its own credential identity', async ({ r
   try {
     const rest = await request.post(`/api/boards/${boardId}/lists/${listId}/copy`, {
       headers: { Authorization: `Bearer ${user.token}` },
-      data: { toBoardId: boardId },
+      data: { toBoardId: boardId, position: 0 },
     });
     expect(rest.status()).toBe(200);
     const { _id: restListId } = await rest.json();
     const restCopy = db.findOne('lists', { _id: restListId, boardId });
+    expect(restCopy.sort).toBeLessThan(db.findOne('lists', { _id: listId }).sort);
     expect(restCopy.syncCredentialIncarnation).toBeTruthy();
     expect(restCopy.syncCredentialIncarnation).not.toBe(incarnation);
     expect(db.find('listSyncCredentials', { listId: restListId })).toHaveLength(0);

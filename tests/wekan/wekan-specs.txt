@@ -1410,3 +1410,4 @@ weddy-specs/new-card-title-draft.e2e.js
 weddy-specs/history-swimlane-position.e2e.js
 weddy-specs/copy-link-browser-origin.e2e.js
 weddy-specs/list-header-layout.e2e.js
+weddy-specs/board-view-menu-columns.e2e.js

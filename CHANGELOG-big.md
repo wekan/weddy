@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board View uses two columns on desktop and one on narrow screens. Shared macOS WebKit tests verify English and Arabic layouts and open Time from the narrow menu.
+
 - Long list titles wrap within the header while the collapse and menu controls stay on the same row. The shared macOS WebKit tests verify English and Arabic board layouts and confirm that the menu remains usable. The rename textarea also stays within the title column, and the same tests save a renamed list.
 
 - Verify that Copy Link uses the browser address. The shared macOS WebKit test opens the board through a second hostname and follows the copied URL back to the same card.

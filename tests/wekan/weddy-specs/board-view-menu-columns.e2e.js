@@ -1,0 +1,33 @@
+'use strict';
+
+const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
+
+for (const language of ['en', 'ar']) {
+  test('Board View uses available space and stays usable in ' + language, async ({ boardPage: page, board, user }) => {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': language } });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.reload();
+    await page.locator('.js-toggle-board-view').first().click();
+    const popup = page.locator('.js-pop-over[data-popup="boardChangeViewPopup"]');
+    const menu = popup.locator('.pop-over-list');
+    const entries = menu.locator('.js-board-view-entry');
+    await expect(menu).toHaveCSS('column-count', '2');
+    await expect(popup).toHaveCSS('direction', language === 'ar' ? 'rtl' : 'ltr');
+    const columns = () => entries.evaluateAll(nodes => new Set(nodes.map(node =>
+      Math.round(node.getBoundingClientRect().left))).size);
+    expect(await columns()).toBe(2);
+    const bounds = await popup.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(1280);
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(menu).toHaveCSS('column-count', 'auto');
+    expect(await columns()).toBe(1);
+    const time = menu.locator('.js-open-time-view');
+    const href = await time.getAttribute('href');
+    await time.click();
+    await expect(page).toHaveURL(url => url.pathname + url.search === href);
+    expect(new URL(page.url()).pathname).toContain(board.boardId);
+  });
+}

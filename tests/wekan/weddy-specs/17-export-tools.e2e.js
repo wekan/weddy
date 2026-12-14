@@ -477,6 +477,32 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
   }
 });
 
+test('Linear CSV import can omit Scrum while keeping issues', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/linear');
+    await page.locator('#import-textarea').fill(
+      'ID,Title,Status,Cycle Number,Cycle Name,Project Milestone ID,Project Milestone\nAPP-1,Linear issue,Todo,4,Cycle 4,ship,Ship',
+    );
+    await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const card = db.findOne('cards', { boardId, title: 'Linear issue' });
+    expect(card).toBeTruthy();
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(card.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
+  } finally {
+    if (boardId) {
+      db.deleteMany('scrumSprints', { boardId });
+      db.deleteMany('scrumReleases', { boardId });
+      db.cleanup({ boardIds: [boardId] });
+    }
+  }
+});
+
 test('Linear CSV excludes cancelled cycles and milestones', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

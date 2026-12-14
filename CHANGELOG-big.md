@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Render the configured Support page](https://github.com/wekan/caddy-wekan-plugin/commit/3e1e40cb1a375f62bb64d267fd985b40cd50a752). The shared macOS WebKit test passed in both apps and covers public, signed-in, private and disabled visibility.
+
 - [Verify the health probe with a disconnected database](https://github.com/wekan/caddy-wekan-plugin/commit/f62325e31bd2b89729fc5a643722bbfc3119be38). The Go regression test checks for an empty HTTP 503 response with caching disabled.
 
 - [Add the anonymous database health probe](https://github.com/wekan/caddy-wekan-plugin/commit/3d04732c0ce3caa4af53bfe11618809edc433e5d). The upstream health probe spec passed in both apps on macOS WebKit.

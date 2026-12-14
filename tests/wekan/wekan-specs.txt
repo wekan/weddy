@@ -1214,3 +1214,4 @@ rest-people-features.e2e.js: existing records still set and clear each feature a
 rest-people-features.e2e.js: non-admin and unauthenticated callers cannot probe or update records
 security-import-placement.e2e.js: scoped Jira dropdown import keeps existing options and adds missing board-local options
 healthz.e2e.js
+weddy-specs/support-page.e2e.js

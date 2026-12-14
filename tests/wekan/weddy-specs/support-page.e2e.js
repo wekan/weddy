@@ -142,7 +142,7 @@ test('Site admins can save the Accessibility statement from Appearance', async (
   }
 });
 
-test('Appearance saves Markdown text shown on the sign-in page', async ({ page, request, adminUser }) => {
+test('Appearance saves Markdown text shown on the sign-in page', async ({ page, request, adminUser, browser }) => {
   const { loginWithToken } = require('../tests/playwright/helpers/auth');
   const before = db.findOne('settings', {});
   try {
@@ -169,6 +169,17 @@ test('Appearance saves Markdown text shown on the sign-in page', async ({ page, 
     expect(signInHtml).toContain('<strong>Sign-in instructions</strong>');
     expect(signInHtml).toContain(loginLogo);
     expect(signInHtml).toContain('background-color:#1b365d');
+    const guest = await browser.newContext();
+    try {
+      const login = await guest.newPage();
+      await login.goto(new URL('/sign-in', page.url()).href);
+      await expect(login.locator('.auth-layout')).toHaveCSS('background-color', 'rgb(27, 54, 93)');
+      db.updateOne('settings', {}, { $set: { loginBackgroundColor: 'blue' } });
+      await login.reload();
+      await expect(login.locator('.auth-layout')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    } finally {
+      await guest.close();
+    }
     expect(signInHtml).toContain('href="' + loginLink + '"');
     await expect(form.locator('[name=headerLogo]')).toHaveValue(headerLogo);
     await page.goto('/');

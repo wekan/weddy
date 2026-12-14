@@ -79,6 +79,42 @@ test('History replays a vote question without changing current ballots', async (
   }
 });
 
+test('History undoes and redoes the first saved vote question', async ({ boardPage: page, board, user }) => {
+  const { boardId, slug } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const question = 'Ready to ship?';
+  const readVote = () => db.findOne('cards', { _id: cardId }).vote;
+  const cardUrl = `/b/${boardId}/${slug}/${cardId}`;
+  try {
+    const saved = await page.request.post('/_methods/cards.setVoteQuestion', {
+      data: [cardId, question, true, false],
+    });
+    expect(await saved.json()).toMatchObject({ result: 1 });
+    const row = db.findOne('changeHistory', scope);
+    expect(row.previousContent.value).toEqual({ question: '' });
+    expect(row.newContent.value).toEqual({ question });
+
+    db.updateOne('cards', { _id: cardId }, { $set: { 'vote.positive': [user.id] } });
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(readVote()).toHaveProperty('question', '');
+    expect(readVote()).toMatchObject({ positive: [user.id], public: true, allowNonBoardMembers: false });
+    await page.goto(cardUrl);
+    await expect(page.locator('.card-details-group-vote')).toHaveCount(0);
+
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(readVote()).toMatchObject({ question, positive: [user.id] });
+    await page.reload();
+    await expect(page.locator('.card-details-group-vote')).toContainText(question);
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
+  }
+});
+
 test('History replays a Planning Poker estimate without changing current ballots', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });

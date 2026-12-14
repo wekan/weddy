@@ -156,6 +156,41 @@ test('minicards show the forecast icon when enough finished cards exist', async 
   await expect(badge).toHaveCount(0);
 });
 
+test('linked minicard forecasts use the readable source board history', async ({ boardPage: page, board, user, user2 }) => {
+  const target = db.seedBoard({ ownerId: user2.id, cardTitlesPerList: [['Source card']] });
+  const source = db.findOne('cards', { boardId: target.boardId });
+  const link = db.uid('linked-card');
+  try {
+    db.updateOne('boards', { _id: target.boardId }, { $set: { permission: 'private' } });
+    db.addBoardMember({ boardId: target.boardId, userId: user.id });
+    db.updateOne('cards', { _id: source._id }, { $set: { type: 'cardType-card', createdAt: new Date() } });
+    const day = 86400000;
+    const now = Date.now();
+    db.insertMany('cards', [2, 3, 4, 5, 6].map(days => ({
+      ...source, _id: db.uid('forecast'), title: 'Finished in ' + days + ' days',
+      createdAt: new Date(now - 20 * day),
+      endAt: new Date(now - (20 - days) * day),
+      modifiedAt: new Date(now - 5 * day),
+    })));
+    db.insertOne('cards', {
+      _id: link, boardId: board.boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+      type: 'cardType-linkedCard', linkedId: source._id, title: 'Linked card', archived: false, sort: 900,
+    });
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsForecastOnMinicard: true } });
+    const mini = page.locator('.js-minicard[data-card-id="' + link + '"]');
+    const badge = mini.locator('.js-minicard-forecast');
+    await page.reload();
+    await expect(badge).toHaveAttribute('title', /50 % by .+85 % by /);
+
+    db.updateOne('boards', { _id: target.boardId }, { $pull: { members: { userId: user.id } } });
+    await page.reload();
+    await expect(mini).toBeVisible();
+    await expect(badge).toHaveCount(0);
+  } finally {
+    db.cleanup({ boardIds: [target.boardId] });
+  }
+});
+
 test('minicards show the dependency icon and count', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });

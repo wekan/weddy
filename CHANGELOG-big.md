@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Allow sidebar edits to filters loaded from board links](https://github.com/wekan/caddy-wekan-plugin/commit/f06f457f385f0e522e9ccbaece0c925e874a9b44). The focused test passed in both apps on macOS WebKit and verifies removing a linked member filter and switching a linked label from included to excluded.
+
 - [Support member usernames and label names in board filter links](https://github.com/wekan/caddy-wekan-plugin/commit/10a87cad1fe9f76b3d762b8cfa7cb667639325b1). Unknown values clear only the affected filter. The new browser case and all three existing assignee URL cases passed in both apps on macOS WebKit.
 
 - [Keep assignee username filters after refreshing a board](https://github.com/wekan/caddy-wekan-plugin/commit/fd2d2918172cd0034cd04774702adb19a81a0cd4). Both apps resolve the signed-in member and other active members by username, and clear unknown assignee filters. All three WeKan regression cases passed in both apps on macOS WebKit.

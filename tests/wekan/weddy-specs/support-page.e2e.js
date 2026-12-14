@@ -573,10 +573,24 @@ test('Board links can filter by member username and label name', async ({ boardP
   await expect(alpha).toBeVisible();
   await expect(beta).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`member=${user.username}$`));
+  await page.locator('.js-open-filter-view:visible').first().click();
+  const member = page.locator(`.js-people-filter[data-kind=member][data-filter-id="${user.id}"] input`);
+  await expect(member).toBeChecked();
+  await member.uncheck();
+  await expect(beta).toBeVisible();
+  await expect(page).not.toHaveURL(/member=/);
 
   await page.goto(`${path}?member=missing&label=URGENT`);
   await page.reload();
   await expect(alpha).toBeVisible();
   await expect(beta).toHaveCount(0);
   await expect(page).toHaveURL(/\?label=URGENT$/);
+  const label = page.locator('.js-toggle-label-filter[data-filter-id=urgent-url]');
+  if (!(await label.isVisible())) await page.locator('.js-open-filter-view:visible').first().click();
+  await expect(label.locator('input')).toBeChecked();
+  await label.click();
+  await expect(beta).toBeVisible();
+  await expect(alpha).toHaveCount(0);
+  await expect(page).not.toHaveURL(/[?&]label=/);
+  await expect(page).toHaveURL(/xlabels=urgent-url/);
 });

@@ -391,15 +391,26 @@ test('Setting and clearing voting deadlines preserves existing ballots', async (
     const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
       data: [boardId],
     })).json();
+    const newerEnd = new Date(Date.now() + 86400000);
+    db.updateOne('cards', filter, { $set: { 'poker.end': newerEnd } });
+    expect((await replay('undo')).result?.undone).not.toBe(true);
+    expect(new Date(db.findOne('cards', filter).poker.end).getTime()).toBe(newerEnd.getTime());
+    db.updateOne('cards', filter, { $unset: { 'poker.end': '' } });
     expect(await replay('undo')).toMatchObject({ result: { undone: true } });
     await page.reload();
     await expect(page.locator('.js-poker-vote-five')).toHaveCount(0);
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    const savedNewer = await page.request.post('/_methods/cards.setVoteEnd', { data: [cardId, newerEnd.toISOString()] });
+    expect(await savedNewer.json()).toMatchObject({ result: 1 });
     const savedVoteEnd = rows.find(row => row.newContent.field === 'vote.end' && row.newContent.isDate);
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     await page.locator(`.js-history-row[data-id="${savedVoteEnd._id}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
-    await expect.poll(() => db.findOne('cards', filter).vote.end).toBeTruthy();
+    await expect.poll(() => new Date(db.findOne('cards', filter).vote.end).getTime()).toBe(end.getTime());
+    expect(db.findOne('changeHistory', { ...scope, restoredFromId: savedVoteEnd._id })).toMatchObject({
+      previousContent: { field: 'vote.end', value: newerEnd.getTime(), isDate: true },
+      newContent: { field: 'vote.end', value: end.getTime(), isDate: true },
+    });
     expect(db.findOne('cards', filter).vote.positive).toEqual([user.id]);
   } finally {
     db.deleteMany('changeHistory', scope);

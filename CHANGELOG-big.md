@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Two Weddy macOS WebKit tests verify that site admins can save the instance's tray grouping and board admins can schedule an individual webhook without changing the board's delivery defaults. The tests restore the original settings and remove the test webhook. [Tests](https://github.com/wekan/weddy/commit/4a4224b34718843cdb1067d1c333b6ce0119e3a4).
+
 - Two Weddy macOS WebKit tests verify that the notification recovery report re-enables its controls after a delivery lease is released without a page reload, and stops polling when no delivery is active. The test releases the lease after the browser displays the reservation. [Tests](https://github.com/wekan/weddy/commit/801b9adf37431562a069ab02b92a122c09b90a5b).
 
 - The Weddy macOS WebKit test verifies that a board admin can grant read-only members permission to add cards to one list. The other list hides the composer and refuses the same form submission. [Test](https://github.com/wekan/weddy/commit/d030f153a985e9188a9c7d8c9c733799bb04193e).

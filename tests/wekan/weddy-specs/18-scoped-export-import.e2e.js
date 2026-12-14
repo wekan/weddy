@@ -33,6 +33,12 @@ test('a list export includes only the selected list', async ({ boardPage: page, 
 for (const format of ['json', 'zip']) {
   test(`a list import brings a ${format.toUpperCase()} export in after the selected list`, async ({ boardPage: page, board, user }) => {
     const list = board.listIds[0];
+    const syncState = {
+      syncCredentialIncarnation: 'original-list-identity',
+      syncSource: { type: 'jira', projectKey: 'DEMO' },
+      importSyncStatus: { sourceKey: 'original-source', statusId: '42' },
+    };
+    db.updateOne('lists', { _id: list }, { $set: syncState });
     const response = await page.request.get(`/api/boards/${board.boardId}/export?listId=${encodeURIComponent(list)}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     });
@@ -59,6 +65,12 @@ for (const format of ['json', 'zip']) {
     await expect.poll(lists).toBe(before + 1);
     const added = db.find('lists', { boardId: board.boardId }).filter(l => !exported.lists.some(e => e._id === l._id) && l.title === exported.lists[0].title);
     expect(added).toHaveLength(1);
+    expect(added[0].syncCredentialIncarnation).toEqual(expect.any(String));
+    expect(added[0].syncCredentialIncarnation).not.toBe('');
+    expect(added[0].syncCredentialIncarnation).not.toBe(syncState.syncCredentialIncarnation);
+    expect(added[0]).not.toHaveProperty('syncSource');
+    expect(added[0]).not.toHaveProperty('importSyncStatus');
+    expect(db.findOne('lists', { _id: list })).toMatchObject(syncState);
     const ordered = db.find('lists', { boardId: board.boardId }).sort((a, b) => a.sort - b.sort);
     expect(ordered[ordered.findIndex(row => row._id === list) + 1]._id).toBe(added[0]._id);
     expect(db.find('cards', { listId: added[0]._id }).map(card => card.title).sort())

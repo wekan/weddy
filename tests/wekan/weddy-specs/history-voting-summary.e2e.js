@@ -33,3 +33,40 @@ test('History shows vote questions and poker estimate transitions without voter 
     db.deleteMany('changeHistory', { _id: { $in: ids } });
   }
 });
+
+test('History replays a vote question without changing current ballots', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const rowId = db.uid('voting-history');
+  const scope = { boardId, cardId, entityType: 'card', entityId: cardId, group: 'customFields' };
+  const initial = 'Ship today?';
+  const revised = 'Ship tomorrow?';
+  const readVote = () => db.findOne('cards', { _id: cardId }).vote;
+  try {
+    db.updateOne('cards', { _id: cardId }, { $set: { vote: { question: revised, positive: [user.id], negative: [] } } });
+    db.insertOne('changeHistory', {
+      ...scope, _id: rowId, changeType: 'edited', userId: user.id, createdAt: new Date(), undone: false,
+      previousContent: { field: 'vote', value: { question: initial, negative: ['historical-voter'] } },
+      newContent: { field: 'vote', value: { question: revised, positive: ['historical-voter'] } },
+    });
+    const replay = async direction => (await page.request.post(`/_methods/changeHistory.${direction}Last`, {
+      data: [boardId],
+    })).json();
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    expect(readVote()).toMatchObject({ question: initial, positive: [user.id], negative: [] });
+    expect(await replay('redo')).toMatchObject({ result: { redone: true } });
+    expect(readVote()).toMatchObject({ question: revised, positive: [user.id], negative: [] });
+    expect(await replay('undo')).toMatchObject({ result: { undone: true } });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    await page.locator(`.js-history-row[data-id="${rowId}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(readVote).toMatchObject({ question: revised, positive: [user.id], negative: [] });
+    expect(db.findOne('changeHistory', { ...scope, restoredFromId: rowId })).toMatchObject({
+      previousContent: { field: 'vote', value: { question: initial } },
+      newContent: { field: 'vote', value: { question: revised } },
+    });
+  } finally {
+    db.deleteMany('changeHistory', scope);
+    db.updateOne('cards', { _id: cardId }, { $unset: { vote: '' } });
+  }
+});

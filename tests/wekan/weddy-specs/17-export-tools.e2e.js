@@ -1124,7 +1124,7 @@ test('GitLab generated planning IIDs stay within the safe integer range', async 
   expect(issue?.milestone).toMatchObject({ id: max, iid: 1 });
 });
 
-test('Asana milestones import as Scrum releases with their blockers', async ({ loggedInPage: page }) => {
+test('Asana milestones import as Scrum releases with their blockers', async ({ loggedInPage: page, user }) => {
   const imported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), {
     data: [
       { gid: 'direct', name: 'Direct blocker' },
@@ -1139,6 +1139,7 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
   });
   const boardId = typeof imported === 'string' ? imported : imported.boardId;
   expect(boardId).toBeTruthy();
+  const boardIds = [boardId];
   try {
     const ship = db.findOne('scrumReleases', { boardId, name: 'Ship' });
     const later = db.findOne('scrumReleases', { boardId, name: 'Later' });
@@ -1157,8 +1158,28 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     }
     expect(db.findOne('cards', { boardId, title: 'Later' }).scrum.releaseId).toBe(later._id);
     expect(db.findOne('cards', { boardId, title: 'Independent' })).not.toHaveProperty('scrum.releaseId');
+    const exportWith = fields => page.request.get(`/api/boards/${boardId}/export/asana`, {
+      headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+    });
+    const withScrum = await exportWith('scrum');
+    expect(withScrum.status()).toBe(200);
+    const exported = await withScrum.json();
+    const milestone = exported.data.find(task => task.resource_subtype === 'milestone' && task.name === 'Ship');
+    expect(milestone).toMatchObject({ completed: true });
+    expect(new Date(milestone.completed_at).toISOString()).toBe('2026-11-18T08:00:00.000Z');
+    expect(new Date(milestone.due_on).toISOString()).toBe('2026-11-20T00:00:00.000Z');
+    const withoutScrum = await exportWith('dates');
+    expect(withoutScrum.status()).toBe(200);
+    expect((await withoutScrum.json()).data.some(task => task.resource_subtype === 'milestone')).toBe(false);
+    const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), exported);
+    const newId = typeof reimported === 'string' ? reimported : reimported.boardId;
+    expect(newId).toBeTruthy();
+    boardIds.push(newId);
+    const newRelease = db.findOne('scrumReleases', { boardId: newId, name: 'Ship' });
+    expect(newRelease.state).toBe('released');
+    expect(db.findOne('cards', { boardId: newId, title: 'Direct blocker' }).scrum.releaseId).toBe(newRelease._id);
   } finally {
-    db.cleanup({ boardIds: [boardId] });
+    db.cleanup({ boardIds });
   }
 });
 

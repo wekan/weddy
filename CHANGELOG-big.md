@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify card order on REST swimlane copies](https://github.com/wekan/weddy/commit/d023cbbc17d80e4a196651c530bd14538a409254). All seven shared List Sync copy tests passed in both apps on macOS WebKit, including preservation of card sort values when the first swimlane includes legacy cards.
+
 - [Verify list ordering on REST swimlane copies](https://github.com/wekan/weddy/commit/fd0e8b89e4b96bf5d15e076185106bae548564f1). The focused test passed in both apps on macOS WebKit and verifies that the copied lists retain their original sort values.
 
 - [Verify default and invalid REST list copy options](https://github.com/wekan/weddy/commit/76d3060938642885ef8cc06f1d0346fec8b9e454). All seven shared List Sync copy tests passed in both apps on macOS WebKit. The new case verifies that malformed JSON and invalid option types return HTTP 400 without creating a list.

@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Verify list ordering on REST swimlane copies](https://github.com/wekan/weddy/commit/fd0e8b89e4b96bf5d15e076185106bae548564f1). The focused test passed in both apps on macOS WebKit and verifies that the copied lists retain their original sort values.
+
 - [Verify default and invalid REST list copy options](https://github.com/wekan/weddy/commit/76d3060938642885ef8cc06f1d0346fec8b9e454). All seven shared List Sync copy tests passed in both apps on macOS WebKit. The new case verifies that malformed JSON and invalid option types return HTTP 400 without creating a list.
 
 - [Verify destination lists for copied swimlane subtasks](https://github.com/wekan/weddy/commit/f0d7ea2c93e671ce5c02156e3f03a3747e3badb8). The focused test passed in both apps on macOS WebKit. It verifies the destination list and parent ID when the source subtask belongs to a list in a different swimlane.

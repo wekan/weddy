@@ -32,12 +32,18 @@ test('move dialog records reason and one reversible position', async ({ boardPag
   await page.goto(`/b/${board.boardId}/history?card=${source._id}`);
   await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`))
     .toContainText(`${from} → ${to} — Ready for review`);
+  const oldEntry = new Date('2020-01-01T00:00:00Z');
+  const age = () => new Date(db.getCard(source._id).listEnteredAt).getTime();
+  db.updateOne('cards', { _id: source._id }, { $set: { listEnteredAt: oldEntry } });
   const undo = await page.evaluate(id => Meteor.callAsync('changeHistory.undoLast', id), board.boardId);
   expect(undo.group).toBe('position');
   await expect.poll(() => db.getCard(source._id).listId).toBe(source.listId);
   expect(db.getCard(source._id).lastMoveReason || '').toBe('');
+  expect(age()).toBeGreaterThan(oldEntry.getTime());
+  db.updateOne('cards', { _id: source._id }, { $set: { listEnteredAt: oldEntry } });
   await page.evaluate(id => Meteor.callAsync('changeHistory.redoLast', id), board.boardId);
   await expect.poll(() => db.getCard(source._id).lastMoveReason).toBe('Ready for review');
+  expect(age()).toBeGreaterThan(oldEntry.getTime());
 });
 
 test('History replays fractional spent time and zero without rounding', async ({ boardPage: page, board, user }) => {

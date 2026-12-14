@@ -15,6 +15,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Refresh list-entry time when undo or redo changes a card’s list](https://github.com/wekan/caddy-wekan-plugin/commit/f98e93ff7fab66076db21248824dfdd4ff7cf353). The focused History browser regression passed in both apps on macOS WebKit, verifying a fresh entry timestamp after both undo and redo.
+
 - Run the shared list-age filter regression. It passed in both apps on macOS WebKit, covering old cards, unknown entry dates, title edits, moves and clearing the filter.
 
 - [Record list-entry time when a card is created](https://github.com/wekan/caddy-wekan-plugin/commit/b9f59654c522acdc6b138981a2888b677a53f361). The focused macOS WebKit test passed in both apps and verifies the stored timestamp and visibility under a one-day list-age filter.

@@ -12,7 +12,9 @@ test('Support content follows public and signed-in visibility', async ({ request
     set({ supportPageEnabled: true, supportPagePublic: true, supportPageText: text, supportTitle: title });
     const pub = await request.get('/support', { maxRedirects: 0 });
     expect(pub.status()).toBe(200);
-    expect(await pub.text()).toContain(text);
+    const publicHtml = await pub.text();
+    expect(publicHtml).toContain(text);
+    expect(publicHtml).toContain('<h1>' + title + '</h1>');
 
     set({ supportPagePublic: false });
     const guest = await request.get('/support', { maxRedirects: 0 });
@@ -67,6 +69,7 @@ test('Site admins can save Support settings from Appearance', async ({ page, adm
     });
     await page.goto('/support');
     await expect(page).toHaveTitle(/Support test title/);
+    await expect(page.getByRole('heading', { name: 'Support test title', exact: true })).toBeVisible();
     await expect(page.locator('.support-page-content')).toContainText('Support test content');
   } finally {
     const $set = {}, $unset = {};

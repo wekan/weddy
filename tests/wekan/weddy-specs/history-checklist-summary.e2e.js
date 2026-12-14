@@ -720,3 +720,51 @@ test('History records rule-driven checklist completion and reopening', async ({ 
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('Card History records checklists and items created through REST and rules', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const ruleId = db.uid('rule');
+  const triggerId = db.uid('trigger');
+  const actionId = db.uid('action');
+  const api = `/api/boards/${boardId}/cards/${cardId}/checklists`;
+  const headers = { Authorization: `Bearer ${user.token}` };
+  try {
+    await loginWithToken(page, user.id, user.token);
+    const rest = await page.request.post(api, { headers, data: { title: 'REST checklist', items: ['Initial task'] } });
+    expect(rest.status()).toBe(200);
+    const { _id: checklistId } = await rest.json();
+    const item = await page.request.post(`${api}/${checklistId}/items`, { headers, data: { title: 'Later task' } });
+    expect(item.status()).toBe(200);
+    db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'button', buttonType: 'card' });
+    db.insertOne('actions', {
+      _id: actionId, boardId, actionType: 'addChecklistWithItems',
+      checklistName: 'Rule checklist', checklistItems: 'Rule task',
+    });
+    db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Add checklist', enabled: true });
+    const button = await page.request.post('/_methods/rules.runButton', { data: [ruleId, cardId] });
+    expect(button.status()).toBe(200);
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const [title, itemTitles] of [['REST checklist', ['Initial task', 'Later task']], ['Rule checklist', ['Rule task']]]) {
+      const checklist = db.findOne('checklists', { cardId, title });
+      const entries = [['checklist', checklist]];
+      for (const itemTitle of itemTitles) {
+        const savedItem = db.findOne('checklistItems', { checklistId: checklist._id, title: itemTitle });
+        expect(savedItem).toBeTruthy();
+        entries.push(['checklistItem', savedItem]);
+      }
+      for (const [entityType, document] of entries) {
+        const row = db.findOne('changeHistory', { boardId, cardId, entityType, entityId: document._id, changeType: 'added' });
+        expect(row?.newContent.document).toMatchObject({ _id: document._id, cardId, title: document.title });
+        await expect(page.locator(`.js-history-row[data-id="${row._id}"] .history-content`)).toContainText(document.title);
+      }
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, cardId, group: 'checklists', changeType: 'added' });
+    db.deleteMany('checklistItems', { cardId });
+    db.deleteMany('checklists', { cardId });
+    db.deleteOne('rules', { _id: ruleId });
+    db.deleteOne('triggers', { _id: triggerId });
+    db.deleteOne('actions', { _id: actionId });
+  }
+});

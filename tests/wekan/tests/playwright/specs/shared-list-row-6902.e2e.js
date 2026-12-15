@@ -43,8 +43,8 @@ test('every swimlane shows all of the board\'s lists, each with its own cards', 
     await expect.poll(() => listIdsIn(page, board.swimlaneId)).toEqual(all);
     await expect.poll(() => listIdsIn(page, lane2)).toEqual(all);
     // One header row: the first swimlane's.
-    await expect(page.locator(`#swimlane-${board.swimlaneId} .list-header`).first()).toBeVisible();
-    await expect(page.locator(`#swimlane-${lane2} .list-header:visible`)).toHaveCount(0);
+    await expect(page.locator(`#swimlane-${board.swimlaneId} .js-list .list-header`).first()).toBeVisible();
+    await expect(page.locator(`#swimlane-${lane2} .js-list .list-header:visible`)).toHaveCount(0);
     // Each list holds the cards of the swimlane it is shown in.
     await expect(page.locator(`#swimlane-${lane2} .js-minicard`, { hasText: 'Second lane card' })).toHaveCount(1);
     await expect(page.locator(`#swimlane-${lane2} .js-minicard`, { hasText: 'Alpha Card' })).toHaveCount(0);

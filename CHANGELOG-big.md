@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared activity Recovery test verified that a delivery lease blocks a pause without writing a control record and that pausing works after release. [Shared test](https://github.com/wekan/weddy/commit/902b3eb6bf5299ca4bcb3881574cffbb76e35962).
+
 - Shared WebKit coverage verifies that resuming a paused email recipient during a delivery lease shows a busy message, keeps the recipient paused, and succeeds after the worker releases the lease. [Shared test](https://github.com/wekan/weddy/commit/c7dd7b5f5e751f0da19fe279546c5b5e3ce727c3).
 
 - Shared macOS WebKit coverage verified that an administrator can resume delivery for a paused recipient with an empty email queue. The row disappears after resuming and the action creates no email job. [Shared test](https://github.com/wekan/weddy/commit/1eb3dca543ff0030eb6cb32f074c10d6157b6bc5).

@@ -30,7 +30,7 @@ test('Recovery groups email jobs by recipient, paginates, and denies non-admin a
     await expect(panel.locator('tbody tr').first()).toContainText('Paused');
     await panel.locator('.js-table-page-next').click();
     await expect(panel.locator('tbody tr')).toHaveCount(4);
-    const emptyRow = panel.locator(`[data-recipient="${empty}"]`);
+    const emptyRow = panel.locator(`tr[data-recipient="${empty}"]`);
     await expect(emptyRow).toContainText('Queued messages: 0');
     await expect(emptyRow.locator('[data-action="resume"]')).toBeVisible();
     const report = await page.evaluate(search => Meteor.callAsync('emailRecoveryReport', { search, page: 1 }), prefix);

@@ -1027,6 +1027,18 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
   await expect(remove).toHaveText(locale['remove-btn']);
   await expect(remove).not.toHaveText(locale['unset-color']);
   await expect(remove).not.toHaveText(/[\u0600-\u06ff]/u);
+  if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+    const card = db.findOne('cards', { listId: board.listIds[0], title: 'Alpha Card' });
+    await popup.locator('select[name="color"]').selectOption('red');
+    await popup.locator('button[type="submit"]:not(.js-remove-color)').click();
+    await expect.poll(() => db.findOne('cards', { _id: card._id }).color).toBe('red');
+    await expect(boardPage.locator('.card-details-header')).toHaveClass(/card-details-red/);
+    await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
+    await boardPage.locator('.pop-over .js-set-card-color').click();
+    await remove.click();
+    await expect.poll(() => db.findOne('cards', { _id: card._id }).color || '').toBe('');
+    await expect(boardPage.locator('.card-details-header')).not.toHaveClass(/card-details-red/);
+  }
 });
 
 test('#6694 multi-selection adds labels and members to a mixed selection', async ({ boardPage, board, user }) => {

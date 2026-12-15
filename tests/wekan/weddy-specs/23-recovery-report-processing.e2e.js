@@ -296,3 +296,25 @@ test('WeLite retries an unplanned removed card activity using saved watchers', a
     cleanup(id, intentId);
   }
 });
+
+test('WeLite retries an unplanned removed card activity using a saved card-member mention', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('removed-card-activity');
+  const cardId = db.uid('removed-card');
+  const commentId = db.uid('removed-card-comment');
+  const intentId = seed(id, null, { boardId: board.boardId, cardId, commentId, activityType: 'deleteCard' });
+  db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId, userId: adminUser.id, text: '@card_members' });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'tracking' }] } });
+  db.updateOne('activityNotificationIntents', { _id: intentId }, { $set: { removedCardRecipients: { members: [user.id] } } });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+  } finally {
+    db.deleteMany('card_comments', { _id: commentId });
+    cleanup(id, intentId);
+  }
+});

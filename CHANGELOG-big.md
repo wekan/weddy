@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Choosing Table view saves it as the personal view for that board. The shared macOS WebKit test passed on Weddy and WeLite and verified that Table view stays visible after reopening the board and while opening and closing a card. [Shared test](https://github.com/wekan/weddy/commit/749472e508e40618c20e989495ec7f8966d201ff).
+
 - The board menu opens a Table view with card titles, lists, and swimlanes. The shared macOS WebKit regression verified that selecting a label filters the rows and clearing it restores the hidden rows. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/02cb14d3df0418b8978e5e11a1ac1ba953a6be00).
 
 - The shared macOS WebKit test verified that board label filtering keeps the selected label checked and shows only matching cards on Weddy and WeLite. Clearing the filter restores the hidden cards. [Shared test](https://github.com/wekan/weddy/commit/1a8d86b6c318d83b8afd039f28691008bcbb8152).

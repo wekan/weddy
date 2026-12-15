@@ -23,10 +23,16 @@ test('#5683: create a same-board mirror and synchronize labels in both direction
   const mirror = db.findOne('cards', { boardId: board.boardId, linkedId: source._id });
   const mini = page.locator(`.js-minicard[data-card-id="${mirror._id}"]`);
   await expect(mini).toContainText('Alpha Card');
-  db.updateOne('cards', { _id: source._id }, { $set: { labelIds: [labelId] } });
+  const details = new CardPage(page);
+  await bp.clickCard(board.listIds[0], 'Alpha Card');
+  await details.waitForOpen();
+  await details.openLabelSelector();
+  await popup.locator('.js-select-label').filter({ hasText: 'Mirrored Label' }).click();
+  await expect.poll(() => db.findOne('cards', { _id: source._id }).labelIds).toEqual([labelId]);
+  await page.evaluate(() => Popup.close());
+  await details.close();
   await expect(mini.locator('.card-label').first()).toHaveAttribute('title', 'Mirrored Label');
   await mini.click();
-  const details = new CardPage(page);
   await details.waitForOpen();
   await details.openLabelSelector();
   await page.locator('.js-pop-over .js-select-label').filter({ hasText: 'Mirrored Label' }).click();

@@ -259,6 +259,22 @@ test('WeLite retries an unplanned board activity for its watchers', async ({ pag
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
     expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+    db.updateOne('boards', { _id: board.boardId, 'members.userId': user2.id }, {
+      $set: { 'members.$.isReadAssignedOnly': true },
+    });
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
+    const scopedId = db.uid('assigned-only-activity');
+    const scopedIntent = seed(scopedId, null, { boardId: board.boardId });
+    db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });
+    try {
+      const scopedPanel = await openReport(page, adminUser, scopedId);
+      await scopedPanel.locator('.js-welite-activity-retry').click();
+      await expect(scopedPanel.locator('tbody tr')).toHaveCount(0);
+      expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: scopedId, read: null });
+      expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: scopedId, read: null });
+    } finally {
+      cleanup(scopedId, scopedIntent);
+    }
   } finally {
     cleanup(id, intentId);
   }

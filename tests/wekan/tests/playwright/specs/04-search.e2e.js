@@ -658,6 +658,25 @@ test.describe('Search', () => {
     expect(db.findOne('cards', { _id: card._id })).toMatchObject({
       listId: secondList, swimlaneId: secondLane,
     });
+    const readCard = () => db.findOne('cards', { _id: card._id });
+    const moved = readCard();
+    const scope = { boardId: board.boardId, cardId: card._id, group: 'position', changeType: 'moved' };
+    const changes = db.find('changeHistory', scope);
+    expect(changes).toHaveLength(2);
+    expect(changes.find(change => change.newContent.swimlaneId === secondLane)).toMatchObject({
+      previousContent: { listId: target, swimlaneId: lane, sort: card.sort },
+      newContent: { listId: secondList, swimlaneId: secondLane, sort: moved.sort },
+    });
+    for (const [method, key, position] of [['undoLast', 'undone', card], ['redoLast', 'redone', moved]]) {
+      const response = await boardPage.request.post(new URL(`/_methods/changeHistory.${method}`, boardPage.url()).href, {
+        data: [board.boardId],
+      });
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ result: { [key]: true } });
+      await expect.poll(readCard).toMatchObject({
+        listId: position.listId, swimlaneId: position.swimlaneId, sort: position.sort,
+      });
+    }
   });
 
   test('Board Table edits and clears dates without leaving the search', async ({ boardPage, board }) => {

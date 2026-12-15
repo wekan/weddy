@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Planning Poker minicard badge exposes its translated name and the estimate after voting ends. The Go rendering test verified the label on a linked minicard. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/46bb12d57890d4187d8f9dcfc6a1637da4a65894).
+
 - The minicard dependency badge exposes its translated name and count to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b5fbfe106bdb34609a413d2f92cc9af8a883d8d8).
 
 - Minicard stickers expose their names to assistive technology while retaining tooltips. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/29745ceab1ffdb7f6cc6d7e3ec9d2ed6787c21e7).

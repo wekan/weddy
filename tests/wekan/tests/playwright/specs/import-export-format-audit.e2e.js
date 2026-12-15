@@ -2411,7 +2411,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
       'Due Date': '', Priority: 'No priority', Estimate: '', Status: 'No status',
     });
     expect(recovery).toMatch(/\/cycles\/Engineering#10:? reversed planned dates were omitted/);
-    expect(recovery).toMatch(/\/cycles\/Engineering#11:? invalid planned dates were omitted/);
+    expect(recovery).toMatch(/\/cycles\/Engineering#11(?:\/|: )Cycle Start:? invalid planned start date was omitted/);
     const sprint = sprints.find(row => row.name === 'October cycle');
     expect(child.scrum?.sprintId).toBeUndefined();
     expect(cards.find(card => card.title === 'Canceled issue').scrum?.sprintId).toBeUndefined();
@@ -2422,7 +2422,7 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
     expect(open.scrum.sprintId).toBe(sprint._id);
     try {
       for (const [fields, planning] of [
-        ['scrum', { 'Cycle Number': '3', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
+        ['scrum', { 'Cycle Number': '7', 'Cycle Name': 'October cycle', 'Cycle Start': '2026-10-01',
           'Cycle End': '2026-10-08', 'Project Milestone ID': 'm1', 'Project Milestone': 'October release' }],
         ['description', { 'Cycle Number': '', 'Cycle Name': '', 'Cycle Start': '',
           'Cycle End': '', 'Project Milestone ID': '', 'Project Milestone': '' }],
@@ -2432,8 +2432,9 @@ test('Linear: a CSV export imports with its statuses, team, labels, priority and
         const result = Papa.parse(await response.text(), { header: true, skipEmptyLines: true });
         expect(result.errors).toEqual([]);
         expect(result.data.find(row => row.ID === open._id)).toMatchObject(planning);
-        if (fields === 'scrum') for (const title of ['Reversed dates', 'Invalid dates']) {
-          expect(result.data.find(row => row.Title === title)).toMatchObject({ 'Cycle Start': '', 'Cycle End': '' });
+        if (fields === 'scrum') {
+          expect(result.data.find(row => row.Title === 'Reversed dates')).toMatchObject({ 'Cycle Start': '', 'Cycle End': '' });
+          expect(result.data.find(row => row.Title === 'Invalid dates')).toMatchObject({ 'Cycle Start': '', 'Cycle End': '2026-11-01' });
         }
 
       }

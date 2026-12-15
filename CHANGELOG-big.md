@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard attachment badge exposes its translated name and count to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4ac83bd02c0f818a2f7f5009e3b867775b970de7).
+
 - The minicard comment badge exposes its translated name and count to assistive technology while retaining its tooltip. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a1c4b3178abba50d115827b464e536394c7b2a5f).
 
 - The minicard vote badge exposes its question and translated totals for and against. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e63a77d20a3a14703e9aae400efa4286b25648ee).

@@ -260,3 +260,21 @@ test('WeLite retries an unplanned board activity for its watchers', async ({ pag
     cleanup(id, intentId);
   }
 });
+
+test('WeLite retries an unplanned list move for a watcher of the previous list', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('unplanned-list-move');
+  const [oldListId, listId] = board.listIds;
+  db.updateOne('lists', { _id: oldListId }, { $set: { watchers: [user.id] } });
+  const intentId = seed(id, null, { boardId: board.boardId, listId, oldListId, activityType: 'moveCard' });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+  } finally {
+    cleanup(id, intentId);
+  }
+});

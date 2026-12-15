@@ -318,18 +318,20 @@ test.describe('Search', () => {
   });
 
   test('filter sidebar filters cards by member', async ({ boardPage, board, user }) => {
+    db.updateMany('cards', { boardId: board.boardId }, { $set: { members: [] } });
+    db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, { $set: { members: [user.id] } });
+    await boardPage.reload();
     const sp = new SearchPage(boardPage);
     await sp.openFilterSidebar();
 
-    // Filter by current user - cards assigned to them
-    const memberFilter = boardPage.locator('.js-toggle-member-filter').first();
-    if (await memberFilter.count() > 0) {
-      await memberFilter.click();
-      await boardPage.waitForTimeout(600);
-      // No error should occur - board canvas stays functional
-      await expect(boardPage.locator('.board-canvas')).toBeVisible();
-      await sp.clearFilters();
-    }
+    const memberFilter = boardPage.locator(`.js-toggle-member-filter[data-filter-id="${user.id}"] input`);
+    const cards = boardPage.locator('.js-minicard');
+    await memberFilter.check();
+    await expect(cards.filter({ hasText: 'Alpha Card' })).toBeVisible();
+    await expect(cards.filter({ hasText: 'Beta Card' })).not.toBeVisible();
+    await expect(memberFilter).toBeChecked();
+    await boardPage.locator('.board-sidebar .js-clear-all').click();
+    await expect(cards.filter({ hasText: 'Beta Card' })).toBeVisible();
   });
 
   test('filter sidebar filters cards by label and keeps selected label active', async ({ boardPage, board }) => {

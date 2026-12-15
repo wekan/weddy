@@ -212,6 +212,14 @@ const cases = [
     replacement: 'Matched',
     expected: 'Matched / Matched',
   },
+  {
+    name: 'String Template explicit UTF mode captures Unicode across a newline',
+    regex: '(*UTF)(*BSR_ANYCRLF)^(?<word>猫)\\R(?<emoji>.)$',
+    flags: '',
+    value: '猫\r\n😀',
+    replacement: 'Matched [$<word>/$<emoji>]',
+    expected: 'Matched [猫/😀]',
+  },
 ];
 
 for (const fixture of cases) {

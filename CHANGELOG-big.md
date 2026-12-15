@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Go notification test verified that a comment from another board leaves ordinary watcher delivery intact even when the comment carries the activity card ID. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/852aafe608d965890aefae2d1b412a4b0998f8bd).
+
 - Activity notification parsing recognizes mentions immediately after quoted mentions. Go tests covered adjacent mentions, malformed quotes and email addresses. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0ab4d624adf9cfaf300d18eebed946c90213babc).
 
 - Notification planning retains the author when a board mention selects them and their watch settings allow delivery. The Go notification suite verified this alongside ordinary author suppression. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8dbfafc68397618b2b868b37a292a5725577d2d0).

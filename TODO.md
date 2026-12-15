@@ -61,8 +61,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   directories reached `browserContext.newPage()` before crashing.
   Rerun the failed and flaky cases from the macOS WebKit baseline on the
   current build. Cover the skipped cases with their required browser or
-  configuration: SMTP timeout and retention settings for email recovery,
-  and staged Office viewer assets.
+  configuration: staged Office viewer assets.
   Completed browser coverage is recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.

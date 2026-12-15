@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The four email recovery cases skipped by the baseline passed without retries in macOS WebKit with their required server settings. The greeting, idle, and total SMTP timeout cases verified that the socket closes and the delivery remains available for retry. The retention case verified that replaying an old cancellation preserves later mail.
+
 - All four organization and team feature-toggle tests passed without retries in serial macOS WebKit execution. They covered per-record and bulk updates and verified that a non-admin call leaves the flag unchanged.
 
 - The global search icon renders in the board header. All 12 Chromium viewport cases passed without retries, covering phone, foldable, tablet, laptop, and large-touchscreen layouts. The five protocol-driven keyboard and drag cases skipped by WebKit were also verified in Chromium. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5d613d8f).

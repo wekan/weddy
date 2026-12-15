@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Weddy creates the native PDF viewer on demand and removes it when the attachment overlay closes. The shared macOS WebKit overlay test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ab914161137f9cc238071a45ea2a886435ba5a31).
+
 - Weddy's sign-up keyboard test passed in macOS WebKit using Option-Tab to reach the native password visibility buttons. It verified that Space and Enter toggle visibility without submitting and that Enter in the confirmation field creates the account. [WeKan test fix](https://github.com/wekan/wekan/commit/240975a427305c18fb1ad0670f761ec7d2988e8e).
 
 - Weddy passed all 10 board membership tests and all 10 configured card viewing tests in macOS WebKit on ARM64. The run covered board access and member roles, opening and maximizing cards, copy links, and minicard title navigation. [WeKan test snapshot](https://github.com/wekan/weddy/commit/a645a2766bb79802c1c798bf81c7177717bbf394).

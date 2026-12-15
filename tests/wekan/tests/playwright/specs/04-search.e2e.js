@@ -461,6 +461,9 @@ test.describe('Search', () => {
     await title.getByRole('link').click();
     await expect(title).toHaveAttribute('aria-sort', 'descending');
     await expect(titles.first()).toContainText('Gamma Card');
+    await boardPage.reload();
+    await expect(title).toHaveAttribute('aria-sort', 'descending');
+    await expect(titles.first()).toContainText('Gamma Card');
     const list = table.getByRole('columnheader', { name: 'List', exact: true });
     await list.getByRole('link').click();
     await expect(list).toHaveAttribute('aria-sort', 'ascending');

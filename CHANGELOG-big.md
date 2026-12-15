@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared sign-in audit passed in macOS WebKit. Option-Tab reaches the password visibility button, and Enter and Space toggle visibility without submitting or clearing the password. [Shared test fix](https://github.com/wekan/wekan/commit/e7b885ffa039d476f8975ff035be6c0f54461be0).
+
 - Weddy and WeLite passed the shared macOS WebKit regression for previous and next attachment navigation. It verified that changing or reopening a PDF creates a fresh native viewer. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/497bef8651ff05769938c230e274cfc55e7ef2e0).
 
 - Weddy creates the native PDF viewer on demand and removes it when the attachment overlay closes. The shared macOS WebKit overlay test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ab914161137f9cc238071a45ea2a886435ba5a31).

@@ -42,7 +42,12 @@ for (const source of ['REST', 'the card']) {
       await loginWithToken(page, user.id, user.token);
       await page.goto(`/b/${boardId}/history?card=${cardId}`);
       const row = page.locator(`.js-history-row[data-id="${rowId}"]`);
+      const controls = page.locator('.history-controls');
+      await controls.locator('.js-history-group').selectOption('comments');
+      await controls.locator('.js-history-search').fill(' ORIGINAL COMMENT ');
+      await controls.locator('button[type="submit"]').click();
       await expect(row.locator('.history-content')).toHaveText(`Original comment → ${text}`);
+      await expect(page.locator('.js-history-row')).toHaveCount(1);
       await row.locator('.js-history-select').check();
       await page.locator('.js-history-restore').click();
       await expect.poll(() => db.findOne('card_comments', { _id: commentId }).text).toBe(text);

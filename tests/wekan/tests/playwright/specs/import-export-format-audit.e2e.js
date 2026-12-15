@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1431,7 +1431,13 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
     ]) {
       const result = await page.request.get(`/api/boards/${board.boardId}/export/${format}?fields=${fields}`);
       expect(result.status()).toBe(200);
-      const document = await result.json();
+      let document;
+      if (format === 'trellozip') {
+        const archive = await require('jszip').loadAsync(await result.body());
+        document = JSON.parse(await archive.file('board.json').async('string'));
+      } else {
+        document = await result.json();
+      }
       const cards = format === 'deck' ? document.stacks.flatMap(stack => stack.cards)
         : document.tasks ?? document.items ?? document.cards;
       const description = title => {

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- monday.com, Teamwork.com, Businessmap, Microsoft Planner and Wrike workbook imports restore sprint assignments and ordered release assignments while preserving ordinary card notes. The import form can omit Scrum. All five shared macOS WebKit round-trip tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/afbab68c6ad1ac321676bb5343b3581a9c6c557a). [Tests](https://github.com/wekan/weddy/commit/b26e72dacd9a4ef8b68b16396dd4f7962000dedf).
+
 - monday.com, Teamwork.com, Businessmap, Microsoft Planner and Wrike workbook exports include sprint names and ordered release names in card descriptions when Scrum is selected. Ten macOS WebKit tests passed on each app and verified independent field selection and omission of cancelled releases. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9dadb940ac9e2e5b3926f3966db2a5efb482adf1). [Tests](https://github.com/wekan/weddy/commit/cc2584598b17e381b4e6f50e6cbc2476420c0a9d).
 
 - Taskwarrior exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Five macOS WebKit tests passed on each app, including a release-only import that enabled Scrum without creating a sprint. [Release-only test](https://github.com/wekan/weddy/commit/0cf465e3f4244eebb37d12fa217fba1251865ee0). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccf9cb861cf8be06f68960d69cde09e0050830a7). [Tests](https://github.com/wekan/weddy/commit/392fc22312755ab967335aa6134246a38c40a246).

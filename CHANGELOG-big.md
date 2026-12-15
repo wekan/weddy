@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Shop settings HTTP regression verified that changing a disabled payment link preserves its ID, keeps it disabled and saves the revised URL and label without adding another method. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/55c878ff50bdd7a574dfea84ea556e88e8e578d5).
+
 - The Shop editor can edit existing disabled payment methods while preserving their disabled status. The Go Shop suite verified that checkout still excludes those methods and that the editor prefers the active entry if both exist. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d6976fadde91446ad2e3d7cd6d20f039574974c2).
 
 - The Admin Attachments HTTP regression verified that simultaneous S3 bucket and region edits survive a secret rotation. A blank secret submitted with the bucket edit preserved the rotated value. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/ce412466744982ced11efe449d68852193158930).

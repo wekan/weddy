@@ -1436,7 +1436,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const header = format === 'orgmode' ? '** TODO Alpha Card' : '- [ ] Alpha Card';
         const indent = { markdown: '  ', orgmode: '   ', obsidian: '    ' }[format];
         let noteText = expected;
-        if (format === 'markdown' && fields.includes('scrum')) {
+        if (format !== 'orgmode' && fields.includes('scrum')) {
           noteText = expected + ' <!-- wekan:sprint -->';
         }
         expect(text).toContain(header + '\n' + noteText.split('\n').map(line => indent + line).join('\n') + '\n');
@@ -1448,7 +1448,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const firstFollowingTask = alphaLines.findIndex((line, index) => index > alphaRow && /^[-*]/.test(line));
         const notes = alphaLines.slice(alphaRow + 1, firstFollowingTask < 0 ? undefined : firstFollowingTask);
         expect(notes.filter(line => line.trim().startsWith('Sprint:'))).toEqual(
-          fields.includes('scrum') ? [indent + 'Sprint: Sprint One' + (format === 'markdown' ? ' <!-- wekan:sprint -->' : '')] : [],
+          fields.includes('scrum') ? [indent + 'Sprint: Sprint One' + (format !== 'orgmode' ? ' <!-- wekan:sprint -->' : '')] : [],
         );
         continue;
       }
@@ -1685,6 +1685,73 @@ test('Markdown import can omit Scrum assignments', async ({ loggedInPage: page }
       '  Ordinary notes',
       '  Sprint: Iteration One <!-- wekan:sprint -->',
       '  Release: First <!-- wekan:release -->',
+    ].join('\n'));
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    expect(review.description).toBe('Ordinary notes');
+    expect(review.scrum?.sprintId).toBeUndefined();
+    expect(review.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
+test('Obsidian import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
+  let boardId, roundTripId;
+  try {
+    await navigateInApp(page, '/import/obsidian');
+    await page.locator('#import-textarea').fill([
+      '---', 'kanban-plugin: board', '---', '## Doing', '- [ ] Review',
+      '    Sprint: ordinary notes', '    Release: ordinary notes',
+      '    Sprint: Iteration  One <!-- wekan:sprint -->',
+      '    Release: First  Release <!-- wekan:release -->',
+      '    Release: Second <!-- wekan:release -->',
+      '- [ ] Follow up', '    Sprint: Iteration  One <!-- wekan:sprint -->',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    const followup = db.findOne('cards', { boardId, title: 'Follow up' });
+    expect(review.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration  One', state: 'planned' })]);
+    expect(review.scrum.sprintId).toBe(sprints[0]._id);
+    expect(followup.scrum.sprintId).toBe(sprints[0]._id);
+    const releases = db.find('scrumReleases', { boardId });
+    expect(review.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name => releases.find(release => release.name === name)._id));
+    const exported = await page.request.get(`/api/boards/${boardId}/export/obsidian?fields=description,scrum`);
+    expect(exported.status()).toBe(200);
+    await navigateInApp(page, '/import/obsidian');
+    await page.locator('#import-textarea').fill(await exported.text());
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    roundTripId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(roundTripId).not.toBe(boardId);
+    const restored = db.findOne('cards', { boardId: roundTripId, title: 'Review' });
+    const restoredFollowup = db.findOne('cards', { boardId: roundTripId, title: 'Follow up' });
+    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration  One' });
+    expect(restored.description).toBe(review.description);
+    expect(restored.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restoredFollowup.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restored.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name =>
+      db.findOne('scrumReleases', { boardId: roundTripId, name })._id));
+
+  } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }
+});
+
+test('Obsidian import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/obsidian');
+    await page.locator('#import-textarea').fill([
+      '---', 'kanban-plugin: board', '---', '## Doing', '- [ ] Review',
+      '    Ordinary notes',
+      '    Sprint: Iteration One <!-- wekan:sprint -->',
+      '    Release: First <!-- wekan:release -->',
     ].join('\n'));
     await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
     await page.locator('.js-import-without-mapping').click();

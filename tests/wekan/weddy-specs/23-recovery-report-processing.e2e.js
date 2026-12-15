@@ -326,6 +326,7 @@ test('WeLite retries an unplanned board activity with email enabled', async ({ p
   db.updateOne('settings', { _id: settings._id }, { $set: { 'mailServer.host': 'localhost' } });
   db.updateOne('users', { _id: user.id }, { $set: {
     'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
+    'profile.notificationDelivery.email.grouping': 'card',
   } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
@@ -338,7 +339,7 @@ test('WeLite retries an unplanned board activity with email enabled', async ({ p
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.find('notificationEmailJobs', { eventId: id })).toEqual([
       expect.objectContaining({ userId: user.id, boardId: board.boardId, state: 'pending', subject: 'Activity Notification',
-        text: expect.stringContaining('added Alpha <Review>'), html: expect.stringContaining('added Alpha &lt;Review&gt;') }),
+        groupKey: 'card:' + card._id, text: expect.stringContaining('added Alpha <Review>'), html: expect.stringContaining('added Alpha &lt;Review&gt;') }),
     ]);
     expect(db.findOne('users', { _id: user.id }).profile.notifications ?? []).not.toContainEqual({ activity: id, read: null });
   } finally {

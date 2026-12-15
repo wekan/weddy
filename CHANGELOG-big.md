@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Shop suite verified that clearing an optional SEPA BIC preserves the saved account and that the EPC QR payload keeps the BIC field empty without shifting subsequent fields. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/74ccafe3fe4adeaaea3e4d3f64d791f252652fca).
+
 - Shop checkout and receipts normalize lowercase or spaced SEPA bank identifiers from saved settings. The Shop HTTP suite verified the normalized text and the receipt QR image. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac77a0df07598e2c5ea65e0743ba7fd05775aa9a).
 
 - The Shop settings HTTP regression verified that clearing all SEPA recipient fields removes the SEPA method and preserves the other payment options. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/70b2d0b2d6b6748c69db267540ce85546a59b3c8).

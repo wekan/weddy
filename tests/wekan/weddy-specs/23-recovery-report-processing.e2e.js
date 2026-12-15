@@ -116,7 +116,7 @@ test('WeLite bulk activity retry completes eligible plans and skips paused plans
     const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryAllActivityNotifications');
     await panel.locator('.js-welite-activity-retry-all').click();
     expect(await (await response).json()).toMatchObject({ result: { visited: 102, completed: 1, skipped: 1, failed: 100, remaining: 101 } });
-    await expect(panel.locator('.js-welite-activity-bulk-result')).toContainText('1');
+    await expect(panel.locator('.js-welite-activity-bulk-result')).toHaveText('Completed (1) · Pending (101)');
     expect(db.findOne('activityNotificationIntents', { _id: intentId })).toMatchObject({ state: 'completed' });
     expect(db.findOne('activityNotificationIntents', { _id: pausedIntentId })).toMatchObject({ state: 'pending' });
   } finally {

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop SEPA QR payloads require EUR amounts with two decimal places. The regression accepted 0.01 and 999999999.99 EUR and rejected zero, amounts above the maximum and malformed decimal amounts. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b28f6bacb0a92b2f7cdd3c9d71778338ed1bd85).
+
 - The Shop SEPA payload regression verifies that RF uses the structured reference field, Belgian references use the remittance text field, and a Finnish or absent reference uses the order number in that field. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/9210f49e6f5d24b93959e687753e71dde721be55).
 
 - EUR Shop receipts show a locally generated SEPA QR code when valid recipient details are enabled. The Shop suite verified the EPC payload and the embedded PNG in the HTTP receipt. The macOS Vision barcode reader independently decoded generated images for RF references, Belgian references and order-number remittance, and each decoded payload matched the generated text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5cb1aab4f7aaa21498d1de2abf1d2492224ae2e6).

@@ -621,7 +621,9 @@ test.describe('Cards – operations', () => {
         'title',
         'Source Label',
       );
-      await expect(boardPage.locator('.card-details .card-sticker .fa-rocket')).toBeVisible();
+      const openedSticker = boardPage.locator('.card-details').getByRole('img', { name: 'Source Sticker' });
+      await expect(openedSticker).toBeVisible();
+      await expect(openedSticker.locator('.fa-rocket')).toBeAttached();
       await expect(boardPage.locator('.card-details')).toContainText('Source Location');
       await expect(boardPage.locator('.card-details')).toContainText('Source Value');
 

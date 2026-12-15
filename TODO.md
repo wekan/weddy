@@ -61,9 +61,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   the source label, sticker and custom field on the minicard after a
   fresh load in macOS WebKit. Source avatars on opened linked cards have
   separate shared coverage and passed within the Weddy reload case. The
-  opened card now renders the source sticker and location in both apps.
-  Verify source custom fields and edits before enabling the case in the
-  manifests.
+  opened card renders the source sticker, location and custom fields in
+  both apps. Editing the title through the link still leaves the source
+  title unchanged. Verify edits before enabling the case in the manifests.
 - **Firefox and WebKit**: On macOS, standalone headless probes with
   Playwright Firefox builds 1555 and 1572 now stop at startup with
   `Could not find profile folder`. Earlier probes with isolated app-data

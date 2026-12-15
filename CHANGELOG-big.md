@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Opened linked cards show read-only custom fields from readable source cards. The macOS WebKit reload runs verified a source text field in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/bb635eb698232237825b55aa907f68822d9af479).
+
 - Opened linked cards show locations from readable source cards when the board allows locations. The macOS WebKit reload runs verified the source location and sticker in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/a0cffe627c9f300ce5dbe47fd7433d9a8b59c586).
 
 - Opened linked cards render stickers from the readable source card when the board allows stickers. The macOS WebKit reload case found the source sticker on the opened card.

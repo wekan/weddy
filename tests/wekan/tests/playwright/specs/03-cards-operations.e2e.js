@@ -629,7 +629,14 @@ test.describe('Cards – operations', () => {
 
       // Editing the opened linked representation updates the source and the
       // linked minicard title snapshot, so both boards retain the same card.
-      await cp.editTitle('Edited through linked card');
+      await boardPage.locator('.card-details-title-edit-zone').click();
+      const titleEditor = boardPage.locator('form.js-card-details-title');
+      await titleEditor.locator('textarea').fill('Edited through linked card');
+      const [saved] = await Promise.all([
+        boardPage.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith('/title')),
+        titleEditor.getByRole('button', { name: 'Save' }).click(),
+      ]);
+      expect(saved.status()).toBeLessThan(400);
       await expect.poll(() => db.findOne('cards', { _id: sourceCard._id })?.title)
         .toBe('Edited through linked card');
       await expect.poll(() => db.findOne('cards', {

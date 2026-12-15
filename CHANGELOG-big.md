@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Both shared Board Settings reorder tests passed in macOS WebKit without retries. They verified dragging and arrow-key reordering in Card and Board View settings, including separate card and minicard order and the desktop drag-handle preference. [Shared tests](https://github.com/wekan/weddy/commit/6cece6ef061978e2faa567aa6ed6f60d9407da99).
+
 - The shared sign-in accessibility test passed three consecutive times without retries in macOS WebKit. It verified that Option-Tab reaches the password visibility button and that Enter and Space toggle visibility without submitting the form.
 
 - Scoped reimport of a portable Jira export preserves card titles. The shared Jira round-trip test passed in macOS WebKit without retries and verified boolean list split settings, threaded comments and their reactions, and the remapped split-list reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/54d46013ba0de717959b4f52117aa6ca58fd88b4).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that Board Table rejects card creation when the destination list belongs to a different swimlane and creates the card after a valid destination is selected. [Shared test](https://github.com/wekan/weddy/commit/bbc1875f474d6ca2343d2dda4764a310996904b0).
+
 - The shared macOS WebKit test verified moves to another swimlane, preservation of the table search, and rejection of a mismatched list and swimlane without moving the card. [Shared test](https://github.com/wekan/weddy/commit/de1ab1b9871b3bfb04439088790b06526efff5c9).
 
 - Board Table lets users move a card to another list or swimlane on the same board while preserving the table search. The shared macOS WebKit test passed on Weddy and WeLite. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/b993cd559006815ac59bc9d1930f43367f48ab28). [Shared test](https://github.com/wekan/weddy/commit/5be32acf04e944c9884bd05015f6ff15676f97c5).

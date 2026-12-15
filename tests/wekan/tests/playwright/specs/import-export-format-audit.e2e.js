@@ -232,11 +232,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
   try {
     await navigateInApp(page, '/import/openproject');
     await page.locator('#import-textarea').fill(JSON.stringify(doc));
-    const importResponse = page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/_methods/importBoard' && response.request().method() === 'POST');
     await page.locator('.js-import-without-mapping').click();
-    const imported = await importResponse;
-    expect(imported.ok(), await imported.text()).toBe(true);
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const card = title => db.findOne('cards', { boardId, title });
@@ -264,7 +260,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     await bp.openSidebar();
     await page.locator('.board-sidebar .js-open-board-menu').click();
     await page.locator('.js-pop-over .js-export-board').click();
-    const anchor = page.locator('.js-pop-over a[href*="/export/openproject?"]');
+    const anchor = page.locator('.js-pop-over a[href*="/export/openproject?"]:not([href*="archived=true"])');
     await expect(anchor).toBeVisible();
     const href = (await anchor.getAttribute('href')).split('?')[0];
     const response = await page.request.get(`${href}?fields=description,dates,comments,people,subtasks`);

@@ -1409,9 +1409,12 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-test('Deck export preserves selected sprint names in card descriptions', async ({ boardPage: page, board }) => {
+test('Deck export preserves selected sprint names in card descriptions', async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
+  const foreignSprint = db.uid('deck-foreign-sprint');
+  const foreign = db.seedBoard({ ownerId: user.id });
+  const gamma = db.findOne('cards', { boardId: board.boardId, title: 'Gamma Card' });
   const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
   try {
@@ -1419,6 +1422,8 @@ test('Deck export preserves selected sprint names in card descriptions', async (
     db.insertOne('scrumSprints', { _id: cancelled, boardId: board.boardId, name: 'Cancelled', state: 'cancelled' });
     db.updateOne('cards', { _id: alpha._id }, { $set: { description: 'Review notes', scrum: { sprintId: sprint } } });
     db.updateOne('cards', { _id: beta._id }, { $set: { scrum: { sprintId: cancelled } } });
+    db.insertOne('scrumSprints', { _id: foreignSprint, boardId: foreign.boardId, name: 'Foreign sprint', state: 'active' });
+    db.updateOne('cards', { _id: gamma._id }, { $set: { scrum: { sprintId: foreignSprint } } });
     for (const [fields, expected] of [
       ['description,scrum', 'Review notes\nSprint: Sprint One'],
       ['scrum', 'Sprint: Sprint One'],
@@ -1429,9 +1434,11 @@ test('Deck export preserves selected sprint names in card descriptions', async (
       const cards = (await result.json()).stacks.flatMap(stack => stack.cards);
       expect(cards.find(card => card.title === alpha.title).description).toBe(expected);
       expect(cards.find(card => card.title === beta.title).description).not.toContain('Cancelled');
+      expect(cards.find(card => card.title === gamma.title).description).not.toContain('Foreign sprint');
     }
   } finally {
-    db.deleteMany('scrumSprints', { boardId: board.boardId });
+    db.deleteMany('scrumSprints', { _id: { $in: [sprint, cancelled, foreignSprint] } });
+    db.cleanup({ boardIds: [foreign.boardId] });
   }
 });
 

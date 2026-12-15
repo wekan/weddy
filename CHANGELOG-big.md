@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board Table headings support ascending and descending sorting. The shared macOS WebKit test passed on Weddy and WeLite, verifying title order in both directions and the ascending indicator when switching to List. [Shared test](https://github.com/wekan/weddy/commit/9b9052ca5480021b7290a12a3da0468aca488884).
+
 - Choosing Table view saves it as the personal view for that board. The shared macOS WebKit test passed on Weddy and WeLite and verified that Table view stays visible after reopening the board and while opening and closing a card. [Shared test](https://github.com/wekan/weddy/commit/749472e508e40618c20e989495ec7f8966d201ff).
 
 - The board menu opens a Table view with card titles, lists, and swimlanes. The shared macOS WebKit regression verified that selecting a label filters the rows and clearing it restores the hidden rows. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/02cb14d3df0418b8978e5e11a1ac1ba953a6be00).

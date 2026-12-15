@@ -15,16 +15,22 @@ test('every other-tool export in the Export pop-over answers its file and refuse
   if (!(await menu.isVisible().catch(() => false))) await page.locator('.js-toggle-page-sidebar').first().click();
   await menu.click();
   await page.locator('.js-pop-over .js-export-board').click();
-  const links = page.locator('.js-pop-over a.js-export-tool');
+  const links = page.locator('.js-pop-over a[href*="/export/"]:not([href*="archived="]):not([href*="/export/csv"])');
   await expect(links.first()).toBeVisible();
-  const formats = await links.evaluateAll(as => as.map(a => [a.dataset.format, a.getAttribute('href')]));
+  const formats = await links.evaluateAll(as => as.map(a => [
+    new URL(a.href).pathname.split('/').pop(), a.getAttribute('href'),
+  ]));
   expect(formats.length).toBeGreaterThanOrEqual(38);
   for (const [format, href] of formats) {
     await test.step(format, async () => {
       const response = await page.request.get(href);
       expect(response.status()).toBe(200);
       const body = await response.body();
-      if (BINARY.includes(format)) expect(body.subarray(0, 2).toString()).toBe('PK');
+      if (format === 'trellozip') {
+        const archive = await require('jszip').loadAsync(body);
+        const exported = JSON.parse(await archive.file('board.json').async('string'));
+        expect(exported.cards.map(card => card.name)).toContain('Alpha Card');
+      } else if (BINARY.includes(format)) expect(body.subarray(0, 2).toString()).toBe('PK');
       else if (format === 'wrikeworkflow') {
         const lists = db.find('lists', { boardId: board.boardId, archived: false }).map(l => l.title);
         expect(JSON.parse(body.toString()).data[0].customStatuses.map(s => s.name)).toEqual(expect.arrayContaining(lists));

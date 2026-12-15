@@ -20,8 +20,8 @@ function seed(id, recipientId) {
   const intentId = sha256(canonical(['activity-notification-intent', id]));
   db.insertOne('activities', activity);
   const plan = { version: 1, activityId: id, activityHash, dispatchUserId: null,
-    recipients: [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
-      language: 'en', subject: 'S', html: 'H' } }] };
+    recipients: recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
+      language: 'en', subject: 'S', html: 'H' } }] : [] };
   db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
   db.insertOne('activityNotificationIntents', { _id: intentId, activityHash, version: 1, state: 'pending',
     activity, writerId: 'test-writer', dispatchUserId: null });
@@ -83,5 +83,20 @@ test('negative: a report with nothing being delivered is asked for once', async 
   } finally {
     cleanup(id, intentId);
     db.updateOne('users', { _id: user2.id }, { $unset: { loginDisabled: 1 } });
+  }
+});
+
+test('WeLite retries an empty saved activity plan from the report', async ({ page, adminUser }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('empty-activity');
+  const intentId = seed(id);
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('activityNotificationIntents', { _id: intentId })).toMatchObject({ state: 'completed' });
+    expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toMatchObject({ compactReceiptVersion: 1 });
+  } finally {
+    cleanup(id, intentId);
   }
 });

@@ -496,6 +496,34 @@ for (const withMention of [false, true]) test(`WeLite rebuilds an unplanned assi
   }
 });
 
+test('WeLite retains the dispatch user selected by a board mention', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: board.boardId }, {
+    $set: { watchers: [{ userId: user.id, level: 'watching' }] },
+  });
+  for (const [text, expected] of [['ordinary comment', false], ['@board_members', true]]) {
+    const id = db.uid('dispatch-mention');
+    const commentId = db.uid('dispatch-comment');
+    db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id, userId: user.id, text });
+    const intentId = seed(id, null, {
+      boardId: board.boardId, cardId: card._id, commentId, userId: user.id, activityType: 'addComment',
+    });
+    db.updateOne('activityNotificationIntents', { _id: intentId }, { $set: { dispatchUserId: user.id } });
+    db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+    try {
+      const panel = await openReport(page, adminUser, id);
+      await panel.locator('.js-welite-activity-retry').click();
+      await expect(panel.locator('tbody tr')).toHaveCount(0);
+      const notifications = db.findOne('users', { _id: user.id }).profile?.notifications ?? [];
+      expect(notifications.some(entry => entry.activity === id)).toBe(expected);
+    } finally {
+      db.deleteMany('card_comments', { _id: commentId });
+      cleanup(id, intentId);
+    }
+  }
+});
+
 test('WeLite applies the big event pattern to eligible tracking members', async ({ page, adminUser, user, user2, board }) => {
   test.skip(process.env.BIGEVENTS_PATTERN !== '^moveCard$', 'Requires the moveCard event pattern');
   db.updateOne('boards', { _id: board.boardId }, {

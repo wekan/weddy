@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicards expose translated blocked reasons, class of service, MoSCoW priority and WSJF scores to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/21e8855c344a39b1aa0e8e049da408f9ed33a1f5).
+
 - The minicard completion action exposes the translated Mark as complete or Mark as incomplete label to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/21d00a3419b17da539be3e4fdb6a0ad7e4d9a19b).
 
 - The minicard forecast badge exposes the forecast probabilities and dates to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/77d58fda0d4cc07f4431c797f6d6fdcf163864d4).

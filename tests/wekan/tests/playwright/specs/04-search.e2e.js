@@ -207,6 +207,11 @@ test.describe('Search', () => {
 
         await boardPage.locator('.js-next-page').click();
         await expect.poll(readTitles).toEqual(orderedTitles.slice(10));
+        const pageLink = new URL(boardPage.url());
+        expect(pageLink.searchParams.get('q')).toBe(query);
+        expect(pageLink.searchParams.get('page')).toBe('2');
+        await boardPage.goto(pageLink.href);
+        await expect.poll(readTitles).toEqual(orderedTitles.slice(10));
 
         await boardPage.locator('.js-previous-page').click();
         await expect.poll(readTitles).toEqual(firstPage);

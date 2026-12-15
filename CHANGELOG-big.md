@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that Board Table preserves the selected label filter and title sort while opening and closing a card, and restores hidden rows when the filter is cleared. [Shared test](https://github.com/wekan/weddy/commit/0358bbeef2a463a4cf7f4b691b30dead5d19cf86).
+
 - The shared macOS WebKit test verified that Board Table search matches the displayed color of an unnamed label on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/823b472aadc444a043e167364939acfdf35400a1).
 
 - Opening and closing a card from Board Table preserves its search query and page. The shared macOS WebKit test passed on Weddy and WeLite. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/69f7bf0d25ba469388926f8b39b64d8597219256). [Shared test](https://github.com/wekan/weddy/commit/192e10d1c0b3284a7fe333a3f878166990eb0285).

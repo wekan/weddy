@@ -319,9 +319,10 @@ test('WeLite retries an unplanned removed card activity using a saved card-membe
   }
 });
 
-for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
+for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const overnight = schedule === 'daily with overnight quiet hours';
+  const zoned = schedule === 'daily in a timezone';
   const id = db.uid('unplanned-email');
   const settings = db.findOne('settings', {});
   db.updateOne('settings', { _id: settings._id }, { $set: { 'mailServer.host': 'localhost' } });
@@ -329,6 +330,7 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily wi
     'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
     'profile.notificationDelivery.email.grouping': 'card',
     'profile.notificationDelivery.email.schedule': schedule.startsWith('daily') ? 'daily' : schedule,
+    'profile.notificationDelivery.email.timezone': zoned ? 'Asia/Kolkata' : 'UTC',
     'profile.notificationDelivery.email.dailyTime': overnight ? '23:30' : '13:37',
     'profile.notificationDelivery.email.intervalMinutes': 60,
   } });
@@ -351,7 +353,8 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily wi
         groupKey: 'card:' + card._id, text: expect.stringContaining('added Alpha <Review>'), html: expect.stringContaining('added Alpha &lt;Review&gt;') }),
     ]);
     const start = Date.parse(jobs[0].createdAt);
-    const daily = Math.floor(start / 86400000) * 86400000 + (overnight ? 23 * 60 + 30 : 13 * 60 + 37) * 60000;
+    const offset = zoned ? 330 * 60000 : 0;
+    const daily = Math.floor((start + offset) / 86400000) * 86400000 + (overnight ? 23 * 60 + 30 : 13 * 60 + 37) * 60000 - offset;
     const due = schedule === 'interval' ? (Math.floor(start / 3600000) + 1) * 3600000
       : daily < start ? daily + 86400000 : daily;
     const quietDelay = overnight ? 390 * 60000 : schedule.includes('quiet hours') ? 23 * 60000 : 0;

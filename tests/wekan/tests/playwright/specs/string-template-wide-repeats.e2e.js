@@ -244,6 +244,14 @@ const cases = [
     replacement: 'Matched [$<outer>/$<left>/$<right>]',
     expected: /Matched \[aaa\s*left\/aaa\s*left\/\]\s*Matched \[ccc\s*center\/ccc\s*center\/\]\s*Matched \[bbbbb\s*right\/\/bbbbb\s*right\]\s*Matched \[dddd\s*down\/\/dddd\s*down\]/,
   },
+  {
+    name: 'String Template clears inactive captures in deeper newline alternatives',
+    regex: '^(?<outer>(?<left>a{2,4}\\Rleft|(?<inner>c{2,4}\\Rcenter|d{2,4}\\Rdown))|(?<right>b{3,5}\\Rright))$',
+    flags: 'gm',
+    value: 'ccc\r\ncenter\naaa\nleft\nddd\r\ndown\nbbbbb\nright',
+    replacement: 'Matched [$<left>/$<inner>/$<right>]',
+    expected: /Matched \[ccc\s*center\/ccc\s*center\/\]\s*Matched \[aaa\s*left\/\/\]\s*Matched \[ddd\s*down\/ddd\s*down\/\]\s*Matched \[\/\/bbbbb\s*right\]/,
+  },
 ];
 
 for (const fixture of cases) {

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard Planning Poker badge identifies the viewer’s participation in its accessible label while keeping the ballot value private. The Go rendering test verified the participation cue on a linked card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c8579ab611dfac471d586bf80ba6682e535999f8).
+
 - Minicard vote badges identify the viewer’s own vote in their accessible label using the translated Me label. The Go rendering test verified the viewer’s vote on a linked card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/53dad06c10952ed97c671a33511808422292184f).
 
 - Viewers who cannot edit card completion see a translated Completed badge when the board enables completion on minicards. The Go rendering test verified the read-only status. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/48f09160bc5d75ba2a3238a3048dbf21b6fab943).

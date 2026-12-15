@@ -230,11 +230,11 @@ const cases = [
   },
   {
     name: 'String Template keeps captures with branch-specific newline delimiters',
-    regex: '^(?:(?<left>a\\Rleft)|(?<right>b\\nright))$',
+    regex: '^(?:(?<left>a{2,4}\\Rleft)|(?<right>b{3,5}\\nright))$',
     flags: 'gm',
-    value: 'a\r\nleft\nb\nright',
+    value: 'aaa\r\nleft\nbbbbb\nright',
     replacement: 'Matched [$<left>/$<right>]',
-    expected: /Matched \[a\s*left\/\]\s*Matched \[\/b\s*right\]/,
+    expected: /Matched \[aaa\s*left\/\]\s*Matched \[\/bbbbb\s*right\]/,
   },
 ];
 

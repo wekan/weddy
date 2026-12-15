@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Site admins can set separate defaults for member full names beside avatars on cards and minicards. Board admins can override each default in Card Settings. All four shared Card Settings cases passed without retries in macOS WebKit on both apps, including live name updates and an explicit board override of the site default. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/5b00a57dba253dd09dd740571ee75f4103b9f3e2).
+
 - The macOS WebKit baseline failure for closed GitLab iterations is resolved. The shared test accepts both report phrasings and verifies that the report explains the missing commitment and close snapshots, no sprint is created, and the supported milestone still imports. All eight GitLab Scrum cases passed without retries on both apps. [Shared test](https://github.com/wekan/weddy/commit/49b90cc).
 
 - Four shared Jira and OpenProject import/export cases passed in macOS WebKit without retries on both apps. They verified board JSON round trips, selected work-package fields, and separate same-name date and datetime fields. Weddy now excludes source author paths when People is deselected and imports scoped update timestamps only with Dates selected. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/c179d6e545350f12c34a48d0e5f6adf20698e4d9).

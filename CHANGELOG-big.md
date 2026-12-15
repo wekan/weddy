@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop admins can enable or disable a payment link without clearing its URL or label. The Shop HTTP suite verified that the settings form controls whether checkout can offer the link. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6c65e03a55bb25ba6411280a557fe22a4757a688).
+
 - The Shop settings HTTP regression verified that changing a disabled payment link preserves its ID, keeps it disabled and saves the revised URL and label without adding another method. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/55c878ff50bdd7a574dfea84ea556e88e8e578d5).
 
 - The Shop editor can edit existing disabled payment methods while preserving their disabled status. The Go Shop suite verified that checkout still excludes those methods and that the editor prefers the active entry if both exist. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d6976fadde91446ad2e3d7cd6d20f039574974c2).

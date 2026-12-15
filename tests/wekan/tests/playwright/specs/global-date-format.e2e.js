@@ -116,13 +116,20 @@ test('Date settings cascade from global to board to member through their own con
     await expect(editor.locator('.js-date-format-select')).toBeVisible();
     await expect(editor.locator('.js-member-date-format-heading')).toHaveText('Member Settings: Date Format');
     await expect(editor.locator('.js-member-date-format-enabled')).toHaveText('Disabled');
+    const checkbox = editor.locator('.js-date-format-override');
+    const status = editor.locator('.js-member-date-format-enabled');
+    const label = editor.locator('label:has(.js-member-date-format-enabled)');
+    const checkboxBox = await checkbox.boundingBox();
+    const disabledStatusBox = await status.boundingBox();
+    // Native checkbox dimensions differ by browser and platform.
+    expect(checkboxBox.width).toBeGreaterThanOrEqual(16);
+    expect(checkboxBox.height).toBeGreaterThanOrEqual(16);
+    expect(disabledStatusBox.x).toBeGreaterThan(checkboxBox.x + checkboxBox.width);
     const expectStatusAligned = async () => {
-      const box = await editor.locator('.js-date-format-override').boundingBox();
-      const text = await editor.locator('.js-member-date-format-enabled').boundingBox();
-      // Native checkbox dimensions differ by browser and platform.
-      expect(box.height).toBeGreaterThanOrEqual(16);
-      expect(text.x).toBeGreaterThan(box.x + box.width);
-      expect(Math.abs(text.y + text.height / 2 - box.y - box.height / 2)).toBeLessThan(1);
+      const row = await label.boundingBox();
+      const text = await status.boundingBox();
+      expect(Math.abs(text.x - disabledStatusBox.x)).toBeLessThan(1);
+      expect(Math.abs(text.y + text.height / 2 - row.y - row.height / 2)).toBeLessThan(1);
     };
     await expectStatusAligned();
 

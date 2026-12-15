@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Both shared card-comment scope cases passed without retries in macOS WebKit on Weddy and WeLite. Opening a card shows its stored comment once, and a comment carrying another board ID stays out even when it references the same card. [Shared tests](https://github.com/wekan/weddy/commit/ebf81faa9156821460b05c17543399fcf2298867).
+
 - Card dependency edits accept an explicit empty field as a reset to its default and return WeKan-compatible validation errors. The Board Settings auto-archive label sits above the days input. Both apps passed the shared dependency CRUD, unauthenticated rejection, and English auto-archive tests in macOS WebKit without retries. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/f70c82d0631eaafa4faa490acc0d6fe6696e12f7).
 
 - Three shared card drag regressions passed in macOS WebKit without retries on Weddy and WeLite. Dragging near the bottom scrolls a long list and accepts the drop (#761), dragging away from edges preserves the lane and board scroll positions (#6558), and expanded lists accept and release cards after repeated collapse and reload (#6705). [Shared tests](https://github.com/wekan/weddy/commit/d082141).

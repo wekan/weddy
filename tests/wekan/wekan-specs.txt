@@ -115,6 +115,8 @@ sanitize-html-nested-iframe.e2e.js: a board whose card holds nested iframes expo
 04-search.e2e.js: Latin title operator finds a matching card and excludes other titles
 04-search.e2e.js: Veps overdue search uses the translated predicate and excludes future cards
 04-search.e2e.js: Corsican overdue search uses the translated predicate and excludes future cards
+04-search.e2e.js: Corsican search help explains absence, sorting and case-insensitive text
+04-search.e2e.js: Southern Sotho search help explains positive and negative integer values
 weddy-specs/global-search-move.e2e.js
 weddy-specs/global-search-places.e2e.js
 weddy-specs/global-search-card-properties.e2e.js

@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1437,6 +1437,23 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         expect(text.includes('Sprint: Sprint One')).toBe(fields.includes('scrum'));
         expect(text).not.toContain('Sprint: Cancelled');
         expect(text).not.toContain('Sprint: Foreign sprint');
+        continue;
+      }
+      if (format === 'opml' || format === 'leo') {
+        const notes = await page.evaluate(({ xml, format, names }) => {
+          const doc = new DOMParser().parseFromString(xml, 'application/xml');
+          if (doc.querySelector('parsererror')) throw new Error('Invalid outline XML');
+          const nodes = [...doc.querySelectorAll(format === 'opml' ? 'outline' : 'v')];
+          const bodies = [...doc.querySelectorAll('tnodes > t')];
+          return names.map(name => {
+            if (format === 'opml') return nodes.find(node => node.getAttribute('text') === name).getAttribute('_note') ?? '';
+            const id = nodes.find(node => node.firstElementChild?.textContent === name).getAttribute('t');
+            return bodies.find(body => body.getAttribute('tx') === id)?.textContent ?? '';
+          });
+        }, { xml: await result.text(), format, names: [alpha.title, beta.title, gamma.title] });
+        expect(notes[0]).toBe(expected);
+        expect(notes[1]).not.toContain('Sprint: Cancelled');
+        expect(notes[2]).not.toContain('Sprint: Foreign sprint');
         continue;
       }
       let document;

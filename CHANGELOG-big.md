@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All three shared swimlane list-header tests passed in macOS WebKit without retries on Weddy and WeLite. They verified that the first swimlane shows the shared desktop header row, cards stay in their own swimlane, scrolling stays synchronized, and disabling the setting restores separate lists and scrolling. [Shared test](https://github.com/wekan/weddy/commit/b1eda75cb15d4cebd712da3beda56ca7e6a6ce1c).
+
 - Excel table exports include the selected custom-field columns and values. All five shared macOS WebKit tests passed without retries, including field exclusion, private-board access, and deleted-board handling. [Shared tests](https://github.com/wekan/weddy/commit/f09e3eea14ebdec65c385231257301f4aec0a5b4).
 
 - The shared board menu Excel test passed in macOS WebKit without retries. It verifies an XLSX attachment and a plain-text 404 without a download header after the board is deleted. [Shared test](https://github.com/wekan/weddy/commit/80772c28a6c6d5b84dd8ab74fc08582b9c580522).

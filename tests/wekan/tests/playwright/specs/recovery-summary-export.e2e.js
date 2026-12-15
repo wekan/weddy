@@ -209,3 +209,44 @@ test('activity Recovery pauses, resumes and compacts a cancelled intent', async 
     }
   }
 });
+
+test('activity Recovery cancels only intents older than the selected age', async ({ page, adminUser, user }) => {
+  const collection = 'activityNotificationIntents';
+  const makeIntent = days => {
+    const activity = {
+      _id: db.uid('age-cancel'), boardId: 'recovery-report',
+      createdAt: new Date(Date.now() - days * 86400000),
+    };
+    return {
+      _id: sha256(canonical(['activity-notification-intent', activity._id])),
+      state: 'pending', version: 1, writerId: 'recovery-test',
+      activityHash: sha256(canonical(activity)), activity,
+    };
+  };
+  const old = makeIntent(2);
+  const recent = makeIntent(0);
+  const ids = { _id: { $in: [old._id, recent._id] } };
+  try {
+    db.insertOne('activityNotificationControls', { _id: old._id, paused: true, revision: 1,
+      actorId: adminUser.id, changedAt: new Date(), requestId: sha256(db.uid('pause-old')) });
+    db.insertOne(collection, old);
+    db.insertOne(collection, recent);
+    await loginWithToken(page, user.id, user.token);
+    expect(await page.evaluate(async () => {
+      try { await Meteor.callAsync('cancelActivityNotificationsOlderThan', { days: 1 }); }
+      catch (error) { return error.error; }
+    })).toBe('not-authorized');
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+    page.once('dialog', dialog => dialog.accept('1'));
+    await page.getByRole('button', { name: /Cancel older/ }).click();
+    await expect.poll(() => db.findOne(collection, { _id: old._id })?.state).toBe('cancelled');
+    expect(db.findOne(collection, { _id: old._id }).activity).toBeUndefined();
+    await expect(page.getByText('Cancelled 1, delivered 0, 0 older still pending.')).toBeVisible();
+    expect(db.findOne(collection, { _id: recent._id }).state).toBe('pending');
+  } finally {
+    db.deleteMany(collection, ids);
+    db.deleteMany('activityNotificationControls', ids);
+    db.deleteMany('activityNotificationPlans', { activityId: { $in: [old.activity._id, recent.activity._id] } });
+  }
+});

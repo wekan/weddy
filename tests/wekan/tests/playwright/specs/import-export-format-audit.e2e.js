@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior'], ['orgmode', 'Org mode'], ['focalboard', 'Focalboard'], ['clickup', 'ClickUp'], ['quire', 'Quire'], ['redmine', 'Redmine'], ['mslists', 'Microsoft Lists'], ['azuredevops', 'Azure DevOps']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior'], ['orgmode', 'Org mode'], ['focalboard', 'Focalboard'], ['clickup', 'ClickUp'], ['quire', 'Quire'], ['redmine', 'Redmine'], ['mslists', 'Microsoft Lists'], ['azuredevops', 'Azure DevOps'], ['obsidian', 'Obsidian']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1431,10 +1431,10 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
     ]) {
       const result = await page.request.get(`/api/boards/${board.boardId}/export/${format}?fields=${fields}`);
       expect(result.status()).toBe(200);
-      if (format === 'markdown' || format === 'orgmode') {
+      if (format === 'markdown' || format === 'orgmode' || format === 'obsidian') {
         const text = await result.text();
-        const header = format === 'markdown' ? '- [ ] Alpha Card' : '** TODO Alpha Card';
-        const indent = format === 'markdown' ? '  ' : '   ';
+        const header = format === 'orgmode' ? '** TODO Alpha Card' : '- [ ] Alpha Card';
+        const indent = { markdown: '  ', orgmode: '   ', obsidian: '    ' }[format];
         expect(text).toContain(header + '\n' + expected.split('\n').map(line => indent + line).join('\n') + '\n');
         expect(text.includes('Sprint: Sprint One')).toBe(fields.includes('scrum'));
         expect(text).not.toContain('Sprint: Cancelled');

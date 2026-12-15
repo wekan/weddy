@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard stickers expose their names to assistive technology while retaining tooltips. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/29745ceab1ffdb7f6cc6d7e3ec9d2ed6787c21e7).
+
 - The minicard description badge has a translated accessible name, and its decorative icon is hidden from assistive technology. The focused Go rendering test verified the name and preserved tooltip. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6214092beeb5ebef29641b4b2d0aea4d41b1de51).
 
 - All four shared group-sync cases passed in macOS WebKit. Repeated team sync preserves legacy scalar entries alongside manually assigned memberships. [Shared test](https://github.com/wekan/weddy/commit/030f2457478e1953ae27449621ed3b98a988b99d).

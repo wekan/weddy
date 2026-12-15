@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Redmine CSV exports include assigned sprint names in issue descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/9c127819dbe16a2a5dbc9fd9e852a963e53fe1c3). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c2f15c95be0c030dc776b8cc630fd08c361e27ab).
+
 - Quire CSV exports include assigned sprint names in task descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/351ec8f2a74c49b87775ded2815c5bafb432220f). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/020c336fbee90f793c2f087362166c7c4f856fd3).
 
 - ClickUp CSV exports include assigned sprint names in Task Content when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/24291a0fee3886bda2a1be84fd20ff2db7fd0e3b). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac58243e6a78cc1f5c6438ba3c6dfc847496b39c).

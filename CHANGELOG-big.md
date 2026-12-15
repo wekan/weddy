@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- todo.txt imports create planned Scrum sprints from `sprint:<name>` tokens. A shared macOS WebKit test passed on both apps, verifying that open and completed tasks share one sprint, keep their titles and dates, and export the sprint token again. [Test](https://github.com/wekan/weddy/commit/3f028c599835c706130b7e9f242bce0a1bbb0539). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8476425b4d3e08c8df03645806484ce17a57948b).
+
 - todo.txt exports include assigned sprint names as `sprint:<name>` tokens when Scrum is selected. Three macOS WebKit tests passed on each app for sprint selection, omission of cancelled and other-board sprints, and existing priority, date and list syntax. [Tests](https://github.com/wekan/weddy/commit/7a0458b1444491019243bb220b74a2c6e417adce). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4c8a0e2d0af20aa39c613de3e155303ddcea2035).
 
 - Notion CSV exports include assigned sprint names in descriptions when Scrum is selected. Three shared macOS WebKit tests passed on each app for independent field selection, omission of cancelled and other-board sprints, and existing Notion CSV and ZIP imports. [Tests](https://github.com/wekan/weddy/commit/2a56a8aa34165afc4d51c91a21d63cf30db61064). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0cc8086bf8f56ec1b47a290af2c305907588958a).

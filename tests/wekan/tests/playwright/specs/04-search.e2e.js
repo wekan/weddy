@@ -519,6 +519,13 @@ test.describe('Search', () => {
       ...original, _id: db.uid('card'), title: `Batch ${String(index + 1).padStart(2, '0')}`,
       sort: 100 + index,
     })));
+    const labelId = db.uid('lbl');
+    db.updateOne('boards', { _id: board.boardId }, {
+      $set: { labels: [{ _id: labelId, name: '', color: 'green' }] },
+    });
+    db.updateOne('cards', { boardId: board.boardId, title: 'Gamma Card' }, {
+      $set: { labelIds: [labelId] },
+    });
     await boardPage.reload();
     await boardPage.locator('.js-toggle-board-view').first().click();
     await boardPage.locator('.pop-over .js-open-table-view').click();
@@ -549,6 +556,10 @@ test.describe('Search', () => {
     await search.press('Enter');
     await expect(view.getByText('No Cards Found', { exact: true })).toBeVisible();
     await expect(pager).toHaveCount(0);
+    await search.fill('GREEN');
+    await search.press('Enter');
+    await expect(titles).toHaveText(['Gamma Card']);
+    await expect(pager).toContainText('1 / 1');
   });
 
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({

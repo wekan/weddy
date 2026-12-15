@@ -173,6 +173,7 @@ test('the card composer links another board once', async ({ boardPage: page, boa
       await popup.locator('.js-select-boards').selectOption(target.boardId);
       await popup.locator(submit).click();
       await expect(popup).toBeHidden();
+      await expect(page.locator('.js-minicard', { hasText: 'Linked board target' })).toHaveCount(1);
     }
     const matches = { boardId: board.boardId, linkedId: target.boardId, type: 'cardType-linkedBoard' };
     expect(db.countDocuments('cards', matches)).toBe(1);

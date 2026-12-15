@@ -4,9 +4,10 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const BoardPage = require('../tests/playwright/pages/BoardPage');
 const db = require('../tests/playwright/helpers/db');
 
-test('mouse and touch move the open card while a caret tap still collapses it', async ({ boardPage: page, board, browserName }) => {
+test('mouse and touch move the open card while a caret tap still collapses it', async ({ boardPage: page, board, user, browserName }) => {
   test.skip(browserName !== 'chromium', 'touch uses the Chromium DevTools protocol');
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardNumber: true, key: 'DESK' } });
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': false } });
   await page.evaluate(() => localStorage.setItem('wekan-mobile-mode', 'false'));
   await page.reload();
   await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
@@ -51,13 +52,11 @@ test('mouse and touch move the open card while a caret tap still collapses it', 
   await expect(card.locator('.js-edit-card-title')).toBeVisible();
 });
 
-test('the desktop drag preference restricts window dragging to the handle', async ({ boardPage: page, board, browserName }) => {
+test('the desktop drag preference restricts window dragging to the handle', async ({ boardPage: page, board, user, browserName }) => {
   test.skip(browserName !== 'chromium', 'touch uses the Chromium DevTools protocol');
   db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardNumber: true } });
-  await page.evaluate(async () => {
-    localStorage.setItem('wekan-mobile-mode', 'false');
-    await Meteor.callAsync('toggleDesktopDragHandles', true);
-  });
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': true } });
+  await page.evaluate(() => localStorage.setItem('wekan-mobile-mode', 'false'));
   await page.reload();
   await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
 

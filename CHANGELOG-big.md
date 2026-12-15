@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop checkout and receipts offer SEPA only for euro orders. The Shop suite verified that other manual methods remain available in non-euro checkout. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9cd3e75bf85ce12932ef32b2c3df06337ca0360a).
+
 - Shop SEPA QR receipts include the selected Finnish payment reference in the remittance text. The Shop test suite verified Finnish, Belgian, RF and reference-free payloads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ea63b2accab30e8ebd44ad946c2b0a7282d45446).
 
 - Shop SEPA QR receipts reserve four white modules around the code at every symbol size. The Shop test suite checked the generated PNG border and finder pattern. A macOS Core Image scan decoded the exact checkout payload from a generated receipt PNG. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e9db7ceb4fa9f15cad8d93f47c2e8250dc65c5e).

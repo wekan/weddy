@@ -141,3 +141,33 @@ test('WeLite retries a saved tray plan without duplicating its notification', as
     cleanup(id, intentId);
   }
 });
+
+test('WeLite retries a tray plan only when all recipients still allow delivery', async ({ page, adminUser, user2 }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('tray-opt-out');
+  const intentId = seed(id);
+  const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
+  plan.recipients = [{ userId: adminUser.id, tray: true }, { userId: user2.id, tray: true }];
+  db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  const notifications = userId => db.findOne('users', { _id: userId }).profile?.notifications ?? [];
+  try {
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
+    const panel = await openReport(page, adminUser, id);
+    const retry = panel.locator('.js-welite-activity-retry');
+    await retry.click();
+    await expect(panel.getByRole('alert')).toBeVisible();
+    expect(notifications(adminUser.id)).not.toContainEqual({ activity: id, read: null });
+    expect(notifications(user2.id)).not.toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('activityNotificationPlans', { _id: planId(id) }).plan).toEqual(plan);
+
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
+    await retry.click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    for (const userId of [adminUser.id, user2.id]) {
+      expect(notifications(userId).filter(row => row.activity === id)).toEqual([{ activity: id, read: null }]);
+    }
+  } finally {
+    cleanup(id, intentId);
+  }
+});

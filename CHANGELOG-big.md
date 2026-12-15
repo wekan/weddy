@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard labels expose their names to assistive technology when visible label text is hidden. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8c2368817ca425806375b6382ee12ff632bdaa99).
+
 - Minicard custom checkbox badges expose the field name and translated Yes or No state to assistive technology. The Go rendering test passed for both states. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f321fb068fbfd778c274dbc958cf5f4fe31d47ec).
 
 - The minicard work item type badge exposes its translated label and displayed value to assistive technology. The Go Card Settings test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/795dbbc551be7b571bd4d6a6076bf8ffbbe5fe93).

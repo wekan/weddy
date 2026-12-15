@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior'], ['orgmode', 'Org mode'], ['focalboard', 'Focalboard'], ['clickup', 'ClickUp'], ['quire', 'Quire'], ['redmine', 'Redmine']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior'], ['orgmode', 'Org mode'], ['focalboard', 'Focalboard'], ['clickup', 'ClickUp'], ['quire', 'Quire'], ['redmine', 'Redmine'], ['mslists', 'Microsoft Lists'], ['azuredevops', 'Azure DevOps']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1458,7 +1458,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         expect(notes[2]).not.toContain('Sprint: Foreign sprint');
         continue;
       }
-      if (format === 'todoist' || format === 'meistertask' || format === 'clickup' || format === 'quire' || format === 'redmine') {
+      if (format === 'todoist' || format === 'meistertask' || format === 'clickup' || format === 'quire' || format === 'redmine' || format === 'mslists' || format === 'azuredevops') {
         const { data } = require('papaparse').parse(await result.text(), { header: true, skipEmptyLines: true });
         const [titleKey, notesKey] = {
           todoist: ['CONTENT', 'DESCRIPTION'],
@@ -1466,8 +1466,13 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
           clickup: ['Task Name', 'Task Content'],
           quire: ['Name', 'Description'],
           redmine: ['Subject', 'Description'],
+          mslists: ['Title', 'Description'],
+          azuredevops: ['Title', 'Description'],
         }[format];
-        const notes = title => data.find(row => row[titleKey] === title)[notesKey];
+        const notes = title => {
+          const value = data.find(row => row[titleKey] === title)[notesKey];
+          return format === 'azuredevops' ? value.replace(/<br\s*\/?>|&#10;/g, '\n').replace(/<\/?p>/g, '') : value;
+        };
         expect(notes(alpha.title)).toBe(expected);
         expect(notes(beta.title)).not.toContain('Sprint: Cancelled');
         expect(notes(gamma.title)).not.toContain('Sprint: Foreign sprint');

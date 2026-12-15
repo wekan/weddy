@@ -261,12 +261,12 @@ const cases = [
     expected: /Matched \[\]/,
   },
   {
-    name: 'String Template replaces 500 multiline alternatives',
+    name: 'String Template replaces 1400 multiline alternatives',
     regex: '^(?:(?<left>a\\Rb)|(?<right>c\\Rd))$',
     flags: 'gm',
-    value: 'a\r\nb\nc\r\nd\n'.repeat(250),
+    value: 'a\r\nb\nc\r\nd\n'.repeat(700),
     replacement: '[$<left>/$<right>]',
-    expected: /(?:\[a\s*b\/\]\s*\[\/c\s*d\]\s*){250}$/,
+    expected: /(?:\[a\s*b\/\]\s*\[\/c\s*d\]\s*){700}$/,
   },
 ];
 

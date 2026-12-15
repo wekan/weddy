@@ -308,10 +308,14 @@ test.describe('Cards – operations', () => {
     }, { timeout: 15_000 }).not.toBeNull();
     const targetBoard = db.findOne('boards', { _id: targetBoardId });
     const targetSwimlane = db.findOne('swimlanes', { boardId: targetBoardId });
-    await boardPage.locator('.js-open-empty-add-list').click();
-    const addListComposer = boardPage.locator('.js-add-list-inline-form');
-    await addListComposer.locator('.list-name-input').fill('List A');
-    await addListComposer.getByRole('button', { name: 'Save' }).click();
+    const addListComposer = boardPage.locator('.js-list-form:visible, .js-open-empty-add-list').first();
+    await expect(addListComposer).toBeVisible();
+    if (await addListComposer.evaluate(element => element.matches('.js-open-empty-add-list'))) {
+      await addListComposer.click();
+    }
+    const form = boardPage.locator('.js-list-form:visible, .js-add-list-inline-form:visible').first();
+    await form.locator('.list-name-input').fill('List A');
+    await form.locator('button[type="submit"], input[type="submit"]').first().click();
     let targetListId;
     await expect.poll(() => {
       targetListId = db.findOne('lists', { boardId: targetBoardId, title: 'List A' })?._id;

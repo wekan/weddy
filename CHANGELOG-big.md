@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Three shared card drag regressions passed in macOS WebKit without retries on Weddy and WeLite. Dragging near the bottom scrolls a long list and accepts the drop (#761), dragging away from edges preserves the lane and board scroll positions (#6558), and expanded lists accept and release cards after repeated collapse and reload (#6705). [Shared tests](https://github.com/wekan/weddy/commit/d082141).
+
 - All three shared swimlane list-header tests passed in macOS WebKit without retries on Weddy and WeLite. They verified that the first swimlane shows the shared desktop header row, cards stay in their own swimlane, scrolling stays synchronized, and disabling the setting restores separate lists and scrolling. [Shared test](https://github.com/wekan/weddy/commit/b1eda75cb15d4cebd712da3beda56ca7e6a6ce1c).
 
 - Excel table exports include the selected custom-field columns and values. All five shared macOS WebKit tests passed without retries, including field exclusion, private-board access, and deleted-board handling. [Shared tests](https://github.com/wekan/weddy/commit/f09e3eea14ebdec65c385231257301f4aec0a5b4).

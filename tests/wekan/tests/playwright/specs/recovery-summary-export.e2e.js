@@ -18,6 +18,30 @@ for (const dataset of [
     },
     id: row => row.activityId, status: 'missing' },
 ]) {
+  test(`${dataset.slug} searches and pages through matching rows`, async ({ page, adminUser }) => {
+    const prefix = db.uid('recovery-page') + '.*';
+    const documents = Array.from({ length: 13 }, (_, index) => dataset.seed(prefix + '-' + index));
+    const unrelated = dataset.seed(db.uid('unrelated-recovery'));
+    const ids = [...documents.map(document => document._id), unrelated._id];
+    try {
+      for (const document of [...documents, unrelated]) db.insertOne(dataset.collection, document);
+      await loginWithToken(page, adminUser.id, adminUser.token);
+      await navigateInApp(page, '/admin/problems/recovery');
+      const panel = page.locator(`#${dataset.slug}, .${dataset.slug}-reports`);
+      const search = panel.getByRole('searchbox');
+      const rows = panel.locator('tbody tr');
+      await search.fill(prefix);
+      await search.press('Enter');
+      await expect(rows).toHaveCount(10);
+      await panel.locator('.js-table-page-next').click();
+      await expect(rows).toHaveCount(3);
+      await panel.locator('.js-table-page-prev').click();
+      await expect(rows).toHaveCount(10);
+    } finally {
+      db.deleteMany(dataset.collection, { _id: { $in: ids } });
+    }
+  });
+
   test(`${dataset.slug} exposes only admin report summaries`, async ({ page, adminUser, user }) => {
     const prefix = db.uid('recovery') + '.*';
     const ids = Array.from({ length: 13 }, (_, index) => prefix + '-' + index);

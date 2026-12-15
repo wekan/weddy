@@ -1409,6 +1409,32 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
+test('Deck export preserves selected sprint names in card descriptions', async ({ boardPage: page, board }) => {
+  const sprint = db.uid('deck-sprint');
+  const cancelled = db.uid('deck-cancelled');
+  const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId: board.boardId, title: 'Beta Card' });
+  try {
+    db.insertOne('scrumSprints', { _id: sprint, boardId: board.boardId, name: 'Sprint One', state: 'active' });
+    db.insertOne('scrumSprints', { _id: cancelled, boardId: board.boardId, name: 'Cancelled', state: 'cancelled' });
+    db.updateOne('cards', { _id: alpha._id }, { $set: { description: 'Review notes', scrum: { sprintId: sprint } } });
+    db.updateOne('cards', { _id: beta._id }, { $set: { scrum: { sprintId: cancelled } } });
+    for (const [fields, expected] of [
+      ['description,scrum', 'Review notes\nSprint: Sprint One'],
+      ['scrum', 'Sprint: Sprint One'],
+      ['description', 'Review notes'],
+    ]) {
+      const result = await page.request.get(`/api/boards/${board.boardId}/export/deck?fields=${fields}`);
+      expect(result.status()).toBe(200);
+      const cards = (await result.json()).stacks.flatMap(stack => stack.cards);
+      expect(cards.find(card => card.title === alpha.title).description).toBe(expected);
+      expect(cards.find(card => card.title === beta.title).description).not.toContain('Cancelled');
+    }
+  } finally {
+    db.deleteMany('scrumSprints', { boardId: board.boardId });
+  }
+});
+
 test('Deck export separates same-named stacks and preserves completed cards', async ({ boardPage: page, board, user, user2 }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const username = db.findOne('users', { _id: user.id }).username;

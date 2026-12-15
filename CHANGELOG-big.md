@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop checkout can create a private order for a stock-tracked product when stock decrements are disabled. The Shop HTTP suite verified that the product retains its original stock quantity. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/249262732c5943ff07fee25bdff2c7fb94ecf143).
+
 - Shared macOS WebKit coverage verified that undo restores a null custom field, redo restores its multiline Unicode value, and restoring an earlier History row replaces a later REST edit. The regression passed on Weddy and WeLite.
 
 - All 22 shared History field tests passed in macOS WebKit on Weddy and WeLite. The run included restoring the minicard list-title preference and checking that an invalid spent-time correction is rejected.

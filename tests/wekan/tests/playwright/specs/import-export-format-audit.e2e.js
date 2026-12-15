@@ -1659,6 +1659,29 @@ test('Markdown import restores marked planning and preserves ordinary notes', as
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 
+test('Markdown import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/markdown');
+    await page.locator('#import-textarea').fill([
+      '# Planning', '## Doing', '- [ ] Review',
+      '  Ordinary notes',
+      '  Sprint: Iteration One <!-- wekan:sprint -->',
+      '  Release: First <!-- wekan:release -->',
+    ].join('\n'));
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    expect(review.description).toBe('Ordinary notes');
+    expect(review.scrum?.sprintId).toBeUndefined();
+    expect(review.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('Deck export separates same-named stacks and preserves completed cards', async ({ boardPage: page, board, user, user2 }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const username = db.findOne('users', { _id: user.id }).username;

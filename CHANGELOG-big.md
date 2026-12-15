@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Activity notification planning reads mentions only from comments on the activity’s board and card. The focused Go notification suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac0d1efaa4514d209327df5359c84a06d2223d66).
+
 - Activity notification planning uses list and card watchers from the activity’s board and honors the assignment notification opt-out. A focused Go test verified the direct assignment recipient with the setting enabled and disabled. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/2df1eb214ac9a88fd20f479cdedfabb0a2149612). Go tests verified that both live-card and previous-list watchers are selected only from the activity board. [Watcher tests](https://github.com/wekan/caddy-wekan-plugin/commit/66ef6245d657ec5db405c035756f30a84525aa10). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b0458d5caada2703ae8d240fc3e1160c422c950).
 
 - The shared macOS WebKit SMTP test passed on both apps. It verified that pause holds new mail, resume delivers it, repeated cancellation preserves later jobs, and a busy control can be retried after the delivery lease clears. [Shared test](https://github.com/wekan/weddy/commit/d6db0dc85972da4b6aa15955343d08629fc3bb6b).

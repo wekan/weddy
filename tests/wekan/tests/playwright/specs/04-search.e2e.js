@@ -512,6 +512,15 @@ test.describe('Search', () => {
     await boardPage.reload({ waitUntil: 'domcontentloaded' });
     await expect(boardPage.locator('.table-view-swimlane-group')).toHaveCount(2);
     expect(new URL(boardPage.url()).searchParams.get('tableGroup')).toBe('1');
+    const boardUrl = new URL(boardPage.url());
+    boardUrl.search = '';
+    await boardPage.goto(boardUrl.href);
+    await expect(headers).toHaveCount(2);
+    await boardPage.locator('.js-table-view-toggle-swimlane-groups').click();
+    await expect(headers).toHaveCount(0);
+    await boardPage.goto(boardUrl.href);
+    await expect(boardPage.locator('.table-view-table')).toBeVisible();
+    await expect(headers).toHaveCount(0);
   });
 });
 

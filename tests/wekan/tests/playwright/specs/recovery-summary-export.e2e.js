@@ -30,6 +30,10 @@ for (const dataset of [
       const panel = page.locator(`#${dataset.slug}, .${dataset.slug}-reports`);
       const search = panel.getByRole('searchbox');
       const rows = panel.locator('tbody tr');
+      await search.fill(db.uid('no-matching-recovery'));
+      await search.press('Enter');
+      await expect(panel.locator('.table-page-empty')).toBeVisible();
+      await expect(rows).toHaveCount(0);
       await search.fill(prefix);
       await search.press('Enter');
       await expect(rows).toHaveCount(10);

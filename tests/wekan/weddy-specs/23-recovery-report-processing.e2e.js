@@ -502,7 +502,13 @@ test('WeLite retains the dispatch user selected by a board mention', async ({ pa
   db.updateOne('boards', { _id: board.boardId }, {
     $set: { watchers: [{ userId: user.id, level: 'watching' }] },
   });
-  for (const [text, expected] of [['ordinary comment', false], ['@board_members', true]]) {
+  for (const [text, expected] of [
+    ['ordinary comment', false],
+    ['@"board_members!"', false],
+    ['@"board_members"', true],
+    ['@board_members', true],
+    ['@""@board_members', true],
+  ]) {
     const id = db.uid('dispatch-mention');
     const commentId = db.uid('dispatch-comment');
     db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id, userId: user.id, text });

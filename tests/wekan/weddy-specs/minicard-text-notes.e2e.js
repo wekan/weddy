@@ -21,6 +21,9 @@ test('minicard text note count includes only live notes for that card and board'
     db.updateOne('boards', { _id: board.boardId }, { $set: { allowsTextNotesOnMinicard: true } });
     await page.reload();
     await expect(badge).toHaveText('2');
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+      await expect(badge).toHaveAccessibleName('Text Notes: 2');
+    }
 
     db.updateOne('card_text_notes', { _id: notes[0]._id }, { $set: { deletedAt: new Date() } });
     await page.reload();

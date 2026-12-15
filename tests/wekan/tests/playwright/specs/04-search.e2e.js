@@ -392,8 +392,7 @@ test.describe('Search', () => {
     const labelFilter = boardPage.locator('.js-toggle-label-filter')
       .filter({ hasText: labelName }).first();
     await labelFilter.click();
-    await expect(labelFilter.locator('i.fa-check').first())
-      .toBeVisible({ timeout: 10_000 });
+    await expect(labelFilter.locator('input[type=checkbox]')).toBeChecked();
 
     await expect(boardPage.locator('.my-cards-board-table tbody tr'))
       .toHaveCount(1);
@@ -402,7 +401,8 @@ test.describe('Search', () => {
     await expect(boardPage.locator('.my-cards-board-table tbody'))
       .not.toContainText('Beta Card');
 
-    await sp.clearFilters();
+    await boardPage.locator('.board-sidebar .js-clear-all').click();
+    await expect(boardPage.locator('.my-cards-board-table tbody')).toContainText('Beta Card');
   });
 
   test('#6632: Table view uses full width and remembers wrapped card titles', async ({

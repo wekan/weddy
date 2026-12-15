@@ -941,6 +941,16 @@ test.describe('Cards – operations', () => {
 });
 
 
+test('Tamazight translates the default swimlane title', async ({ boardPage, board, user }) => {
+  const locale = require('../../../imports/i18n/data/zgh.i18n.json');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': 'zgh' } });
+  await loginWithToken(boardPage, user.id, user.token);
+  await openBoard(boardPage, board.boardId, board.slug);
+  const title = boardPage.locator('.swimlane-header-name').first();
+  await expect(title).toHaveText(locale.defaultdefault);
+  expect(db.findOne('swimlanes', { _id: board.swimlaneId }).title).toBe('Default');
+});
+
 test('Tamazight numeric total tooltip describes only display-enabled fields', async ({ boardPage, board, user }) => {
   const shownId = db.uid('shownNumber');
   const hiddenId = db.uid('hiddenNumber');
@@ -962,8 +972,6 @@ test('Tamazight numeric total tooltip describes only display-enabled fields', as
     await boardPage.reload();
     await loginWithToken(boardPage, user.id, user.token);
     await openBoard(boardPage, board.boardId, board.slug);
-    await expect(boardPage.locator('.swimlane-header').first()).toHaveText(locale.defaultdefault);
-    await expect(boardPage.locator('.swimlane-header').first()).not.toHaveText('Défaut');
     await expect(boardPage.locator('.js-toggle-page-sidebar')).toHaveAttribute('title', `${locale['sidebar-open']} ${locale.or} ${locale['sidebar-close']}`);
     await expect(boardPage.locator('.js-toggle-page-sidebar')).not.toHaveAttribute('title', /\bou\b/);
     for (const [selector, key] of [['.js-open-list-menu', 'listActionPopup-title'], ['.js-open-swimlane-menu', 'swimlaneActionPopup-title'], ['.js-open-add-swimlane-menu', 'add-swimlane']]) {

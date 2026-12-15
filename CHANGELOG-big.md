@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard completion action exposes the translated Mark as complete or Mark as incomplete label to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/21d00a3419b17da539be3e4fdb6a0ad7e4d9a19b).
+
 - The minicard forecast badge exposes the forecast probabilities and dates to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/77d58fda0d4cc07f4431c797f6d6fdcf163864d4).
 
 - The minicard At risk badge exposes its translated label and reason to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d9ba63da6465cbadb8e42f9a0e239cfb5cfd5b9f).

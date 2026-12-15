@@ -319,10 +319,11 @@ test('WeLite retries an unplanned removed card activity using a saved card-membe
   }
 });
 
-for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone', 'daily in a timezone with quiet hours']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
+for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone', 'daily in a timezone with quiet hours', 'daily with board timezone fallback']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const overnight = schedule === 'daily with overnight quiet hours';
-  const zoned = schedule.includes('in a timezone');
+  const boardFallback = schedule === 'daily with board timezone fallback';
+  const zoned = schedule.includes('in a timezone') || boardFallback;
   const id = db.uid('unplanned-email');
   const settings = db.findOne('settings', {});
   db.updateOne('settings', { _id: settings._id }, { $set: { 'mailServer.host': 'localhost' } });
@@ -330,7 +331,7 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily wi
     'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
     'profile.notificationDelivery.email.grouping': 'card',
     'profile.notificationDelivery.email.schedule': schedule.startsWith('daily') ? 'daily' : schedule,
-    'profile.notificationDelivery.email.timezone': zoned ? 'Asia/Kolkata' : 'UTC',
+    'profile.notificationDelivery.email.timezone': boardFallback ? 'Invalid/Timezone' : zoned ? 'Asia/Kolkata' : 'UTC',
     'profile.notificationDelivery.email.dailyTime': overnight ? '23:30' : '13:37',
     'profile.notificationDelivery.email.intervalMinutes': 60,
   } });
@@ -339,6 +340,9 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily wi
     'profile.notificationDelivery.email.quietEnd': overnight ? '06:00' : '14:00',
   } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
+  if (boardFallback) db.updateOne('boards', { _id: board.boardId }, { $set: {
+    'notificationDelivery.email.timezone': 'Asia/Kolkata',
+  } });
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   db.updateOne('cards', { _id: card._id }, { $set: { title: 'Alpha <Review>' } });
   const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id, listId: card.listId });

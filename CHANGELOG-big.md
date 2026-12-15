@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Weddy and WeLite passed the shared macOS WebKit regression for previous and next attachment navigation. It verified that changing or reopening a PDF creates a fresh native viewer. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/497bef8651ff05769938c230e274cfc55e7ef2e0).
+
 - Weddy creates the native PDF viewer on demand and removes it when the attachment overlay closes. The shared macOS WebKit overlay test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ab914161137f9cc238071a45ea2a886435ba5a31).
 
 - Weddy's sign-up keyboard test passed in macOS WebKit using Option-Tab to reach the native password visibility buttons. It verified that Space and Enter toggle visibility without submitting and that Enter in the confirmation field creates the account. [WeKan test fix](https://github.com/wekan/wekan/commit/240975a427305c18fb1ad0670f761ec7d2988e8e).

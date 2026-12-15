@@ -43,10 +43,11 @@ test('renaming a board, list or swimlane notifies its board watcher once', async
     [base + '/lists/' + board.listIds[0], 'changedListTitle', { listId: board.listIds[0] }],
     [base + '/swimlanes/' + board.swimlaneId, 'changedSwimlaneTitle', { swimlaneId: board.swimlaneId }],
   ]) {
+    const resource = kind === 'changedBoardTitle' ? base : route;
     const data = { title: 'New ' + kind };
     const headers = { Authorization: `Bearer ${user.token}` };
-    expect((await request.put(route, { headers, data })).status()).toBe(200);
-    expect((await request.put(route, { headers, data })).status()).toBe(200);
+    expect((await putWithRevision(request, route, { headers, data }, resource)).status()).toBe(200);
+    expect((await putWithRevision(request, route, { headers, data }, resource)).status()).toBe(200);
     const rows = db.find('activities', { boardId: board.boardId, activityType: kind, ...ref });
     expect(rows).toHaveLength(1);
     const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])

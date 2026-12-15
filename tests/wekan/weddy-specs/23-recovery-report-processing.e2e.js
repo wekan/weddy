@@ -218,3 +218,22 @@ test('WeLite recovered activity email reaches SMTP through the shared worker', {
     await sink.close();
   }
 });
+
+test('WeLite retries an activity without a board or saved plan', async ({ page, adminUser }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('unplanned-activity');
+  const intentId = seed(id);
+  const original = db.findOne('activityNotificationPlans', { _id: planId(id) });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+    expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toMatchObject({
+      checksum: original.checksum, compactReceiptVersion: 1,
+    });
+  } finally {
+    cleanup(id, intentId);
+  }
+});

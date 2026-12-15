@@ -1,4 +1,5 @@
 'use strict';
+const { putWithRevision } = require('../tests/playwright/helpers/restRevision');
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
@@ -636,8 +637,8 @@ test('REST card moves notify the destination list watcher once', async ({ boardP
   const route = list => '/api/boards/' + board.boardId + '/lists/' + list + '/cards/' + card._id;
   const headers = { Authorization: `Bearer ${user.token}` };
   const data = { listId: destination, moveReason: 'Ready for review' };
-  expect((await request.put(route(source), { headers, data })).status()).toBe(200);
-  expect((await request.put(route(destination), { headers, data })).status()).toBe(200);
+  expect((await putWithRevision(request, route(source), { headers, data })).status()).toBe(200);
+  expect((await putWithRevision(request, route(destination), { headers, data })).status()).toBe(200);
   const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'moveCard' });
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ oldListId: source, listId: destination, moveReason: data.moveReason });
@@ -693,7 +694,7 @@ for (const mode of ['HTML5', 'REST']) {
       if (mode === 'REST') {
         const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
         const headers = { Authorization: `Bearer ${user.token}` };
-        const response = await request.put(route, { headers, data: {
+        const response = await putWithRevision(request, route, { headers, data: {
           newBoardId: target.boardId, newListId: listId, newSwimlaneId: target.swimlaneId, moveReason: 'Handoff',
         } });
         expect(response.status()).toBe(200);
@@ -914,7 +915,7 @@ for (const [mode, field] of [['HTML5', 'title'], ['REST', 'title'], ['HTML5', 'd
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (mode === 'REST') {
         const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
-        const response = await request.put(route, { headers: { Authorization: `Bearer ${user.token}` }, data: { [field]: value } });
+        const response = await putWithRevision(request, route, { headers: { Authorization: `Bearer ${user.token}` }, data: { [field]: value } });
         expect(response.status()).toBe(200);
       } else {
         const status = await page.evaluate(async ({ url, field, value }) =>
@@ -1005,7 +1006,7 @@ for (const source of ['HTML5', 'REST']) {
       const date = '2026-12-07T12:00:00.000Z';
       async function change(at) {
         const response = source === 'REST'
-          ? await page.request.put(`/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
+          ? await putWithRevision(page.request, `/api/boards/${boardId}/lists/${listId}/cards/${cardId}`, {
               headers: { Authorization: `Bearer ${user.token}` },
               data: { [field]: at },
             })

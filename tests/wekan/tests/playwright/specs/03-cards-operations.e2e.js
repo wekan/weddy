@@ -722,6 +722,7 @@ test.describe('Cards – operations', () => {
       return card.customFields.find(item => item._id === customFieldId).value;
     }).toBe(false);
     await expect(field).toBeVisible();
+    await expect(field.locator('.js-card-custom-field-checkbox')).not.toHaveClass(/is-checked/);
 
     // The rest of the checkbox row edits the value; only the square itself is
     // the immediate toggle control.

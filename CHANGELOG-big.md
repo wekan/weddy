@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Go rendering test verifies the accessible labels for Flowtime interruptions and completed Pomodoros. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/2ebcdf8b5caffae8c8a076c440e15a54baa15459).
+
 - Minicard time badges expose time spent, overtime, Flowtime interruptions and completed Pomodoros to assistive technology. The focused Go rendering test verified the overtime label. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/55244285a66934f06fc3f86cb2c450bcfd49598f).
 
 - Minicards expose translated blocked reasons, class of service, MoSCoW priority and WSJF scores to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/21e8855c344a39b1aa0e8e049da408f9ed33a1f5).

@@ -156,6 +156,14 @@ const cases = [
     replacement: 'Matched [$<left>/$<right>]',
     expected: /Matched \[aaa\/\]\s*Matched \[\/bbbbb\]/,
   },
+  {
+    name: 'String Template retains branch captures between shared CRLF delimiters',
+    regex: '^start\\r\\n(?:(?<left>a{2,4})|(?<right>b{3,5}))\\r\\nend$',
+    flags: 'gm',
+    value: 'start\r\naaa\r\nend\nstart\r\nbbbbb\r\nend',
+    replacement: 'Matched [$<left>/$<right>]',
+    expected: /Matched \[aaa\/\]\s*Matched \[\/bbbbb\]/,
+  },
 ];
 
 for (const fixture of cases) {

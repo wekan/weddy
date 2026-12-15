@@ -16,7 +16,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
-  Finish Board Table parity for row drag and drop and inline date controls.
+  Finish Board Table parity for row drag and drop and inline Received and End dates.
   Extend shared History coverage to row types beyond those in the changelog.
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation in nullable bodies, and ranges that exceed the current

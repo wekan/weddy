@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives share a literal newline suffix. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/b60a89eaaa6560883b3b28bbc4cb0012542c539a).
+- Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives share a literal newline suffix. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/b60a89eaaa6560883b3b28bbc4cb0012542c539a). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/43b9a9754ba8907914db60bf6c25d92a6808712d).
 
 - A String Template regression verifies that a lazy range with 1,200 required nullable iterations clears both the enclosing and nested captures when the final required iteration is empty. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/a3b9f2ca943449ed90526dc425aa877b34fa03e2). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/5724d403b894be5f949db07a2ffe95c3fa17c847).
 

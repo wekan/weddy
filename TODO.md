@@ -60,7 +60,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `Could not find profile folder`. Earlier probes with isolated app-data
   directories reached `browserContext.newPage()` before crashing.
   Rerun the failed and flaky cases from the macOS WebKit baseline on the
-  current build and investigate the 28 skips. Completed browser coverage is
+  current build and investigate the 28 skips. In Card Settings, macOS WebKit
+  opens the inline Card section menu, but a second pointer click can hit
+  the pane body or resize grip even before saving any setting. Completed browser coverage is
   recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.

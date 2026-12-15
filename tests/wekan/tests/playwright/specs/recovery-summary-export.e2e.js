@@ -231,6 +231,10 @@ test('activity Recovery pauses, resumes and compacts a cancelled intent', async 
     }
     expect(await control(true, 0)).toEqual({ revision: 1, paused: true });
     expect(await control(false, 0)).toMatchObject({ error: 'activity-recovery-control-conflict' });
+    const panel = page.locator('#activity-notification-recovery, .activity-notification-recovery-reports');
+    await panel.getByRole('button', { name: 'Pause delivery' }).click();
+    await expect(panel.getByRole('alert')).toContainText('changed since it was loaded');
+    await expect(panel.getByRole('button', { name: 'Resume delivery' })).toBeVisible();
     expect(await control(false, 1)).toEqual({ revision: 2, paused: false });
     expect(await call('cancelActivityNotificationRecovery', cancel))
       .toMatchObject({ revision: 3, paused: true, cancelled: true });

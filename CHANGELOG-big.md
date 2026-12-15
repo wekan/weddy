@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard subtask badge exposes its translated name and completed and total counts to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/20bf743295946019f7d391a9674531027d504bdc).
+
 - The minicard checklist badge exposes its translated name and completed and total counts to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/092821e9b49e7dd5aad9307b6f40e5660f32137a).
 
 - The minicard attachment badge exposes its translated name and count to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4ac83bd02c0f818a2f7f5009e3b867775b970de7).

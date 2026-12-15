@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Markdown import form lets users omit Scrum assignments. The shared macOS WebKit tests passed on both apps and verified that deselecting Scrum preserves ordinary notes while omitting sprint and release records. Leaving Scrum selected restores the marked assignments. [Tests](https://github.com/wekan/weddy/commit/db901fbd338dc1554c58e410226ee604629e063e). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cde3bc97e318f02c195f0a3320db41e43ab43ac2).
+
 - Markdown exports mark sprint and release notes so that Markdown imports can restore planned Scrum assignments while preserving ordinary card notes. Three shared macOS WebKit tests passed on each app for export selection, release order, and import of marked assignments. [Tests](https://github.com/wekan/weddy/commit/19aacd43d16c39108db886f8b07b9e17dfd8da76). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/efebf66e0ec463316da5092ad93b3e2a3584ffa5).
 
 - Markdown exports include release names in card notes in assignment order when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled releases, and sprint placement in the Markdown, Org mode and Obsidian exports. [Tests](https://github.com/wekan/weddy/commit/c5282c05952434ff1d2ce0b49a332e1f63270a6f). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a23525c15a090ebbce0b27ebe80c97d9febc4961).

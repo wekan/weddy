@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board Table lets users add a card to a selected list and swimlane while preserving the table search. The shared macOS WebKit test passed on Weddy and WeLite. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/ad58d10a64e39877e1a094aca2a408f87ebfe01d). [Shared test](https://github.com/wekan/weddy/commit/f422baa7d762928309e1b894463447514ce07f85).
+
 - The shared macOS WebKit test verified that Board Table preserves the selected label filter and title sort while opening and closing a card, and restores hidden rows when the filter is cleared. [Shared test](https://github.com/wekan/weddy/commit/0358bbeef2a463a4cf7f4b691b30dead5d19cf86).
 
 - The shared macOS WebKit test verified that Board Table search matches the displayed color of an unnamed label on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/823b472aadc444a043e167364939acfdf35400a1).

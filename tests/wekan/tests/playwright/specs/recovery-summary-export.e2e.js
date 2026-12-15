@@ -306,7 +306,7 @@ test('activity Recovery cancels only intents older than the selected age', async
 test('email Recovery can resume a paused recipient with an empty queue after a busy delivery', async ({ page, adminUser, user }) => {
   const selector = { _id: user.id };
   try {
-    db.insertOne('notificationEmailControls', { ...selector, paused: true });
+    db.insertOne('notificationEmailControls', { ...selector, paused: true, lastAction: 'pause' });
     await loginWithToken(page, adminUser.id, adminUser.token);
     await navigateInApp(page, '/admin/problems/recovery');
     const panel = page.locator('#email-recovery, .email-recovery-reports');
@@ -314,6 +314,15 @@ test('email Recovery can resume a paused recipient with an empty queue after a b
     await search.fill(user.id);
     await search.press('Enter');
     await expect(panel.locator('tbody tr')).toHaveCount(1);
+    const report = await page.evaluate(userId => Meteor.callAsync('emailRecoveryReport', {
+      search: userId, page: 1,
+    }), user.id);
+    expect(report.rows).toEqual([
+      expect.objectContaining({ userId: user.id, lastAction: 'pause', changedAt: null, changedBy: null }),
+    ]);
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+      await expect(panel.getByRole('cell', { name: 'Pause delivery', exact: true })).toBeVisible();
+    }
     await expect(panel.getByRole('button', { name: 'Cancel queued messages' })).toHaveCount(0);
     const resume = panel.getByRole('button', { name: 'Resume delivery' });
     db.insertOne('notificationEmailLeases', { ...selector, owner: 'test-worker', expiresAt: new Date(Date.now() + 60000) });

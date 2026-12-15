@@ -9,7 +9,7 @@ const BoardPage = require('../pages/BoardPage');
 test('#6865: Escape closes the add-list composer opened after a list, before and after a list is created', async ({ boardPage: page, board }) => {
   const bp = new BoardPage(page);
   const [listId] = board.listIds;
-  const composer = page.locator('.js-add-list-inline-form textarea.list-name-input, form textarea.list-name-input').first();
+  const composer = page.locator('.js-add-list-inline-form textarea.list-name-input');
   const open = async () => {
     await bp.list(listId).locator('.js-add-list-here').first().click({ force: true });
     await expect(composer).toBeVisible();

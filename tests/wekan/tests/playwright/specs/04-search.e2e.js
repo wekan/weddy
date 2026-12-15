@@ -576,6 +576,17 @@ test.describe('Search', () => {
   });
 
   test('Board Table adds a card and keeps the current search', async ({ boardPage, board }) => {
+    const secondLane = db.uid('swim');
+    const secondList = db.uid('list');
+    db.insertOne('swimlanes', {
+      _id: secondLane, boardId: board.boardId, title: 'Destination Lane',
+      archived: false, type: 'swimlane', sort: 100,
+    });
+    db.insertOne('lists', {
+      _id: secondList, boardId: board.boardId, swimlaneId: secondLane,
+      title: 'Destination List', archived: false, sort: 100,
+    });
+    await boardPage.reload();
     await boardPage.locator('.js-toggle-board-view').first().click();
     await boardPage.locator('.pop-over .js-open-table-view').click();
     const view = boardPage.locator('.table-view');
@@ -609,6 +620,25 @@ test.describe('Search', () => {
     await expect(search).toHaveValue('creation match');
     expect(db.findOne('cards', { boardId: board.boardId, title })).toMatchObject({
       listId: target, swimlaneId: lane,
+    });
+    await row.locator('summary').click();
+    await expect(destination.locator(`option[value="${secondList}"][disabled]`)).toHaveCount(1);
+    const card = db.findOne('cards', { boardId: board.boardId, title });
+    const invalid = await boardPage.request.post(new URL(await move.getAttribute('action'), boardPage.url()).href, {
+      form: { boardId: board.boardId, listId: secondList, swimlaneId: lane, returnTable: '1' },
+      maxRedirects: 0,
+    });
+    expect(invalid.status()).toBe(400);
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject({
+      listId: target, swimlaneId: lane,
+    });
+    await move.locator('select[name="swimlaneId"]').selectOption(secondLane);
+    await destination.selectOption(secondList);
+    await move.locator('button[type="submit"]').click();
+    await expect(row.getByRole('cell', { name: 'Destination Lane', exact: true })).toBeVisible();
+    await expect(search).toHaveValue('creation match');
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject({
+      listId: secondList, swimlaneId: secondLane,
     });
   });
 

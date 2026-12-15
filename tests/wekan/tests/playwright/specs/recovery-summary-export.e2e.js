@@ -22,6 +22,8 @@ for (const dataset of [
     const prefix = db.uid('recovery') + '.*';
     const ids = Array.from({ length: 13 }, (_, index) => prefix + '-' + index);
     const documents = ids.map(dataset.seed);
+    const invalidActivityId = dataset.status ? ids[0] : null;
+    if (invalidActivityId) documents[0].version = 2;
     const report = number => page.evaluate(async ({ method, search, number }) => {
       try { return await Meteor.callAsync(method, { search, page: number }); }
       catch (error) { return { error: error.error }; }
@@ -39,8 +41,10 @@ for (const dataset of [
       expect(last.rows).toHaveLength(3);
       expect([...first.rows, ...last.rows].map(dataset.id).sort()).toEqual(ids.sort());
       if (dataset.status) {
-        expect([...first.rows, ...last.rows].map(row => row.status))
-          .toEqual(ids.map(() => dataset.status));
+        for (const row of [...first.rows, ...last.rows]) {
+          expect(row.status).toBe(row.activityId === invalidActivityId ? 'invalid' : dataset.status);
+          expect(row.canRetry).toBe(false);
+        }
       }
       expect(JSON.stringify([...first.rows, ...last.rows])).not.toContain('PRIVATE RECOVERY CONTENT');
 

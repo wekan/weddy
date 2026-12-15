@@ -216,6 +216,36 @@ test('email Recovery retries failed mail and cancels only mail before its cutoff
   }
 });
 
+test('activity Recovery shows receipt IDs for cancelled intents', async ({ page, adminUser }) => {
+  const marker = db.uid('cancelled-receipt');
+  const intentId = sha256(canonical(['activity-notification-intent', marker]));
+  db.insertOne('activityNotificationIntents', {
+    _id: intentId, state: 'cancelled', activityId: marker, boardId: marker + '-board',
+    cardId: marker + '-card', createdAt: new Date('2025-01-02T03:04:05Z'),
+    activity: { _id: 'stale-activity', boardId: 'stale-board', cardId: 'stale-card',
+      createdAt: new Date('2024-01-02T03:04:05Z') },
+  });
+  db.insertOne('activityNotificationControls', {
+    _id: intentId, revision: 1, paused: true, cancelled: true, actorId: adminUser.id,
+    changedAt: new Date(), requestId: sha256(marker + '-cancel'),
+  });
+  try {
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+    const report = await page.evaluate(search => Meteor.callAsync('activityNotificationRecoveryReport',
+      { search, page: 1 }), marker);
+    expect(report.total).toBe(1);
+    expect(report.rows[0]).toMatchObject({
+      activityId: marker, boardId: marker + '-board', cardId: marker + '-card',
+      status: 'cancelled', canRetry: false,
+    });
+    expect(new Date(report.rows[0].createdAt).toISOString()).toBe('2025-01-02T03:04:05.000Z');
+  } finally {
+    db.deleteMany('activityNotificationControls', { _id: intentId });
+    db.deleteMany('activityNotificationIntents', { _id: intentId });
+  }
+});
+
 test('activity Recovery pauses, resumes and compacts a cancelled intent', async ({ page, adminUser, user }) => {
   const activity = {
     _id: db.uid('activity-control'), boardId: 'recovery-report',

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verified that site admins can cancel older activity notifications while preserving newer intents. [Shared test](https://github.com/wekan/weddy/commit/9abbc6d4ae2b134840c547c9eccc96c3ed01d9fc).
+
 - Shared macOS WebKit tests verified that site administrators can search the activity notification and email queue Recovery reports and page forward and back through matching rows. [Shared tests](https://github.com/wekan/weddy/commit/f71b53eb704c746b47548182a7d3962b91fef527).
 
 - The shared macOS WebKit test verified that a permanent SMTP rejection stops email delivery until a site administrator clicks Retry failed messages. The worker then delivers the message and clears its queued body. WeLite used Weddy’s SMTP worker with the shared SQLite queue. [Shared test](https://github.com/wekan/weddy/commit/17d2944d9757bb70b10cc16e0ef4d04eeacdb97e).

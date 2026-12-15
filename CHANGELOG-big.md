@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard vote badges identify the viewer’s own vote in their accessible label using the translated Me label. The Go rendering test verified the viewer’s vote on a linked card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/53dad06c10952ed97c671a33511808422292184f).
+
 - Viewers who cannot edit card completion see a translated Completed badge when the board enables completion on minicards. The Go rendering test verified the read-only status. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/48f09160bc5d75ba2a3238a3048dbf21b6fab943).
 
 - When a card has one comment, its minicard comment count badge exposes the tooltip preview as an accessible description. The Go rendering test verified the preview and count. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/163f3ad2caf8678e4d992507c4b1b962673cb909).

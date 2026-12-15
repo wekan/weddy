@@ -470,7 +470,7 @@ test.describe('Search', () => {
     await expect(titleCell.locator('a')).toBeVisible();
     await expect(table.locator('tbody tr summary').first()).toBeVisible();
     await boardPage.setViewportSize({ width: 801, height: 800 });
-    await expect(table.locator('thead .table-view-secondary-column:visible')).toHaveCount(5);
+    await expect(table.locator('thead .table-view-secondary-column:visible')).toHaveCount(7);
     await expect(titleCell.locator('a')).toHaveCSS('white-space', 'normal');
   });
 
@@ -669,7 +669,7 @@ test.describe('Search', () => {
     const popup = boardPage.locator('.js-pop-over:has(form.edit-date)');
     await search.fill('Alpha Card');
     await search.press('Enter');
-    for (const kind of ['start', 'due']) {
+    for (const kind of ['received', 'start', 'due', 'end']) {
       const control = row.locator(`.js-${kind}-date`);
       await expect(control).toHaveAttribute('data-date', '');
       await control.click();

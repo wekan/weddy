@@ -172,6 +172,14 @@ const cases = [
     replacement: 'Matched [$<outer>/$<left>/$<right>]',
     expected: /Matched \[aaa\/aaa\/\]\s*Matched \[bbbbb\/\/bbbbb\]/,
   },
+  {
+    name: 'String Template retains named captures with variable-width newline delimiters',
+    regex: '^start\\R(?<outer>(?<left>a{2,4})|(?<right>b{3,5}))\\Rend$',
+    flags: 'gm',
+    value: 'start\r\naaa\nend\nstart\nbbbbb\r\nend',
+    replacement: 'Matched [$<outer>/$<left>/$<right>]',
+    expected: /Matched \[aaa\/aaa\/\]\s*Matched \[bbbbb\/\/bbbbb\]/,
+  },
 ];
 
 for (const fixture of cases) {

@@ -449,12 +449,22 @@ test.describe('Search', () => {
     ).toHaveCSS('white-space', 'normal');
   });
 
-  test('#6633: Table view headers toggle ascending and descending sorting', async ({ boardPage, board }) => {
+  test('#6633: Table view headers toggle ascending and descending sorting', async ({ boardPage, board, user }) => {
     db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
       $set: { startAt: new Date('2026-03-20T08:00:00Z'), dueAt: new Date('2026-04-04T08:00:00Z') },
     });
     db.updateOne('cards', { boardId: board.boardId, title: 'Beta Card' }, {
       $set: { startAt: new Date('2026-03-20T07:00:00Z'), dueAt: new Date('2026-04-05T07:00:00Z') },
+    });
+    const labelId = db.uid('lbl');
+    db.updateOne('boards', { _id: board.boardId }, {
+      $set: { labels: [{ _id: labelId, name: '', color: 'green' }] },
+    });
+    db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
+      $set: { members: [user.id], labelIds: [labelId] },
+    });
+    db.updateOne('cards', { boardId: board.boardId, title: 'Beta Card' }, {
+      $set: { assignees: [user.id] },
     });
     await boardPage.reload();
     await boardPage.locator('.js-toggle-board-view').first().click();
@@ -486,6 +496,20 @@ test.describe('Search', () => {
       await expect(header).toHaveAttribute('aria-sort', 'descending');
       await expect(titles).toHaveText([descending, ascending, 'Gamma Card']);
       await expect(table.locator('tbody tr').first()).toContainText(date);
+    }
+    for (const [heading, expectedTitle, expectedValue] of [
+      ['Members', 'Alpha Card', user.username],
+      ['Assignees', 'Beta Card', user.username],
+      ['Labels', 'Alpha Card', 'green'],
+    ]) {
+      const header = table.getByRole('columnheader', { name: heading, exact: true });
+      await header.getByRole('link').click();
+      await expect(header).toHaveAttribute('aria-sort', 'ascending');
+      await expect(titles.last()).toHaveText(expectedTitle);
+      await header.getByRole('link').click();
+      await expect(header).toHaveAttribute('aria-sort', 'descending');
+      await expect(titles.first()).toHaveText(expectedTitle);
+      await expect(table.locator('tbody tr').first().getByRole('cell', { name: expectedValue, exact: true })).toBeVisible();
     }
   });
 

@@ -220,6 +220,14 @@ const cases = [
     replacement: 'Matched [$<word>/$<emoji>]',
     expected: 'Matched [猫/😀]',
   },
+  {
+    name: 'String Template explicit LF mode uses LF multiline boundaries',
+    regex: '(*LF)(*UTF)^.+$',
+    flags: 'gm',
+    value: 'a\r\nb',
+    replacement: 'Matched',
+    expected: /Matched\s*Matched/,
+  },
 ];
 
 for (const fixture of cases) {

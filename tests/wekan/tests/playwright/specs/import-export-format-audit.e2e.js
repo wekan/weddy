@@ -1577,7 +1577,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
       if (format === 'nullboard') {
         const notes = document.lists.flatMap(list => list.notes);
         const note = title => notes.find(entry => entry.text.split('\n')[0] === title).text;
-        expect(note(alpha.title)).toBe(alpha.title + '\n' + expected);
+        expect(note(alpha.title)).toBe(alpha.title + '\n' + expected + (fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
         expect(note(beta.title)).not.toContain('Sprint: Cancelled');
         expect(note(gamma.title)).not.toContain('Sprint: Foreign sprint');
         continue;
@@ -1951,6 +1951,75 @@ test('Leo import can omit Scrum assignments', async ({ loggedInPage: page }) => 
       '<tnodes><t tx="review">Ordinary notes&#10;Sprint: Iteration One &lt;!-- wekan:sprint --&gt;&#10;' +
       'Release: First &lt;!-- wekan:release --&gt;</t></tnodes></leo_file>',
     );
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    expect(review.description).toBe('Ordinary notes');
+    expect(review.scrum?.sprintId).toBeUndefined();
+    expect(review.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
+test('Nullboard import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
+  let boardId, roundTripId;
+  try {
+    await navigateInApp(page, '/import/nullboard');
+    await page.locator('#import-textarea').fill(JSON.stringify({
+      format: 20190412, id: 1791100000000, revision: 1, title: 'Planning',
+      lists: [{ title: 'Doing', notes: [{ text: [
+        'Review', 'Sprint: ordinary notes', 'Release: ordinary notes',
+        'Sprint: Iteration  One <!-- wekan:sprint -->',
+        'Release: First  Release <!-- wekan:release -->',
+        'Release: Second <!-- wekan:release -->',
+      ].join('\n') }, { text: 'Follow up\nSprint: Iteration  One <!-- wekan:sprint -->' }] }],
+    }));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    const followup = db.findOne('cards', { boardId, title: 'Follow up' });
+    expect(review.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration  One', state: 'planned' })]);
+    expect(review.scrum.sprintId).toBe(sprints[0]._id);
+    expect(followup.scrum.sprintId).toBe(sprints[0]._id);
+    const releases = db.find('scrumReleases', { boardId });
+    expect(review.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name => releases.find(release => release.name === name)._id));
+    const exported = await page.request.get(`/api/boards/${boardId}/export/nullboard?fields=description,scrum`);
+    expect(exported.status()).toBe(200);
+    await navigateInApp(page, '/import/nullboard');
+    await page.locator('#import-textarea').fill(await exported.text());
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    roundTripId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(roundTripId).not.toBe(boardId);
+    const restored = db.findOne('cards', { boardId: roundTripId, title: 'Review' });
+    const restoredFollowup = db.findOne('cards', { boardId: roundTripId, title: 'Follow up' });
+    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration  One' });
+    expect(restored.description).toBe(review.description);
+    expect(restored.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restoredFollowup.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restored.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name =>
+      db.findOne('scrumReleases', { boardId: roundTripId, name })._id));
+
+  } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }
+});
+
+test('Nullboard import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/nullboard');
+    await page.locator('#import-textarea').fill(JSON.stringify({
+      format: 20190412, id: 1791100000000, revision: 1, title: 'Planning',
+      lists: [{ title: 'Doing', notes: [{ text: [
+        'Review', 'Ordinary notes', 'Sprint: Iteration One <!-- wekan:sprint -->',
+        'Release: First <!-- wekan:release -->',
+      ].join('\n') }] }],
+    }));
     await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);

@@ -11,6 +11,13 @@ test('due-date radios distinguish overdue dates from undated cards', async ({ bo
   db.insertOne('cards', { ...undated, _id: db.uid('card'), title: 'Missing due date' });
   const missing = db.findOne('cards', { boardId: board.boardId, title: 'Missing due date' });
   db.updateOne('cards', { _id: missing._id }, { $unset: { dueAt: '' } });
+  const today = await page.evaluate(() => {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    return date.toISOString();
+  });
+  const todayId = db.uid('card');
+  db.insertOne('cards', { ...undated, _id: todayId, title: 'Due today', dueAt: new Date(today) });
   await page.reload();
   await page.locator('.js-open-filter-view').click();
   const radios = page.locator('input[name="filter-due"]');
@@ -22,8 +29,12 @@ test('due-date radios distinguish overdue dates from undated cards', async ({ bo
   await radios.and(page.locator(':checked')).focus();
   await page.keyboard.press('ArrowDown');
   await expect(radios.and(page.locator(':checked'))).toHaveValue('past');
-  await expect.poll(visible).toEqual([past._id]);
+  const expectedOverdue = [past._id];
+  if (new Date(today).getTime() <= Date.now()) expectedOverdue.push(todayId);
+  await expect.poll(visible).toEqual(expectedOverdue.sort());
+  await radios.and(page.locator('[value="today"]')).check();
+  await expect.poll(visible).toEqual([todayId]);
   await page.locator('.js-clear-all').click();
   await expect(radios.and(page.locator(':checked'))).toHaveValue('');
-  await expect.poll(visible).toEqual([...cards.map(card => card._id), missing._id].sort());
+  await expect.poll(visible).toEqual([...cards.map(card => card._id), missing._id, todayId].sort());
 });

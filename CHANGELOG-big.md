@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- GitHub, Gitea and Forgejo issue exports preserve the assigned sprint name in the issue body when Scrum is selected. Shared macOS WebKit tests passed on both apps for these formats and GitLab's native iteration and milestone export. [Tests](https://github.com/wekan/weddy/commit/41527fd5ebe66c7a536649d03c3fec0df9789efc). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8041156b7de1c28f80c47d4b11a80bf91dba197d).
+
 - Trello ZIP exports preserve the assigned sprint name in card descriptions inside `board.json` when Scrum is selected. Shared macOS WebKit tests passed for Trello JSON and ZIP on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/ac99c3b50992ed7c1c6a4c1a7733077e8f901c2d). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ca1d8131ab179d45b5e45fe32a34169c8b1dad16).
 
 - Trello JSON preserves the assigned sprint name in card descriptions when Scrum is selected. Shared macOS WebKit tests passed for Trello, Zenkit, Kanboard and Deck on both apps, verifying independent field selection and excluding cancelled sprints and sprints from other boards. [Tests](https://github.com/wekan/weddy/commit/687ce2881d2b1fa78dd6fc3f7dacdc21766d5797). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/58a0c6f9d4735cb47c60bcb0ed7463d26febc208).

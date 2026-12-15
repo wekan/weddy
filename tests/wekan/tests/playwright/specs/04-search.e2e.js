@@ -430,7 +430,7 @@ test.describe('Search', () => {
     await boardPage.locator('.pop-over .js-open-table-view').click();
 
     const table = boardPage.locator('.table-view-table');
-    const titleCell = table.locator('.table-view-cell-card-title').first();
+    const titleCell = table.locator('.table-view-cell-card-title').filter({ hasText: longTitle });
     await expect(table).toBeVisible({ timeout: 10_000 });
     const widths = await table.evaluate(element => ({
       table: element.getBoundingClientRect().width,
@@ -438,14 +438,14 @@ test.describe('Search', () => {
     }));
     expect(widths.table).toBeGreaterThan(widths.parent * 0.9);
     await expect(titleCell).toHaveAttribute('title', longTitle);
-    await expect(titleCell.locator('.viewer p')).toHaveCSS('white-space', 'nowrap');
-    await expect(titleCell.locator('.viewer p')).toHaveCSS('text-overflow', 'ellipsis');
+    await expect(titleCell.locator('a')).toHaveCSS('white-space', 'nowrap');
+    await expect(titleCell.locator('a')).toHaveCSS('text-overflow', 'ellipsis');
 
     await boardPage.locator('.js-table-view-toggle-card-title-wrap').click();
-    await expect(titleCell.locator('.viewer p')).toHaveCSS('white-space', 'normal');
+    await expect(titleCell.locator('a')).toHaveCSS('white-space', 'normal');
     await boardPage.reload({ waitUntil: 'domcontentloaded' });
     await expect(
-      boardPage.locator('.table-view-cell-card-title .viewer p').first(),
+      titleCell.locator('a'),
     ).toHaveCSS('white-space', 'normal');
   });
 

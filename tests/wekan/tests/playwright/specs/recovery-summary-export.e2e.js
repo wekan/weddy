@@ -172,6 +172,13 @@ test('email Recovery retries failed mail and cancels only mail before its cutoff
       .toMatchObject({ state: 'pending', attempts: 5, cycleAttempts: 0, retryRequestId: retry.requestId });
     expect(await command(cancel)).toEqual({ status: 'completed' });
     expect(await command(cancel)).toEqual({ status: 'completed' });
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+      await page.reload();
+      const row = page.locator('#email-recovery tbody tr').filter({
+        has: page.getByRole('cell', { name: recipient, exact: true }),
+      });
+      await expect(row.getByRole('cell', { name: /^Cancel queued messages [(]/ })).toBeVisible();
+    }
 
     const cancelled = db.findOne('notificationEmailJobs', { _id: id });
     expect(cancelled.state).toBe('cancelled');

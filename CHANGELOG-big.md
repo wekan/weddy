@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- String Template replacements support the `(*BSR_ANYCRLF)` and `(*BSR_UNICODE)` newline matching directives. The Go regex suite verified that the last directive determines which newline forms `\R` matches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0c0b98d49f3d728f61397aa4e5cf0a9c9baf4ca6).
+- String Template replacements support the `(*BSR_ANYCRLF)` and `(*BSR_UNICODE)` newline matching directives. The Go regex suite verified that the last directive determines which newline forms `\R` matches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0c0b98d49f3d728f61397aa4e5cf0a9c9baf4ca6). Both shared macOS WebKit cases passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/0ea60eecee205d9f1d4b6077fcda596cc1488275).
 
 - String Template newline expansion respects character class boundaries, including POSIX classes and classes beginning with a literal closing bracket. The Go regex suite verified valid newline atoms after those classes and rejection inside them. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/84740f5ddbc31a05ca3913bf4fd6451f6ad9605a). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/6e0021a4f353b66a7c04f886f194797f50761e0e).
 

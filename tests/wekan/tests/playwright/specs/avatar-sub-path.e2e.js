@@ -29,8 +29,7 @@ test('a stored avatar URL is drawn under the path WeKan is served at now', async
   }
 });
 
-test('WeLite shows stored avatars in opened card members', async ({ loggedInPage, user }) => {
-  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET !== 'welite-html5', 'WeLite opened-card markup');
+test('stored avatars appear in opened card members', async ({ loggedInPage, user }) => {
   const board = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Member avatar']] });
   const card = db.findOne('cards', { listId: board.listIds[0] });
   const avatar = '/cdn/storage/avatars/memberAvatar1';

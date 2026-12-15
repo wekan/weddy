@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Opened cards show stored member avatars alongside usernames. The shared regression verified the rendered URL in macOS WebKit. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ce133b4e8721ff3ee1f2cf5154514439f2eb5c08).
+
 - The shared macOS WebKit regression for cross-board card moves is enabled in the test manifest. Both apps verified that moved cards receive a unique finite position and stay visible.
 
 - The 18 card operations cases selected in the local test runs passed in macOS WebKit on both apps, including checkbox toggling and editing, card movement and archiving, and multi-selection updates. [Checkbox test timing fix](https://github.com/wekan/weddy/commit/f0f1a21).

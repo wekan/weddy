@@ -30,7 +30,7 @@ test('a checklist\'s menu opens its Export, scoped to the checklist', async ({ b
     await cl.locator('.js-open-checklist-details-menu').click();
     await page.locator('.js-pop-over .js-export-checklist').click();
     await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Export checklist');
-    const json = page.locator('.js-pop-over a.js-scope-link[data-path="export"]:not([data-query*="attachments=false"])');
+    const json = page.locator('.js-pop-over').getByRole('link', { name: /^(?:WeKan )?JSON$/ });
     const href = await json.getAttribute('href');
     expect(new URL(href, page.url()).searchParams.get('checklistId')).toBe(mine);
     const exported = await (await page.request.get(href)).json();

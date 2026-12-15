@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Shop SEPA editor checks recipient details against the receipt QR payload rules, including room for the maximum amount and order identifier. The Shop suite verified that both paths reject recipient names containing control characters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2f7bf6c2e5a06e6ddb214ba8021b9f6cad6d2bb5).
+
 - Shop SEPA QR payloads require EUR amounts with two decimal places. The regression accepted 0.01 and 999999999.99 EUR and rejected zero, amounts above the maximum and malformed decimal amounts. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b28f6bacb0a92b2f7cdd3c9d71778338ed1bd85).
 
 - The Shop SEPA payload regression verifies that RF uses the structured reference field, Belgian references use the remittance text field, and a Finnish or absent reference uses the order number in that field. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/9210f49e6f5d24b93959e687753e71dde721be55).

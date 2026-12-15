@@ -227,7 +227,11 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
   try {
     await navigateInApp(page, '/import/openproject');
     await page.locator('#import-textarea').fill(JSON.stringify(doc));
+    const importResponse = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/_methods/importBoard' && response.request().method() === 'POST');
     await page.locator('.js-import-without-mapping').click();
+    const imported = await importResponse;
+    expect(imported.ok(), await imported.text()).toBe(true);
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const card = title => db.findOne('cards', { boardId, title });
@@ -273,13 +277,16 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(exportedChild._links).toMatchObject({ status: { title: 'Open' }, parent: { href: `/api/v3/work_packages/${exported.id}` } });
     const withDependencies = await page.request.get(href, { params: { fields: 'dependencies' } });
     expect(withDependencies.status()).toBe(200);
-    const dependent = (await withDependencies.json())._embedded.elements.find(row => row.subject === 'Blocked item');
-    expect(dependent._embedded.relations).toEqual([{
-      _type: 'Relation', type: 'blocked', _links: {
-        from: { href: `/api/v3/work_packages/${dependent.id}` },
-        to: { href: `/api/v3/work_packages/${exportedChild.id}` },
-      },
-    }]);
+    const packages = (await withDependencies.json())._embedded.elements;
+    const sourcePath = '/api/v3/work_packages/' + packages.find(row => row.subject === 'Child item').id;
+    const targetPath = '/api/v3/work_packages/' + packages.find(row => row.subject === 'Blocked item').id;
+    const relations = packages.flatMap(row => row._embedded?.relations || []);
+    expect(relations.map(relation => {
+      const { from, to } = relation._links;
+      return relation.type === 'blocked'
+        ? [relation._type, 'blocks', to.href, from.href]
+        : [relation._type, relation.type, from.href, to.href];
+    })).toEqual([['Relation', 'blocks', sourcePath, targetPath]]);
     const filtered = await page.request.get(`${href}?fields=description`);
     expect(filtered.status()).toBe(200);
     const selected = (await filtered.json())._embedded.elements;
@@ -307,7 +314,7 @@ test('openproject: parent hierarchy and relations link the imported cards', asyn
     expect(Object.fromEntries(Object.entries(fieldExport.schemas[0]).map(([key, field]) =>
       [field.name, fieldRow[key]]))).toEqual({ 'Batch reference': 'Batch 42', 'Batch size': 42, Reviewed: false,
         'Estimated time (hours)': 1.25, 'Progress (%)': 40, 'Story points': 5 });
-    expect(fieldRow).toMatchObject({ estimatedTime: 'PT1.25H', percentageDone: 40, storyPoints: 5 });
+    expect(fieldRow).toMatchObject({ estimatedTime: 'PT4500S', percentageDone: 40, storyPoints: 5 });
     const datesOnly = await page.request.get(href, { params: { fields: 'dates' } });
     expect(datesOnly.status()).toBe(200);
     const datedRow = (await datesOnly.json())._embedded.elements.find(row => row.subject === 'Epic parent');

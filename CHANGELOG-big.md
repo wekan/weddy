@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- A String Template regression verifies that a lazy range with 1,200 required nullable iterations clears both the enclosing and nested captures when the final required iteration is empty. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/a3b9f2ca943449ed90526dc425aa877b34fa03e2).
+- A String Template regression verifies that a lazy range with 1,200 required nullable iterations clears both the enclosing and nested captures when the final required iteration is empty. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/a3b9f2ca943449ed90526dc425aa877b34fa03e2). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/5724d403b894be5f949db07a2ffe95c3fa17c847).
 
 - The minicard Planning Poker badge identifies the viewer’s participation in its accessible label while keeping the ballot value private. The Go rendering test verified the participation cue on a linked card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c8579ab611dfac471d586bf80ba6682e535999f8).
 

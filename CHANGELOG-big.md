@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard fold control exposes its expanded state and translated action to assistive technology. The Go fold-state test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0596cf8debb5957f9da95d276c413dedf097075c).
+
 - Minicard links to cards expose the destination card title in their tooltip and accessible label. The Go rendering test verified escaped titles and destination visibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9717d26d610c8479ba4268d2e206012f50491d18).
 
 - Minicard links to boards expose the destination board name in their tooltip and accessible label. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5a07571528bc1a20b2c979d353b081570945b114).

@@ -215,6 +215,15 @@ test('activity Recovery pauses, resumes and compacts a cancelled intent', async 
     await loginWithToken(page, adminUser.id, adminUser.token);
     await navigateInApp(page, '/admin/problems/recovery');
 
+    db.insertOne('activityNotificationLeases', {
+      _id: intentId, owner: 'test-worker', expiresAt: new Date(Date.now() + 60000),
+    });
+    try {
+      expect(await control(true, 0)).toEqual({ error: 'activity-recovery-busy' });
+      expect(db.findOne('activityNotificationControls', { _id: intentId })).toBeFalsy();
+    } finally {
+      db.deleteMany('activityNotificationLeases', { _id: intentId, owner: 'test-worker' });
+    }
     expect(await control(true, 0)).toEqual({ revision: 1, paused: true });
     expect(await control(false, 0)).toMatchObject({ error: 'activity-recovery-control-conflict' });
     expect(await control(false, 1)).toEqual({ revision: 2, paused: false });

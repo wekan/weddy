@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 10 board membership browser tests passed in macOS WebKit, including board visibility, adding and removing members, and changing roles. The test manifest now lists the full suite once.
+
 - All 10 shared Recovery summary and export browser tests passed in macOS WebKit on both apps, including report navigation, cancellation receipts and email queue controls. [Shared suite](https://github.com/wekan/weddy/blob/2a475c0/tests/wekan/tests/playwright/specs/recovery-summary-export.e2e.js).
 
 - The shared macOS WebKit tests verified that email and activity Recovery report searches ignore surrounding spaces in both apps. [Shared test](https://github.com/wekan/weddy/commit/d06f3a8dc9016ead1546ec8b2935646fe55f7b0c).

@@ -1592,7 +1592,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const card = cards.find(card => (card.title ?? card.name) === title);
         return card.description ?? card.desc ?? card.body;
       };
-      expect(description(alpha.title)).toBe(expected + (format === 'kanri' && fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
+      expect(description(alpha.title)).toBe(expected + (['kanri', 'taskwarrior'].includes(format) && fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
       expect(description(beta.title)).not.toContain('Cancelled');
       expect(description(gamma.title)).not.toContain('Foreign sprint');
     }
@@ -2089,6 +2089,74 @@ test('Kanri import can omit Scrum assignments', async ({ loggedInPage: page }) =
         'Release: First <!-- wekan:release -->',
       ].join('\n') }] }],
     }));
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    expect(review.description).toBe('Ordinary notes');
+    expect(review.scrum?.sprintId).toBeUndefined();
+    expect(review.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
+test('Taskwarrior import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
+  let boardId, roundTripId;
+  try {
+    await navigateInApp(page, '/import/taskwarrior');
+    await page.locator('#import-textarea').fill(JSON.stringify([
+      { uuid: 'b0915a80-e201-4e16-8954-40640ced1080', status: 'pending', description: 'Review', wekandescription: [
+        'Sprint: ordinary notes', 'Release: ordinary notes',
+        'Sprint: Iteration  One <!-- wekan:sprint -->',
+        'Release: First  Release <!-- wekan:release -->',
+        'Release: Second <!-- wekan:release -->',
+      ].join('\n') },
+      { uuid: 'dd86d298-ca6f-4d3e-ace4-8ba75ea4c165', status: 'pending', description: 'Follow up',
+        wekandescription: 'Sprint: Iteration  One <!-- wekan:sprint -->' },
+    ]));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    const followup = db.findOne('cards', { boardId, title: 'Follow up' });
+    expect(review.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration  One', state: 'planned' })]);
+    expect(review.scrum.sprintId).toBe(sprints[0]._id);
+    expect(followup.scrum.sprintId).toBe(sprints[0]._id);
+    const releases = db.find('scrumReleases', { boardId });
+    expect(review.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name => releases.find(release => release.name === name)._id));
+    const exported = await page.request.get(`/api/boards/${boardId}/export/taskwarrior?fields=description,scrum`);
+    expect(exported.status()).toBe(200);
+    await navigateInApp(page, '/import/taskwarrior');
+    await page.locator('#import-textarea').fill(await exported.text());
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    roundTripId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(roundTripId).not.toBe(boardId);
+    const restored = db.findOne('cards', { boardId: roundTripId, title: 'Review' });
+    const restoredFollowup = db.findOne('cards', { boardId: roundTripId, title: 'Follow up' });
+    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration  One' });
+    expect(restored.description).toBe(review.description);
+    expect(restored.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restoredFollowup.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restored.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name =>
+      db.findOne('scrumReleases', { boardId: roundTripId, name })._id));
+
+  } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }
+});
+
+test('Taskwarrior import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/taskwarrior');
+    await page.locator('#import-textarea').fill(JSON.stringify([
+      { uuid: 'b0915a80-e201-4e16-8954-40640ced1080', status: 'pending', description: 'Review', wekandescription: [
+        'Ordinary notes', 'Sprint: Iteration One <!-- wekan:sprint -->', 'Release: First <!-- wekan:release -->',
+      ].join('\n') },
+    ]));
     await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);

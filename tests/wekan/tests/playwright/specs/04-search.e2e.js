@@ -168,22 +168,18 @@ test.describe('Search', () => {
 
   test('changing card status in global search results keeps the card visible', async ({ boardPage, board }) => {
     const sp = new SearchPage(boardPage);
-    const bp = new BoardPage(boardPage);
 
     await sp.navigateToGlobalSearch();
     await sp.globalSearch('Alpha Card');
     const result = sp.globalSearchResultByTitle('Alpha Card');
-    await expect(result).toBeVisible({ timeout: 10_000 });
+    await expect(result).toBeVisible();
 
-    // Change list via the in-result status selector
-    const listSelector = result.locator('.js-select-card-details-lists, select[name*="list"]').first();
-    if (await listSelector.count() > 0) {
-      const targetListTitle = (await bp.listHeader(board.listIds[1]).innerText()).trim();
-      await listSelector.selectOption({ label: targetListTitle });
-      await boardPage.waitForTimeout(800);
-      // Card should still appear in results (not disappear)
-      await expect(result).toBeVisible({ timeout: 8_000 });
-    }
+    const listSelector = result.locator('.js-search-move-card select[name="listId"]');
+    await listSelector.selectOption(board.listIds[1]);
+    await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' })?.listId).toBe(board.listIds[1]);
+    await expect(result).toBeVisible();
+    await expect(listSelector).toHaveValue(board.listIds[1]);
+    expect(new URL(boardPage.url()).searchParams.get('q')).toBe('Alpha Card');
   });
 
   test('global search can page through cards after the first result', async ({ boardPage, user }) => {

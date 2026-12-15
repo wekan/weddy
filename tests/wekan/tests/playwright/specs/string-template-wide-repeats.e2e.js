@@ -252,6 +252,14 @@ const cases = [
     replacement: 'Matched [$<left>/$<inner>/$<right>]',
     expected: /Matched \[ccc\s*center\/ccc\s*center\/\]\s*Matched \[aaa\s*left\/\/\]\s*Matched \[ddd\s*down\/ddd\s*down\/\]\s*Matched \[\/\/bbbbb\s*right\]/,
   },
+  {
+    name: 'String Template clears optional fixed-width captures after required lazy repeats',
+    regex: '^(?:(?<last>a{600})?){1200,10000}?!$',
+    flags: '',
+    value: 'a'.repeat(600) + '!',
+    replacement: 'Matched [$<last>]',
+    expected: /Matched \[\]/,
+  },
 ];
 
 for (const fixture of cases) {

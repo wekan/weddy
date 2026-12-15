@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1472,7 +1472,16 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
       } else {
         document = await result.json();
       }
-      const cards = format === 'deck' ? document.stacks.flatMap(stack => stack.cards)
+      if (format === 'nullboard') {
+        const notes = document.lists.flatMap(list => list.notes);
+        const note = title => notes.find(entry => entry.text.split('\n')[0] === title).text;
+        expect(note(alpha.title)).toBe(alpha.title + '\n' + expected);
+        expect(note(beta.title)).not.toContain('Sprint: Cancelled');
+        expect(note(gamma.title)).not.toContain('Sprint: Foreign sprint');
+        continue;
+      }
+      const columns = document.stacks ?? document.columns;
+      const cards = columns ? columns.flatMap(column => column.cards)
         : document.tasks ?? document.items ?? document.cards ?? document;
       const description = title => {
         const card = cards.find(card => (card.title ?? card.name) === title);

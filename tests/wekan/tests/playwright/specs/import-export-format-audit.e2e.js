@@ -1891,7 +1891,7 @@ test('Pivotal Tracker: a stories CSV imports with its states, labels, comments a
     const result = Papa.parse(await planning.text(), { header: true, skipEmptyLines: true });
     expect(result.errors).toEqual([]);
     expect(result.data.find(row => row.Title === expected.title)).toMatchObject({
-      Iteration: '1', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 8, 2026',
+      Iteration: '7', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 8, 2026',
     });
     expect(result.data.find(row => row.Title === 'Finished story').Iteration).toBe('');
     expect(selectedHeader).not.toContain('Iteration');

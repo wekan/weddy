@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that deeper String Template alternatives clear inactive named captures between global matches across mixed LF and CRLF, on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/0001c1fdef3a003c490288695a138c425c273c3a).
+
 - The shared macOS WebKit regression verified enclosing and branch-specific String Template captures across nested alternatives with their own variable-width newline delimiters. All 30 cases in the shared spec passed on both apps. [Shared test](https://github.com/wekan/weddy/commit/17276d8e5d9722e3915a78bd94ee9a616c6a7333).
 
 - The shared macOS WebKit test verified that named captures retain their values when alternatives use different bounded repeats followed by a variable newline or a literal LF, on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/d8db8f28ab4cc26ad46b7dcf3c998ae1773c2f40).

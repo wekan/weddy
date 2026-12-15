@@ -458,6 +458,29 @@ test('WeLite includes both tracking recipients in an unplanned assignment', asyn
   }
 });
 
+test('WeLite honors the exact assignment opt-out when rebuilding a plan', async ({ page, adminUser, user2, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+  const id = db.uid('assignment-opt-out');
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'tracking' }] },
+  });
+  const intentId = seed(id, null, {
+    boardId: board.boardId, activityType: 'joinAssignee', assigneeId: user2.id,
+  });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    const notifications = db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
+    const delivered = notifications.some(entry => entry.activity === id);
+    expect(delivered).toBe(process.env.NOTIFY_ON_ASSIGN !== 'false');
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
 test('WeLite refuses a saved assigned-only plan after card deletion', async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
   const id = db.uid('deleted-assigned-card');

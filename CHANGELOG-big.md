@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template replacements retain the variable-width newline atom (`\R`) when expanding wide repeats. The Go regex suite verified a 1,200-character capture between mixed CRLF and LF delimiters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/eb05c81a87abe8f20ce439cc7e0816a859d6fc3a).
+
 - String Template replacements support the variable-width newline atom (`\R`). Go regressions verified mixed LF and CRLF delimiters, preservation of named captures, and literal backslashes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7416bcf7539f0d393aaa578887929a3209d47eee). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/67c0de07d6f31fa784f1a8c692b0264f1f0de817).
 
 - Global multiline String Template replacements preserve both the enclosing named capture and each branch’s named capture when the group is surrounded by CRLF delimiters. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/b67a163fed28172e0a3b423ed9464d3d479e35d3). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/7c3683c206d9ad7b81af81dc59a694df2ebfecef).

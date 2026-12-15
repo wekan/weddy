@@ -118,6 +118,7 @@ sanitize-html-nested-iframe.e2e.js: a board whose card holds nested iframes expo
 04-search.e2e.js: filter sidebar filters cards by label and keeps selected label active
 04-search.e2e.js: #6629: Board Table view applies the active label filter
 04-search.e2e.js: #6633: Table view headers toggle ascending and descending sorting
+04-search.e2e.js: #6634: Table view optionally groups cards by swimlane and remembers it
 04-search.e2e.js: Latin overdue predicate excludes future cards
 04-search.e2e.js: Latin title operator finds a matching card and excludes other titles
 04-search.e2e.js: Veps overdue search uses the translated predicate and excludes future cards

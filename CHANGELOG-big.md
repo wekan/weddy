@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verified that an administrator can resume delivery for a paused recipient with an empty email queue. The row disappears after resuming and the action creates no email job. [Shared test](https://github.com/wekan/weddy/commit/1eb3dca543ff0030eb6cb32f074c10d6157b6bc5).
+
 - The shared suite now verifies that WeLite’s email Recovery table displays the last cancellation action alongside its timestamp. [Shared test](https://github.com/wekan/weddy/commit/a8e322f11d71db46af5f52e663168a71c683f209).
 
 - The shared email Recovery test now verifies that the administrator report identifies the latest retry action and the administrator who requested it. [Shared test](https://github.com/wekan/weddy/commit/23350cc9541df6bfa281a214185d4497dd015981).

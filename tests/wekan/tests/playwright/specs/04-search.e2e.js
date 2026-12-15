@@ -449,34 +449,21 @@ test.describe('Search', () => {
     ).toHaveCSS('white-space', 'normal');
   });
 
-  test('#6633: Table view headers toggle ascending and descending sorting', async ({
-    boardPage,
-  }) => {
+  test('#6633: Table view headers toggle ascending and descending sorting', async ({ boardPage }) => {
     await boardPage.locator('.js-toggle-board-view').first().click();
     await boardPage.locator('.pop-over .js-open-table-view').click();
-    const titles = boardPage.locator(
-      '.table-view-cell-card-title .viewer p',
-    );
-    await expect(titles.first()).toHaveText('Alpha Card', { timeout: 10_000 });
-
-    await boardPage
-      .locator('.js-table-view-sort[data-field="title"]')
-      .click();
-    await expect(titles.first()).toHaveText('Gamma Card');
-    await expect(
-      boardPage.locator(
-        '.js-table-view-sort[data-field="title"] i.fa-sort-desc',
-      ),
-    ).toBeVisible();
-
-    await boardPage
-      .locator('.js-table-view-sort[data-field="listTitle"]')
-      .click();
-    await expect(
-      boardPage.locator(
-        '.js-table-view-sort[data-field="listTitle"] i.fa-sort-asc',
-      ),
-    ).toBeVisible();
+    const table = boardPage.locator('.my-cards-board-table');
+    const titles = table.locator('tbody tr td:first-child');
+    const title = table.getByRole('columnheader', { name: 'Title', exact: true });
+    await title.getByRole('link').click();
+    await expect(title).toHaveAttribute('aria-sort', 'ascending');
+    await expect(titles.first()).toContainText('Alpha Card');
+    await title.getByRole('link').click();
+    await expect(title).toHaveAttribute('aria-sort', 'descending');
+    await expect(titles.first()).toContainText('Gamma Card');
+    const list = table.getByRole('columnheader', { name: 'List', exact: true });
+    await list.getByRole('link').click();
+    await expect(list).toHaveAttribute('aria-sort', 'ascending');
   });
 
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({

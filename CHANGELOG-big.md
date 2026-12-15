@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board Table shows Start and Due dates and sorts both columns by timestamp. The shared macOS WebKit test passed on Weddy and WeLite, covering same-day times, undated cards, and both sort directions. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/47e231e381bbb0a11e71674e81122ce5b3fdeb6d). [Shared test](https://github.com/wekan/weddy/commit/db7186f9c1acd8bc5fcbced4148b8984fe664995).
+
 - The shared macOS WebKit regression verified that reloading Board Table preserves descending title order and its sort indicator on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ea4607b5639f4f16d4cdd6b149113351b8e7d344).
 
 - Table view restores the saved swimlane grouping when reopened from a plain board URL. The shared macOS WebKit test passed on Weddy and WeLite after enabling and disabling grouping. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6009019050e77a0c62cc5129244dc90af88ed15f).

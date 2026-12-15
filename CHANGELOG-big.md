@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop checkout review shows the configured receipt footer before submission and includes it in the checkout quote. The Shop HTTP suite verified that the review renders the footer as literal text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/aefd3270781a43109b4d6f0f94873792fb5a75cf).
+
 - Shop checkout review lists the configured online payment option and PayPal.Me when available. Buyers receive the order-specific payment links on the receipt after submission. The Shop HTTP suite verified both stages. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4b43a0f39b91cab7f77ae207550ca03cce3ccbf7).
 
 - Shop checkout quotes include the configured payment link and PayPal.Me recipient. Changing either destination invalidates an outstanding quote. The Go Shop suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d3a78f6616dce3f7f4d5e1d179de3a03623772a9).

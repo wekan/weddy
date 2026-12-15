@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1431,6 +1431,14 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
     ]) {
       const result = await page.request.get(`/api/boards/${board.boardId}/export/${format}?fields=${fields}`);
       expect(result.status()).toBe(200);
+      if (format === 'markdown') {
+        const text = await result.text();
+        expect(text).toContain('- [ ] Alpha Card\n' + expected.split('\n').map(line => '  ' + line).join('\n') + '\n');
+        expect(text.includes('Sprint: Sprint One')).toBe(fields.includes('scrum'));
+        expect(text).not.toContain('Sprint: Cancelled');
+        expect(text).not.toContain('Sprint: Foreign sprint');
+        continue;
+      }
       let document;
       if (format === 'trellozip') {
         const archive = await require('jszip').loadAsync(await result.body());

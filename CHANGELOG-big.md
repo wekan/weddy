@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All four shared sign-in group method tests passed on macOS WebKit. The new case verifies that syncing an existing team grants board access only to the selected user, preserves existing board members and creates no duplicate grant. [Shared test](https://github.com/wekan/weddy/commit/a4e0509a40947555e6085588fb18ec6f681a70a9).
+
 - All three shared sign-in group synchronization method tests passed on Weddy and WeLite in macOS WebKit. [WeLite implementation](https://github.com/wekan/welite/commit/f05c7efc45aee9790c4da8fea9ed387bbf4f5957).
 
 - All five shared organization and team feature method cases passed in macOS WebKit, including add-only organization membership propagation. [Shared test](https://github.com/wekan/weddy/commit/bd6ba039aad33c2d6b8e31e5a4e4f1a93d2a0319).

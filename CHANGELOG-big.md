@@ -1,5 +1,7 @@
 # Platforms
 
+- The Shop HTTP suite verified that clearing the invoicer name, VAT ID and address removes all three from the settings editor and preserves the existing payment link. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/99423d839c920101fd5e869f28273435fb08f4a7).
+
 - Shop checkout review shows the invoicer name, VAT ID and address before the buyer submits an order. The Shop HTTP suite verified the displayed details and confirmed that changing the address invalidates an outstanding quote without creating an order card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7c271c3de339f921fe4d77e492da5902dcdf118f).
 
 - The Shop HTTP suite verified that retrying an order after billing settings change returns the original invoicer details and sends only one confirmation email, which contains those same details. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/ad94c8c0421455d707d4f80ff62d8e872fc09671).

@@ -3760,6 +3760,26 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
     expect(text.match(/ release:Release_One/g)).toHaveLength(2);
     expect(text).toContain(' release:Release_One release:Release_Two');
     expect(text).toContain(' sprint:Sprint%5FOne%3A_50%25');
+    const omitted = await page.request.get(`/api/boards/${boardId}/export/todotxt?fields=dates`);
+    expect(omitted.status()).toBe(200);
+    expect(await omitted.text()).not.toMatch(/ (?:sprint|release):/);
+
+    const otherBoard = db.seedBoard({ ownerId: board.members[0].userId });
+    const foreign = db.uid('foreign-release');
+    const cancelled = db.uid('cancelled-release');
+    try {
+      db.insertOne('scrumReleases', { _id: foreign, boardId: otherBoard.boardId, name: 'Foreign', state: 'planned' });
+      db.insertOne('scrumReleases', { _id: cancelled, boardId, name: 'Cancelled', state: 'cancelled' });
+      db.updateOne('cards', { _id: open._id }, { $set: { 'scrum.releaseIds': [primary._id, cancelled, foreign, secondary._id] } });
+      const scoped = await page.request.get(`/api/boards/${boardId}/export/todotxt?fields=scrum`);
+      expect(scoped.status()).toBe(200);
+      const scopedText = await scoped.text();
+      expect(scopedText).toContain(' release:Release_One release:Release_Two');
+      expect(scopedText).not.toMatch(/ release:(?:Cancelled|Foreign)/);
+    } finally {
+      db.deleteMany('scrumReleases', { _id: { $in: [foreign, cancelled] } });
+      db.cleanup({ boardIds: [otherBoard.boardId] });
+    }
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

@@ -536,6 +536,15 @@ test.describe('Search', () => {
     await expect(pager).toContainText('2 / 2');
     await expect(titles).toHaveText(['Batch 26']);
     await expect(search).toHaveValue('BATCH');
+    await titles.first().getByRole('link').click();
+    const close = boardPage.locator('.js-close-card-details');
+    await expect(close).toBeVisible();
+    await expect(titles).toHaveText(['Batch 26']);
+    await close.click();
+    await expect(close).toHaveCount(0);
+    await expect(search).toHaveValue('BATCH');
+    await expect(pager).toContainText('2 / 2');
+    await expect(titles).toHaveText(['Batch 26']);
     await search.fill('absent table title');
     await search.press('Enter');
     await expect(view.getByText('No Cards Found', { exact: true })).toBeVisible();

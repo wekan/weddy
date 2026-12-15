@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Focalboard exports include assigned sprint names in card text blocks when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/5441858cc866777630d18095c4c6296852fef1a5). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac20826d9a88fabbb57258d375496a6309904def).
+
 - Org mode exports include assigned sprint names in card notes when Scrum is selected. Three shared macOS WebKit tests passed on each app for independent field selection, omission of cancelled and other-board sprints, and existing planning and custom field behavior. [Tests](https://github.com/wekan/weddy/commit/80b7b5a0276eca4d6c43478e1e22fece99c2589d). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0f0a010c9fc95141a0f793b9d9771740cbb492f2).
 
 - Taskwarrior JSON exports include assigned sprint names in the WeKan description field when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing Taskwarrior import workflow. [Tests](https://github.com/wekan/weddy/commit/88e4c877d801627ddda9b6cb37788ee4145bc754). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/39af7b07fdb41dc04c58b5777e0da4683cb92a92).

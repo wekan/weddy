@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Story and task minicard badges expose their translated names to assistive technology. The board rendering test verifies both names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c24b9d9189b5d7d47a9e9e63f14f7ceaef1ccbae).
+
 - The Shop HTTP suite verified that resubmitting an existing order returns the original SEPA QR image even after the shop removes SEPA from its payment settings. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/c99e76218ecb32d9c6fe4f2e6f534e4f6232bae2).
 
 - The Shop SEPA editor uses the shared WeKan translations for Account holder, IBAN and BIC. The Shop HTTP suite verified Account holder in English and Tilin omistaja in Finnish. [Finnish regression](https://github.com/wekan/caddy-wekan-plugin/commit/25289a8a6d015f7fe08446ebdfa3d6a2b15250ab). A catalog audit confirmed that all additions across 237 catalogs match the canonical WeKan values and that existing translations were preserved. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8ef15a4b7c3df08e89a28e35e85d9a33362b7e3e).

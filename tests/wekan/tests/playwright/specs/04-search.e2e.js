@@ -513,6 +513,35 @@ test.describe('Search', () => {
     }
   });
 
+  test('Board Table searches and pages matching cards', async ({ boardPage, board }) => {
+    const original = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    db.insertMany('cards', Array.from({ length: 26 }, (_, index) => ({
+      ...original, _id: db.uid('card'), title: `Batch ${String(index + 1).padStart(2, '0')}`,
+      sort: 100 + index,
+    })));
+    await boardPage.reload();
+    await boardPage.locator('.js-toggle-board-view').first().click();
+    await boardPage.locator('.pop-over .js-open-table-view').click();
+
+    const view = boardPage.locator('.table-view');
+    const search = view.getByRole('searchbox', { name: 'Search', exact: true });
+    const titles = view.locator('tbody .table-view-cell-card-title');
+    const pager = view.locator('.table-view-pagination');
+    await search.fill(' BATCH ');
+    await search.press('Enter');
+    await expect(pager).toContainText('1 / 2');
+    await expect(titles).toHaveCount(25);
+    await expect(titles.first()).toHaveText('Batch 01');
+    await pager.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(pager).toContainText('2 / 2');
+    await expect(titles).toHaveText(['Batch 26']);
+    await expect(search).toHaveValue('BATCH');
+    await search.fill('absent table title');
+    await search.press('Enter');
+    await expect(view.getByText('No Cards Found', { exact: true })).toBeVisible();
+    await expect(pager).toHaveCount(0);
+  });
+
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({
     boardPage,
     board,

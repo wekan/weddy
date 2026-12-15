@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop admins can enable or disable bank transfer, cash, cheque, manual invoice and custom payment methods while keeping their saved instructions. The Shop HTTP suite exercised the shared control with cash payments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/14ef613ae194b17d7a81ccb8146eab3465143896).
+
 - Shop admins can enable or disable PayPal.Me while keeping the saved recipient. The Shop HTTP suite verified both changes through the settings form. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7ca5946df291c5042162470046caa92ed895bc60).
 
 - Shop admins can enable or disable a payment link without clearing its URL or label. The Shop HTTP suite verified that the settings form controls whether checkout can offer the link. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6c65e03a55bb25ba6411280a557fe22a4757a688).

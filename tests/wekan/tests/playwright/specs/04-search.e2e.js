@@ -735,6 +735,25 @@ test.describe('Search', () => {
     expect(db.findOne('cards', { _id: alpha._id })).toMatchObject({
       listId: gamma.listId, swimlaneId: gamma.swimlaneId,
     });
+    const readCard = () => db.findOne('cards', { _id: alpha._id });
+    const moved = readCard();
+    const rows = db.find('changeHistory', { boardId: board.boardId, cardId: alpha._id, group: 'position', changeType: 'moved' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      previousContent: { listId: alpha.listId, swimlaneId: alpha.swimlaneId, sort: 10 },
+      newContent: { listId: moved.listId, swimlaneId: moved.swimlaneId, sort: moved.sort },
+    });
+    for (const [method, key, listId, sort] of [
+      ['undoLast', 'undone', alpha.listId, 10],
+      ['redoLast', 'redone', moved.listId, moved.sort],
+    ]) {
+      const response = await boardPage.request.post(new URL(`/_methods/changeHistory.${method}`, boardPage.url()).href, {
+        data: [board.boardId],
+      });
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ result: { [key]: true } });
+      await expect.poll(readCard).toMatchObject({ listId, sort });
+    }
   });
 
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({

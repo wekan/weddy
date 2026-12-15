@@ -99,6 +99,7 @@ test('admin pauses new delivery, resumes it, confirms cancellation, and retries 
     await panel.locator('[data-action="cancel"]').click();
     await expect.poll(() => db.findOne('notificationEmailJobs', { _id: third }).state).toBe('cancelled');
     expect(db.findOne('notificationEmailJobs', { _id: third }).html).toBeUndefined();
+    await expect(panel.locator('[data-action="cancel"]')).toHaveCount(0);
     const cancelledRequest = db.findOne('notificationEmailControls', { _id: user2.id }).lastRequestId;
     db.insertOne('notificationEmailJobs', queued(fourth, user2.id));
     await page.evaluate(request => Meteor.callAsync('controlEmailRecovery', request),
@@ -106,6 +107,7 @@ test('admin pauses new delivery, resumes it, confirms cancellation, and retries 
     expect(db.findOne('notificationEmailJobs', { _id: fourth }).state).toBe('pending');
     db.insertOne('notificationEmailLeases', { _id: user2.id, owner: 'test-in-flight', expiresAt: new Date(Date.now() + 60000) });
     await panel.locator('[data-action="refresh-email"]').click();
+    await expect(panel).toContainText('Queued messages: 1');
     await panel.locator('[data-action="pause"]').click();
     await expect(panel.locator('[role="alert"]')).toContainText('in progress');
     expect(db.findOne('notificationEmailControls', { _id: user2.id }).paused).toBe(false);

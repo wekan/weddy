@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified all 500 replacements across alternating String Template branches with CRLF delimiters on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/51eab4938f2a3efeb6e2b593944e74820434daaf).
+
 - A large lazy String Template range now clears an optional fixed-width capture when the final required iteration is empty. The Go regex suite and shared macOS WebKit regression passed. [Matcher fix](https://github.com/wekan/caddy-wekan-plugin/commit/bb5b5f40a603e0b67183e536c65ddbb9d000b65c). [Shared test](https://github.com/wekan/weddy/commit/4c74333e5278b3f00aadf3e010b6a9cb72647969).
 
 - The shared macOS WebKit test verified that deeper String Template alternatives clear inactive named captures between global matches across mixed LF and CRLF, on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/0001c1fdef3a003c490288695a138c425c273c3a).

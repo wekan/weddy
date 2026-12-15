@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Board Table hides date columns disabled in both card and minicard settings and displays minicard-only dates without an editor. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/968a1e462f8e81369568b739eafd9df61fbfd7b8). [Shared test](https://github.com/wekan/weddy/commit/ab698cf91e33378231b0f60d54b0ac6faaa00dc1).
+- Board Table hides date columns disabled in both card and minicard settings and displays minicard-only dates without an editor. The shared macOS WebKit test passed on Weddy and WeLite. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/968a1e462f8e81369568b739eafd9df61fbfd7b8). [Shared test](https://github.com/wekan/weddy/commit/ab698cf91e33378231b0f60d54b0ac6faaa00dc1).
 
 - The shared macOS WebKit test verified that Board Table creates exactly one card-creation activity with the correct author, list, and swimlane. [Shared test](https://github.com/wekan/weddy/commit/ed24ac2ace4695efd4953f6d3c2979c55087e2e5).
 

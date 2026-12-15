@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Opened linked cards show locations from readable source cards when the board allows locations. The macOS WebKit reload runs verified the source location and sticker in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/a0cffe627c9f300ce5dbe47fd7433d9a8b59c586).
+
 - Opened linked cards render stickers from the readable source card when the board allows stickers. The macOS WebKit reload case found the source sticker on the opened card.
 
 - Opened linked cards show member avatars from the source card when the viewer can read it. Both apps passed the shared macOS WebKit regression. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/0092e11220429c24831e06c0d438bc41eae7b218).

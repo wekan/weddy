@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop checkout review shows all configured manual payment instructions, including bank transfer, cash, cheque, invoice and custom instructions. The quote includes the displayed instructions. The Shop HTTP suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1d43be42811c26caa68c813e85fb179e7e228acc).
+
 - Shop checkout review shows manual invoice instructions before submission and includes them in the checkout quote. The Shop HTTP suite verified that the instructions appear in the review. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/02d69c68c27a47a09a1f3f64ec4aab5b8409131b).
 
 - Shop administrators can offer manual invoice instructions. The Shop HTTP suite verified that the editor preserves the instructions and that they appear in buyer receipts and confirmation emails. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/be5fc210973236ecd08617e69f4454e12db12b60).

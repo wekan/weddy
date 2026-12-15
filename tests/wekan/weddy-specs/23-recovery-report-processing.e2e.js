@@ -171,3 +171,25 @@ test('WeLite retries a tray plan only when all recipients still allow delivery',
     cleanup(id, intentId);
   }
 });
+
+test('WeLite retries a saved email plan and queues one compatible job', async ({ page, adminUser, user2 }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('email-activity');
+  const intentId = seed(id, user2.id);
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    const jobs = db.find('notificationEmailJobs', { eventId: id });
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]).toMatchObject({
+      _id: sha256(JSON.stringify([user2.id, id])), userId: user2.id,
+      state: 'pending', attempts: 0, subject: 'S', html: 'H',
+    });
+    expect(Date.parse(jobs[0].nextAttemptAt)).toBeGreaterThanOrEqual(Date.parse(jobs[0].createdAt));
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+  } finally {
+    db.deleteMany('notificationEmailJobs', { eventId: id });
+    cleanup(id, intentId);
+  }
+});

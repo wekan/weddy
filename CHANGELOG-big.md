@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard Planning Poker badge announces the question and includes the estimate when the round has ended. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f2175730ce21fded347f80af506c370e5879adcd).
+
 - Minicard labels expose their names to assistive technology when visible label text is hidden. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8c2368817ca425806375b6382ee12ff632bdaa99).
 
 - Minicard custom checkbox badges expose the field name and translated Yes or No state to assistive technology. The Go rendering test passed for both states. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f321fb068fbfd778c274dbc958cf5f4fe31d47ec).

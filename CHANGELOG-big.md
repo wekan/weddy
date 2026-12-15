@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- When a card has one comment, its minicard comment count badge exposes the tooltip preview as an accessible description. The Go rendering test verified the preview and count. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/163f3ad2caf8678e4d992507c4b1b962673cb909).
+
 - The compact minicard description badge exposes its tooltip text as an accessible description. The Go rendering test verified the accessible name and description. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d3411d198a3064f3a2ab37146d0b565da3183a64).
 
 - Minicard avatars appear in groups with translated Members and Assignees labels for assistive technology. The Go rendering test verified both labels and board visibility settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f4dc72fa929b53b3ea14fcda187c1bb7ac11675b).

@@ -328,14 +328,17 @@ test('WeLite retries an unplanned board activity with email enabled', async ({ p
     'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
   } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
-  const intentId = seed(id, null, { boardId: board.boardId });
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('cards', { _id: card._id }, { $set: { title: 'Alpha <Review>' } });
+  const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id, listId: card.listId });
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
     await panel.locator('.js-welite-activity-retry').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.find('notificationEmailJobs', { eventId: id })).toEqual([
-      expect.objectContaining({ userId: user.id, boardId: board.boardId, state: 'pending', subject: 'Activity Notification' }),
+      expect.objectContaining({ userId: user.id, boardId: board.boardId, state: 'pending', subject: 'Activity Notification',
+        text: expect.stringContaining('added Alpha <Review>'), html: expect.stringContaining('added Alpha &lt;Review&gt;') }),
     ]);
     expect(db.findOne('users', { _id: user.id }).profile.notifications ?? []).not.toContainEqual({ activity: id, read: null });
   } finally {

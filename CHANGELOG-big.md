@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A large lazy String Template range now clears an optional fixed-width capture when the final required iteration is empty. The Go regex suite and shared macOS WebKit regression passed. [Matcher fix](https://github.com/wekan/caddy-wekan-plugin/commit/bb5b5f40a603e0b67183e536c65ddbb9d000b65c). [Shared test](https://github.com/wekan/weddy/commit/4c74333e5278b3f00aadf3e010b6a9cb72647969).
+
 - The shared macOS WebKit test verified that deeper String Template alternatives clear inactive named captures between global matches across mixed LF and CRLF, on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/0001c1fdef3a003c490288695a138c425c273c3a).
 
 - The shared macOS WebKit regression verified enclosing and branch-specific String Template captures across nested alternatives with their own variable-width newline delimiters. All 30 cases in the shared spec passed on both apps. [Shared test](https://github.com/wekan/weddy/commit/17276d8e5d9722e3915a78bd94ee9a616c6a7333).

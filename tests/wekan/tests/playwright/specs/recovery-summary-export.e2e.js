@@ -16,7 +16,7 @@ for (const dataset of [
       return { _id: sha256(canonical(['activity-notification-intent', id])), state: 'pending',
         version: 1, writerId: 'recovery-test', activityHash: sha256(canonical(activity)), activity };
     },
-    id: row => row.activityId },
+    id: row => row.activityId, status: 'missing' },
 ]) {
   test(`${dataset.slug} exposes only admin report summaries`, async ({ page, adminUser, user }) => {
     const prefix = db.uid('recovery') + '.*';
@@ -38,6 +38,10 @@ for (const dataset of [
       expect(first.rows).toHaveLength(10);
       expect(last.rows).toHaveLength(3);
       expect([...first.rows, ...last.rows].map(dataset.id).sort()).toEqual(ids.sort());
+      if (dataset.status) {
+        expect([...first.rows, ...last.rows].map(row => row.status))
+          .toEqual(ids.map(() => dataset.status));
+      }
       expect(JSON.stringify([...first.rows, ...last.rows])).not.toContain('PRIVATE RECOVERY CONTENT');
 
       const link = page.locator(`[data-dataset="${dataset.slug}"]`);

@@ -18,7 +18,7 @@
 
 - Shop checkout review shows the invoicer name, VAT ID and address before the buyer submits an order. The Shop HTTP suite verified the displayed details and confirmed that changing the address invalidates an outstanding quote without creating an order card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7c271c3de339f921fe4d77e492da5902dcdf118f).
 
-- The Shop HTTP suite verified that retrying an order after billing settings change returns the original invoicer details and sends only one confirmation email, which contains those same details. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/ad94c8c0421455d707d4f80ff62d8e872fc09671).
+- The Shop HTTP suite verified that retrying an order after billing settings change returns the original invoicer details and sends only one confirmation email, which contains those same details. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/ad94c8c0421455d707d4f80ff62d8e872fc09671). A retry also retains the original receipt footer if the shop later changes it. [Footer regression](https://github.com/wekan/caddy-wekan-plugin/commit/37dd1ef5c90992da2ec418861275e737a400c5d8).
 
 - Shop administrators can set an optional multiline invoicer address for private order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified the saved setting, line breaks on the order card and escaped receipt text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6d74f38143f400684c3f9dd527225e027c27f96d).
 

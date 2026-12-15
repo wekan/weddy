@@ -3716,8 +3716,8 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
   try {
     await navigateInApp(page, '/import/todotxt');
     await page.locator('#import-textarea').fill([
-      `(A) 2026-09-01 ${expected.title} +${expected.label.replace(/ /g, '_')} @phone due:2026-10-10`,
-      'x 2026-10-09 2026-09-02 Finished task list:Done',
+      `(A) 2026-09-01 ${expected.title} +${expected.label.replace(/ /g, '_')} @phone due:2026-10-10 sprint:Sprint_One`,
+      'x 2026-10-09 2026-09-02 Finished task list:Done sprint:Sprint_One',
     ].join('\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -3733,6 +3733,14 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
     const done = cards.find(card => card.title === 'Finished task');
     expect(lists.find(list => list._id === done.listId).title).toBe('Done');
     expect(new Date(done.endAt).toISOString().slice(0, 10)).toBe('2026-10-09');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Sprint One', state: 'planned' })]);
+    expect(open.scrum.sprintId).toBe(sprints[0]._id);
+    expect(done.scrum.sprintId).toBe(sprints[0]._id);
+    expect(board.scrum.enabled).toBe(true);
+    const exported = await page.request.get(`/api/boards/${boardId}/export/todotxt?fields=scrum`);
+    expect(exported.status()).toBe(200);
+    expect((await exported.text()).match(/ sprint:Sprint_One/g)).toHaveLength(2);
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

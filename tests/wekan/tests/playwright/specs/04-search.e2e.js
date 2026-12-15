@@ -170,16 +170,26 @@ test.describe('Search', () => {
     const sp = new SearchPage(boardPage);
 
     await sp.navigateToGlobalSearch();
-    await sp.globalSearch('Alpha Card');
-    const result = sp.globalSearchResultByTitle('Alpha Card');
+    const query = 'Move fixture sort:due limit:1';
+    const cards = db.find('cards', { boardId: board.boardId });
+    const target = cards.find(card => card.title === 'Alpha Card');
+    const first = cards.find(card => card._id !== target._id);
+    db.updateOne('cards', { _id: first._id }, { $set: { title: 'Move fixture first', dueAt: new Date(Date.UTC(2027, 0, 1)) } });
+    db.updateOne('cards', { _id: target._id }, { $set: { title: 'Move fixture target', dueAt: new Date(Date.UTC(2027, 0, 2)) } });
+    await sp.globalSearch(query);
+    await expect(sp.globalSearchResultByTitle('Move fixture first')).toBeVisible();
+    await boardPage.locator('.js-next-page').click();
+    const result = sp.globalSearchResultByTitle('Move fixture target');
     await expect(result).toBeVisible();
 
     const listSelector = result.locator('.js-search-move-card select[name="listId"]');
     await listSelector.selectOption(board.listIds[1]);
-    await expect.poll(() => db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' })?.listId).toBe(board.listIds[1]);
+    await expect.poll(() => db.findOne('cards', { _id: target._id })?.listId).toBe(board.listIds[1]);
     await expect(result).toBeVisible();
     await expect(listSelector).toHaveValue(board.listIds[1]);
-    expect(new URL(boardPage.url()).searchParams.get('q')).toBe('Alpha Card');
+    const params = new URL(boardPage.url()).searchParams;
+    expect(params.get('q')).toBe(query);
+    expect(params.get('page')).toBe('2');
   });
 
   test('global search can page through cards after the first result', async ({ boardPage, user }) => {

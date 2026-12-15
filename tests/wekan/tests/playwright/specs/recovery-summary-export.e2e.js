@@ -285,7 +285,7 @@ test('activity Recovery cancels only intents older than the selected age', async
   }
 });
 
-test('email Recovery can resume a paused recipient with an empty queue', async ({ page, adminUser, user }) => {
+test('email Recovery can resume a paused recipient with an empty queue after a busy delivery', async ({ page, adminUser, user }) => {
   const selector = { _id: user.id };
   try {
     db.insertOne('notificationEmailControls', { ...selector, paused: true });
@@ -297,11 +297,18 @@ test('email Recovery can resume a paused recipient with an empty queue', async (
     await search.press('Enter');
     await expect(panel.locator('tbody tr')).toHaveCount(1);
     await expect(panel.getByRole('button', { name: 'Cancel queued messages' })).toHaveCount(0);
-    await panel.getByRole('button', { name: 'Resume delivery' }).click();
+    const resume = panel.getByRole('button', { name: 'Resume delivery' });
+    db.insertOne('notificationEmailLeases', { ...selector, owner: 'test-worker', expiresAt: new Date(Date.now() + 60000) });
+    await resume.click();
+    await expect(panel.getByRole('alert')).toContainText('in progress');
+    expect(db.findOne('notificationEmailControls', selector)?.paused).toBe(true);
+    db.deleteMany('notificationEmailLeases', selector);
+    await resume.click();
     await expect.poll(() => db.findOne('notificationEmailControls', selector)?.paused).toBe(false);
     await expect(panel.locator('.table-page-empty')).toBeVisible();
     expect(db.findOne('notificationEmailJobs', { userId: user.id })).toBeFalsy();
   } finally {
+    db.deleteMany('notificationEmailLeases', selector);
     db.deleteMany('notificationEmailControls', selector);
     db.deleteMany('notificationEmailCommands', { userId: user.id });
   }

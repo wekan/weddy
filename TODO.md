@@ -60,7 +60,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Firefox and WebKit**: On macOS, standalone headless probes with
   Playwright Firefox builds 1555 and 1572 now stop at startup with
   `Could not find profile folder`. Earlier probes with isolated app-data
-  directories reached `browserContext.newPage()` before crashing.
+  directories reached `browserContext.newPage()` before crashing. A local
+  macOS retest reproduced the profile error on build 1555 with default
+  launch settings. Build 1543 with isolated app-data roots reached page
+  creation, which was still pending when the probe was interrupted.
   Rerun the unresolved failures from the macOS WebKit baseline.
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.

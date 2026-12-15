@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit tests verified the add-swimlane editor with submit-on-Enter enabled and disabled, including newline entry, IME composition, and saving with the configured shortcut. [Shared test fix](https://github.com/wekan/wekan/commit/2e4d57728519c60fe80878e07622ad43a966f911).
+
 - Weddy passed all 70 board drag-settings tests in macOS WebKit without retries after the Card Settings layout fix. The run covered 67 locales, board permissions, and checklist dragging with desktop handles enabled and disabled. [Layout fix](https://github.com/wekan/caddy-wekan-plugin/commit/fca17468ba7e99d3ff2233f7eee720bd7c0a3d59).
 
 - Card Settings reserves scrollbar space in each pane. Nine focused macOS WebKit pointer cases passed without retries across Kurdish, Samoan, and South African Zulu. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/fca17468ba7e99d3ff2233f7eee720bd7c0a3d59).

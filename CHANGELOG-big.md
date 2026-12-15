@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- OPML exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/60b47a68d2cc98b7aa20f340a182e560fd30fc44). [Tests](https://github.com/wekan/weddy/commit/541f1b9311636503153cdcea5855ea2554cce7ea).
+
 - Org mode exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Ten selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c281ee5406759a58e040d404165c294149d10276). [Tests](https://github.com/wekan/weddy/commit/5187ce97ac9f10a502625d306e5b1f99982ebc06).
 
 - Obsidian Kanban exports mark sprint and release assignments so that importing the board restores them in order and preserves ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4d53ab76494ae3ad62557c3c57d577011449c8e9). [Tests](https://github.com/wekan/weddy/commit/16010c97ad61e270c3539d4124be3db0007cac58).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Dragging a Board Table row onto another card moves it immediately before the target in its list and swimlane. The shared macOS WebKit test passed on both apps, verifying destination, card order, and search retention. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/86e678fe000fc0ca9782d4893cf75d2f4ec4264f). [Shared test](https://github.com/wekan/weddy/commit/70f7f8624a99c4492df2dd27671534e36ba3edce).
+
 - Board Table has sortable Received and End columns with inline date pickers. Two shared macOS WebKit tests passed on both apps, verifying that all four date fields can be set and cleared without losing the search and that narrow screens hide the date columns. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/d03e6328b6ca027309e7f0fbf1323f9ece733f0f). [Shared test](https://github.com/wekan/weddy/commit/0456ce29770169991016c7ec17943c7e6bde519a).
 
 - Board Table can set and clear Start and Due dates using the card date picker. The shared macOS WebKit test passed on both apps and verified that changes persist and the active search survives. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/a25852c9117eaeeb43d6abebcc446959a4e62fce). [Shared test](https://github.com/wekan/weddy/commit/6cec7c2c4ef0984cd37c36aa10decd1dfc8ec7fe).

@@ -24,11 +24,9 @@ test.describe('Board publication – comments/attachments (#6480)', () => {
     expect(cardId).toBeTruthy();
 
     const now = new Date();
-    const commentId = 'e2e-comment-6480';
+    const commentId = db.uid('comment');
     const commentText = 'E2E board-level comment 6480';
-    // Idempotent: clear any leftover from a previous run, then insert a comment that
-    // carries boardId (what the new board-level cursor filters on).
-    await db.deleteMany('card_comments', { _id: commentId });
+    // Seed a comment with the board ID used to scope the board-level cursor.
     await db.insertMany('card_comments', [
       {
         _id: commentId,
@@ -46,8 +44,10 @@ test.describe('Board publication – comments/attachments (#6480)', () => {
     const bp = new BoardPage(boardPage);
     await bp.clickCard(board.listIds[0], 'Alpha Card');
 
-    // The comment reaches the client via the board-level CardComments cursor.
-    await expect(boardPage.getByText(commentText)).toBeVisible({ timeout: 15_000 });
+    // The stored comment is visible when the card opens. The HTML5 page also
+    // renders a hidden editor containing the same text.
+    await expect(boardPage.getByText(commentText, { exact: true }).filter({ visible: true }))
+      .toHaveCount(1, { timeout: 15_000 });
 
     await db.deleteMany('card_comments', { _id: commentId });
   });

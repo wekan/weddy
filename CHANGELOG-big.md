@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared SMTP retry test now verifies the displayed permanent rejection label and count. [Shared test](https://github.com/wekan/weddy/commit/8352a83208faaa9f8dfb72e07e6968faeb480db7).
+
 - Shared macOS WebKit tests verify that email and activity Recovery show an empty message when a search has no matches. [Shared tests](https://github.com/wekan/weddy/commit/96cd4e5427391bb19d3e829f7b6bb2c4fcbcea82).
 
 - The shared Recovery suite now checks out-of-range links for WeLite’s server-rendered reports. [Shared tests](https://github.com/wekan/weddy/commit/27e1a2fbe657f1b12026040d2f998c979bc3a9f0).

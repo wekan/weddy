@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card-move notification planning includes eligible watchers of the previous swimlane. Go tests verified delivery to a tracking member for a same-board swimlane and exclusion for a swimlane on another board. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4f05d1419573ea8211d94d3f31893f4d21f7d7f3).
+
 - Activity notification selection honors `BIGEVENTS_PATTERN` while applying board membership and watch settings. Go tests verified a match, a nonmatch, an invalid pattern and an unset pattern. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e7b43b442588bf3c14359748194ad9f2505889f7).
 
 - Direct assignment notifications use the assignee when the activity also supplies a separate member ID. The Go notification suite verified that ordinary tracking still reaches both eligible recipients when there is no mention. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ce41ff78cd72d58e3f2800d9f978f2537bf153ae).

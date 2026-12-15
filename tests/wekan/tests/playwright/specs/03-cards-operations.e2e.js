@@ -1033,7 +1033,7 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
     await expect(popup.locator('select[name="color"]')).toHaveValue('');
     await expect(popup.locator('option[value="indigo"]')).toHaveText(locale['color-indigo']);
     await popup.locator('select[name="color"]').selectOption('indigo');
-    await popup.locator('button[type="submit"]:not(.js-remove-color)').click();
+    await popup.locator('button[type="submit"]:not(.js-remove-color):not([name="useCustom"])').click();
     await expect.poll(() => db.findOne('cards', { _id: card._id }).color).toBe('indigo');
     await expect(boardPage.locator('.card-details-header')).toHaveClass(/card-details-indigo/);
     await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
@@ -1042,6 +1042,19 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
     await remove.click();
     await expect.poll(() => db.findOne('cards', { _id: card._id }).color || '').toBe('');
     await expect(boardPage.locator('.card-details-header')).not.toHaveClass(/card-details-indigo/);
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+      await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
+      await boardPage.locator('.pop-over .js-set-card-color').click();
+      await popup.locator('input[type="color"]').fill('#123456');
+      await popup.locator('button[name="useCustom"]').click();
+      await expect.poll(() => db.findOne('cards', { _id: card._id }).color).toBe('#123456');
+      await expect(boardPage.locator('.card-details-header')).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+      await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
+      await boardPage.locator('.pop-over .js-set-card-color').click();
+      await expect(popup.locator('input[type="color"]')).toHaveValue('#123456');
+      await remove.click();
+      await expect.poll(() => db.findOne('cards', { _id: card._id }).color || '').toBe('');
+    }
   }
 });
 

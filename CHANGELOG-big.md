@@ -1,5 +1,7 @@
 # Platforms
 
+- All 22 shared History field tests passed in macOS WebKit on Weddy and WeLite. The run included restoring the minicard list-title preference and checking that an invalid spent-time correction is rejected.
+
 - Checklist and item deadline undo and redo work from card details and REST, and item assignee replay restores cleared assignments. Six focused macOS WebKit tests passed, including checklist and item creation and whole-checklist removal. [Fix](https://github.com/wekan/caddy-wekan-plugin/commit/9de044e955de90132015fdab8d36a6a28f453d9d).
 
 - All 63 shared History cases passed in macOS WebKit on Weddy after the checklist replay fix, including attachment, archival, checklist, comment, dependency, list WIP, swimlane position and voting cases.

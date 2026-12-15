@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1463,6 +1463,26 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         expect(notes(alpha.title)).toBe(expected);
         expect(notes(beta.title)).not.toContain('Sprint: Cancelled');
         expect(notes(gamma.title)).not.toContain('Sprint: Foreign sprint');
+        continue;
+      }
+      if (format === 'mbox' || format === 'enex') {
+        const text = await result.text();
+        let body;
+        if (format === 'mbox') {
+          const message = text.split(/^From /m).find(entry => entry.includes('\nSubject: Alpha Card\n'));
+          body = message.slice(message.indexOf('\n\n') + 2).trimEnd();
+        } else {
+          body = await page.evaluate(xml => {
+            const parser = new DOMParser();
+            const notes = [...parser.parseFromString(xml, 'application/xml').querySelectorAll('note')];
+            const note = notes.find(entry => entry.querySelector('title').textContent === 'Alpha Card');
+            const content = parser.parseFromString(note.querySelector('content').textContent, 'application/xml');
+            return [...content.querySelectorAll('en-note > div')].map(entry => entry.textContent).join('\n');
+          }, text);
+        }
+        expect(body).toBe(expected);
+        expect(text).not.toContain('Sprint: Cancelled');
+        expect(text).not.toContain('Sprint: Foreign sprint');
         continue;
       }
       let document;

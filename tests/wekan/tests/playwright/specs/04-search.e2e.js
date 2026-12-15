@@ -729,6 +729,18 @@ test.describe('Search', () => {
         }).toBe(expected);
       }
     }
+    db.updateOne('boards', { _id: board.boardId }, { $set: {
+      allowsReceivedDate: false, allowsReceivedDateOnMinicard: false,
+      allowsEndDate: false, allowsEndDateOnMinicard: true,
+    } });
+    db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
+      $set: { endAt: new Date('2026-03-20T08:00:00Z') },
+    });
+    await boardPage.reload();
+    await expect(view.getByRole('columnheader', { name: 'Received', exact: true })).toHaveCount(0);
+    await expect(view.getByRole('columnheader', { name: 'End', exact: true })).toBeVisible();
+    await expect(row.locator('.js-end-date')).toHaveCount(0);
+    await expect(row).toContainText('2026-03-20');
   });
 
   test('Board Table drops a card immediately before the target row', async ({ boardPage, board }) => {

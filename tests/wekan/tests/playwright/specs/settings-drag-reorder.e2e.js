@@ -19,16 +19,19 @@ async function openPopup(page, name) {
 const setHandles = (userId, on) => db.updateOne('users', { _id: userId },
   { $set: { 'profile.showDesktopDragHandles': on } });
 async function dragOnto(page, source, target) {
-  // The Card list is long and scrolls inside the popup: bring both rows in.
   await target.scrollIntoViewIfNeeded();
-  await source.scrollIntoViewIfNeeded();
+  await source.hover();
   const from = await source.boundingBox();
   const to = await target.boundingBox();
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 8, { steps: 3 });
-  await page.mouse.move(to.x + to.width / 2, to.y + 2, { steps: 12 });
-  await page.mouse.up();
+  try {
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 4, {
+      steps: Math.max(12, Math.ceil(Math.abs(from.y - to.y) / 4)),
+    });
+    await expect(source.locator('xpath=ancestor::*[contains(@class,"is-dragging")][1]')).toHaveCount(1);
+  } finally {
+    await page.mouse.up();
+  }
 }
 
 test('Board Settings / Card reorders each side by drag and drop and by the arrow keys', async ({ boardPage: page, board, user }) => {

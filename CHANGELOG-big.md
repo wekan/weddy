@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Weddy passed all 70 board drag-settings tests in macOS WebKit without retries after the Card Settings layout fix. The run covered 67 locales, board permissions, and checklist dragging with desktop handles enabled and disabled. [Layout fix](https://github.com/wekan/caddy-wekan-plugin/commit/fca17468ba7e99d3ff2233f7eee720bd7c0a3d59).
+
 - Card Settings reserves scrollbar space in each pane. Nine focused macOS WebKit pointer cases passed without retries across Kurdish, Samoan, and South African Zulu. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/fca17468ba7e99d3ff2233f7eee720bd7c0a3d59).
 
 - The shared macOS WebKit tests verified that disabled checklist items stay in order on minicards and opened cards, with desktop drag handles enabled or disabled. Re-enabling dragging restored reordering in the opened card. [Shared test](https://github.com/wekan/weddy/commit/c5b3020).

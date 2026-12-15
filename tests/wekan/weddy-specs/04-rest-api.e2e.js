@@ -1,4 +1,5 @@
 'use strict';
+const { putWithRevision, writeWithRevision } = require('../tests/playwright/helpers/restRevision');
 // WeKan's REST API at WeKan's addresses, with a token WeKan's own helper seeded.
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
@@ -33,9 +34,9 @@ test('a card is created, edited and deleted', async ({ request, user, board }) =
   expect(response.status()).toBe(200);
   const created = await response.json();
   expect(db.findOne('cards', { _id: created._id }).userId).toBe(user.id);
-  expect((await request.put(`${base}/${created._id}`, { headers: auth(user.token), data: { title: 'API card 2' } })).status()).toBe(200);
+  expect((await putWithRevision(request, `${base}/${created._id}`, { headers: auth(user.token), data: { title: 'API card 2' } })).status()).toBe(200);
   expect(db.findOne('cards', { _id: created._id }).title).toBe('API card 2');
-  expect((await request.delete(`${base}/${created._id}`, { headers: auth(user.token) })).status()).toBe(200);
+  expect((await writeWithRevision(request, 'DELETE', `${base}/${created._id}`, { headers: auth(user.token) })).status()).toBe(200);
   if (!process.env.WELITE_TEST_RESULTS) expect(db.findOne('cards', { _id: created._id })).toBeNull();
   const remaining = await request.get(base, { headers: auth(user.token) });
   expect(remaining.status()).toBe(200);

@@ -460,6 +460,18 @@ test.describe('Search', () => {
     await expect(
       titleCell.locator('a'),
     ).toHaveCSS('white-space', 'normal');
+    const secondary = table.locator('thead .table-view-secondary-column');
+    await expect(secondary.first()).toBeVisible();
+    await boardPage.setViewportSize({ width: 800, height: 800 });
+    await expect(table.locator('.table-view-secondary-column:visible')).toHaveCount(0);
+    for (const name of ['Title', 'List', 'Swimlane']) {
+      await expect(table.getByRole('columnheader', { name, exact: true })).toBeVisible();
+    }
+    await expect(titleCell.locator('a')).toBeVisible();
+    await expect(table.locator('tbody tr summary').first()).toBeVisible();
+    await boardPage.setViewportSize({ width: 801, height: 800 });
+    await expect(table.locator('thead .table-view-secondary-column:visible')).toHaveCount(5);
+    await expect(titleCell.locator('a')).toHaveCSS('white-space', 'normal');
   });
 
   test('#6633: Table view headers toggle ascending and descending sorting', async ({ boardPage, board, user }) => {

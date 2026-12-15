@@ -3784,15 +3784,21 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 
-test('todo.txt import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+for (const path of ['form', 'method']) test(`todo.txt import can omit Scrum assignments through the ${path}`, async ({ loggedInPage: page }) => {
   let boardId;
   try {
     await navigateInApp(page, '/import/todotxt');
-    await page.locator('#import-textarea').fill('Review task due:2026-10-10 sprint:Sprint_One release:Release_One');
-    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
-    await page.locator('.js-import-without-mapping').click();
-    await waitForImportedBoard(page);
-    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const text = 'Review task due:2026-10-10 sprint:Sprint_One release:Release_One';
+    if (path === 'method') {
+      const result = await page.evaluate(input => Meteor.callAsync('importBoard', input, { importFields: ['dates'] }, 'todotxt'), text);
+      boardId = result.boardId ?? result._id ?? result;
+    } else {
+      await page.locator('#import-textarea').fill(text);
+      await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+      await page.locator('.js-import-without-mapping').click();
+      await waitForImportedBoard(page);
+      boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    }
     const card = db.findOne('cards', { boardId, title: 'Review task' });
     expect(new Date(card.dueAt).toISOString().slice(0, 10)).toBe('2026-10-10');
     expect(card.scrum?.sprintId).toBeUndefined();

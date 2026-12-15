@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- TickTick CSV exports include assigned sprint names in task content when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing TickTick backup workflow. [Tests](https://github.com/wekan/weddy/commit/2db2407f85cebac5c5c0e3c4e4ed826fa9845a2b). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cfae9d4b371b2531c11594927c275bc8abfeb463).
+
 - MBOX and ENEX exports include assigned sprint names in message and note bodies when Scrum is selected. Shared macOS WebKit tests passed on both apps, verifying independent field selection and excluding cancelled and other-board sprints. [Tests](https://github.com/wekan/weddy/commit/af043bacf172743c22139cabcf76b712fe295081). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/262b64ae670181f7966bfcae3e248dd624c8257c).
 
 - Kanri and Nullboard exports include assigned sprint names in card descriptions or notes when Scrum is selected. Four shared macOS WebKit cases passed on each app, covering independent field selection, omission of cancelled and other-board sprints, and existing card and list data. [Tests](https://github.com/wekan/weddy/commit/3992abd7b939bded8ea91abada7cc1435df05989). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b6727484c14612c095910693b2f6b4b36c0e2e2d).

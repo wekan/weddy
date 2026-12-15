@@ -122,6 +122,7 @@ sanitize-html-nested-iframe.e2e.js: a board whose card holds nested iframes expo
 04-search.e2e.js: #6634: Table view optionally groups cards by swimlane and remembers it
 04-search.e2e.js: Board Table searches and pages matching cards
 04-search.e2e.js: Board Table adds a card and keeps the current search
+04-search.e2e.js: Board Table edits and clears dates without leaving the search
 04-search.e2e.js: Latin overdue predicate excludes future cards
 04-search.e2e.js: Latin title operator finds a matching card and excludes other titles
 04-search.e2e.js: Veps overdue search uses the translated predicate and excludes future cards

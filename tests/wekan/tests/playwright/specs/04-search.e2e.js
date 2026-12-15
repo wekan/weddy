@@ -660,6 +660,32 @@ test.describe('Search', () => {
     });
   });
 
+  test('Board Table edits and clears dates without leaving the search', async ({ boardPage, board }) => {
+    await boardPage.locator('.js-toggle-board-view').first().click();
+    await boardPage.locator('.pop-over .js-open-table-view').click();
+    const view = boardPage.locator('.table-view');
+    const search = view.getByRole('searchbox', { name: 'Search', exact: true });
+    const row = view.getByRole('row').filter({ hasText: 'Alpha Card' });
+    const popup = boardPage.locator('.js-pop-over:has(form.edit-date)');
+    await search.fill('Alpha Card');
+    await search.press('Enter');
+    for (const kind of ['start', 'due']) {
+      const control = row.locator(`.js-${kind}-date`);
+      await expect(control).toHaveAttribute('data-date', '');
+      await control.click();
+      await popup.locator('form.edit-date button[type="submit"]').click();
+      await expect(control).not.toHaveAttribute('data-date', '');
+      await expect(search).toHaveValue('Alpha Card');
+      const findCard = () => db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+      await expect.poll(() => Boolean(findCard()[`${kind}At`])).toBe(true);
+      await control.click();
+      await popup.locator('.js-delete-date').click();
+      await expect(control).toHaveAttribute('data-date', '');
+      await expect(search).toHaveValue('Alpha Card');
+      await expect.poll(() => Boolean(findCard()[`${kind}At`])).toBe(false);
+    }
+  });
+
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({
     boardPage,
     board,

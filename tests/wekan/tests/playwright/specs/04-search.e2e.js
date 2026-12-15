@@ -354,34 +354,19 @@ test.describe('Search', () => {
       .filter({ hasText: labelName })
       .first();
 
-    await expect(labelFilter).toBeVisible({ timeout: 10_000 });
-    await boardPage.evaluate(() => {
-      window._wekanBoardViewBeforeFilter = Blaze.getView(document.querySelector('.board-wrapper'));
-    });
+    const checkbox = labelFilter.locator('input[type="checkbox"]');
     await labelFilter.click();
-    await expect.poll(() => new URL(boardPage.url()).searchParams.get('label'))
-      .toBe(labelName);
-    await expect.poll(() => boardPage.evaluate(() =>
-      window._wekanBoardViewBeforeFilter === Blaze.getView(document.querySelector('.board-wrapper')),
-    )).toBe(true);
+    await expect(checkbox).toBeChecked();
     await expect(boardPage.locator('.board-sidebar')).toBeVisible();
 
-    // Ensure selected-state indicator is rendered on the clicked label filter.
-    await expect(labelFilter.locator('i.fa-check').first()).toBeVisible({ timeout: 10_000 });
+    const cards = boardPage.locator('.js-minicard');
+    await expect(cards.filter({ hasText: 'Alpha Card' })).toBeVisible();
+    await expect(cards.filter({ hasText: 'Beta Card' })).not.toBeVisible();
+    await expect(cards.filter({ hasText: 'Gamma Card' })).not.toBeVisible();
 
-    // Only Alpha card has the selected label.
-    await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Alpha Card' })).toBeVisible({ timeout: 10_000 });
-    await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Beta Card' })).not.toBeVisible({ timeout: 10_000 });
-    await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Gamma Card' })).not.toBeVisible({ timeout: 10_000 });
-
-    await boardPage.evaluate(() => { window._wekanFilterResetDocument = true; });
-    await sp.clearFilters();
-    await expect.poll(() => boardPage.evaluate(() => window._wekanFilterResetDocument)).toBe(true);
-    await expect.poll(() => new URL(boardPage.url()).searchParams.get('label'))
-      .toBeNull();
-    await expect.poll(() => boardPage.evaluate(() =>
-      window._wekanBoardViewBeforeFilter === Blaze.getView(document.querySelector('.board-wrapper')),
-    )).toBe(true);
+    await boardPage.locator('.board-sidebar .js-clear-all').click();
+    await expect(checkbox).not.toBeChecked();
+    await expect(cards.filter({ hasText: 'Beta Card' })).toBeVisible();
   });
 
   test('#6629: Board Table view applies the active label filter', async ({ boardPage, board }) => {

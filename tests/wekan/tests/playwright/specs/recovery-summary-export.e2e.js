@@ -66,3 +66,38 @@ for (const dataset of [
     }
   });
 }
+
+test('email Recovery replays a compact cancellation without changing newer mail', async ({ page, adminUser, user }) => {
+  const requestId = sha256(db.uid('compact-email-cancel'));
+  const jobId = db.uid('new-email');
+  const args = { userId: user.id, action: 'cancel', requestId };
+  const report = command => page.evaluate(async command => {
+    try { return await Meteor.callAsync('controlEmailRecovery', command); }
+    catch (error) { return { error: error.error }; }
+  }, command);
+  try {
+    db.insertOne('notificationEmailCommands', {
+      _id: requestId,
+      compactReceiptVersion: 1,
+      status: 'completed',
+      identityHash: sha256(canonical([user.id, 'cancel', adminUser.id])),
+    });
+    db.insertOne('notificationEmailJobs', {
+      _id: jobId, userId: user.id, state: 'pending', attempts: 0,
+      createdAt: new Date(), nextAttemptAt: new Date(Date.now() + 86400000),
+      subject: 'Newer mail',
+    });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+
+    expect(await report(args)).toEqual({ status: 'completed' });
+    expect(await report({ ...args, action: 'retry' })).toEqual({ error: 'email-recovery-failed' });
+    expect(db.findOne('notificationEmailJobs', { _id: jobId }))
+      .toMatchObject({ state: 'pending', subject: 'Newer mail' });
+    expect(db.findOne('notificationEmailControls', { _id: user.id })).toBeNull();
+  } finally {
+    db.deleteMany('notificationEmailCommands', { _id: requestId });
+    db.deleteMany('notificationEmailJobs', { _id: jobId });
+    db.deleteMany('notificationEmailControls', { _id: user.id });
+  }
+});

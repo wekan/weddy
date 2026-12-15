@@ -39,6 +39,11 @@ for (const dataset of [
       await expect(rows).toHaveCount(10);
       await panel.locator('.js-table-page-next').click();
       await expect(rows).toHaveCount(3);
+      const added = dataset.seed(prefix + '-zz');
+      ids.push(added._id);
+      db.insertOne(dataset.collection, added);
+      await panel.locator('[data-action^="refresh-"]').click();
+      await expect(rows).toHaveCount(4);
       await panel.locator('.js-table-page-prev').click();
       await expect(rows).toHaveCount(10);
 
@@ -47,7 +52,7 @@ for (const dataset of [
         const parameter = dataset.status ? 'activity' : 'email';
         url.searchParams.set(parameter + 'Page', '99');
         await page.goto(url.href);
-        await expect(rows).toHaveCount(3);
+        await expect(rows).toHaveCount(4);
         await panel.locator('.js-table-page-prev').click();
         await expect(rows).toHaveCount(10);
       }

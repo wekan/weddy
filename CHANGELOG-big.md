@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Private Shop order cards retain the original SEPA QR payload in structured billing data. The Shop HTTP suite verified the saved recipient, amount and reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f24d15f76d14b42ba7067b27b9f77a0dcd8a0183).
+
 - Story and task minicard badges expose their translated names to assistive technology. The board rendering test verifies both names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c24b9d9189b5d7d47a9e9e63f14f7ceaef1ccbae).
 
 - The Shop HTTP suite verified that resubmitting an existing order returns the original SEPA QR image even after the shop removes SEPA from its payment settings. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/c99e76218ecb32d9c6fe4f2e6f534e4f6232bae2).

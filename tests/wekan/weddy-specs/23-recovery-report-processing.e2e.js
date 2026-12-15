@@ -437,3 +437,28 @@ test('WeLite includes both tracking recipients in an unplanned assignment', asyn
     cleanup(id, intentId);
   }
 });
+
+test('WeLite refuses a saved assigned-only plan after card deletion', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+  const id = db.uid('deleted-assigned-card');
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: board.boardId, 'members.userId': user.id }, {
+    $set: { 'members.$.isReadAssignedOnly': true },
+  });
+  db.updateOne('cards', { _id: card._id }, {
+    $set: { deletedAt: new Date(), assignees: [user.id] },
+  });
+  const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id });
+  const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
+  plan.recipients = [{ userId: user.id, tray: true }];
+  db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.getByRole('alert')).toBeVisible();
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+  } finally {
+    cleanup(id, intentId);
+  }
+});

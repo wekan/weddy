@@ -3716,7 +3716,7 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
   try {
     await navigateInApp(page, '/import/todotxt');
     await page.locator('#import-textarea').fill([
-      `(A) 2026-09-01 ${expected.title} +${expected.label.replace(/ /g, '_')} @phone due:2026-10-10 sprint:Sprint_One release:Release_One`,
+      `(A) 2026-09-01 ${expected.title} +${expected.label.replace(/ /g, '_')} @phone due:2026-10-10 sprint:Sprint_One release:Release_One release:Release_Two release:Release_One`,
       'x 2026-10-09 2026-09-02 Finished task list:Done sprint:Sprint_One',
       'Other task sprint:Sprint%5FOne%3A_50%25 release:Release_One',
     ].join('\n'));
@@ -3743,9 +3743,14 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
     const other = cards.find(card => card.title === 'Other task');
     expect(sprints.find(row => row._id === other.scrum.sprintId).name).toBe('Sprint_One: 50%');
     const releases = db.find('scrumReleases', { boardId });
-    expect(releases).toEqual([expect.objectContaining({ name: 'Release One', state: 'planned' })]);
-    expect(open.scrum.releaseId).toBe(releases[0]._id);
-    expect(other.scrum.releaseId).toBe(releases[0]._id);
+    expect(releases).toHaveLength(2);
+    const primary = releases.find(row => row.name === 'Release One');
+    const secondary = releases.find(row => row.name === 'Release Two');
+    expect(primary.state).toBe('planned');
+    expect(secondary.state).toBe('planned');
+    expect(open.scrum.releaseId).toBe(primary._id);
+    expect(open.scrum.releaseIds).toEqual([primary._id, secondary._id]);
+    expect(other.scrum.releaseId).toBe(primary._id);
     expect(done.scrum.releaseId).toBeUndefined();
     expect(board.scrum.enabled).toBe(true);
     const exported = await page.request.get(`/api/boards/${boardId}/export/todotxt?fields=scrum`);
@@ -3753,6 +3758,7 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
     const text = await exported.text();
     expect(text.match(/ sprint:Sprint_One/g)).toHaveLength(2);
     expect(text.match(/ release:Release_One/g)).toHaveLength(2);
+    expect(text).toContain(' release:Release_One release:Release_Two');
     expect(text).toContain(' sprint:Sprint%5FOne%3A_50%25');
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }

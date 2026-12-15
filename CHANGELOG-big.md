@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit tests verified that email and activity Recovery report searches ignore surrounding spaces in both apps. [Shared test](https://github.com/wekan/weddy/commit/d06f3a8dc9016ead1546ec8b2935646fe55f7b0c).
+
 - The shared macOS WebKit regression verified 1,400 multiline String Template replacements across alternating branches with CRLF delimiters. [Shared test](https://github.com/wekan/weddy/commit/417e58f7e74e3e41e8b874a2bb651c4ecf42f902).
 
 - The shared macOS WebKit test verified all 500 replacements across alternating String Template branches with CRLF delimiters on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/51eab4938f2a3efeb6e2b593944e74820434daaf).

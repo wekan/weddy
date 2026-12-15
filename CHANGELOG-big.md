@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit todo.txt test passed on both apps and verified that deselecting Scrum removes sprint and release tokens, and that cancelled releases and releases from other boards are omitted without changing the order of eligible releases. [Test](https://github.com/wekan/weddy/commit/4ce1fb467f1b83d0f82586553acef97040970a4a).
+
 - todo.txt imports and exports preserve multiple release assignments in order using repeated `release:<name>` tokens. The shared macOS WebKit round-trip test passed on both apps and verified that repeated names are deduplicated and the first release remains primary. [Test](https://github.com/wekan/weddy/commit/16f8bbbdeaa9353ed7d29392b21fc06d2957cfdc). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/43e04254a04ca325cb24d4ed61ce9743388fb5bf).
 
 - todo.txt imports and exports preserve the primary release assignment using a `release:<name>` token. The shared macOS WebKit round-trip test passed on both apps and verified that cards share one imported planned release and can retain independent sprint assignments. [Test](https://github.com/wekan/weddy/commit/3e26e9677d5350a5aa941d55d09f15fe9dcdd976). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa53c825be35feb7bcbe96bbd5ba0f2724760f41).

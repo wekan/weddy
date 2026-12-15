@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The card color picker shows a translated Unset option for uncolored cards. The shared Tamazight macOS WebKit test verified the initial selection, the separate Remove action, and the Indigo workflow in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/f4ada74e5a3c1269e93a0b259f4edca22c3807bb).
+
 - The card color picker opens with the saved named color selected. The shared Tamazight macOS WebKit test verified selecting Indigo, reopening the picker, and removing the color in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/234202fcdd08f92c457c1bed77eec101a11839fb).
 
 - The card color picker offers all 25 supported named colors with translated labels. The board template parses and its options match the server palette. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b73693743600daab50e9e87c954fa92c594eeb2c).

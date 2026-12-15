@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Activity Recovery marks a pending intent invalid if its saved activity snapshot no longer matches its digest. The Go report test verified that Retry is disabled for that intent. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e8c91dea4463d6596b9f246aec177ba20463974e).
+
 - Activity Recovery checks the saved recipient plan checksum before offering Retry. The Go report test verified that a valid plan is retriable and a checksum mismatch is reported as inconsistent with Retry disabled. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/814ccb74a963634869416749227e3292947bb58a).
 
 - Activity Recovery supports administrator retry for a single intent or all pending intents. The Go tests verified the Retry all control and that running it twice queues each eligible notification only once. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/10912e25cd73c6441ccd6671995399dfb3dff03f).

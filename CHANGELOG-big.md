@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Card Settings section parity case passed in macOS WebKit without retries. With all fields enabled, it verifies that the rendered card includes Scrum and follows the Card Settings pane's section order.
+
 - The full selected macOS WebKit suite finished its baseline run with 2,335 passes, 135 failures, one flaky case, and 28 skips. The baseline used an earlier build and test snapshot. Focused reruns on newer builds are recorded below.
 
 - The shared due-date filter test passed in macOS WebKit without retries. It verifies that Due today returns the card dated today, No due date includes both null and missing dates, and Overdue uses the current time. [Shared test](https://github.com/wekan/weddy/commit/658aedb0d044afe77751d17e62dc7b2b11325f99).

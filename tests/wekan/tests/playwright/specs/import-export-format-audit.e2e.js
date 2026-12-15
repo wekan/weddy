@@ -1266,11 +1266,14 @@ test('Trello ZIP imports multiple boards without mixing same-named attachments',
       name: 'boards.zip', mimeType: 'application/zip', buffer: await zip.generateAsync({ type: 'nodebuffer' }),
     });
     await page.locator('.js-import-without-mapping').click();
-    await waitForImportedBoard(page);
+    const results = page.locator('.js-import-many-results');
+    await expect(results.locator('li a')).toHaveCount(boards.length);
     for (const [name, bytes] of boards) {
       const imported = db.findOne('boards', { title: name + suffix });
       expect(imported).toBeTruthy();
       importedIds.push(imported._id);
+      await expect(results.getByRole('link', { name: name + suffix, exact: true }))
+        .toHaveAttribute('href', new RegExp('^/b/' + imported._id + '/'));
       const result = await page.request.get(`/api/boards/${imported._id}/export?authToken=${encodeURIComponent(user.token)}`);
       expect(result.status()).toBe(200);
       const restored = await result.json();

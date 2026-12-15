@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The card menu accepts custom hex colors. The shared macOS WebKit regression verified saving, rendering, reopening and removing a custom color in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/23391144426b56f6991d862a395683ddaf4b934a).
+
 - The card color picker shows a translated Unset option for uncolored cards. The shared Tamazight macOS WebKit test verified the initial selection, the separate Remove action, and the Indigo workflow in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/f4ada74e5a3c1269e93a0b259f4edca22c3807bb).
 
 - The card color picker opens with the saved named color selected. The shared Tamazight macOS WebKit test verified selecting Indigo, reopening the picker, and removing the color in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/234202fcdd08f92c457c1bed77eec101a11839fb).

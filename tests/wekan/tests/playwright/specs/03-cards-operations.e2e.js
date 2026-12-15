@@ -1042,7 +1042,7 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
     await remove.click();
     await expect.poll(() => db.findOne('cards', { _id: card._id }).color || '').toBe('');
     await expect(boardPage.locator('.card-details-header')).not.toHaveClass(/card-details-indigo/);
-    if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+    if (['weddy', 'welite-html5'].includes(process.env.WEKAN_PLAYWRIGHT_TARGET)) {
       await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
       await boardPage.locator('.pop-over .js-set-card-color').click();
       await popup.locator('input[type="color"]').fill('#123456');

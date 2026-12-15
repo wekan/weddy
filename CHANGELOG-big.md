@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop SEPA QR receipts reserve four white modules around the code at every symbol size. The Shop test suite checked the generated PNG border and finder pattern. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e9db7ceb4fa9f15cad8d93f47c2e8250dc65c5e).
+
 - Private Shop order cards retain the original SEPA QR payload in structured billing data. The Shop HTTP suite verified the saved recipient, amount and reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f24d15f76d14b42ba7067b27b9f77a0dcd8a0183).
 
 - Story and task minicard badges expose their translated names to assistive technology. The board rendering test verifies both names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c24b9d9189b5d7d47a9e9e63f14f7ceaef1ccbae).

@@ -621,6 +621,7 @@ scrum-container-move.e2e.js
 scrum-history.e2e.js
 scrum-history-checkpoint-recovery.e2e.js
 history-recovery-notice.e2e.js
+weddy-specs/23-recovery-report-processing.e2e.js
 scrum-import-online-recovery.e2e.js
 scrum-pending-import.e2e.js
 scrum-close-recovery.e2e.js

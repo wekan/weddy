@@ -39,7 +39,7 @@ function cleanup(id, intentId) {
 async function openReport(page, adminUser, id) {
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/problems/recovery');
-  const panel = page.locator('.activity-notification-recovery-reports');
+  const panel = page.locator('.activity-notification-recovery-reports, #activity-notification-recovery');
   await panel.locator('.js-table-page-search').fill(id);
   await panel.locator('.js-table-page-search').press('Enter');
   await expect(panel.locator('tbody tr')).toHaveCount(1);
@@ -57,10 +57,10 @@ test('a row being delivered turns back by itself when the delivery lease is rele
     });
     const panel = await openReport(page, adminUser, id);
     await expect(panel).toContainText('Delivery reservation active');
-    await expect(panel.locator('.js-control-activity-notification')).toBeDisabled();
+    await expect(panel.getByRole('button', { name: 'Pause delivery' }).filter({ visible: true }).and(panel.locator(':enabled'))).toHaveCount(0);
     db.deleteMany('activityNotificationLeases', { _id: intentId, owner: 'another-worker' });
     // The report asks again while the row is processing.
-    await expect(panel.locator('.js-control-activity-notification')).toBeEnabled({ timeout: 15_000 });
+    await expect(panel.getByRole('button', { name: 'Pause delivery' })).toBeEnabled({ timeout: 15_000 });
     await expect(panel).not.toContainText('Delivery reservation active');
   } finally {
     cleanup(id, intentId);
@@ -73,10 +73,10 @@ test('negative: a report with nothing being delivered is asked for once', async 
   db.updateOne('users', { _id: user2.id }, { $set: { loginDisabled: true } });
   const intentId = seed(id, user2.id);
   let asked = 0;
-  page.on('request', req => { if (req.url().includes('/_methods/activityNotificationRecoveryReport')) asked++; });
+  page.on('request', req => { if (req.url().includes('/_methods/activityNotificationRecoveryReport') || new URL(req.url()).pathname === '/admin/problems/recovery') asked++; });
   try {
     const panel = await openReport(page, adminUser, id);
-    await expect(panel.locator('.js-control-activity-notification')).toBeEnabled();
+    await expect(panel.getByRole('button', { name: 'Pause delivery' })).toBeEnabled();
     const after = asked;
     await page.waitForTimeout(3000);
     expect(asked).toBe(after);

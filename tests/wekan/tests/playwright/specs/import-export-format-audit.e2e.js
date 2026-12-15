@@ -1639,10 +1639,10 @@ test('Markdown import restores marked planning and preserves ordinary notes', as
     await page.locator('#import-textarea').fill([
       '# Planning', '## Doing', '- [ ] Review',
       '  Sprint: ordinary notes', '  Release: ordinary notes',
-      '  Sprint: Iteration One <!-- wekan:sprint -->',
-      '  Release: First <!-- wekan:release -->',
+      '  Sprint: Iteration  One <!-- wekan:sprint -->',
+      '  Release: First  Release <!-- wekan:release -->',
       '  Release: Second <!-- wekan:release -->',
-      '- [ ] Follow up', '  Sprint: Iteration One <!-- wekan:sprint -->',
+      '- [ ] Follow up', '  Sprint: Iteration  One <!-- wekan:sprint -->',
     ].join('\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -1651,11 +1651,11 @@ test('Markdown import restores marked planning and preserves ordinary notes', as
     const followup = db.findOne('cards', { boardId, title: 'Follow up' });
     expect(review.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
     const sprints = db.find('scrumSprints', { boardId });
-    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration One', state: 'planned' })]);
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration  One', state: 'planned' })]);
     expect(review.scrum.sprintId).toBe(sprints[0]._id);
     expect(followup.scrum.sprintId).toBe(sprints[0]._id);
     const releases = db.find('scrumReleases', { boardId });
-    expect(review.scrum.releaseIds).toEqual(['First', 'Second'].map(name => releases.find(release => release.name === name)._id));
+    expect(review.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name => releases.find(release => release.name === name)._id));
     const exported = await page.request.get(`/api/boards/${boardId}/export/markdown?fields=description,scrum`);
     expect(exported.status()).toBe(200);
     await navigateInApp(page, '/import/markdown');
@@ -1666,11 +1666,11 @@ test('Markdown import restores marked planning and preserves ordinary notes', as
     expect(roundTripId).not.toBe(boardId);
     const restored = db.findOne('cards', { boardId: roundTripId, title: 'Review' });
     const restoredFollowup = db.findOne('cards', { boardId: roundTripId, title: 'Follow up' });
-    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration One' });
+    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration  One' });
     expect(restored.description).toBe(review.description);
     expect(restored.scrum.sprintId).toBe(restoredSprint._id);
     expect(restoredFollowup.scrum.sprintId).toBe(restoredSprint._id);
-    expect(restored.scrum.releaseIds).toEqual(['First', 'Second'].map(name =>
+    expect(restored.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name =>
       db.findOne('scrumReleases', { boardId: roundTripId, name })._id));
 
   } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }

@@ -148,6 +148,14 @@ const cases = [
     replacement: 'Matched [$<left>/$<right>]',
     expected: /Matched \[aaa\/\]\s*Matched \[\/bbbbb\]/,
   },
+  {
+    name: 'String Template retains branch captures with a shared newline prefix',
+    regex: '^start\\n(?:(?<left>a{2,4})|(?<right>b{3,5}))$',
+    flags: 'gm',
+    value: 'start\naaa\nstart\nbbbbb',
+    replacement: 'Matched [$<left>/$<right>]',
+    expected: /Matched \[aaa\/\]\s*Matched \[\/bbbbb\]/,
+  },
 ];
 
 for (const fixture of cases) {

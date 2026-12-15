@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Todoist and MeisterTask CSV exports include assigned sprint names in task descriptions or notes when Scrum is selected. Four shared macOS WebKit cases passed on each app, covering independent field selection, omission of cancelled and other-board sprints, and existing CSV round trips. [Tests](https://github.com/wekan/weddy/commit/df5f8fc93445eb0e8a8f15bddab38564889a880e). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/22d1d26b9dc9fa1a139490afaa43fad9ab4cae0d).
+
 - OPML and Leo exports include assigned sprint names in card notes when Scrum is selected. Four shared macOS WebKit cases passed on each app, covering independent field selection, omission of cancelled and other-board sprints, and existing outline metadata. [Tests](https://github.com/wekan/weddy/commit/7580759bd64cdb4273de841764ce9f81704035b6). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5d3737774819f52c77db66e2584b51e27fe8aabe).
 
 - Markdown exports include the assigned sprint name in card notes when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and existing Markdown task details. [Tests](https://github.com/wekan/weddy/commit/3a8fbe5cb6d91cf722a3c2f11a98d856a214a022). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7122f9cc9f8496283421dc8cf7bffd33a58f33d9).

@@ -59,9 +59,9 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   the Go pages render differently.
   The linked-card reload case (#1946/#6613) verifies link creation and
   the source label, sticker and custom field on the minicard after a
-  fresh load in macOS WebKit. The opened-card avatar assertion still
-  fails. Verify avatars and remaining opened-card assertions before
-  enabling the case in the manifests.
+  fresh load in macOS WebKit. Source avatars on opened linked cards have
+  separate shared coverage. Verify the remaining opened-card fields and
+  edits in the reload case before enabling it in the manifests.
 - **Firefox and WebKit**: On macOS, standalone headless probes with
   Playwright Firefox builds 1555 and 1572 now stop at startup with
   `Could not find profile folder`. Earlier probes with isolated app-data

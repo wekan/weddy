@@ -47,6 +47,26 @@ test('stored avatars appear in opened card members', async ({ loggedInPage, user
   }
 });
 
+test('opened linked cards show source member avatars', async ({ loggedInPage, user }) => {
+  const source = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Source member']] });
+  const destination = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Linked member']] });
+  const original = db.findOne('cards', { listId: source.listIds[0] });
+  const linked = db.findOne('cards', { listId: destination.listIds[0] });
+  const avatar = '/cdn/storage/avatars/linkedMemberAvatar';
+  try {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.avatarUrl': avatar } });
+    db.updateOne('cards', { _id: original._id }, { $set: { members: [user.id] } });
+    db.updateOne('cards', { _id: linked._id }, { $set: { type: 'cardType-linkedCard', linkedId: original._id } });
+    await openBoard(loggedInPage, destination.boardId, destination.slug);
+    await loggedInPage.locator(`.js-minicard[data-card-id="${linked._id}"] .minicard-title`).click();
+    const member = loggedInPage.locator(`.card-details-item-members [data-user="${user.id}"]`);
+    await expect(member.locator('img.avatar-image')).toHaveAttribute('src', avatar);
+  } finally {
+    db.updateOne('users', { _id: user.id }, { $unset: { 'profile.avatarUrl': '' } });
+    db.cleanup({ boardIds: [source.boardId, destination.boardId] });
+  }
+});
+
 test('lazily loaded code is fetched from the page origin, not ROOT_URL\'s host', async ({ loggedInPage }) => {
   await loggedInPage.goto('/');
   const setting = await loggedInPage.evaluate(() => {

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- todo.txt imports and exports preserve multiple release assignments in order using repeated `release:<name>` tokens. The shared macOS WebKit round-trip test passed on both apps and verified that repeated names are deduplicated and the first release remains primary. [Test](https://github.com/wekan/weddy/commit/16f8bbbdeaa9353ed7d29392b21fc06d2957cfdc). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/43e04254a04ca325cb24d4ed61ce9743388fb5bf).
+
 - todo.txt imports and exports preserve the primary release assignment using a `release:<name>` token. The shared macOS WebKit round-trip test passed on both apps and verified that cards share one imported planned release and can retain independent sprint assignments. [Test](https://github.com/wekan/weddy/commit/3e26e9677d5350a5aa941d55d09f15fe9dcdd976). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa53c825be35feb7bcbe96bbd5ba0f2724760f41).
 
 - todo.txt sprint assignments preserve literal underscores, colons and percent signs. The shared macOS WebKit round-trip test passed on both apps and distinguished sprint names with spaces from names with literal underscores. [Test](https://github.com/wekan/weddy/commit/f68d9ef410a08c93f3a7426151d948a918a91ca6). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a668725e1d27d322eb776f8a09eaf1a0afe6eb2a).

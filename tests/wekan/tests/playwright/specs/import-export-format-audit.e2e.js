@@ -1633,7 +1633,7 @@ test('Markdown export includes selected releases in assignment order', async ({ 
 });
 
 test('Markdown import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
-  let boardId;
+  let boardId, roundTripId;
   try {
     await navigateInApp(page, '/import/markdown');
     await page.locator('#import-textarea').fill([
@@ -1656,7 +1656,24 @@ test('Markdown import restores marked planning and preserves ordinary notes', as
     expect(followup.scrum.sprintId).toBe(sprints[0]._id);
     const releases = db.find('scrumReleases', { boardId });
     expect(review.scrum.releaseIds).toEqual(['First', 'Second'].map(name => releases.find(release => release.name === name)._id));
-  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+    const exported = await page.request.get(`/api/boards/${boardId}/export/markdown?fields=description,scrum`);
+    expect(exported.status()).toBe(200);
+    await navigateInApp(page, '/import/markdown');
+    await page.locator('#import-textarea').fill(await exported.text());
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    roundTripId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(roundTripId).not.toBe(boardId);
+    const restored = db.findOne('cards', { boardId: roundTripId, title: 'Review' });
+    const restoredFollowup = db.findOne('cards', { boardId: roundTripId, title: 'Follow up' });
+    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration One' });
+    expect(restored.description).toBe(review.description);
+    expect(restored.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restoredFollowup.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restored.scrum.releaseIds).toEqual(['First', 'Second'].map(name =>
+      db.findOne('scrumReleases', { boardId: roundTripId, name })._id));
+
+  } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }
 });
 
 test('Markdown import can omit Scrum assignments', async ({ loggedInPage: page }) => {

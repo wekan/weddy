@@ -22,7 +22,9 @@ for (const handles of [false, true]) {
     await expect(items).toHaveCount(5);
     // First reproduce the preceding move: put the last item (45) at the top.
     const bottom = items.last(), top = items.first();
-    const from = await (handles ? bottom.locator('.checklistitem-handle') : bottom).boundingBox();
+    const fromHandle = bottom.locator(handles ? '.checklistitem-handle' : '.item-title');
+    await fromHandle.hover();
+    const from = await fromHandle.boundingBox();
     const to = await top.boundingBox();
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
@@ -33,7 +35,9 @@ for (const handles of [false, true]) {
     const titles = () => items.locator('.item-title').allTextContents();
     const initial = (await titles()).map(title => title.trim());
     const first = items.first(), last = items.nth(2);
-    const start = await (handles ? first.locator('.checklistitem-handle') : first).boundingBox();
+    const startHandle = first.locator(handles ? '.checklistitem-handle' : '.item-title');
+    await startHandle.hover();
+    const start = await startHandle.boundingBox();
     const end = await last.boundingBox();
     await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
     await page.mouse.down();

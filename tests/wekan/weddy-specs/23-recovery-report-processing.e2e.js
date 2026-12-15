@@ -439,15 +439,23 @@ test('WeLite retries a board activity without following card watchers across boa
   }
 });
 
-test('WeLite includes both tracking recipients in an unplanned assignment', async ({ page, adminUser, user, user2, board }) => {
+for (const withMention of [false, true]) test(`WeLite rebuilds an unplanned assignment ${withMention ? 'with' : 'without'} a mention`, async ({ page, adminUser, user, user2, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
   const id = db.uid('unplanned-assignment');
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
     $set: { watchers: [user, user2].map(recipient => ({ userId: recipient.id, level: 'tracking' })) },
   });
+  const cardId = db.uid('assignment-card');
+  const commentId = db.uid('assignment-comment');
+  if (withMention) {
+    db.insertOne('card_comments', {
+      _id: commentId, boardId: board.boardId, cardId, userId: adminUser.id, text: '@card_assignees',
+    });
+  }
   const intentId = seed(id, null, {
-    boardId: board.boardId, activityType: 'joinAssignee', memberId: user.id, assigneeId: user2.id,
+    boardId: board.boardId, cardId, commentId: withMention ? commentId : '',
+    activityType: 'joinAssignee', memberId: user.id, assigneeId: user2.id,
   });
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
@@ -455,9 +463,11 @@ test('WeLite includes both tracking recipients in an unplanned assignment', asyn
     await panel.locator('.js-welite-activity-retry').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     for (const recipient of [user, user2]) {
-      expect(db.findOne('users', { _id: recipient.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+      const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
+      expect(notifications.some(entry => entry.activity === id)).toBe(!withMention || recipient === user2);
     }
   } finally {
+    db.deleteMany('card_comments', { _id: commentId });
     cleanup(id, intentId);
   }
 });

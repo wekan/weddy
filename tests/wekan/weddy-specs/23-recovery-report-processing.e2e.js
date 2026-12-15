@@ -263,17 +263,22 @@ test('WeLite retries an unplanned board activity for its watchers', async ({ pag
       $set: { 'members.$.isReadAssignedOnly': true },
     });
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
-    const scopedId = db.uid('assigned-only-activity');
-    const scopedIntent = seed(scopedId, null, { boardId: board.boardId });
-    db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });
-    try {
-      const scopedPanel = await openReport(page, adminUser, scopedId);
-      await scopedPanel.locator('.js-welite-activity-retry').click();
-      await expect(scopedPanel.locator('tbody tr')).toHaveCount(0);
-      expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: scopedId, read: null });
-      expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: scopedId, read: null });
-    } finally {
-      cleanup(scopedId, scopedIntent);
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    db.updateOne('cards', { _id: card._id }, { $addToSet: { assignees: user2.id } });
+    for (const cardId of ['', card._id]) {
+      const scopedId = db.uid('assigned-only-activity');
+      const scopedIntent = seed(scopedId, null, { boardId: board.boardId, ...(cardId ? { cardId } : {}) });
+      db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });
+      try {
+        const scopedPanel = await openReport(page, adminUser, scopedId);
+        await scopedPanel.locator('.js-welite-activity-retry').click();
+        await expect(scopedPanel.locator('tbody tr')).toHaveCount(0);
+        expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: scopedId, read: null });
+        const scopedNotifications = db.findOne('users', { _id: user2.id }).profile?.notifications ?? [];
+        expect(scopedNotifications.filter(row => row.activity === scopedId)).toHaveLength(cardId ? 1 : 0);
+      } finally {
+        cleanup(scopedId, scopedIntent);
+      }
     }
   } finally {
     cleanup(id, intentId);

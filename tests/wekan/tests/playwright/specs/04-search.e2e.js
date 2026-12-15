@@ -403,6 +403,16 @@ test.describe('Search', () => {
 
     await boardPage.locator('.board-sidebar .js-clear-all').click();
     await expect(boardPage.locator('.my-cards-board-table tbody')).toContainText('Beta Card');
+    const boardUrl = new URL(boardPage.url());
+    boardUrl.search = '';
+    await boardPage.goto(boardUrl.href);
+    const table = boardPage.locator('.my-cards-board-table');
+    await expect(table).toBeVisible();
+    await table.getByRole('link', { name: 'Alpha Card' }).click();
+    await expect(boardPage.locator('.card-details')).toBeVisible();
+    await expect(table).toBeVisible();
+    await boardPage.locator('.js-close-card-details').click();
+    await expect(table).toBeVisible();
   });
 
   test('#6632: Table view uses full width and remembers wrapped card titles', async ({

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The same-board mirror label test passed three consecutive times without retries in macOS WebKit. It adds a label through the source card editor, verifies it appears on the mirror, and removes it through the mirror editor. [Shared test](https://github.com/wekan/weddy/commit/01fbc50c331d3b160f96a7bf8bd596eb2f120fcd).
+
 - All three Office attachment cases skipped by the baseline passed in macOS WebKit without retries with the viewer assets embedded. Uploaded DOCX, XLSX, and PPTX files opened in the Office overlay. This completed supplemental coverage of the 28 cases skipped by the baseline.
 
 - The four email recovery cases skipped by the baseline passed without retries in macOS WebKit with their required server settings. The greeting, idle, and total SMTP timeout cases verified that the socket closes and the delivery remains available for retry. The retention case verified that replaying an old cancellation preserves later mail.

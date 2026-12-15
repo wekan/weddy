@@ -598,6 +598,7 @@ weddy-specs/container-creation-notifications.e2e.js
 03-cards-operations.e2e.js: #1946/#6613 linked source fields and member avatars survive reload
 03-cards-operations.e2e.js: Tamazight translates the default swimlane title
 03-cards-operations.e2e.js: Tamazight numeric total tooltip describes only display-enabled fields
+03-cards-operations.e2e.js: Tamazight list archive confirmation uses a translated title
 scrum-read-access.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility

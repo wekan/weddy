@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop administrators can set an optional multiline invoicer address for private order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified the saved setting, line breaks on the order card and escaped receipt text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6d74f38143f400684c3f9dd527225e027c27f96d).
+
 - Shop administrators can set an optional invoicer VAT ID for order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified that the ID survives reloading the editor and appears on the saved card and receipt. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/40c6a882b7bc646905c57186601e4183fa7876ae).
 
 - Shop administrators can set an invoicer name for private order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified settings validation, persistence and escaped receipt rendering. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/acc1fbe71939019b56fdedf3e338bffb44039605).

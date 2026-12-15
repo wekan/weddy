@@ -319,10 +319,10 @@ test('WeLite retries an unplanned removed card activity using a saved card-membe
   }
 });
 
-for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
+for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone', 'daily in a timezone with quiet hours']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const overnight = schedule === 'daily with overnight quiet hours';
-  const zoned = schedule === 'daily in a timezone';
+  const zoned = schedule.includes('in a timezone');
   const id = db.uid('unplanned-email');
   const settings = db.findOne('settings', {});
   db.updateOne('settings', { _id: settings._id }, { $set: { 'mailServer.host': 'localhost' } });

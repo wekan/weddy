@@ -137,8 +137,8 @@ const cases = [
     regex: '^(?:(?<inner>(?:a{600}|b{700})(?<mark>x)?)?){1200,10000}?!$',
     flags: '',
     value: 'a'.repeat(600) + 'x!',
-    capture: 'mark',
-    expected: 'Matched []',
+    replacement: 'Matched [$<inner>/$<mark>]',
+    expected: 'Matched [/]',
   },
 ];
 
@@ -149,7 +149,7 @@ for (const fixture of cases) {
     const format = '$' + JSON.stringify({
       regex: fixture.regex,
       flags: fixture.flags,
-      replace: 'Matched [$<' + fixture.capture + '>]',
+      replace: fixture.replacement ?? ('Matched [$<' + fixture.capture + '>]'),
     });
     try {
       db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCustomFieldsOnMinicard: true } });

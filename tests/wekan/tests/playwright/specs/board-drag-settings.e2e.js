@@ -111,7 +111,8 @@ test('deny foreign board settings and disabled mixed drag, retain explicit menu 
     await page.waitForFunction(() => typeof window.Meteor?.callAsync === 'function');
     const mini = page.locator(`.js-minicard[data-card="${card._id}"]`);
     const destination = page.locator(`#js-list-${board.listIds[1]} .js-minicards`);
-    const from = await mini.locator('.js-card-drag-handle').boundingBox();
+    const grip = items.first().locator('.checklistitem-handle');
+    const from = await (handles && await grip.isVisible() ? grip : items.first()).boundingBox();
     const to = await destination.boundingBox();
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
@@ -180,7 +181,12 @@ for (const handles of [false, true]) test(`disabled checklist items stay put on 
   await page.reload();
   if (!(await cp.root.isVisible())) await bp.clickCard(board.listIds[0], 'Alpha Card');
   await cp.waitForOpen();
-  await expect.poll(() => items.first().evaluate(node => {
+  if (await page.evaluate(() => typeof window.jQuery?.fn?.sortable === 'function')) {
+    await expect.poll(() => items.first().evaluate(node => $(node).closest('.js-checklist-items').sortable('option', 'disabled'))).toBe(false);
+  } else {
+    await expect.poll(() => items.first().evaluate(node => Boolean(node.closest('.js-checklist-items').dataset.sortUrl))).toBe(true);
+    if (handles) await expect(items.first().locator('.checklistitem-handle')).toBeVisible();
+  }
     const list = node.closest('.js-checklist-items');
     if (list.hasAttribute('data-sort-url')) {
       return !!list.getAttribute('data-sort-url') && list.getAttribute('data-drag') !== 'off';

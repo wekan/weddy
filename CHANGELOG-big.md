@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Weddy and WeLite render one hidden attachment viewer per board, with named native controls. The shared macOS WebKit audit verified the viewer before opening a card, while a card is open, and after returning to the board. The PDF navigation regression also passed. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/0f19eae458032ba878cfa7827ede79feaa7a94d8).
+
 - The shared sign-in audit passed in macOS WebKit. Option-Tab reaches the password visibility button, and Enter and Space toggle visibility without submitting or clearing the password. [Shared test fix](https://github.com/wekan/wekan/commit/e7b885ffa039d476f8975ff035be6c0f54461be0).
 
 - Weddy and WeLite passed the shared macOS WebKit regression for previous and next attachment navigation. It verified that changing or reopening a PDF creates a fresh native viewer. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/497bef8651ff05769938c230e274cfc55e7ef2e0).

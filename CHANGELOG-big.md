@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card Settings inline menu buttons sit clear of the pane scrollbar and popup resize grip. The shared macOS WebKit test verified opening and closing the panel by pointer, switching sections, and dismissing the panel with Escape. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/f9cfafb11ce81f2b96312ea64c1ae4b3d9a449c0).
+
 - The shared Card Settings section parity case passed in macOS WebKit without retries. With all fields enabled, it verifies that the rendered card includes Scrum and follows the Card Settings pane's section order.
 
 - The full selected macOS WebKit suite finished its baseline run with 2,335 passes, 135 failures, one flaky case, and 28 skips. The baseline used an earlier build and test snapshot. Focused reruns on newer builds are recorded below.

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Opening and closing a card from Board Table preserves its search query and page. The shared macOS WebKit test passed on Weddy and WeLite. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/69f7bf0d25ba469388926f8b39b64d8597219256). [Shared test](https://github.com/wekan/weddy/commit/192e10d1c0b3284a7fe333a3f878166990eb0285).
+
 - Board Table can search card titles, lists, swimlanes and labels, with up to 25 matches per page. The shared macOS WebKit test passed on Weddy and WeLite. It verified that the query survives pagination and that changing it can show an empty result. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/ff41931e21c8d4dfe3a01cb9900e13f6f6232f06). [Shared test](https://github.com/wekan/weddy/commit/13f45236915543867fc55c0840e681c320f31e37).
 
 - Board Table shows sortable Members, Assignees and Labels columns. The shared macOS WebKit test passed on both prototypes and verified username and label-color display and sorting in both directions. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/07e16004615794223628c12f9778e7d218cc46c1). [Shared test](https://github.com/wekan/weddy/commit/3280134950b49ec55051b74f796a61702db4c335).

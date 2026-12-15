@@ -419,6 +419,30 @@ test('WeLite retries a board activity without following previous-list watchers a
   }
 });
 
+test('WeLite recovers eligible previous swimlane watchers', async ({ page, adminUser, user, user2, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+  const lane = db.findOne('swimlanes', { boardId: board.boardId });
+  db.updateOne('swimlanes', { _id: lane._id }, { $set: { watchers: [user.id, user2.id] } });
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user.id, level: 'tracking' }, { userId: user2.id, level: 'muted' }] },
+  });
+  const id = db.uid('previous-swimlane');
+  const intentId = seed(id, null, { boardId: board.boardId, oldSwimlaneId: lane._id, activityType: 'moveCard' });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    for (const recipient of [user, user2]) {
+      const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
+      expect(notifications.some(entry => entry.activity === id)).toBe(recipient === user);
+    }
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
 test('WeLite retries a board activity without following card watchers across boards', async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const id = db.uid('cross-board-card-history');

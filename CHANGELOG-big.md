@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All four organization and team feature-toggle tests passed without retries in serial macOS WebKit execution. They covered per-record and bulk updates and verified that a non-admin call leaves the flag unchanged.
+
 - The global search icon renders in the board header. All 12 Chromium viewport cases passed without retries, covering phone, foldable, tablet, laptop, and large-touchscreen layouts. The five protocol-driven keyboard and drag cases skipped by WebKit were also verified in Chromium. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5d613d8f).
 
 - With desktop drag handles disabled, the open-card caret supports mouse and touch dragging while a tap still collapses the card. All three shared Chromium window-drag tests passed without retries, including handle mode and popup dragging. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/b7359601a37bbbedc2ec9ec37672fe96f8501168).

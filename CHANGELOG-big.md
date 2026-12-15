@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Vikunja ZIP exports include assigned sprint names in task descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and existing custom field export. [Tests](https://github.com/wekan/weddy/commit/2135ace3c27d4a0e3d1b09ea6bf00d24a88ce1ea). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5deb9251708bda287076c57ed3a8bfaa0cf10d78).
+
 - monday.com, Teamwork, Businessmap, Microsoft Planner and Wrike workbooks include assigned sprint names in description cells when Scrum is selected. Five shared macOS WebKit tests passed on each app for independent field selection and omission of cancelled and other-board sprints. [Tests](https://github.com/wekan/weddy/commit/9af3459063ee880f947463b7e42ae480f9af01dd). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/66a7f83ba8b3c31b00d2c8ddf54386d3a4816e61).
 
 - Tasks.org and Super Productivity exports include assigned sprint names in task notes when Scrum is selected. Four shared macOS WebKit tests passed on each app for independent field selection, omission of cancelled and other-board sprints, and the existing backup workflows. [Tests](https://github.com/wekan/weddy/commit/6d26413b3e47a35409832684eae678a37f3a6e5b). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0e492647dab63718a2df55345f2504a7136fc1ed).

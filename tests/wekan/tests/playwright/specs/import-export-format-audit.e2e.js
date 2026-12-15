@@ -1464,7 +1464,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
             return bodies.find(body => body.getAttribute('tx') === id)?.textContent ?? '';
           });
         }, { xml: await result.text(), format, names: [alpha.title, beta.title, gamma.title] });
-        expect(notes[0]).toBe(expected);
+        expect(notes[0]).toBe(format === 'opml' && fields.includes('scrum') ? expected + ' <!-- wekan:sprint -->' : expected);
         expect(notes[1]).not.toContain('Sprint: Cancelled');
         expect(notes[2]).not.toContain('Sprint: Foreign sprint');
         continue;
@@ -1820,6 +1820,71 @@ test('Org mode import can omit Scrum assignments', async ({ loggedInPage: page }
       '   Sprint: Iteration One <!-- wekan:sprint -->',
       '   Release: First <!-- wekan:release -->',
     ].join('\n'));
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    expect(review.description).toBe('Ordinary notes');
+    expect(review.scrum?.sprintId).toBeUndefined();
+    expect(review.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
+test('OPML import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
+  let boardId, roundTripId;
+  try {
+    await navigateInApp(page, '/import/opml');
+    await page.locator('#import-textarea').fill(
+      '<opml><head><title>Planning</title></head><body><outline text="Doing">' +
+      '<outline text="Review" _note="Sprint: ordinary notes&#10;Release: ordinary notes&#10;' +
+      'Sprint: Iteration  One &lt;!-- wekan:sprint --&gt;&#10;Release: First  Release &lt;!-- wekan:release --&gt;&#10;' +
+      'Release: Second &lt;!-- wekan:release --&gt;"/>' +
+      '<outline text="Follow up" _note="Sprint: Iteration  One &lt;!-- wekan:sprint --&gt;"/></outline></body></opml>',
+    );
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    const followup = db.findOne('cards', { boardId, title: 'Follow up' });
+    expect(review.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration  One', state: 'planned' })]);
+    expect(review.scrum.sprintId).toBe(sprints[0]._id);
+    expect(followup.scrum.sprintId).toBe(sprints[0]._id);
+    const releases = db.find('scrumReleases', { boardId });
+    expect(review.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name => releases.find(release => release.name === name)._id));
+    const exported = await page.request.get(`/api/boards/${boardId}/export/opml?fields=description,scrum`);
+    expect(exported.status()).toBe(200);
+    await navigateInApp(page, '/import/opml');
+    await page.locator('#import-textarea').fill(await exported.text());
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    roundTripId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(roundTripId).not.toBe(boardId);
+    const restored = db.findOne('cards', { boardId: roundTripId, title: 'Review' });
+    const restoredFollowup = db.findOne('cards', { boardId: roundTripId, title: 'Follow up' });
+    const restoredSprint = db.findOne('scrumSprints', { boardId: roundTripId, name: 'Iteration  One' });
+    expect(restored.description).toBe(review.description);
+    expect(restored.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restoredFollowup.scrum.sprintId).toBe(restoredSprint._id);
+    expect(restored.scrum.releaseIds).toEqual(['First  Release', 'Second'].map(name =>
+      db.findOne('scrumReleases', { boardId: roundTripId, name })._id));
+
+  } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }
+});
+
+test('OPML import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/opml');
+    await page.locator('#import-textarea').fill(
+      '<opml><body><outline text="Doing"><outline text="Review" _note="Ordinary notes&#10;' +
+      'Sprint: Iteration One &lt;!-- wekan:sprint --&gt;&#10;Release: First &lt;!-- wekan:release --&gt;"/>' +
+      '</outline></body></opml>',
+    );
     await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);

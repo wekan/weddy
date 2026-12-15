@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared suite now verifies that WeLite’s email Recovery table displays the last cancellation action alongside its timestamp. [Shared test](https://github.com/wekan/weddy/commit/a8e322f11d71db46af5f52e663168a71c683f209).
+
 - The shared email Recovery test now verifies that the administrator report identifies the latest retry action and the administrator who requested it. [Shared test](https://github.com/wekan/weddy/commit/23350cc9541df6bfa281a214185d4497dd015981).
 
 - The shared SMTP retry test now verifies the displayed permanent rejection label and count. [Shared test](https://github.com/wekan/weddy/commit/8352a83208faaa9f8dfb72e07e6968faeb480db7).

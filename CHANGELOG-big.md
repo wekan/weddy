@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop administrators can set an optional invoicer VAT ID for order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified that the ID survives reloading the editor and appears on the saved card and receipt. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/40c6a882b7bc646905c57186601e4183fa7876ae).
+
 - Shop administrators can set an invoicer name for private order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified settings validation, persistence and escaped receipt rendering. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/acc1fbe71939019b56fdedf3e338bffb44039605).
 
 - Shop checkout quotes now include whether each product tracks stock and whether the shop decrements stock. A policy change invalidates an outstanding quote. The Go Shop suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e00fcff67d13417ba72a20367473bbd5e9a5f4f). The HTTP regression also verified that a tracked order is refused without creating a card when decrements are enabled after checkout review. [HTTP regression](https://github.com/wekan/caddy-wekan-plugin/commit/2b547ded4eadd836ca26a1ee92dfdeaa6b51bc53).

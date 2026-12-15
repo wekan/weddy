@@ -81,7 +81,7 @@ for (const dataset of [
     const report = number => page.evaluate(async ({ method, search, number }) => {
       try { return await Meteor.callAsync(method, { search, page: number }); }
       catch (error) { return { error: error.error }; }
-    }, { method: dataset.report, search: prefix, number });
+    }, { method: dataset.report, search: '  ' + prefix + '  ', number });
     try {
       for (const document of documents) db.insertOne(dataset.collection, document);
       await loginWithToken(page, adminUser.id, adminUser.token);

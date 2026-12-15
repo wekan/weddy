@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Editing a linked card title updates both the link and its source when the user can edit both boards. The shared linked-card reload and title-edit regression passed in macOS WebKit in both apps and is enabled in both manifests. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/c1af087d93d5c6b901adc5ff8d2e2ab5d4e85e8b).
+
 - Opened linked cards show read-only custom fields from readable source cards. The macOS WebKit reload runs verified a source text field in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/bb635eb698232237825b55aa907f68822d9af479).
 
 - Opened linked cards show locations from readable source cards when the board allows locations. The macOS WebKit reload runs verified the source location and sticker in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/a0cffe627c9f300ce5dbe47fd7433d9a8b59c586).

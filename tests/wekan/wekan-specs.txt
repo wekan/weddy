@@ -595,6 +595,7 @@ weddy-specs/selection-labels.e2e.js
 weddy-specs/container-creation-notifications.e2e.js
 03-cards-operations.e2e.js: #6694 multi-selection adds labels and members to a mixed selection
 03-cards-operations.e2e.js: #2494 cross-board moves receive a unique finite position and stay visible
+03-cards-operations.e2e.js: #1946/#6613 linked source fields and member avatars survive reload
 scrum-read-access.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility

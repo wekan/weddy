@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared WebKit regression verified that cancelling older activity notifications preserves intents with active delivery leases and counts them as remaining. [Shared test](https://github.com/wekan/weddy/commit/0986d974304d05585131f6a8a94ec45433a1c47e).
+
 - Shared macOS WebKit coverage verified that site admins can cancel older activity notifications while preserving newer intents. [Shared test](https://github.com/wekan/weddy/commit/9abbc6d4ae2b134840c547c9eccc96c3ed01d9fc).
 
 - Shared macOS WebKit tests verified that site administrators can search the activity notification and email queue Recovery reports and page forward and back through matching rows. [Shared tests](https://github.com/wekan/weddy/commit/f71b53eb704c746b47548182a7d3962b91fef527).

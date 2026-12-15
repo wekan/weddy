@@ -146,3 +146,33 @@ test.describe('#4737/#5850 per-org/team feature toggle methods', () => {
     }
   });
 });
+
+test('group propagation adds a single grant only to active ordinary boards', async ({ page, board, adminUser, user2 }) => {
+  const orgId = db.uid('propagate-org');
+  const boardId = board.boardId;
+  const secondId = db.uid('propagate-template');
+  const original = db.findOne('boards', { _id: boardId });
+  const orgs = [{ orgId, isActive: true }];
+  try {
+    db.insertOne('org', { _id: orgId, orgDisplayName: 'Propagation test' });
+    db.updateOne('users', { _id: user2.id }, { $set: { orgs } });
+    db.updateOne('boards', { _id: boardId }, { $set: { type: 'board', orgs } });
+    db.insertOne('boards', { _id: secondId, type: 'template', orgs, members: [] });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    for (const enabled of [true, true, false]) {
+      const result = await callMethod(page, 'setOrgPropagateMembersToBoards', { _id: orgId }, enabled);
+      expect(result.error).toBeUndefined();
+      const members = db.findOne('boards', { _id: boardId }).members;
+      expect(members.filter(member => member.userId === user2.id)).toEqual([
+        expect.objectContaining({ isActive: true, grantedBy: ['org:' + orgId] }),
+      ]);
+      for (const member of original.members) expect(members).toContainEqual(member);
+      expect(db.findOne('boards', { _id: secondId }).members).toEqual([]);
+    }
+  } finally {
+    db.updateOne('boards', { _id: boardId }, { $set: { members: original.members }, $unset: { orgs: '' } });
+    db.updateOne('users', { _id: user2.id }, { $unset: { orgs: '' } });
+    db.deleteMany('boards', { _id: secondId });
+    db.deleteMany('org', { _id: orgId });
+  }
+});

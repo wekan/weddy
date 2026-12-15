@@ -228,6 +228,14 @@ const cases = [
     replacement: 'Matched',
     expected: /Matched\s*Matched/,
   },
+  {
+    name: 'String Template keeps captures with branch-specific newline delimiters',
+    regex: '^(?:(?<left>a\\Rleft)|(?<right>b\\nright))$',
+    flags: 'gm',
+    value: 'a\r\nleft\nb\nright',
+    replacement: 'Matched [$<left>/$<right>]',
+    expected: /Matched \[a\s*left\/\]\s*Matched \[\/b\s*right\]/,
+  },
 ];
 
 for (const fixture of cases) {

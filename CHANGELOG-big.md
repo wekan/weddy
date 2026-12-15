@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Language menu labels identify their own language and reading direction. The shared LTR and RTL flag-layout cases passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/029ba95b5f762113c249b599d5fcd23c43c4b2bc).
+
 - Private Shop orders retain the stock field ID used for each stock-tracked product at checkout. The Shop HTTP suite verified the stored ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/90570bc062c23d81677045975233fcb342fa0863).
 
 - Changing the Shop stock custom field invalidates an outstanding checkout quote, even when both fields have the same quantity. The Go Shop suite passed. The [HTTP regression](https://github.com/wekan/caddy-wekan-plugin/commit/433cd9768e2c588bdf3bd535aa51b5b87998675f) verified HTTP 409 and confirmed that no order card was created. A [stock assertion](https://github.com/wekan/caddy-wekan-plugin/commit/5884bfbe8e3c481f15a5b17eafc9d963bda8fcf6) also verified that both product stock fields stayed unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c8442476b62da6ad5af7c0aaa712e4a998f327ab).

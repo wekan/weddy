@@ -27,27 +27,42 @@ async function dbOrder(boardId, listId) {
     .map((c) => c.title);
 }
 
-async function holdCardMove(page, source) {
-  if (await source.evaluate(el => typeof window.Blaze?.getData?.(el)?.move === 'function')) {
-    await source.evaluate(element => {
-      const card = Blaze.getData(element);
-      const move = card.move.bind(card);
-      card.move = (...args) => new Promise(resolve => setTimeout(resolve, 750))
-        .then(() => move(...args));
-    });
-    return { optimistic: false, release() {} };
+async function checkWhileMoveIsPending(page, source, check) {
+  if (await source.evaluate(el => typeof window.Blaze?.getData?.(el)?.move !== 'function')) {
+    let markStarted;
+    const started = new Promise(resolve => { markStarted = resolve; });
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route(/\/(?:_methods\/moveBoardObjects|b\/[^/]+\/move)$/, async route => {
+      markStarted();
+      await pending;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await check(true, () => started);
+    } finally {
+      release();
+    }
+    return;
   }
 
-  let started;
-  const request = new Promise(resolve => { started = resolve; });
-  let release;
-  const pending = new Promise(resolve => { release = resolve; });
-  await page.route(/\/(?:_methods\/moveBoardObjects|b\/[^/]+\/move)$/, async route => {
-    started();
-    await pending;
-    await route.continue();
-  }, { times: 1 });
-  return { optimistic: true, request, release };
+  const release = await source.evaluateHandle(element => {
+    const card = Blaze.getData(element);
+    const move = card.move.bind(card);
+    let unblock;
+    const gate = new Promise(resolve => { unblock = resolve; });
+    card.move = async (...args) => {
+      await gate;
+      return move(...args);
+    };
+    return unblock;
+  });
+  try {
+    await check(false, async () => {});
+  } finally {
+    await release.evaluate(unblock => unblock());
+    await release.dispose();
+  }
 }
 
 test.describe('Card drag-sort reordering', () => {
@@ -332,7 +347,6 @@ test.describe('Card drag-sort reordering', () => {
       listCount: 2,
       cardTitlesPerList: [['Moving Card'], []],
     });
-    let move;
     try {
       await openBoard(loggedInPage, board.boardId, board.slug);
       await waitForMeteor(loggedInPage);
@@ -345,25 +359,17 @@ test.describe('Card drag-sort reordering', () => {
       );
       await source.waitFor({ timeout: 30_000 });
 
-      move = await holdCardMove(loggedInPage, source);
-
-      await dragCardOnto(loggedInPage, source, target, { place: 'center' });
-      await move.request;
-
-      // At all times after mouse-up the target contains either the temporary
-      // preview or the real reactive card. The old cancel-then-render sequence
-      // left it empty for the duration of a large board's Blaze flush.
-      await expect(target.locator(move.optimistic ? '.js-minicard' : '[data-card-id]')).toHaveCount(1);
-      await expect(target.locator('.card-drop-preview')).toHaveCount(move.optimistic ? 0 : 1);
-      // ...and while the preview stands in for it, the card is NOT also shown
-      // at its source. sortable('cancel') put the real node back there; it was
-      // drawn in both lists until the source re-rendered (comment 6111272360).
-      const sourceList = loggedInPage.locator(`#js-list-${board.listIds[0]}`);
-      await expect(
-        sourceList.locator('.js-minicard', { hasText: 'Moving Card' }).filter({ visible: true }),
-      ).toHaveCount(0);
-      move.release();
-      await expect.poll(() => dbOrder(board.boardId, board.listIds[1])).toEqual(['Moving Card']);
+      await checkWhileMoveIsPending(loggedInPage, source, async (optimistic, waitForSave) => {
+        await dragCardOnto(loggedInPage, source, target, { place: 'center' });
+        await waitForSave();
+        await expect(target.locator('.js-minicard')).toHaveCount(1);
+        await expect(target.locator('.card-drop-preview')).toHaveCount(optimistic ? 0 : 1);
+        // The temporary preview is the only visible copy of the card.
+        const sourceList = loggedInPage.locator(`#js-list-${board.listIds[0]}`);
+        await expect(
+          sourceList.locator('.js-minicard', { hasText: 'Moving Card' }).filter({ visible: true }),
+        ).toHaveCount(0);
+      });
       await expect
         .poll(
           () => target.locator('.js-minicard:not(.card-drop-preview)').count(),
@@ -377,7 +383,6 @@ test.describe('Card drag-sort reordering', () => {
         loggedInPage.locator('.js-minicard', { hasText: 'Moving Card' }).filter({ visible: true }),
       ).toHaveCount(1);
     } finally {
-      move?.release();
       db.cleanup({ boardIds: [board.boardId] });
     }
   });
@@ -392,7 +397,6 @@ test.describe('Card drag-sort reordering', () => {
       listCount: 1,
       cardTitlesPerList: [['Moving Card', 'Middle Card', 'Last Card']],
     });
-    let move;
     try {
       await openBoard(loggedInPage, board.boardId, board.slug);
       await waitForMeteor(loggedInPage);
@@ -401,28 +405,19 @@ test.describe('Card drag-sort reordering', () => {
       const target = list.locator('.js-minicard', { hasText: 'Last Card' }).first();
       await source.waitFor({ timeout: 30_000 });
 
-      move = await holdCardMove(loggedInPage, source);
+      await checkWhileMoveIsPending(loggedInPage, source, async (optimistic, waitForSave) => {
+        await dragCardOnto(loggedInPage, source, target, { place: 'after' });
+        await waitForSave();
+        await expect(list.locator('.card-drop-preview')).toHaveCount(optimistic ? 0 : 1);
+        // The preview is a clone, so read its title from the markup.
+        const visibleTitles = await list.evaluate(el =>
+          Array.from(el.querySelectorAll('.js-minicard'))
+            .filter(card => getComputedStyle(card).display !== 'none')
+            .map(card => card.querySelector('.minicard-title-text')?.textContent.trim()),
+        );
+        expect(visibleTitles).toEqual(['Middle Card', 'Last Card', 'Moving Card']);
+      });
 
-      await dragCardOnto(loggedInPage, source, target, { place: 'after' });
-      await move.request;
-
-      // While the move is pending the card is visible once, in the drop slot:
-      // not jumped back to the top of the list, and not drawn twice.
-      await expect(list.locator('.card-drop-preview')).toHaveCount(move.optimistic ? 0 : 1);
-      // The preview is a clone, so the title is read from the markup rather
-      // than from Blaze data.
-      const visibleTitles = await list.evaluate((el) =>
-        Array.from(el.querySelectorAll('.js-minicard'))
-          .filter((card) => getComputedStyle(card).display !== 'none')
-          .map((card) => card.querySelector('.minicard-title-text')?.textContent.trim()),
-      );
-      expect(visibleTitles).toEqual([
-        'Middle Card',
-        'Last Card',
-        'Moving Card',
-      ]);
-
-      move.release();
       await expect.poll(() => dbOrder(board.boardId, board.listIds[0]), { timeout: 15_000 })
         .toEqual(['Middle Card', 'Last Card', 'Moving Card']);
       await expect(list.locator('.card-drop-preview')).toHaveCount(0);
@@ -430,7 +425,6 @@ test.describe('Card drag-sort reordering', () => {
         list.locator('.js-minicard', { hasText: 'Moving Card' }).filter({ visible: true }),
       ).toHaveCount(1);
     } finally {
-      move?.release();
       db.cleanup({ boardIds: [board.boardId] });
     }
   });

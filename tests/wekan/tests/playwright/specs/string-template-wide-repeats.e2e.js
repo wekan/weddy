@@ -260,6 +260,14 @@ const cases = [
     replacement: 'Matched [$<last>]',
     expected: /Matched \[\]/,
   },
+  {
+    name: 'String Template replaces 500 multiline alternatives',
+    regex: '^(?:(?<left>a\\Rb)|(?<right>c\\Rd))$',
+    flags: 'gm',
+    value: 'a\r\nb\nc\r\nd\n'.repeat(250),
+    replacement: '[$<left>/$<right>]',
+    expected: /(?:\[a\s*b\/\]\s*\[\/c\s*d\]\s*){250}$/,
+  },
 ];
 
 for (const fixture of cases) {

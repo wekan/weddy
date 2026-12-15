@@ -449,7 +449,14 @@ test.describe('Search', () => {
     ).toHaveCSS('white-space', 'normal');
   });
 
-  test('#6633: Table view headers toggle ascending and descending sorting', async ({ boardPage }) => {
+  test('#6633: Table view headers toggle ascending and descending sorting', async ({ boardPage, board }) => {
+    db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
+      $set: { startAt: new Date('2026-03-20T08:00:00Z'), dueAt: new Date('2026-04-04T08:00:00Z') },
+    });
+    db.updateOne('cards', { boardId: board.boardId, title: 'Beta Card' }, {
+      $set: { startAt: new Date('2026-03-20T07:00:00Z'), dueAt: new Date('2026-04-05T07:00:00Z') },
+    });
+    await boardPage.reload();
     await boardPage.locator('.js-toggle-board-view').first().click();
     await boardPage.locator('.pop-over .js-open-table-view').click();
     const table = boardPage.locator('.my-cards-board-table');
@@ -467,6 +474,19 @@ test.describe('Search', () => {
     const list = table.getByRole('columnheader', { name: 'List', exact: true });
     await list.getByRole('link').click();
     await expect(list).toHaveAttribute('aria-sort', 'ascending');
+    for (const [heading, ascending, descending, date] of [
+      ['Start', 'Beta Card', 'Alpha Card', '2026-03-20'],
+      ['Due', 'Alpha Card', 'Beta Card', '2026-04-05'],
+    ]) {
+      const header = table.getByRole('columnheader', { name: heading, exact: true });
+      await header.getByRole('link').click();
+      await expect(header).toHaveAttribute('aria-sort', 'ascending');
+      await expect(titles).toHaveText(['Gamma Card', ascending, descending]);
+      await header.getByRole('link').click();
+      await expect(header).toHaveAttribute('aria-sort', 'descending');
+      await expect(titles).toHaveText([descending, ascending, 'Gamma Card']);
+      await expect(table.locator('tbody tr').first()).toContainText(date);
+    }
   });
 
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({

@@ -485,6 +485,31 @@ test('WeLite honors the exact assignment opt-out when rebuilding a plan', async 
   }
 });
 
+for (const watchingCard of [false, true]) test(`WeLite handles muted assignment with card watch ${watchingCard}`, async ({ page, adminUser, user2, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+  const id = db.uid('assignment-opt-out');
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'muted' }] },
+  });
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  if (watchingCard) db.updateOne('cards', { _id: card._id }, { $set: { watchers: [user2.id] } });
+  const intentId = seed(id, null, {
+    boardId: board.boardId, cardId: card._id, activityType: 'joinAssignee', assigneeId: user2.id,
+  });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    const notifications = db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
+    const delivered = notifications.some(entry => entry.activity === id);
+    expect(delivered).toBe(watchingCard);
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
 test('WeLite refuses a saved assigned-only plan after card deletion', async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
   const id = db.uid('deleted-assigned-card');

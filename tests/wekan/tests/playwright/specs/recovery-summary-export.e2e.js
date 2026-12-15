@@ -162,6 +162,12 @@ test('email Recovery retries failed mail and cancels only mail before its cutoff
 
     expect(await command(pause)).toEqual({ status: 'completed' });
     expect(await command(retry)).toEqual({ status: 'completed' });
+    const report = await page.evaluate(userId => Meteor.callAsync('emailRecoveryReport', {
+      search: userId, page: 1,
+    }), recipient);
+    expect(report.rows).toEqual([
+      expect.objectContaining({ userId: recipient, lastAction: 'retry', changedBy: adminUser.id }),
+    ]);
     expect(db.findOne('notificationEmailJobs', { _id: id }))
       .toMatchObject({ state: 'pending', attempts: 5, cycleAttempts: 0, retryRequestId: retry.requestId });
     expect(await command(cancel)).toEqual({ status: 'completed' });

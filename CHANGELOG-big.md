@@ -1,5 +1,7 @@
 # Platforms
 
+- Direct assignment notifications use the assignee when the activity also supplies a separate member ID. The Go notification suite verified that ordinary tracking still reaches both eligible recipients when there is no mention. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ce41ff78cd72d58e3f2800d9f978f2537bf153ae).
+
 - Private Shop orders store the invoicer name, VAT ID, address and receipt footer as structured billing data. The Shop HTTP suite verified that the saved values remain the ones used at checkout after shop settings change. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2714d483e2ce2df8c643b6eb7a9a059afaefce5b). The same record also stores the original reference, online payment links and manual instructions. The Shop HTTP suite verified the stored payment details. [Payment snapshot](https://github.com/wekan/caddy-wekan-plugin/commit/b26687a79618b0b3c21a6409af70a73b3b21aa42). A Go regression verified that older order records without billing data still decode with their original totals and line items. [Compatibility test](https://github.com/wekan/caddy-wekan-plugin/commit/b88beac7451d87a91f5908308944cd79172d3cd5).
 
 - Changing the Shop payment reference format invalidates an outstanding checkout quote. The Shop HTTP suite verified that changing from RF to a Finnish reference rejects the old quote without creating an order card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/89a3ef375e0ff3f9775deb7827190d870f79573c).

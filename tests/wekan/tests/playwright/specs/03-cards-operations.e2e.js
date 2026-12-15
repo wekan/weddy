@@ -1027,7 +1027,7 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
   await expect(remove).toHaveText(locale['remove-btn']);
   await expect(remove).not.toHaveText(locale['unset-color']);
   await expect(remove).not.toHaveText(/[\u0600-\u06ff]/u);
-  if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+  if (await popup.locator('select[name="color"]').count()) {
     const card = db.findOne('cards', { listId: board.listIds[0], title: 'Alpha Card' });
     await popup.locator('select[name="color"]').selectOption('red');
     await popup.locator('button[type="submit"]:not(.js-remove-color)').click();

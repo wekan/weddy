@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The card menu can set or remove a card color. The Tamazight macOS WebKit regression verified the translated removal label, saved color and updated card header. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bc2a73bec75fee56584b5acfbb21d69a4a1cfacc).
+
 - The list menu opens a translated archive confirmation and reuses the list archive operation. The shared Tamazight macOS WebKit test verified cancelling and confirming in both apps and is enabled in both manifests. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f24baaf57dd132bb28527a1d85937817a7b5eba0).
 
 - Board headers translate the default swimlane title. The shared Tamazight swimlane title and numeric total tests passed in macOS WebKit in both apps and are enabled in both manifests. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3f132b2f818125c75ede4959fac2034b63236c5d).

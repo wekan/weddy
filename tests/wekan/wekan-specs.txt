@@ -599,6 +599,7 @@ weddy-specs/container-creation-notifications.e2e.js
 03-cards-operations.e2e.js: Tamazight translates the default swimlane title
 03-cards-operations.e2e.js: Tamazight numeric total tooltip describes only display-enabled fields
 03-cards-operations.e2e.js: Tamazight list archive confirmation uses a translated title
+03-cards-operations.e2e.js: Tamazight card color removal uses an action label while Unset stays a status
 scrum-read-access.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility

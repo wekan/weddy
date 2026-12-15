@@ -526,40 +526,16 @@ test.describe('Cards – operations', () => {
     const bp = new BoardPage(boardPage);
     const cp = new CardPage(boardPage);
     const [listA] = board.listIds;
-    const sourceSlug = `link-source-${Date.now()}`;
-    const sourceBoardId = await boardPage.evaluate(payload => new Promise((resolve, reject) => {
-      Meteor.call('createBoardWithInitialSwimlanes', payload, (error, result) =>
-        error ? reject(error) : resolve(result));
-    }), {
-      title: 'Link Source Board',
-      slug: sourceSlug,
-      permission: 'private',
-      type: 'board',
-      migrationVersion: 1,
-      swimlanes: [{ title: 'Default', sort: 0, type: 'swimlane' }],
+    const source = db.seedBoard({
+      ownerId: user.id, title: 'Link Source Board', listCount: 1,
+      cardTitlesPerList: [['Cross-board source card']],
     });
-    const sourceSwimlane = db.findOne('swimlanes', { boardId: sourceBoardId });
-    db.addBoardMember({ boardId: sourceBoardId, userId: user2.id });
+    db.addBoardMember({ boardId: source.boardId, userId: user2.id });
     const avatarUrl = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
     db.updateOne('users', { _id: user2.id }, {
       $set: { 'profile.avatarUrl': avatarUrl },
     });
-    const sourceListId = db.uid('list');
-    const sourceCardId = db.uid('card');
-    const now = new Date();
-    db.insertOne('lists', {
-      _id: sourceListId, title: 'Source List', boardId: sourceBoardId,
-      swimlaneId: sourceSwimlane._id, archived: false, sort: 100,
-      createdAt: now, modifiedAt: now,
-    });
-    db.insertOne('cards', {
-      _id: sourceCardId, title: 'Cross-board source card', boardId: sourceBoardId,
-      listId: sourceListId, swimlaneId: sourceSwimlane._id,
-      type: 'cardType-card', archived: false, sort: 100,
-      members: [user2.id], labelIds: [], customFields: [], createdAt: now,
-      modifiedAt: now, dateLastActivity: now, userId: user.id,
-    });
-    const source = { boardId: sourceBoardId, slug: sourceSlug };
+    const sourceCardId = db.findOne('cards', { listId: source.listIds[0] })._id;
     const labelId = `linked-label-${Date.now()}`;
     const customFieldId = `linked-field-${Date.now()}`;
     db.updateOne('boards', { _id: source.boardId }, {
@@ -579,7 +555,7 @@ test.describe('Cards – operations', () => {
       showLabelOnMiniCard: true,
     });
     db.updateOne('cards', { _id: sourceCardId }, { $set: {
-      labelIds: [labelId],
+      labelIds: [labelId], members: [user2.id],
       stickers: [{ icon: 'rocket', name: 'Source Sticker', position: 0 }],
       customFields: [{ _id: customFieldId, value: 'Source Value' }],
       locations: [{
@@ -591,6 +567,7 @@ test.describe('Cards – operations', () => {
     } });
 
     try {
+      await openBoard(boardPage, board.boardId, board.slug);
       await bp.openAddCardTop(listA);
       await bp.list(listA).locator('.js-link').click();
       const popup = boardPage.locator('.js-pop-over');

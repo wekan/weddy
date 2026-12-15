@@ -140,3 +140,48 @@ test('email Recovery retries failed mail and cancels only mail before its cutoff
     db.deleteMany('notificationEmailCommands', { _id: { $in: [pause.requestId, retry.requestId, cancel.requestId] } });
   }
 });
+
+test('activity Recovery pauses, resumes and compacts a cancelled intent', async ({ page, adminUser, user }) => {
+  const activity = {
+    _id: db.uid('activity-control'), boardId: 'recovery-report',
+    createdAt: new Date(), text: 'PRIVATE RECOVERY CONTENT',
+  };
+  const intentId = sha256(canonical(['activity-notification-intent', activity._id]));
+  const planId = sha256(canonical(['activity-notification-plan', activity._id]));
+  const call = (method, args) => page.evaluate(async ({ method, args }) => {
+    try { return await Meteor.callAsync(method, args); }
+    catch (error) { return { error: error.error }; }
+  }, { method, args });
+  const control = (paused, revision) => call('controlActivityNotificationRecovery', {
+    intentId, paused, expectedRevision: revision, requestId: sha256(db.uid('hold-activity')),
+  });
+  const cancel = { intentId, expectedRevision: 2, requestId: sha256(db.uid('cancel-activity')) };
+  try {
+    db.insertOne('activityNotificationIntents', {
+      _id: intentId, state: 'pending', version: 1, writerId: user.id,
+      activityHash: sha256(canonical(activity)), activity,
+    });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+
+    expect(await control(true, 0)).toEqual({ revision: 1, paused: true });
+    expect(await control(false, 0)).toMatchObject({ error: 'activity-recovery-control-conflict' });
+    expect(await control(false, 1)).toEqual({ revision: 2, paused: false });
+    expect(await call('cancelActivityNotificationRecovery', cancel))
+      .toMatchObject({ revision: 3, paused: true, cancelled: true });
+    expect(await call('cancelActivityNotificationRecovery', cancel))
+      .toMatchObject({ revision: 3, paused: true, cancelled: true });
+    expect(await control(false, 3)).toHaveProperty('error');
+
+    const receipt = db.findOne('activityNotificationIntents', { _id: intentId });
+    expect(receipt).toMatchObject({ state: 'cancelled', activityId: activity._id, boardId: activity.boardId });
+    expect(receipt.activity).toBeUndefined();
+    expect(db.findOne('activityNotificationPlans', { _id: planId }))
+      .toMatchObject({ cancelled: true, compactReceiptVersion: 1 });
+  } finally {
+    db.deleteMany('activityNotificationPlans', { _id: planId });
+    for (const collection of ['activityNotificationIntents', 'activityNotificationControls', 'activityNotificationLeases']) {
+      db.deleteMany(collection, { _id: intentId });
+    }
+  }
+});

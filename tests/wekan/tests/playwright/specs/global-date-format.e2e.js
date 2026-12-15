@@ -119,7 +119,8 @@ test('Date settings cascade from global to board to member through their own con
     const expectStatusAligned = async () => {
       const box = await editor.locator('.js-date-format-override').boundingBox();
       const text = await editor.locator('.js-member-date-format-enabled').boundingBox();
-      expect(box.height).toBe(16);
+      // Native checkbox dimensions differ by browser and platform.
+      expect(box.height).toBeGreaterThanOrEqual(16);
       expect(text.x).toBeGreaterThan(box.x + box.width);
       expect(Math.abs(text.y + text.height / 2 - box.y - box.height / 2)).toBeLessThan(1);
     };

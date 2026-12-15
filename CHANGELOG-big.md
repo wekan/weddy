@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All six shared Board Table cases passed together in macOS WebKit on Weddy and WeLite without retries. They cover label filtering, title wrapping, sorting, search and pagination, card navigation, creation and moves, invalid destinations, and swimlane grouping. [Template inventory](https://github.com/wekan/caddy-wekan-plugin/commit/2f9ff49478f0c7219e82d0230f5c2e1f4700bc0c).
+
 - The shared macOS WebKit test verified that Board Table rejects card creation when the destination list belongs to a different swimlane and creates the card after a valid destination is selected. [Shared test](https://github.com/wekan/weddy/commit/bbc1875f474d6ca2343d2dda4764a310996904b0).
 
 - The shared macOS WebKit test verified moves to another swimlane, preservation of the table search, and rejection of a mismatched list and swimlane without moving the card. [Shared test](https://github.com/wekan/weddy/commit/de1ab1b9871b3bfb04439088790b06526efff5c9).

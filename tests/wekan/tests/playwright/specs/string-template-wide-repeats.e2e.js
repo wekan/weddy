@@ -236,6 +236,14 @@ const cases = [
     replacement: 'Matched [$<left>/$<right>]',
     expected: /Matched \[aaa\s*left\/\]\s*Matched \[\/bbbbb\s*right\]/,
   },
+  {
+    name: 'String Template keeps captures inside nested newline alternatives',
+    regex: '^(?<outer>(?<left>(?:a{2,4}\\Rleft|c{2,4}\\Rcenter))|(?<right>(?:b{3,5}\\Rright|d{3,5}\\Rdown)))$',
+    flags: 'gm',
+    value: 'aaa\r\nleft\nccc\ncenter\nbbbbb\nright\ndddd\r\ndown',
+    replacement: 'Matched [$<outer>/$<left>/$<right>]',
+    expected: /Matched \[aaa\s*left\/aaa\s*left\/\]\s*Matched \[ccc\s*center\/ccc\s*center\/\]\s*Matched \[bbbbb\s*right\/\/bbbbb\s*right\]\s*Matched \[dddd\s*down\/\/dddd\s*down\]/,
+  },
 ];
 
 for (const fixture of cases) {

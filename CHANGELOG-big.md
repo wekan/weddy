@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- String Template replacements accept the leading `(*LF)` directive. The Go regex suite verified multiline matching and combinations with UTF and newline-atom directives. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a665d222fc762dde25e41857575bf9cbf42ccc05).
+- String Template replacements accept the leading `(*LF)` directive. The Go regex suite verified multiline matching and combinations with UTF and newline-atom directives. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a665d222fc762dde25e41857575bf9cbf42ccc05). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/0d0ce3916ea90755fa34c9f5c0d1b55f8df0d052).
 
 - String Template replacements accept the leading `(*UTF)` directive. The Go regex suite verified Unicode character matching, combination with a newline directive, and rejection of `(*UTF)` after pattern text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/99e44748da29f91033f940ade18b58f27154aebe). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/267c8b6a6c7f0f346c06a8e1d7f920dc458f6d04).
 

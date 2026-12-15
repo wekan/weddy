@@ -1439,6 +1439,13 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         expect(text.includes('Sprint: Sprint One')).toBe(fields.includes('scrum'));
         expect(text).not.toContain('Sprint: Cancelled');
         expect(text).not.toContain('Sprint: Foreign sprint');
+        const alphaLines = text.split('\n');
+        const alphaRow = alphaLines.indexOf(header);
+        const firstFollowingTask = alphaLines.findIndex((line, index) => index > alphaRow && /^[-*]/.test(line));
+        const notes = alphaLines.slice(alphaRow + 1, firstFollowingTask < 0 ? undefined : firstFollowingTask);
+        expect(notes.filter(line => line.trim().startsWith('Sprint:'))).toEqual(
+          fields.includes('scrum') ? [indent + 'Sprint: Sprint One'] : [],
+        );
         continue;
       }
       if (format === 'opml' || format === 'leo') {
@@ -1588,6 +1595,36 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
   } finally {
     db.deleteMany('scrumSprints', { _id: { $in: [sprint, cancelled, foreignSprint] } });
     db.cleanup({ boardIds: [foreign.boardId] });
+  }
+});
+
+test('Markdown export includes selected releases in assignment order', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const primary = db.uid('markdown-primary');
+  const secondary = db.uid('markdown-secondary');
+  const cancelled = db.uid('markdown-cancelled');
+  try {
+    for (const [id, name, state] of [[primary, 'First', 'planned'], [secondary, 'Second', 'released'], [cancelled, 'Hidden', 'cancelled']]) {
+      db.insertOne('scrumReleases', { _id: id, boardId: board.boardId, name, state });
+    }
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { description: 'Original notes', scrum: { releaseId: primary, releaseIds: [secondary, cancelled, primary] } },
+    });
+    const url = `/api/boards/${board.boardId}/export/markdown`;
+    for (const [fields, notes] of [
+      ['description,scrum', '  Original notes\n  Release: First\n  Release: Second'],
+      ['scrum', '  Release: First\n  Release: Second'],
+      ['description', '  Original notes'],
+    ]) {
+      const result = await page.request.get(url, { params: { fields } });
+      expect(result.status()).toBe(200);
+      const text = await result.text();
+      expect(text).toContain('- [ ] Alpha Card\n' + notes + '\n');
+      expect(text.match(/Release:/g) ?? []).toHaveLength(fields.includes('scrum') ? 2 : 0);
+      expect(text).not.toContain('Release: Hidden');
+    }
+  } finally {
+    db.deleteMany('scrumReleases', { _id: { $in: [primary, secondary, cancelled] } });
   }
 });
 

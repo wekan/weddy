@@ -76,6 +76,8 @@ for (const dataset of [
     const prefix = db.uid('recovery') + '.*';
     const ids = Array.from({ length: 13 }, (_, index) => prefix + '-' + index);
     const documents = ids.map(dataset.seed);
+    const legacyBoardId = db.uid('legacy-recovery-board');
+    if (dataset.status) documents[1].boardId = legacyBoardId;
     const invalidActivityId = dataset.status ? ids[0] : null;
     if (invalidActivityId) documents[0].version = 2;
     const report = number => page.evaluate(async ({ method, search, number }) => {
@@ -87,6 +89,12 @@ for (const dataset of [
       await loginWithToken(page, adminUser.id, adminUser.token);
       await navigateInApp(page, '/admin/problems/recovery');
 
+      if (dataset.status) {
+        const legacy = await page.evaluate(search => Meteor.callAsync('activityNotificationRecoveryReport',
+          { search, page: 1 }), legacyBoardId);
+        expect(legacy.total).toBe(1);
+        expect(legacy.rows.map(dataset.id)).toEqual([ids[1]]);
+      }
       const first = await report(1);
       const last = await report(99);
       expect(first).toMatchObject({ total: 13, page: 1 });

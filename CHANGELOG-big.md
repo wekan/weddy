@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Nonempty minicard checklists display and announce 0% progress before any item is finished. The Go fold-state test verified the accessible progress value. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/053c43554e60940e64962263dfe37b76370e4077).
+
 - Minicard checklist due dates expose the translated Due label and displayed date to assistive technology. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ba3f2f717a52cdd27ac06dd835133f2a700adfde).
 
 - Minicard checklist fold controls include the checklist title in their accessible name. The Go fold-state test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4f304f3a50e1f9999d0d2a088cb893a121b33b27).

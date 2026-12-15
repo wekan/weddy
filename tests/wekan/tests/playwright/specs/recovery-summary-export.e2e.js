@@ -224,12 +224,17 @@ test('activity Recovery cancels only intents older than the selected age', async
     };
   };
   const old = makeIntent(2);
+  const leased = makeIntent(2);
   const recent = makeIntent(0);
-  const ids = { _id: { $in: [old._id, recent._id] } };
+  const ids = { _id: { $in: [old._id, leased._id, recent._id] } };
   try {
     db.insertOne('activityNotificationControls', { _id: old._id, paused: true, revision: 1,
       actorId: adminUser.id, changedAt: new Date(), requestId: sha256(db.uid('pause-old')) });
     db.insertOne(collection, old);
+    db.insertOne('activityNotificationLeases', {
+      _id: leased._id, owner: 'recovery-test-worker', expiresAt: new Date(Date.now() + 60000),
+    });
+    db.insertOne(collection, leased);
     db.insertOne(collection, recent);
     await loginWithToken(page, user.id, user.token);
     expect(await page.evaluate(async () => {
@@ -242,11 +247,13 @@ test('activity Recovery cancels only intents older than the selected age', async
     await page.getByRole('button', { name: /Cancel older/ }).click();
     await expect.poll(() => db.findOne(collection, { _id: old._id })?.state).toBe('cancelled');
     expect(db.findOne(collection, { _id: old._id }).activity).toBeUndefined();
-    await expect(page.getByText('Cancelled 1, delivered 0, 0 older still pending.')).toBeVisible();
+    await expect(page.getByText('Cancelled 1, delivered 0, 1 older still pending.')).toBeVisible();
+    expect(db.findOne(collection, { _id: leased._id }).state).toBe('pending');
     expect(db.findOne(collection, { _id: recent._id }).state).toBe('pending');
   } finally {
     db.deleteMany(collection, ids);
     db.deleteMany('activityNotificationControls', ids);
-    db.deleteMany('activityNotificationPlans', { activityId: { $in: [old.activity._id, recent.activity._id] } });
+    db.deleteMany('activityNotificationLeases', ids);
+    db.deleteMany('activityNotificationPlans', { activityId: { $in: [old.activity._id, leased.activity._id, recent.activity._id] } });
   }
 });

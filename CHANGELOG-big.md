@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Shop settings HTTP regression verified that saving other payment options preserves an existing SEPA method, including its enabled status, ID and recipient details. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/18bbe82304e90d01cbd67f1f7cd509b0816ebdc4).
+
 - The Shop checkout HTTP regression verified that disabling a payment link, PayPal.Me, or bank transfer rejects an outstanding quote without creating an order card. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/b6fcc14d389b068fb1f4a5ad6f1365f60420944a).
 
 - Shop admins can enable or disable bank transfer, cash, cheque, manual invoice and custom payment methods while keeping their saved instructions. The Shop HTTP suite exercised the shared control with cash payments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/14ef613ae194b17d7a81ccb8146eab3465143896).

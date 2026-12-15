@@ -655,6 +655,19 @@ test.describe('Cards – operations', () => {
       await cp.editTitle('Edited from source board');
       await expect.poll(() => db.findOne('cards', { _id: sourceCard._id })?.title)
         .toBe('Edited from source board');
+      const sourceBoard = db.findOne('boards', { _id: source.boardId });
+      db.updateOne('boards', { _id: source.boardId }, { $set: {
+        members: sourceBoard.members.map(member => member.userId === user.id
+          ? { ...member, isAdmin: false, isReadOnly: true }
+          : member),
+      } });
+      await openBoard(boardPage, board.boardId, board.slug);
+      const denied = await boardPage.request.post(`/b/${board.boardId}/cards/${linkedCard._id}/title`, {
+        form: { title: 'Denied linked title' },
+      });
+      expect(denied.status()).toBe(403);
+      expect(db.findOne('cards', { _id: sourceCard._id }).title).toBe('Edited from source board');
+      expect(db.findOne('cards', { _id: linkedCard._id }).title).toBe('Edited through linked card');
     } finally {
       db.cleanup({ boardIds: [source.boardId] });
     }

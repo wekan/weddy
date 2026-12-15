@@ -2148,6 +2148,28 @@ test('Taskwarrior import restores marked planning and preserves ordinary notes',
   } finally { db.cleanup({ boardIds: [boardId, roundTripId].filter(Boolean) }); }
 });
 
+test('Taskwarrior release-only import enables Scrum', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/taskwarrior');
+    await page.locator('#import-textarea').fill(JSON.stringify([{
+      uuid: 'b0915a80-e201-4e16-8954-40640ced1080',
+      status: 'pending',
+      description: 'Release checklist',
+      wekandescription: 'Release: Ready <!-- wekan:release -->',
+    }]));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const board = db.findOne('boards', { _id: boardId });
+    const card = db.findOne('cards', { boardId, title: 'Release checklist' });
+    const release = db.findOne('scrumReleases', { boardId, name: 'Ready' });
+    expect(board.scrum.enabled).toBe(true);
+    expect(card.scrum.releaseId).toBe(release._id);
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('Taskwarrior import can omit Scrum assignments', async ({ loggedInPage: page }) => {
   let boardId;
   try {

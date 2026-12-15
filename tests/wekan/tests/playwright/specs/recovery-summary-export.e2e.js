@@ -50,11 +50,22 @@ for (const dataset of [
       if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
         const url = new URL(page.url());
         const parameter = dataset.status ? 'activity' : 'email';
+        const other = dataset.status ? 'email' : 'activity';
+        const otherSearch = 'other report & filter';
         url.searchParams.set(parameter + 'Page', '99');
+        url.searchParams.set(other + 'Search', otherSearch);
+        url.searchParams.set(other + 'Page', '2');
         await page.goto(url.href);
         await expect(rows).toHaveCount(4);
         await panel.locator('.js-table-page-prev').click();
         await expect(rows).toHaveCount(10);
+        expect(new URL(page.url()).searchParams.get(other + 'Search')).toBe(otherSearch);
+        expect(new URL(page.url()).searchParams.get(other + 'Page')).toBe('2');
+        await search.fill(prefix + '-zz');
+        await search.press('Enter');
+        await expect(rows).toHaveCount(1);
+        expect(new URL(page.url()).searchParams.get(other + 'Search')).toBe(otherSearch);
+        expect(new URL(page.url()).searchParams.get(other + 'Page')).toBe('2');
       }
     } finally {
       db.deleteMany(dataset.collection, { _id: { $in: ids } });

@@ -15,7 +15,7 @@ for (const enabled of [true, false]) {
     await page.keyboard.press('d');
     if (enabled) {
       await expect(picker.locator('.js-calendar-day').first()).toBeVisible();
-      await expect(picker).toHaveAttribute('action', `/b/${board.boardId}/cards/${card._id}/dates/due?returnBoard=1`);
+      await expect.poll(() => picker.evaluate(form => form.action)).toBe(new URL(`/b/${board.boardId}/cards/${card._id}/dates/due?returnBoard=1`, page.url()).href);
       await expect(page.locator('.js-card-details')).toHaveCount(0);
       expect(page.url()).toBe(url);
       await picker.locator('button[type="submit"]').click();

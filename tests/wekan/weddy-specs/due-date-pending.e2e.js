@@ -28,7 +28,7 @@ test('d during card navigation opens its due-date editor after the response', as
     }
     const panel = page.locator(`.js-card-details[data-card="${card._id}"]`);
     await expect(panel).toBeVisible();
-    await expect(picker).toHaveAttribute('action', `/b/${board.boardId}/cards/${card._id}/dates/due`);
+    await expect.poll(() => picker.evaluate(form => form.action)).toBe(new URL(`/b/${board.boardId}/cards/${card._id}/dates/due`, page.url()).href);
     await panel.locator('.js-close-card-details').evaluate(link => link.click());
     await expect(picker).toHaveCount(0);
     await expect(panel).toHaveCount(0);

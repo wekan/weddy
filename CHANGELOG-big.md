@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Language menu labels identify their own language and reading direction. The shared LTR and RTL flag-layout cases passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/029ba95b5f762113c249b599d5fcd23c43c4b2bc).
+- Language menu labels identify their own language and reading direction. The shared LTR and RTL flag-layout cases passed in macOS WebKit on Weddy and WeLite. Both apps retain the af_ZA catalog ID and expose af-ZA as the Afrikaans label’s HTML language tag. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/029ba95b5f762113c249b599d5fcd23c43c4b2bc).
 
 - Private Shop orders retain the stock field ID used for each stock-tracked product at checkout. The Shop HTTP suite verified the stored ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/90570bc062c23d81677045975233fcb342fa0863).
 

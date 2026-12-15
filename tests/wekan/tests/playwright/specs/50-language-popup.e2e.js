@@ -56,6 +56,9 @@ for (const direction of ['ltr', 'rtl']) {
     await expect(brazil.locator('.language-name')).toHaveAttribute('dir', 'ltr');
     await expect(hebrew.locator('.language-name')).toHaveAttribute('lang', 'he-IL');
     await expect(hebrew.locator('.language-name')).toHaveAttribute('dir', 'rtl');
+    const afrikaans = popup.locator('.js-set-language[data-language="af_ZA"] .language-name');
+    await expect(afrikaans).toHaveAttribute('lang', 'af-ZA');
+    await expect(afrikaans).toHaveAttribute('dir', 'ltr');
     await expect(brazil.locator('.language-region bdi')).toHaveText('Brazil');
     await expect(brazil.locator('.language-region')).toHaveText(/\(\s*🇧🇷\s+Brazil\s*\)/);
     const [flag, name, region, country, regionName] = await Promise.all([

@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop administrators can set an invoicer name for private order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified settings validation, persistence and escaped receipt rendering. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/acc1fbe71939019b56fdedf3e338bffb44039605).
+
 - Shop checkout quotes now include whether each product tracks stock and whether the shop decrements stock. A policy change invalidates an outstanding quote. The Go Shop suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e00fcff67d13417ba72a20367473bbd5e9a5f4f). The HTTP regression also verified that a tracked order is refused without creating a card when decrements are enabled after checkout review. [HTTP regression](https://github.com/wekan/caddy-wekan-plugin/commit/2b547ded4eadd836ca26a1ee92dfdeaa6b51bc53).
 
 - Shop checkout can create a private order for a stock-tracked product when stock decrements are disabled. The Shop HTTP suite verified that the product retains its original stock quantity. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/249262732c5943ff07fee25bdff2c7fb94ecf143). The HTTP test also verifies that a tracked order submitted with stock decrements enabled returns HTTP 409 and creates no card. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/a6c024d1838f8e90a5ffb03451eadbbbd366c81e).

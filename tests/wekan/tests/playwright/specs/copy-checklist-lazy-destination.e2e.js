@@ -15,7 +15,7 @@ const CardPage = require('../pages/CardPage');
 
 test('copy a checklist to a card of a lazily loaded board', async ({ boardPage: page, board, user }) => {
   const dest = db.seedBoard({ ownerId: user.id, title: 'Large destination', cardTitlesPerList: [['Target card']] });
-  const threshold = await page.evaluate(() => Meteor.settings.public.cardsLoadingLazyThreshold ?? 500);
+  const threshold = await page.evaluate(() => window.Meteor?.settings?.public?.cardsLoadingLazyThreshold ?? 500);
   const template = db.findOne('cards', { boardId: dest.boardId, title: 'Target card' });
   // The padding lives in another list, so the target list holds one card.
   db.insertMany('cards', Array.from({ length: threshold + 1 }, (_, i) => ({ ...template,

@@ -196,6 +196,22 @@ const cases = [
     replacement: 'Matched [$<alpha>/$<bracket>]',
     expected: /Matched \[A\/\]\s*Matched \[\/\]\]/,
   },
+  {
+    name: 'String Template newline directives restrict matches to CR and LF',
+    regex: '(*BSR_ANYCRLF)a\\Rb',
+    flags: 'g',
+    value: 'a\r\nb / a\u2028b',
+    replacement: 'Matched',
+    expected: /Matched\s*\/\s*a\s*b/,
+  },
+  {
+    name: 'String Template newline directives allow a later Unicode override',
+    regex: '(*BSR_ANYCRLF)(*BSR_UNICODE)a\\Rb',
+    flags: 'g',
+    value: 'a\r\nb / a\u2028b',
+    replacement: 'Matched',
+    expected: 'Matched / Matched',
+  },
 ];
 
 for (const fixture of cases) {

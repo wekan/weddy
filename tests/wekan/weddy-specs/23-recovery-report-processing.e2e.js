@@ -327,6 +327,8 @@ test('WeLite retries an unplanned board activity with email enabled', async ({ p
   db.updateOne('users', { _id: user.id }, { $set: {
     'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
     'profile.notificationDelivery.email.grouping': 'card',
+    'profile.notificationDelivery.email.schedule': 'interval',
+    'profile.notificationDelivery.email.intervalMinutes': 60,
   } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
@@ -337,10 +339,13 @@ test('WeLite retries an unplanned board activity with email enabled', async ({ p
     const panel = await openReport(page, adminUser, id);
     await panel.locator('.js-welite-activity-retry').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
-    expect(db.find('notificationEmailJobs', { eventId: id })).toEqual([
+    const jobs = db.find('notificationEmailJobs', { eventId: id });
+    expect(jobs).toEqual([
       expect.objectContaining({ userId: user.id, boardId: board.boardId, state: 'pending', subject: 'Activity Notification',
         groupKey: 'card:' + card._id, text: expect.stringContaining('added Alpha <Review>'), html: expect.stringContaining('added Alpha &lt;Review&gt;') }),
     ]);
+    const start = Date.parse(jobs[0].createdAt);
+    expect(Date.parse(jobs[0].nextAttemptAt)).toBe((Math.floor(start / 3600000) + 1) * 3600000);
     expect(db.findOne('users', { _id: user.id }).profile.notifications ?? []).not.toContainEqual({ activity: id, read: null });
   } finally {
     db.deleteMany('notificationEmailJobs', { eventId: id });

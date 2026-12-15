@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- The Shop receipt places the SEPA QR image alongside its recipient details. The image can shrink to fit narrow pages, and print styles ask the browser to keep each payment section together. The Shop HTTP suite verified the receipt markup. A macOS Chromium check loaded the QR image at 320 pixels, verified the print break rule and exported the receipt as an A4 PDF. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8deb40d26c40f83d69798120ba267352dbc39879).
+- The Shop receipt places the SEPA QR image alongside its recipient details. The image can shrink to fit narrow pages, and print styles ask the browser to keep each payment section together. The Shop HTTP suite verified the receipt markup. A macOS Chromium check loaded the QR image at 320 pixels, verified the print break rule and exported the receipt as an A4 PDF. The macOS Vision reader decoded the SEPA QR from the rasterized PDF and verified the recipient, EUR amount and RF reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8deb40d26c40f83d69798120ba267352dbc39879).
 
 - The Shop suite verified that clearing an optional SEPA BIC preserves the saved account and that the EPC QR payload keeps the BIC field empty without shifting subsequent fields. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/74ccafe3fe4adeaaea3e4d3f64d791f252652fca).
 

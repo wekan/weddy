@@ -101,3 +101,42 @@ test('email Recovery replays a compact cancellation without changing newer mail'
     db.deleteMany('notificationEmailControls', { _id: user.id });
   }
 });
+
+test('email Recovery retries failed mail and cancels only mail before its cutoff', async ({ page, adminUser, user }) => {
+  const id = db.uid('email-failed');
+  const recipient = user.id;
+  const pause = { userId: recipient, action: 'pause', requestId: sha256(db.uid('pause-mail')) };
+  const future = new Date(Date.now() + 3600000);
+  const retry = { userId: recipient, action: 'retry', requestId: sha256(db.uid('retry-mail')) };
+  const cancel = { userId: recipient, action: 'cancel', requestId: sha256(db.uid('cancel-mail')) };
+  const command = args => page.evaluate(args => Meteor.callAsync('controlEmailRecovery', args), args);
+  try {
+    db.insertOne('notificationEmailJobs', {
+      _id: id, userId: recipient, state: 'failed', attempts: 5, cycleAttempts: 5,
+      createdAt: new Date(), lastFailure: 'retry-limit', subject: 'Remove on cancellation',
+    });
+    db.insertOne('notificationEmailJobs', {
+      _id: id + '-new', userId: recipient, state: 'pending', attempts: 0,
+      createdAt: future, nextAttemptAt: future, subject: 'Keep newer mail',
+    });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+
+    expect(await command(pause)).toEqual({ status: 'completed' });
+    expect(await command(retry)).toEqual({ status: 'completed' });
+    expect(db.findOne('notificationEmailJobs', { _id: id }))
+      .toMatchObject({ state: 'pending', attempts: 5, cycleAttempts: 0, retryRequestId: retry.requestId });
+    expect(await command(cancel)).toEqual({ status: 'completed' });
+    expect(await command(cancel)).toEqual({ status: 'completed' });
+
+    const cancelled = db.findOne('notificationEmailJobs', { _id: id });
+    expect(cancelled.state).toBe('cancelled');
+    expect(cancelled.subject).toBeUndefined();
+    expect(db.findOne('notificationEmailJobs', { _id: id + '-new' }))
+      .toMatchObject({ state: 'pending', subject: 'Keep newer mail' });
+  } finally {
+    db.deleteMany('notificationEmailJobs', { userId: recipient });
+    db.deleteMany('notificationEmailControls', { _id: recipient });
+    db.deleteMany('notificationEmailCommands', { _id: { $in: [pause.requestId, retry.requestId, cancel.requestId] } });
+  }
+});

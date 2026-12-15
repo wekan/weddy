@@ -3718,12 +3718,13 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
     await page.locator('#import-textarea').fill([
       `(A) 2026-09-01 ${expected.title} +${expected.label.replace(/ /g, '_')} @phone due:2026-10-10 sprint:Sprint_One`,
       'x 2026-10-09 2026-09-02 Finished task list:Done sprint:Sprint_One',
+      'Other task sprint:Sprint%5FOne%3A_50%25',
     ].join('\n'));
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
     boardId = page.url().match(/\/b\/([^/]+)/)[1];
     const cards = db.find('cards', { boardId });
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(3);
     const open = cards.find(card => card.title === expected.title);
     const board = db.findOne('boards', { _id: boardId });
     const labelNames = open.labelIds.map(id => board.labels.find(label => label._id === id).name).sort();
@@ -3734,13 +3735,19 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
     expect(lists.find(list => list._id === done.listId).title).toBe('Done');
     expect(new Date(done.endAt).toISOString().slice(0, 10)).toBe('2026-10-09');
     const sprints = db.find('scrumSprints', { boardId });
-    expect(sprints).toEqual([expect.objectContaining({ name: 'Sprint One', state: 'planned' })]);
-    expect(open.scrum.sprintId).toBe(sprints[0]._id);
-    expect(done.scrum.sprintId).toBe(sprints[0]._id);
+    expect(sprints).toHaveLength(2);
+    const sprint = sprints.find(row => row.name === 'Sprint One');
+    expect(sprint.state).toBe('planned');
+    expect(open.scrum.sprintId).toBe(sprint._id);
+    expect(done.scrum.sprintId).toBe(sprint._id);
+    const other = cards.find(card => card.title === 'Other task');
+    expect(sprints.find(row => row._id === other.scrum.sprintId).name).toBe('Sprint_One: 50%');
     expect(board.scrum.enabled).toBe(true);
     const exported = await page.request.get(`/api/boards/${boardId}/export/todotxt?fields=scrum`);
     expect(exported.status()).toBe(200);
-    expect((await exported.text()).match(/ sprint:Sprint_One/g)).toHaveLength(2);
+    const text = await exported.text();
+    expect(text.match(/ sprint:Sprint_One/g)).toHaveLength(2);
+    expect(text).toContain(' sprint:Sprint%5FOne%3A_50%25');
     await expect(page.locator('.minicard-title', { hasText: expected.title })).toBeVisible();
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });

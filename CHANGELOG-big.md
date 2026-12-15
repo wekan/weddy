@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Go invitation regression verifies that a request containing an allowed board and a private board the caller cannot grant is rejected in full. It checks that no invitation code is saved and no message is sent. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/51cd5f218bf27f42e6a825a4f99c1b35e2c14e88).
+
 - Nonempty minicard checklists display and announce 0% progress before any item is finished. The Go fold-state test verified the accessible progress value. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/053c43554e60940e64962263dfe37b76370e4077).
 
 - Minicard checklist due dates expose the translated Due label and displayed date to assistive technology. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ba3f2f717a52cdd27ac06dd835133f2a700adfde).

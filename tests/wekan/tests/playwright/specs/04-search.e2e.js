@@ -601,6 +601,12 @@ test.describe('Search', () => {
     await form.locator('select[name="listId"]').selectOption({ label: 'List B' });
     const lane = await form.locator('select[name="swimlaneId"]').inputValue();
     const list = await form.locator('select[name="listId"]').inputValue();
+    const invalidAdd = await boardPage.request.post(new URL(await form.getAttribute('action'), boardPage.url()).href, {
+      form: { title, listId: secondList, swimlaneId: lane, returnTable: '1' },
+      maxRedirects: 0,
+    });
+    expect(invalidAdd.status()).toBe(400);
+    expect(db.findOne('cards', { boardId: board.boardId, title })).toBeNull();
     await form.getByRole('button', { name: 'Add Card', exact: true }).click();
 
     await expect(view.locator('tbody .table-view-cell-card-title')).toHaveText([title]);

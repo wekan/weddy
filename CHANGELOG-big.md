@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard checklist due dates expose the translated Due label and displayed date to assistive technology. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ba3f2f717a52cdd27ac06dd835133f2a700adfde).
+
 - Minicard checklist fold controls include the checklist title in their accessible name. The Go fold-state test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4f304f3a50e1f9999d0d2a088cb893a121b33b27).
 
 - Activity Recovery reports a saved plan without a recipient list as inconsistent, even when its checksum matches. The Go test verified that Retry is disabled for that plan. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/84075f5417e1b36cce8b697207b0a6d90cfe531e).

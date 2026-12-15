@@ -37,7 +37,7 @@ test.describe('#4737 sync LDAP groups as Organizations/Teams', () => {
 
       // Pre-seed a manual team membership to prove the sync is add-only.
       db.updateOne('users', { _id: user.id }, {
-        $set: { teams: [{ teamId: 'manual-team-id', teamDisplayName: 'Manual Team' }] },
+        $set: { teams: ['legacy group label', false, null, { teamId: 'manual-team-id', teamDisplayName: 'Manual Team' }] },
       });
 
       const r1 = await callMethod(page, 'setUserOrgsTeamsFromLdap', user.id, [teamName], false);
@@ -51,15 +51,16 @@ test.describe('#4737 sync LDAP groups as Organizations/Teams', () => {
 
       // The user got the new team AND kept the manual one (add-only).
       let u = db.findOne('users', { _id: user.id });
-      expect(u.teams.some(t => t.teamId === teamId)).toBe(true);
-      expect(u.teams.some(t => t.teamId === 'manual-team-id')).toBe(true);
+      expect(u.teams.some(t => t?.teamId === teamId)).toBe(true);
+      expect(u.teams.some(t => t?.teamId === 'manual-team-id')).toBe(true);
 
       // Idempotent: a second call creates no duplicate team or membership.
       const r2 = await callMethod(page, 'setUserOrgsTeamsFromLdap', user.id, [teamName], false);
       expect(r2.error).toBeUndefined();
       expect(db.find('team', { teamDisplayName: teamName }).length).toBe(1);
       u = db.findOne('users', { _id: user.id });
-      expect(u.teams.filter(t => t.teamId === teamId).length).toBe(1);
+      expect(u.teams.filter(t => t?.teamId === teamId).length).toBe(1);
+      expect(u.teams.slice(0, 3)).toEqual(['legacy group label', false, null]);
     } finally {
       db.deleteMany('team', { teamDisplayName: teamName });
     }

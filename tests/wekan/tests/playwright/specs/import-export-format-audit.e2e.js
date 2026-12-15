@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1513,6 +1513,9 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
       const cards = columns ? columns.flatMap(column => column.cards)
         : document.tasks ?? document.items ?? document.cards ?? document;
       const description = title => {
+        if (format === 'taskwarrior') {
+          return cards.find(task => task.description === title).wekandescription ?? '';
+        }
         const card = cards.find(card => (card.title ?? card.name) === title);
         return card.description ?? card.desc ?? card.body;
       };

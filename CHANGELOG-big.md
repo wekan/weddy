@@ -1,6 +1,6 @@
 # Platforms
 
-- Shop settings, checkout and receipts use the shared WeKan translations for invoicer details, VAT ID, footer and invoice labels. The Go Shop suite passed after importing the existing translations. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4fd68c3f1c90675c74af08a3b001640196f68f8f).
+- Shop settings, checkout and receipts use the shared WeKan translations for invoicer details, VAT ID, footer and invoice labels. The Go Shop suite passed after importing the existing translations. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4fd68c3f1c90675c74af08a3b001640196f68f8f). The HTTP regression also verified that Finnish checkout displays localized invoicer and VAT ID labels and retains the same quote as English checkout. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/52f8af2b69ce16238a75ce8bda613993a42b379f).
 
 - Shop checkout review shows the configured receipt footer before submission and includes it in the checkout quote. The Shop HTTP suite verified that the review renders the footer as literal text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/aefd3270781a43109b4d6f0f94873792fb5a75cf). The HTTP regression also verified that a footer edit rejects the old quote without creating an order card. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/3e3a400d14b3b8c2344b3eef2245be3b623bc669).
 

@@ -180,6 +180,14 @@ const cases = [
     replacement: 'Matched [$<outer>/$<left>/$<right>]',
     expected: /Matched \[aaa\/aaa\/\]\s*Matched \[bbbbb\/\/bbbbb\]/,
   },
+  {
+    name: 'String Template retains a wide capture between variable-width newlines',
+    regex: '^start\\R(a{1200})\\Rend$',
+    flags: '',
+    value: 'start\r\n' + 'a'.repeat(1200) + '\nend',
+    replacement: 'Matched [$1]',
+    expected: 'Matched [' + 'a'.repeat(1200) + ']',
+  },
 ];
 
 for (const fixture of cases) {

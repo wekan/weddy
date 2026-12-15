@@ -983,17 +983,24 @@ test('Tamazight numeric total tooltip describes only display-enabled fields', as
     await expect(badge).not.toHaveText('∑ 107');
     await expect(badge).toHaveAttribute('title', new RegExp(`^${locale['sum-of-number-fields']}`));
     await expect(badge).not.toHaveAttribute('title', /ⴰⵥⴰⵢⵏ|ⵓⵙⴰⴽⴰ/);
-    await boardPage.locator('.js-open-list-menu').first().click();
-    await boardPage.locator('.pop-over .js-close-list').click();
-    const archivePopup = boardPage.locator('.pop-over[data-popup="listArchivePopup"]');
-    await expect(archivePopup.locator('.header-title')).toHaveText(locale['listArchivePopup-title']);
-    await expect(archivePopup.locator('.header-title')).not.toHaveText(/Archiver|liste/);
-    await archivePopup.locator('.js-close-pop-over').click();
-    await expect(new BoardPage(boardPage).list(board.listIds[0])).toBeVisible();
 
   } finally {
     db.deleteMany('customFields', { _id: { $in: [shownId, hiddenId] } });
   }
+});
+
+test('Tamazight list archive confirmation uses a translated title', async ({ boardPage, board, user }) => {
+  const locale = require('../../../imports/i18n/data/zgh.i18n.json');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': 'zgh' } });
+  await loginWithToken(boardPage, user.id, user.token);
+  await openBoard(boardPage, board.boardId, board.slug);
+  await boardPage.locator('.js-open-list-menu').first().click();
+  await boardPage.locator('.pop-over .js-close-list').click();
+  const archivePopup = boardPage.locator('.pop-over[data-popup="listArchivePopup"]');
+  await expect(archivePopup.locator('.header-title')).toHaveText(locale['listArchivePopup-title']);
+  await expect(archivePopup.locator('.header-title')).not.toHaveText(/Archiver|liste/);
+  await archivePopup.locator('.js-close-pop-over').click();
+  await expect(new BoardPage(boardPage).list(board.listIds[0])).toBeVisible();
 });
 
 test('Tamazight card color removal uses an action label while Unset stays a status', async ({ boardPage, board, user }) => {

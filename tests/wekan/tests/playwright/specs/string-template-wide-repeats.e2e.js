@@ -188,6 +188,14 @@ const cases = [
     replacement: 'Matched [$1]',
     expected: 'Matched [' + 'a'.repeat(1200) + ']',
   },
+  {
+    name: 'String Template matches variable-width newlines after character classes',
+    regex: '^(?<alpha>[[:alpha:]x])\\R$|^(?<bracket>[]x])\\R$',
+    flags: 'gm',
+    value: 'A\n\n]\r\n',
+    replacement: 'Matched [$<alpha>/$<bracket>]',
+    expected: /Matched \[A\/\]\s*Matched \[\/\]\]/,
+  },
 ];
 
 for (const fixture of cases) {

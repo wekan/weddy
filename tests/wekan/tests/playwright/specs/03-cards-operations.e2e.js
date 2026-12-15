@@ -1036,6 +1036,7 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
     await expect(boardPage.locator('.card-details-header')).toHaveClass(/card-details-indigo/);
     await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
     await boardPage.locator('.pop-over .js-set-card-color').click();
+    await expect(popup.locator('select[name="color"]')).toHaveValue('indigo');
     await remove.click();
     await expect.poll(() => db.findOne('cards', { _id: card._id }).color || '').toBe('');
     await expect(boardPage.locator('.card-details-header')).not.toHaveClass(/card-details-indigo/);

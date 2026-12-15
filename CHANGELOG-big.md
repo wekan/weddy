@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The card color picker opens with the saved named color selected. The shared Tamazight macOS WebKit test verified selecting Indigo, reopening the picker, and removing the color in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/234202fcdd08f92c457c1bed77eec101a11839fb).
+
 - The card color picker offers all 25 supported named colors with translated labels. The board template parses and its options match the server palette. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b73693743600daab50e9e87c954fa92c594eeb2c).
 
 - The card menu can set or remove a card color. The Tamazight macOS WebKit regression verified the translated removal label, saved color and updated card header. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bc2a73bec75fee56584b5acfbb21d69a4a1cfacc).

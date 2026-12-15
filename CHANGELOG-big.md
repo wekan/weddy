@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared compact email cancellation regression passed without retries on Weddy and WeLite in macOS WebKit. It verifies successful replay, rejection of the same request ID for a different action, and preservation of newer queued mail. [Shared test](https://github.com/wekan/weddy/commit/b8cc5ae5362b0ace9fd62afdba837939948f6f76).
+
 - The shared Recovery report test passed on both apps in macOS WebKit without retries. It verifies that a pending intent with an unsupported version is marked invalid, valid orphan intents report missing source activity, and neither can be retried. [Shared test](https://github.com/wekan/weddy/commit/35683873fa10622923425615bdf9bc1759894664).
 
 - Both shared read-only Recovery summary cases passed in macOS WebKit without retries on Weddy and WeLite. The regular manifests now cover literal search, final-page clamping, CSV downloads, omission of message content, and rejection of ordinary users. [Shared tests](https://github.com/wekan/weddy/commit/e09fb3f3f02a44e0c5de2ca58c0102e11b60897b).

@@ -1005,6 +1005,9 @@ import-export-format-audit.e2e.js: Kanboard export preserves selected sprint nam
 import-export-format-audit.e2e.js: Zenkit export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Trello export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: Trello ZIP export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: GitHub export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: Gitea export preserves selected sprint names in card descriptions
+import-export-format-audit.e2e.js: Forgejo export preserves selected sprint names in card descriptions
 import-export-format-audit.e2e.js: zenkit: API entries import stages, checklists, fields and hierarchy
 import-export-format-audit.e2e.js: openproject: parent hierarchy and relations link the imported cards
 import-export-format-audit.e2e.js: WeKan JSON import keeps each card creation date (#1992)

@@ -137,6 +137,7 @@ test('permanent SMTP rejection stays stopped until an administrator retries deli
     await panel.locator('.js-table-page-search').fill(user2.id);
     await panel.locator('.js-table-page-search').press('Enter');
     await expect(retry).toBeVisible();
+    await expect(panel).toContainText('Permanent SMTP rejection: 1');
     await expect(panel).not.toContainText('PRIVATE-QUEUE');
     await page.waitForTimeout(5500);
     expect(db.findOne('notificationEmailJobs', { _id: id }).cycleAttempts).toBe(1);

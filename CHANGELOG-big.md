@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives have shared CRLF prefixes and suffixes. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/5dd4fce6e472c502a3c5a079669e63f55a4aee2c).
+- Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives have shared CRLF prefixes and suffixes. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/5dd4fce6e472c502a3c5a079669e63f55a4aee2c). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/b63bdda40723117dbe8b289630659d67677453e6).
 
 - Global multiline String Template replacements retain branch-specific named captures when nested variable-width alternatives follow a shared literal newline prefix. The Go regression passed. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/fa4acf13948043f6f88cbcb25b63360baef6eb97). The shared macOS WebKit test passed on minicards and opened cards in both apps. [Shared test](https://github.com/wekan/weddy/commit/a5cd3a12027050a5f6ca16dfbcf93ae2ae3f5c20).
 

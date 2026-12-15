@@ -1,0 +1,60 @@
+'use strict';
+
+const { test, expect } = require('../fixtures');
+const { loginWithToken, navigateInApp } = require('../helpers/auth');
+const db = require('../helpers/db');
+const { canonical, sha256 } = require('../../../models/lib/changeHistoryIntegrity');
+
+for (const dataset of [
+  { collection: 'notificationEmailJobs', report: 'emailRecoveryReport', slug: 'email-recovery',
+    seed: id => ({ _id: id, userId: id, state: 'pending', attempts: 1, subject: 'PRIVATE RECOVERY CONTENT' }),
+    id: row => row.userId },
+  { collection: 'activityNotificationIntents', report: 'activityNotificationRecoveryReport',
+    slug: 'activity-notification-recovery',
+    seed: id => {
+      const activity = { _id: id, boardId: 'recovery-report', createdAt: new Date(), text: 'PRIVATE RECOVERY CONTENT' };
+      return { _id: sha256(canonical(['activity-notification-intent', id])), state: 'pending',
+        version: 1, writerId: 'recovery-test', activityHash: sha256(canonical(activity)), activity };
+    },
+    id: row => row.activityId },
+]) {
+  test(`${dataset.slug} exposes only admin report summaries`, async ({ page, adminUser, user }) => {
+    const prefix = db.uid('recovery') + '.*';
+    const ids = Array.from({ length: 13 }, (_, index) => prefix + '-' + index);
+    const documents = ids.map(dataset.seed);
+    const report = number => page.evaluate(async ({ method, search, number }) => {
+      try { return await Meteor.callAsync(method, { search, page: number }); }
+      catch (error) { return { error: error.error }; }
+    }, { method: dataset.report, search: prefix, number });
+    try {
+      for (const document of documents) db.insertOne(dataset.collection, document);
+      await loginWithToken(page, adminUser.id, adminUser.token);
+      await navigateInApp(page, '/admin/problems/recovery');
+
+      const first = await report(1);
+      const last = await report(99);
+      expect(first).toMatchObject({ total: 13, page: 1 });
+      expect(last).toMatchObject({ total: 13, page: 2 });
+      expect(first.rows).toHaveLength(10);
+      expect(last.rows).toHaveLength(3);
+      expect([...first.rows, ...last.rows].map(dataset.id).sort()).toEqual(ids.sort());
+      expect(JSON.stringify([...first.rows, ...last.rows])).not.toContain('PRIVATE RECOVERY CONTENT');
+
+      const link = page.locator(`[data-dataset="${dataset.slug}"]`);
+      await expect(link).toBeVisible();
+      const url = new URL(await link.getAttribute('href'), page.url());
+      const response = await page.request.get(url.href);
+      expect(response.status()).toBe(200);
+      const csv = await response.text();
+      for (const id of ids) expect(csv).toContain(id);
+      expect(csv).not.toContain('PRIVATE RECOVERY CONTENT');
+      url.searchParams.set('authToken', user.token);
+      expect((await page.request.get(url.href)).status()).toBe(403);
+
+      await loginWithToken(page, user.id, user.token);
+      expect(await report(1)).toEqual({ error: 'not-authorized' });
+    } finally {
+      db.deleteMany(dataset.collection, { _id: { $in: documents.map(document => document._id) } });
+    }
+  });
+}

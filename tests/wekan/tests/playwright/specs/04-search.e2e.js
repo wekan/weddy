@@ -575,6 +575,30 @@ test.describe('Search', () => {
     await expect(pager).toContainText('1 / 1');
   });
 
+  test('Board Table adds a card and keeps the current search', async ({ boardPage, board }) => {
+    await boardPage.locator('.js-toggle-board-view').first().click();
+    await boardPage.locator('.pop-over .js-open-table-view').click();
+    const view = boardPage.locator('.table-view');
+    const search = view.getByRole('searchbox', { name: 'Search', exact: true });
+    const form = view.locator('.js-table-view-add-card');
+    const title = 'Table creation match';
+    await search.fill('creation match');
+    await search.press('Enter');
+    await expect(view.getByText('No Cards Found', { exact: true })).toBeVisible();
+
+    await form.getByLabel('Title', { exact: true }).fill(title);
+    await form.locator('select[name="listId"]').selectOption({ label: 'List B' });
+    const lane = await form.locator('select[name="swimlaneId"]').inputValue();
+    const list = await form.locator('select[name="listId"]').inputValue();
+    await form.getByRole('button', { name: 'Add Card', exact: true }).click();
+
+    await expect(view.locator('tbody .table-view-cell-card-title')).toHaveText([title]);
+    await expect(search).toHaveValue('creation match');
+    expect(db.findOne('cards', { boardId: board.boardId, title })).toMatchObject({
+      listId: list, swimlaneId: lane,
+    });
+  });
+
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({
     boardPage,
     board,

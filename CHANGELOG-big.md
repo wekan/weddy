@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Obsidian Kanban exports include assigned sprint names in card notes when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/1183703c0cca8ee45ce4e9af3025cb2254105865). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/aa4536f1c983f62c7a7eb1a33868f6c157e477c6).
+
 - Microsoft Lists and Azure DevOps CSV exports include assigned sprint names in descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection and omission of cancelled and other-board sprints. [Tests](https://github.com/wekan/weddy/commit/7654e75e2410f9f0a8cab4ced930ea8a8a7eecd8). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fdef132859ec9394e97e3d3b0ad85d54b9858eac).
 
 - Redmine CSV exports include assigned sprint names in issue descriptions when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled and other-board sprints, and the existing import and export workflow. [Tests](https://github.com/wekan/weddy/commit/9c127819dbe16a2a5dbc9fd9e852a963e53fe1c3). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c2f15c95be0c030dc776b8cc630fd08c361e27ab).

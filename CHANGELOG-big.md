@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard locations and last activity expose their translated names and displayed values to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ace43d9fde4971a4df23ae4adbdd29fcbd16d99d).
+
 - Minicard dates expose the translated field name and displayed date to assistive technology. The focused Go date test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ab07f47b71d9a4aaea146df13365f89d5707885d).
 
 - The minicard text note badge exposes its translated name and count to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7737bc5503dc6283450b213d1556bc781865c85a).

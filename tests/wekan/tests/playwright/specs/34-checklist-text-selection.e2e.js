@@ -63,10 +63,9 @@ test.describe('Checklist text selection (#5686)', () => {
 
     const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
     await navigateInApp(boardPage, `/b/${board.boardId}/${board.slug}/${card._id}`);
-    await boardPage.waitForFunction(id => Package.session.Session.get('currentCard') === id, card._id);
     await cp.waitForOpen();
 
-    const trigger = cp.root.locator('a.add-checklist.js-open-inlined-form, a.add-checklist-top.js-open-inlined-form');
+    const trigger = cp.root.locator('.add-checklist, .add-checklist-top');
     await expect(trigger).toBeVisible();
 
     await cp.addChecklist('Selectable List');
@@ -125,7 +124,6 @@ test.describe('Checklist text selection (#5686)', () => {
 
     const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
     await navigateInApp(boardPage, `/b/${board.boardId}/${board.slug}/${card._id}`);
-    await boardPage.waitForFunction(id => Package.session.Session.get('currentCard') === id, card._id);
     await cp.waitForOpen();
 
     // Clear any leftover selection so the close guard does not engage.

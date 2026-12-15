@@ -59,8 +59,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Playwright Firefox builds 1555 and 1572 now stop at startup with
   `Could not find profile folder`. Earlier probes with isolated app-data
   directories reached `browserContext.newPage()` before crashing.
-  Rerun the failed cases from the macOS WebKit baseline on the
-  current build. Supplemental runs covered all 28 skipped cases with their
+  Rerun the unresolved failures from the macOS WebKit baseline. Supplemental runs covered all 28 skipped cases with their
   required browser or configuration. Results are in [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.

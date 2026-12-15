@@ -587,7 +587,7 @@ test.describe('Search', () => {
     await expect(pager).toContainText('1 / 1');
   });
 
-  test('Board Table adds a card and keeps the current search', async ({ boardPage, board }) => {
+  test('Board Table adds a card and keeps the current search', async ({ boardPage, board, user }) => {
     const secondLane = db.uid('swim');
     const secondList = db.uid('list');
     db.insertOne('swimlanes', {
@@ -626,6 +626,11 @@ test.describe('Search', () => {
     expect(db.findOne('cards', { boardId: board.boardId, title })).toMatchObject({
       listId: list, swimlaneId: lane,
     });
+    const created = db.findOne('cards', { boardId: board.boardId, title });
+    const creation = { boardId: board.boardId, cardId: created._id, activityType: 'createCard' };
+    await expect.poll(() => db.find('activities', creation)).toMatchObject([
+      { userId: user.id, listId: list, swimlaneId: lane },
+    ]);
     const row = view.getByRole('row').filter({ hasText: title });
     await row.locator('summary').click();
     const move = row.locator('.js-table-view-move-card');

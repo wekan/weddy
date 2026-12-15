@@ -35,6 +35,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   writes possible. Billing details beyond the invoicer name, VAT ID, address and receipt footer, and payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
+  Connect provider sign-in to group synchronization. The independently
+  tested administrator group-sync method is in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **The rest of WeKan's REST API**:
   Extend custom-field and sprint mappings to export formats still missing
   them, and sprint and release mappings to import

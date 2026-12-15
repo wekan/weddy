@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard requester and assigner badges expose translated group labels. Initials-only avatars expose the person’s name to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5a6e188da4a43d1ffa5ebaa8fb588eb12f829f4b).
+
 - Minicard list and swimlane names expose their translated context to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e0f3bca0ae6ac4ead71c5014a91170d1684bec1).
 
 - Minicard locations and last activity expose their translated names and displayed values to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ace43d9fde4971a4df23ae4adbdd29fcbd16d99d).

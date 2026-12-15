@@ -483,10 +483,15 @@ test.describe('Search', () => {
       createdAt: now,
       modifiedAt: now,
     });
+    const secondListId = db.uid('list');
+    db.insertOne('lists', {
+      _id: secondListId, title: 'Urgent List', boardId: board.boardId,
+      swimlaneId: secondSwimlaneId, archived: false, sort: 100,
+    });
     db.updateOne(
       'cards',
       { boardId: board.boardId, title: 'Gamma Card' },
-      { $set: { swimlaneId: secondSwimlaneId } },
+      { $set: { swimlaneId: secondSwimlaneId, listId: secondListId } },
     );
     await boardPage.reload({ waitUntil: 'domcontentloaded' });
     await boardPage.locator('.js-toggle-board-view').first().click();
@@ -506,8 +511,7 @@ test.describe('Search', () => {
 
     await boardPage.reload({ waitUntil: 'domcontentloaded' });
     await expect(boardPage.locator('.table-view-swimlane-group')).toHaveCount(2);
-    await expect(boardPage.locator('.js-table-view-toggle-swimlane-groups'))
-      .toHaveAttribute('aria-pressed', 'true');
+    expect(new URL(boardPage.url()).searchParams.get('tableGroup')).toBe('1');
   });
 });
 

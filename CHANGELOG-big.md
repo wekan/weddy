@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Activity notification planning reads mentions only from comments on the activity’s board and card. The focused Go notification suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac0d1efaa4514d209327df5359c84a06d2223d66).
+- Activity notification planning reads mentions only from comments on the activity’s board and card. A focused Go test verified that a mention on another card leaves ordinary board-watch delivery intact. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/b3a44d81b20104f985e6617b26b0dfc5a40abf47). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac0d1efaa4514d209327df5359c84a06d2223d66).
 
 - Activity notification planning uses list and card watchers from the activity’s board and honors the assignment notification opt-out. A focused Go test verified the direct assignment recipient with the setting enabled and disabled. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/2df1eb214ac9a88fd20f479cdedfabb0a2149612). Go tests verified that both live-card and previous-list watchers are selected only from the activity board. [Watcher tests](https://github.com/wekan/caddy-wekan-plugin/commit/66ef6245d657ec5db405c035756f30a84525aa10). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b0458d5caada2703ae8d240fc3e1160c422c950).
 

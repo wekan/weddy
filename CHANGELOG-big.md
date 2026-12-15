@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicards expose the translated Parent card label and the displayed parent name or path to assistive technology. The Go rendering test verified both placements and escaped titles. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2c6d446e7981dac260ce45e6173193c3e397e9b8).
+
 - Minicard attachment names expose the translated Attachments label and filename to assistive technology. The Go rendering test verified escaped filenames. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/40fb07243f5493c7f7786363c86109c12e6f57f4).
 
 - The Go invitation regression verifies that a request containing an allowed board and a private board the caller cannot grant is rejected in full. It checks that no invitation code is saved and no message is sent. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/51cd5f218bf27f42e6a825a4f99c1b35e2c14e88).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The stored notification recovery case passed in macOS WebKit without retries. The test waits for visible pause feedback, verifies that a disabled recipient receives no job, and confirms that recovery queues exactly one email and removes the finished plan from the report. [Shared test](https://github.com/wekan/weddy/commit/6ca051ea9a18b081a0a22f50d83fd6fb95c5ad83).
+
 - Scrum planning transfers honor the global import switch for previews and imports into an existing board. The English macOS WebKit regression passed on both apps without retries. It verifies no sprint or release is written while imports are disabled, and reimporting the same planning data after enabling imports creates each record once. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/0746c4ca62839b137395fac954eff524d5873d17).
 
 - Site admins can download an aggregate CSV from Admin Panel / Problems / Password length. It reports account and login counts and observation times for short and fixed passwords. The shared macOS WebKit test passed on both apps and verified that account identifiers are absent and an ordinary user is denied. The shared list, swimlane and card CSV scope case also passed on both apps. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/f42a5133b6fff990229e281339336b2210c8b177).

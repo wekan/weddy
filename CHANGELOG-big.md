@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard links to boards expose the destination board name in their tooltip and accessible label. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5a07571528bc1a20b2c979d353b081570945b114).
+
 - The minicard Planning Poker badge announces the question and includes the estimate when the round has ended. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f2175730ce21fded347f80af506c370e5879adcd).
 
 - Minicard labels expose their names to assistive technology when visible label text is hidden. The Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8c2368817ca425806375b6382ee12ff632bdaa99).

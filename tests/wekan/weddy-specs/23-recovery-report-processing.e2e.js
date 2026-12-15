@@ -322,13 +322,19 @@ test('WeLite retries an unplanned removed card activity using saved watchers', a
   }
 });
 
-for (const sameCard of [true, false]) test(`WeLite retries an unplanned removed card activity with a ${sameCard ? 'matching' : 'different'} card-member mention`, async ({ page, adminUser, user, user2, board }) => {
+for (const scope of ['matching', 'different-card', 'different-board']) test(`WeLite retries an unplanned removed card activity with a ${scope} card-member mention`, async ({ page, adminUser, user, user2, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const id = db.uid('removed-card-activity');
   const cardId = db.uid('removed-card');
   const commentId = db.uid('removed-card-comment');
   const intentId = seed(id, null, { boardId: board.boardId, cardId, commentId, activityType: 'deleteCard' });
-  db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: sameCard ? cardId : db.uid('other-card'), userId: adminUser.id, text: '@card_members' });
+  db.insertOne('card_comments', {
+    _id: commentId,
+    boardId: scope === 'different-board' ? db.uid('other-board') : board.boardId,
+    cardId: scope === 'different-card' ? db.uid('other-card') : cardId,
+    userId: adminUser.id,
+    text: '@card_members',
+  });
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: { watchers: [{ userId: user.id, level: 'tracking' }, { userId: user2.id, level: 'watching' }] } });
   db.updateOne('activityNotificationIntents', { _id: intentId }, { $set: { removedCardRecipients: { members: [user.id] } } });
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
@@ -339,7 +345,7 @@ for (const sameCard of [true, false]) test(`WeLite retries an unplanned removed 
     const notifications = db.findOne('users', { _id: user.id }).profile.notifications ?? [];
     expect(notifications.some(entry => entry.activity === id)).toBe(true);
     const boardNotifications = db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
-    expect(boardNotifications.some(entry => entry.activity === id)).toBe(!sameCard);
+    expect(boardNotifications.some(entry => entry.activity === id)).toBe(scope !== 'matching');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     db.deleteMany('card_comments', { _id: commentId });

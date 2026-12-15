@@ -596,9 +596,9 @@ test.describe('Cards – operations', () => {
       await boardPage.goto(`/b/${board.boardId}/${board.slug}`);
       await boardPage.locator('.board-canvas').waitFor({ timeout: 15_000 });
 
-      const linked = boardPage.locator('.minicard.linked-card').filter({
-        hasText: 'Cross-board source card',
-      });
+      const linkedCard = db.findOne('cards', { boardId: board.boardId, linkedId: sourceCard._id });
+      const linked = boardPage.locator(`.js-minicard[data-card-id="${linkedCard._id}"]`);
+      await expect(linked).toContainText('Cross-board source card');
       await expect(linked.locator('.minicard-label, .card-label')).toHaveAttribute(
         'title',
         'Source Label',

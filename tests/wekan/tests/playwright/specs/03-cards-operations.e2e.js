@@ -1029,15 +1029,16 @@ test('Tamazight card color removal uses an action label while Unset stays a stat
   await expect(remove).not.toHaveText(/[\u0600-\u06ff]/u);
   if (await popup.locator('select[name="color"]').count()) {
     const card = db.findOne('cards', { listId: board.listIds[0], title: 'Alpha Card' });
-    await popup.locator('select[name="color"]').selectOption('red');
+    await expect(popup.locator('option[value="indigo"]')).toHaveText(locale['color-indigo']);
+    await popup.locator('select[name="color"]').selectOption('indigo');
     await popup.locator('button[type="submit"]:not(.js-remove-color)').click();
-    await expect.poll(() => db.findOne('cards', { _id: card._id }).color).toBe('red');
-    await expect(boardPage.locator('.card-details-header')).toHaveClass(/card-details-red/);
+    await expect.poll(() => db.findOne('cards', { _id: card._id }).color).toBe('indigo');
+    await expect(boardPage.locator('.card-details-header')).toHaveClass(/card-details-indigo/);
     await boardPage.locator('.card-details .js-open-card-details-menu').first().click();
     await boardPage.locator('.pop-over .js-set-card-color').click();
     await remove.click();
     await expect.poll(() => db.findOne('cards', { _id: card._id }).color || '').toBe('');
-    await expect(boardPage.locator('.card-details-header')).not.toHaveClass(/card-details-red/);
+    await expect(boardPage.locator('.card-details-header')).not.toHaveClass(/card-details-indigo/);
   }
 });
 

@@ -91,3 +91,33 @@ test.describe('#4737 sync LDAP groups as Organizations/Teams', () => {
     expect(db.find('team', { teamDisplayName: teamName }).length).toBe(0);
   });
 });
+
+test('syncing an existing team grants board access only to the selected user', async ({ page, board, adminUser, user2 }) => {
+  const teamId = db.uid('sync-team');
+  const teamName = db.uid('Sync Team');
+  const teams = [{ teamId, isActive: true }];
+  const boardId = board.boardId;
+  const before = db.findOne('boards', { _id: boardId });
+  const unrelated = db.uid('other-team-user');
+  try {
+    db.insertOne('team', { _id: teamId, teamDisplayName: teamName });
+    db.insertOne('users', { _id: unrelated, username: unrelated, teams });
+    db.updateOne('boards', { _id: boardId }, { $set: { teams, type: 'board' } });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const result = await callMethod(page, 'setUserOrgsTeamsFromLdap', user2.id, [teamName], false);
+      expect(result.error).toBeUndefined();
+      const { members } = db.findOne('boards', { _id: boardId });
+      expect(members.filter(member => member.userId === user2.id)).toEqual([
+        expect.objectContaining({ isActive: true, grantedBy: ['team:' + teamId] }),
+      ]);
+      expect(members.some(member => member.userId === unrelated)).toBe(false);
+      for (const member of before.members) expect(members).toContainEqual(member);
+    }
+  } finally {
+    db.updateOne('boards', { _id: boardId }, { $set: { members: before.members }, $unset: { teams: '' } });
+    db.updateOne('users', { _id: user2.id }, { $unset: { teams: '' } });
+    db.deleteMany('users', { _id: unrelated });
+    db.deleteMany('team', { _id: teamId });
+  }
+});

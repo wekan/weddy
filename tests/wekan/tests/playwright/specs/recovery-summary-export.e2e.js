@@ -284,3 +284,25 @@ test('activity Recovery cancels only intents older than the selected age', async
     db.deleteMany('activityNotificationPlans', { activityId: { $in: [old.activity._id, leased.activity._id, recent.activity._id] } });
   }
 });
+
+test('email Recovery can resume a paused recipient with an empty queue', async ({ page, adminUser, user }) => {
+  const selector = { _id: user.id };
+  try {
+    db.insertOne('notificationEmailControls', { ...selector, paused: true });
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+    const panel = page.locator('#email-recovery, .email-recovery-reports');
+    const search = panel.getByRole('searchbox');
+    await search.fill(user.id);
+    await search.press('Enter');
+    await expect(panel.locator('tbody tr')).toHaveCount(1);
+    await expect(panel.getByRole('button', { name: 'Cancel queued messages' })).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Resume delivery' }).click();
+    await expect.poll(() => db.findOne('notificationEmailControls', selector)?.paused).toBe(false);
+    await expect(panel.locator('.table-page-empty')).toBeVisible();
+    expect(db.findOne('notificationEmailJobs', { userId: user.id })).toBeFalsy();
+  } finally {
+    db.deleteMany('notificationEmailControls', selector);
+    db.deleteMany('notificationEmailCommands', { userId: user.id });
+  }
+});

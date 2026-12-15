@@ -1435,7 +1435,11 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const text = await result.text();
         const header = format === 'orgmode' ? '** TODO Alpha Card' : '- [ ] Alpha Card';
         const indent = { markdown: '  ', orgmode: '   ', obsidian: '    ' }[format];
-        expect(text).toContain(header + '\n' + expected.split('\n').map(line => indent + line).join('\n') + '\n');
+        let noteText = expected;
+        if (format === 'markdown' && fields.includes('scrum')) {
+          noteText = expected + ' <!-- wekan:sprint -->';
+        }
+        expect(text).toContain(header + '\n' + noteText.split('\n').map(line => indent + line).join('\n') + '\n');
         expect(text.includes('Sprint: Sprint One')).toBe(fields.includes('scrum'));
         expect(text).not.toContain('Sprint: Cancelled');
         expect(text).not.toContain('Sprint: Foreign sprint');
@@ -1444,7 +1448,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const firstFollowingTask = alphaLines.findIndex((line, index) => index > alphaRow && /^[-*]/.test(line));
         const notes = alphaLines.slice(alphaRow + 1, firstFollowingTask < 0 ? undefined : firstFollowingTask);
         expect(notes.filter(line => line.trim().startsWith('Sprint:'))).toEqual(
-          fields.includes('scrum') ? [indent + 'Sprint: Sprint One'] : [],
+          fields.includes('scrum') ? [indent + 'Sprint: Sprint One' + (format === 'markdown' ? ' <!-- wekan:sprint -->' : '')] : [],
         );
         continue;
       }
@@ -1612,8 +1616,8 @@ test('Markdown export includes selected releases in assignment order', async ({ 
     });
     const url = `/api/boards/${board.boardId}/export/markdown`;
     for (const [fields, notes] of [
-      ['description,scrum', '  Original notes\n  Release: First\n  Release: Second'],
-      ['scrum', '  Release: First\n  Release: Second'],
+      ['description,scrum', '  Original notes\n  Release: First <!-- wekan:release -->\n  Release: Second <!-- wekan:release -->'],
+      ['scrum', '  Release: First <!-- wekan:release -->\n  Release: Second <!-- wekan:release -->'],
       ['description', '  Original notes'],
     ]) {
       const result = await page.request.get(url, { params: { fields } });
@@ -1626,6 +1630,33 @@ test('Markdown export includes selected releases in assignment order', async ({ 
   } finally {
     db.deleteMany('scrumReleases', { _id: { $in: [primary, secondary, cancelled] } });
   }
+});
+
+test('Markdown import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/markdown');
+    await page.locator('#import-textarea').fill([
+      '# Planning', '## Doing', '- [ ] Review',
+      '  Sprint: ordinary notes', '  Release: ordinary notes',
+      '  Sprint: Iteration One <!-- wekan:sprint -->',
+      '  Release: First <!-- wekan:release -->',
+      '  Release: Second <!-- wekan:release -->',
+      '- [ ] Follow up', '  Sprint: Iteration One <!-- wekan:sprint -->',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const review = db.findOne('cards', { boardId, title: 'Review' });
+    const followup = db.findOne('cards', { boardId, title: 'Follow up' });
+    expect(review.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints).toEqual([expect.objectContaining({ name: 'Iteration One', state: 'planned' })]);
+    expect(review.scrum.sprintId).toBe(sprints[0]._id);
+    expect(followup.scrum.sprintId).toBe(sprints[0]._id);
+    const releases = db.find('scrumReleases', { boardId });
+    expect(review.scrum.releaseIds).toEqual(['First', 'Second'].map(name => releases.find(release => release.name === name)._id));
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 
 test('Deck export separates same-named stacks and preserves completed cards', async ({ boardPage: page, board, user, user2 }) => {

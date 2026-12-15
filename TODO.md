@@ -27,7 +27,12 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Admin Panel settings**: Implement the remaining settings panes. Completed Appearance, Support and Accessibility work is
   recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
-  and the remaining payment methods. Billing details beyond the invoicer name, VAT ID, address and receipt footer, and payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
+  and the remaining payment methods. Stock-decrement checkout needs a storage operation
+  that commits the private order and all stock updates together, or a recoverable
+  reservation workflow. FerretDB v1 SQLite auto-commits individual writes.
+  Its `commitTransaction` and `abortTransaction` commands are compatibility
+  no-ops, so wrapping the checkout in a MongoDB driver transaction leaves partial
+  writes possible. Billing details beyond the invoicer name, VAT ID, address and receipt footer, and payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
 - **The rest of WeKan's REST API**:

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Recovery report test passed on both apps in macOS WebKit without retries. It verifies that a pending intent with an unsupported version is marked invalid, valid orphan intents report missing source activity, and neither can be retried. [Shared test](https://github.com/wekan/weddy/commit/35683873fa10622923425615bdf9bc1759894664).
+
 - Both shared read-only Recovery summary cases passed in macOS WebKit without retries on Weddy and WeLite. The regular manifests now cover literal search, final-page clamping, CSV downloads, omission of message content, and rejection of ordinary users. [Shared tests](https://github.com/wekan/weddy/commit/e09fb3f3f02a44e0c5de2ca58c0102e11b60897b).
 
 - Site admins can download CSV summaries of pending activity notifications and the email delivery queue from Recovery. Both exports omit message content and respect the global export switch. Five focused macOS WebKit cases passed without retries, covering pagination, paused recipients with zero queued messages, rejection of ordinary users, and single delivery after recovery. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1675556061bdae54ff8ff8ad728a5a42e4cdb011).

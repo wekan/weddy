@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Shop editor can edit existing disabled payment methods while preserving their disabled status. The Go Shop suite verified that checkout still excludes those methods and that the editor prefers the active entry if both exist. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d6976fadde91446ad2e3d7cd6d20f039574974c2).
+
 - The Admin Attachments HTTP regression verified that simultaneous S3 bucket and region edits survive a secret rotation. A blank secret submitted with the bucket edit preserved the rotated value. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/ce412466744982ced11efe449d68852193158930).
 
 - The Admin Attachments API writes only the submitted provider fields. This preserves updates to unrelated fields and keeps stored secrets when the submitted value is blank. The HTTP regression also verified that an empty provider configuration preserves existing settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/df0655f35730435dbc4f9bce953fbf9d71a3f9eb).

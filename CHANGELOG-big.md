@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop checkout and receipts normalize lowercase or spaced SEPA bank identifiers from saved settings. The Shop HTTP suite verified the normalized text and the receipt QR image. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ac77a0df07598e2c5ea65e0743ba7fd05775aa9a).
+
 - The Shop settings HTTP regression verified that clearing all SEPA recipient fields removes the SEPA method and preserves the other payment options. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/70b2d0b2d6b6748c69db267540ce85546a59b3c8).
 
 - The Shop SEPA editor checks recipient details against the receipt QR payload rules, including room for the maximum amount and order identifier. The Shop suite verified that both paths reject recipient names containing control characters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2f7bf6c2e5a06e6ddb214ba8021b9f6cad6d2bb5).

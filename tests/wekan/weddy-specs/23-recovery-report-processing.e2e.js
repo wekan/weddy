@@ -472,6 +472,30 @@ for (const withMention of [false, true]) test(`WeLite rebuilds an unplanned assi
   }
 });
 
+test('WeLite applies the big event pattern to eligible tracking members', async ({ page, adminUser, user, user2, board }) => {
+  test.skip(process.env.BIGEVENTS_PATTERN !== '^moveCard$', 'Requires the moveCard event pattern');
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user.id, level: 'tracking' }, { userId: user2.id, level: 'muted' }] },
+  });
+  for (const activityType of ['moveCard', 'moveCardOther']) {
+    const id = db.uid('big-event');
+    const intentId = seed(id, null, { boardId: board.boardId, activityType });
+    db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+    try {
+      const panel = await openReport(page, adminUser, id);
+      await panel.locator('.js-welite-activity-retry').click();
+      await expect(panel.locator('tbody tr')).toHaveCount(0);
+      for (const recipient of [user, user2]) {
+        const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
+        expect(notifications.some(entry => entry.activity === id)).toBe(activityType === 'moveCard' && recipient === user);
+      }
+    } finally {
+      cleanup(id, intentId);
+    }
+  }
+});
+
 test('WeLite honors the exact assignment opt-out when rebuilding a plan', async ({ page, adminUser, user2, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
   const id = db.uid('assignment-opt-out');

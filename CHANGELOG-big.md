@@ -2,7 +2,7 @@
 
 - Checklist and item deadline undo and redo work from card details and REST, and item assignee replay restores cleared assignments. Six focused macOS WebKit tests passed, including checklist and item creation and whole-checklist removal. [Fix](https://github.com/wekan/caddy-wekan-plugin/commit/9de044e955de90132015fdab8d36a6a28f453d9d).
 
-- The macOS WebKit History run passed 60 of 63 cases on Weddy, including attachment, archival, comment, dependency, list WIP, swimlane position and voting cases. The three original failures were resolved in the focused checklist replay run above.
+- All 63 shared History cases passed in macOS WebKit on Weddy after the checklist replay fix, including attachment, archival, checklist, comment, dependency, list WIP, swimlane position and voting cases.
 
 - Weddy preserves the final consuming capture in greedy, open-ended nullable String Template repeats followed by a delimiter. All 35 shared nullable-capture cases passed in macOS WebKit on Weddy and WeLite. [Go fix](https://github.com/wekan/caddy-wekan-plugin/commit/e27a9c6ab26265be0a9105a2f0dd17513a249af9). The Go regex suite also verifies both anchored and unanchored patterns with a trailing delimiter. [Go regression](https://github.com/wekan/caddy-wekan-plugin/commit/e24eeb267e3593d0833bc374f1c98cd1fc435f73).
 

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Site admins can download CSV summaries of pending activity notifications and the email delivery queue from Recovery. Both exports omit message content and respect the global export switch. Five focused macOS WebKit cases passed without retries, covering pagination, paused recipients with zero queued messages, rejection of ordinary users, and single delivery after recovery. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1675556061bdae54ff8ff8ad728a5a42e4cdb011).
+
 - The stored notification recovery case passed in macOS WebKit without retries. The test waits for visible pause feedback, verifies that a disabled recipient receives no job, and confirms that recovery queues exactly one email and removes the finished plan from the report. [Shared test](https://github.com/wekan/weddy/commit/6ca051ea9a18b081a0a22f50d83fd6fb95c5ad83).
 
 - Scrum planning transfers honor the global import switch for previews and imports into an existing board. The English macOS WebKit regression passed on both apps without retries. It verifies no sprint or release is written while imports are disabled, and reimporting the same planning data after enabling imports creates each record once. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/0746c4ca62839b137395fac954eff524d5873d17).

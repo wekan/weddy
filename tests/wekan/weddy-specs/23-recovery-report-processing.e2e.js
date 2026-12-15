@@ -8,6 +8,7 @@
 // the recovery pass happened to hold it as the page loaded the report.
 const { test, expect } = require('../tests/playwright/fixtures');
 const { loginWithToken, navigateInApp } = require('../tests/playwright/helpers/auth');
+const { smtpSink } = require('../tests/playwright/helpers/smtpSink');
 const db = require('../tests/playwright/helpers/db');
 const { canonical, sha256 } = require('../models/lib/changeHistoryIntegrity');
 const { planId } = require('../server/lib/activityNotificationPlan');
@@ -191,5 +192,29 @@ test('WeLite retries a saved email plan and queues one compatible job', async ({
   } finally {
     db.deleteMany('notificationEmailJobs', { eventId: id });
     cleanup(id, intentId);
+  }
+});
+
+test('WeLite recovered activity email reaches SMTP through the shared worker', { tag: '@shared-smtp' }, async ({ page, adminUser, user2 }) => {
+  test.skip(!process.env.WEDDY_RECEIPT_URL, 'Requires the shared worker and local SMTP capture');
+  const sink = await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
+  const id = db.uid('recovered-smtp');
+  const intentId = seed(id, user2.id);
+  try {
+    const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
+    plan.recipients[0].email.deliverAt = Date.now();
+    db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
+    const panel = await openReport(page, adminUser, id);
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
+    await panel.locator('.js-welite-activity-retry').click();
+    expect(await (await response).json()).toEqual({ result: { status: 'completed' } });
+    const jobId = sha256(JSON.stringify([user2.id, id]));
+    await expect.poll(() => db.findOne('notificationEmailJobs', { _id: jobId })?.state, { timeout: 15000 }).toBe('sent');
+    expect(sink.messages.filter(mail => mail.recipients.includes(user2.email))).toHaveLength(1);
+    expect(db.findOne('notificationEmailJobs', { _id: jobId }).html).toBeUndefined();
+  } finally {
+    db.deleteMany('notificationEmailJobs', { eventId: id });
+    cleanup(id, intentId);
+    await sink.close();
   }
 });

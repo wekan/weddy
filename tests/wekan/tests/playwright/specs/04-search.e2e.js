@@ -211,6 +211,15 @@ test.describe('Search', () => {
         await boardPage.locator('.js-previous-page').click();
         await expect.poll(readTitles).toEqual(firstPage);
       }
+      const tiedDate = new Date(Date.UTC(2027, 1, 1));
+      for (const title of titles) db.updateOne('cards', { boardId, title }, { $set: { dueAt: tiedDate } });
+      const tiedTitles = db.find('cards', { boardId }).sort((a, b) => a._id < b._id ? -1 : 1).map(card => card.title);
+      await sp.globalSearch('Paging Sample sort:-due limit:10');
+      await expect.poll(() => sp.globalSearchResultTitles()).toEqual(tiedTitles.slice(0, 10));
+      await boardPage.locator('.js-next-page').click();
+      await expect.poll(() => sp.globalSearchResultTitles()).toEqual(tiedTitles.slice(10));
+      await boardPage.locator('.js-previous-page').click();
+      await expect.poll(() => sp.globalSearchResultTitles()).toEqual(tiedTitles.slice(0, 10));
     } finally {
       db.cleanup({ boardIds: [boardId] });
     }

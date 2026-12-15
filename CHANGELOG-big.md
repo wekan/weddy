@@ -1,5 +1,7 @@
 # Platforms
 
+- Private Shop orders store the invoicer name, VAT ID, address and receipt footer as structured billing data. The Shop HTTP suite verified that the saved values remain the ones used at checkout after shop settings change. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2714d483e2ce2df8c643b6eb7a9a059afaefce5b).
+
 - Changing the Shop payment reference format invalidates an outstanding checkout quote. The Shop HTTP suite verified that changing from RF to a Finnish reference rejects the old quote without creating an order card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/89a3ef375e0ff3f9775deb7827190d870f79573c).
 
 - Private Shop order cards retain the generated payment link and PayPal.Me link sent to the buyer. The Shop HTTP suite verified that both links are saved on the order card as literal text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fed0e7b9c8c5a86f237a9afcb1ef295e3cc4bf20).

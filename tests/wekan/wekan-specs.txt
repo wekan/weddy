@@ -1520,3 +1520,8 @@ public-csv-export-fields.e2e.js: CSV exports only the selected list, swimlane or
 copy-checklist-lazy-destination.e2e.js
 latin-filter-labels.e2e.js
 recovery-summary-export.e2e.js
+import-export-format-audit.e2e.js: monday workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: teamwork workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: businessmap workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: planner workbook exports selected releases in assignment order
+import-export-format-audit.e2e.js: wrike workbook exports selected releases in assignment order

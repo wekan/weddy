@@ -1535,8 +1535,9 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         await workbook.xlsx.load(await result.body());
         const rows = workbook.worksheets.flatMap(sheet => sheet.getSheetValues().filter(Boolean));
         const values = rows.flat();
-        expect(values).toContain(expected);
-        expect(values.includes('Sprint: Sprint One')).toBe(fields === 'scrum');
+        const sprint = 'Sprint: Sprint One <!-- wekan:sprint -->';
+        expect(values).toContain(fields.includes('scrum') ? expected + ' <!-- wekan:sprint -->' : expected);
+        expect(values.includes(sprint)).toBe(fields === 'scrum');
         expect(values).not.toContain('Sprint: Cancelled');
         expect(values).not.toContain('Sprint: Foreign sprint');
         continue;
@@ -1626,6 +1627,37 @@ test('Markdown export includes selected releases in assignment order', async ({ 
       expect(text).toContain('- [ ] Alpha Card\n' + notes + '\n');
       expect(text.match(/Release:/g) ?? []).toHaveLength(fields.includes('scrum') ? 2 : 0);
       expect(text).not.toContain('Release: Hidden');
+    }
+  } finally {
+    db.deleteMany('scrumReleases', { _id: { $in: [primary, secondary, cancelled] } });
+  }
+});
+
+for (const format of ['monday', 'teamwork', 'businessmap', 'planner', 'wrike']) test(`${format} workbook exports selected releases in assignment order`, async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const primary = db.uid('markdown-primary');
+  const secondary = db.uid('markdown-secondary');
+  const cancelled = db.uid('markdown-cancelled');
+  try {
+    for (const [id, name, state] of [[primary, 'First', 'planned'], [secondary, 'Second', 'released'], [cancelled, 'Hidden', 'cancelled']]) {
+      db.insertOne('scrumReleases', { _id: id, boardId: board.boardId, name, state });
+    }
+    db.updateOne('cards', { _id: card._id }, {
+      $set: { description: 'Original notes', scrum: { releaseId: primary, releaseIds: [secondary, cancelled, primary] } },
+    });
+    const url = `/api/boards/${board.boardId}/export/${format}`;
+    for (const [fields, notes] of [
+      ['description,scrum', 'Original notes\nRelease: First <!-- wekan:release -->\nRelease: Second <!-- wekan:release -->'],
+      ['scrum', 'Release: First <!-- wekan:release -->\nRelease: Second <!-- wekan:release -->'],
+      ['description', 'Original notes'],
+    ]) {
+      const result = await page.request.get(url, { params: { fields } });
+      expect(result.status()).toBe(200);
+      const workbook = new (require('../../../node_modules/@wekanteam/exceljs').Workbook)();
+      await workbook.xlsx.load(await result.body());
+      const values = workbook.worksheets.flatMap(sheet => sheet.getSheetValues().filter(Boolean)).flat();
+      expect(values).toContain(notes);
+      expect(values.filter(value => typeof value === 'string').join('\n')).not.toContain('Release: Hidden');
     }
   } finally {
     db.deleteMany('scrumReleases', { _id: { $in: [primary, secondary, cancelled] } });

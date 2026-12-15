@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared activity Recovery test verified that a stale pause shows a conflict and refreshes the control to Resume delivery. [Shared test](https://github.com/wekan/weddy/commit/660a0aa9f6de38a891b76323a27b8e6c5a2abc38).
+
 - Shared macOS WebKit tests verify that refreshing either Recovery report shows new matching rows on the current page. [Shared tests](https://github.com/wekan/weddy/commit/e8ab301f544228d9826a9d3b91529790be2c2a97).
 
 - The shared activity Recovery test verified that a delivery lease blocks a pause without writing a control record and that pausing works after release. [Shared test](https://github.com/wekan/weddy/commit/902b3eb6bf5299ca4bcb3881574cffbb76e35962).

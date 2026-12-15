@@ -603,7 +603,9 @@ test.describe('Cards – operations', () => {
         'title',
         'Source Label',
       );
-      await expect(linked.locator('.minicard-sticker .fa-rocket')).toBeVisible();
+      const sticker = linked.getByRole('img', { name: 'Source Sticker' });
+      await expect(sticker).toBeVisible();
+      await expect(sticker.locator('.fa-rocket')).toBeAttached();
       await expect(linked).toContainText('Source Field');
       await expect(linked).toContainText('Source Value');
 

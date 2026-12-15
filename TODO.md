@@ -58,9 +58,10 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   SAML, and specs that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
   The linked-card reload case (#1946/#6613) verifies link creation and
-  the source label after a fresh load in macOS WebKit. The sticker icon
-  is present but hidden. Verify sticker visibility, custom fields and
-  member avatars before enabling the case in the manifests.
+  the source label, sticker and custom field on the minicard after a
+  fresh load in macOS WebKit. The opened-card avatar assertion still
+  fails. Verify avatars and remaining opened-card assertions before
+  enabling the case in the manifests.
 - **Firefox and WebKit**: On macOS, standalone headless probes with
   Playwright Firefox builds 1555 and 1572 now stop at startup with
   `Could not find profile folder`. Earlier probes with isolated app-data

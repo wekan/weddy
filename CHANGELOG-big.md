@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that email Recovery retains a recorded pause even when its timestamp and administrator are absent. WeLite also displays the pause in the table. [Shared test](https://github.com/wekan/weddy/commit/cd2e6424b25a84fd67ae66d284df68923ff448d2).
+
 - The shared activity Recovery test verified that a stale pause shows a conflict and refreshes the control to Resume delivery. [Shared test](https://github.com/wekan/weddy/commit/660a0aa9f6de38a891b76323a27b8e6c5a2abc38).
 
 - Shared macOS WebKit tests verify that refreshing either Recovery report shows new matching rows on the current page. [Shared tests](https://github.com/wekan/weddy/commit/e8ab301f544228d9826a9d3b91529790be2c2a97).

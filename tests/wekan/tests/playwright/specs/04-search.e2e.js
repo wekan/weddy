@@ -790,6 +790,10 @@ test.describe('Search', () => {
       expect(await response.json()).toMatchObject({ result: { [key]: true } });
       await expect.poll(readCard).toMatchObject({ listId, sort });
     }
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsCardDragging: false } });
+    await boardPage.reload();
+    await expect(source).toHaveAttribute('draggable', 'false');
+    await expect(source.locator('summary')).toBeVisible();
   });
 
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({

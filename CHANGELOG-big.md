@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard forecast badge exposes the forecast probabilities and dates to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/77d58fda0d4cc07f4431c797f6d6fdcf163864d4).
+
 - The minicard At risk badge exposes its translated label and reason to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d9ba63da6465cbadb8e42f9a0e239cfb5cfd5b9f).
 
 - The minicard subtask badge exposes its translated name and completed and total counts to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/20bf743295946019f7d391a9674531027d504bdc).

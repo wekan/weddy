@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Nullboard exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/de31b0fd962dce562c5ee7a22d3ac4f160141a97). [Tests](https://github.com/wekan/weddy/commit/d9e4c247d639423b50415139ed634bae781c8c9d).
+
 - Leo outline exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Seven selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/79438b85709104f28f83aeb830a1a187a58b398d). [Tests](https://github.com/wekan/weddy/commit/849ac777063ce0b8a8c9d2698b3f3c2b6a619057).
 
 - OPML exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Six selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/60b47a68d2cc98b7aa20f340a182e560fd30fc44). [Tests](https://github.com/wekan/weddy/commit/541f1b9311636503153cdcea5855ea2554cce7ea).

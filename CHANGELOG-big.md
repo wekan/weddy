@@ -75,7 +75,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 - Changing the Shop stock custom field invalidates an outstanding checkout quote, even when both fields have the same quantity. The Go Shop suite passed. The [HTTP regression](https://github.com/wekan/caddy-wekan-plugin/commit/433cd9768e2c588bdf3bd535aa51b5b87998675f) verified HTTP 409 and confirmed that no order card was created. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c8442476b62da6ad5af7c0aaa712e4a998f327ab).
 
-- Shop checkout and receipts offer SEPA only for euro orders. The Shop suite verified that other manual methods remain available in non-euro checkout. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9cd3e75bf85ce12932ef32b2c3df06337ca0360a).
+- Shop checkout and receipts offer SEPA only for euro orders. The Shop suite verified that other manual methods remain available in non-euro checkout. The [HTTP regression](https://github.com/wekan/caddy-wekan-plugin/commit/76d673276679dbd2612646c59c6583e82eccd2ff) verified that the USD checkout still offers invoice instructions and a checkout quote. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9cd3e75bf85ce12932ef32b2c3df06337ca0360a).
 
 - Shop SEPA QR receipts include the selected Finnish payment reference in the remittance text. The Shop test suite verified Finnish, Belgian, RF and reference-free payloads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ea63b2accab30e8ebd44ad946c2b0a7282d45446).
 

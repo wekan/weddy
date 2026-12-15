@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Markdown exports mark sprint and release notes so that Markdown imports can restore planned Scrum assignments while preserving ordinary card notes. Three shared macOS WebKit tests passed on each app for export selection, release order, and import of marked assignments. [Tests](https://github.com/wekan/weddy/commit/19aacd43d16c39108db886f8b07b9e17dfd8da76). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/efebf66e0ec463316da5092ad93b3e2a3584ffa5).
+
 - Markdown exports include release names in card notes in assignment order when Scrum is selected. Shared macOS WebKit tests passed on both apps for independent field selection, omission of cancelled releases, and sprint placement in the Markdown, Org mode and Obsidian exports. [Tests](https://github.com/wekan/weddy/commit/c5282c05952434ff1d2ce0b49a332e1f63270a6f). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a23525c15a090ebbce0b27ebe80c97d9febc4961).
 
 - The shared macOS WebKit tests verified that both the todo.txt form and the importBoard method can omit Scrum records while preserving task titles and due dates. [Tests](https://github.com/wekan/weddy/commit/d051b45d1596584b423d4cc58de380ced8eed7b1).

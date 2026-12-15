@@ -597,6 +597,19 @@ test.describe('Search', () => {
     expect(db.findOne('cards', { boardId: board.boardId, title })).toMatchObject({
       listId: list, swimlaneId: lane,
     });
+    const row = view.getByRole('row').filter({ hasText: title });
+    await row.locator('summary').click();
+    const move = row.locator('.js-table-view-move-card');
+    const destination = move.locator('select[name="listId"]');
+    await expect(destination).toHaveValue(list);
+    await destination.selectOption({ label: 'List A' });
+    const target = await destination.inputValue();
+    await move.locator('button[type="submit"]').click();
+    await expect(row.getByRole('cell', { name: 'List A', exact: true })).toBeVisible();
+    await expect(search).toHaveValue('creation match');
+    expect(db.findOne('cards', { boardId: board.boardId, title })).toMatchObject({
+      listId: target, swimlaneId: lane,
+    });
   });
 
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({

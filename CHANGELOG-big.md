@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Activity notification selection honors `BIGEVENTS_PATTERN` while applying board membership and watch settings. Go tests verified a match, a nonmatch, an invalid pattern and an unset pattern. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e7b43b442588bf3c14359748194ad9f2505889f7).
+
 - Direct assignment notifications use the assignee when the activity also supplies a separate member ID. The Go notification suite verified that ordinary tracking still reaches both eligible recipients when there is no mention. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ce41ff78cd72d58e3f2800d9f978f2537bf153ae).
 
 - A focused Go test verified that a direct assignment respects a muted board and that an explicit card watch still delivers the notification, matching the corresponding WeLite Recovery browser cases. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/39bb802f4e3cd898403eef9162e762ee2ba0bcdf).

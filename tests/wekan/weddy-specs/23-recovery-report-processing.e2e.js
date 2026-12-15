@@ -238,10 +238,15 @@ test('WeLite retries an activity without a board or saved plan', async ({ page, 
   }
 });
 
-test('WeLite retries an unplanned board activity for its watchers', async ({ page, adminUser, user, board }) => {
+test('WeLite retries an unplanned board activity for its watchers', async ({ page, adminUser, user, user2, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const id = db.uid('unplanned-board-activity');
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
+  db.updateOne('boards', { _id: board.boardId }, { $push: {
+    members: { userId: user2.id, isActive: true },
+    watchers: { userId: user2.id, level: 'watching' },
+  } });
+  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
   const intentId = seed(id, null, { boardId: board.boardId });
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
@@ -249,6 +254,7 @@ test('WeLite retries an unplanned board activity for its watchers', async ({ pag
     await panel.locator('.js-welite-activity-retry').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     cleanup(id, intentId);

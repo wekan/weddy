@@ -393,3 +393,26 @@ test('WeLite retries a board activity without following previous-list watchers a
     cleanup(id, intentId);
   }
 });
+
+test('WeLite includes both tracking recipients in an unplanned assignment', async ({ page, adminUser, user, user2, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+  const id = db.uid('unplanned-assignment');
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [user, user2].map(recipient => ({ userId: recipient.id, level: 'tracking' })) },
+  });
+  const intentId = seed(id, null, {
+    boardId: board.boardId, activityType: 'joinAssignee', memberId: user.id, assigneeId: user2.id,
+  });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    for (const recipient of [user, user2]) {
+      expect(db.findOne('users', { _id: recipient.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    }
+  } finally {
+    cleanup(id, intentId);
+  }
+});

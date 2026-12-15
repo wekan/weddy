@@ -531,7 +531,7 @@ test.describe('Cards – operations', () => {
       cardTitlesPerList: [['Cross-board source card']],
     });
     db.addBoardMember({ boardId: source.boardId, userId: user2.id });
-    const avatarUrl = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
+    const avatarUrl = '/cdn/storage/avatars/linkedSourceMember';
     db.updateOne('users', { _id: user2.id }, {
       $set: { 'profile.avatarUrl': avatarUrl },
     });
@@ -612,12 +612,9 @@ test.describe('Cards – operations', () => {
       await linked.click();
       await expect(boardPage.locator('.card-details')).toBeVisible();
       const linkedMemberAvatar = boardPage.locator(
-        `.card-details a.member[title*="${user2.username}"] img.avatar-image`,
+        `.card-details-item-members [data-user="${user2.id}"] img.avatar-image`,
       );
-      await expect(linkedMemberAvatar).toHaveAttribute(
-        'src',
-        /\/cdn\/storage\/avatars\/[^?]+\?boardId=/,
-      );
+      await expect(linkedMemberAvatar).toHaveAttribute('src', avatarUrl);
       await expect(boardPage.locator(
         '.card-details .card-label[title="Source Label"]',
       )).toHaveAttribute(

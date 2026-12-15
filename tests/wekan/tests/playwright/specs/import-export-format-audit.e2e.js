@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior'], ['orgmode', 'Org mode'], ['focalboard', 'Focalboard'], ['clickup', 'ClickUp'], ['quire', 'Quire'], ['redmine', 'Redmine'], ['mslists', 'Microsoft Lists'], ['azuredevops', 'Azure DevOps'], ['obsidian', 'Obsidian'], ['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['monday', 'monday.com'], ['teamwork', 'Teamwork'], ['businessmap', 'Businessmap'], ['planner', 'Planner'], ['wrike', 'Wrike'], ['vikunja', 'Vikunja'], ['notion', 'Notion']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['mbox', 'MBOX'], ['enex', 'ENEX'], ['ticktick', 'TickTick'], ['taskwarrior', 'Taskwarrior'], ['orgmode', 'Org mode'], ['focalboard', 'Focalboard'], ['clickup', 'ClickUp'], ['quire', 'Quire'], ['redmine', 'Redmine'], ['mslists', 'Microsoft Lists'], ['azuredevops', 'Azure DevOps'], ['obsidian', 'Obsidian'], ['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['monday', 'monday.com'], ['teamwork', 'Teamwork'], ['businessmap', 'Businessmap'], ['planner', 'Planner'], ['wrike', 'Wrike'], ['vikunja', 'Vikunja'], ['notion', 'Notion'], ['todotxt', 'todo.txt']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1537,6 +1537,14 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         expect(description(alpha.title).replace(/<br ?\/?>/g, '\n').replace(/<\/?p>/g, '')).toBe(expected);
         expect(description(beta.title)).not.toContain('Sprint: Cancelled');
         expect(description(gamma.title)).not.toContain('Sprint: Foreign sprint');
+        continue;
+      }
+      if (format === 'todotxt') {
+        const lines = (await result.text()).trim().split('\n');
+        expect(lines).toHaveLength(3);
+        expect(lines.find(line => line.includes(alpha.title)).endsWith(' sprint:Sprint_One')).toBe(fields.includes('scrum'));
+        expect(lines.find(line => line.includes(beta.title))).not.toContain('sprint:');
+        expect(lines.find(line => line.includes(gamma.title))).not.toContain('sprint:');
         continue;
       }
       let document;

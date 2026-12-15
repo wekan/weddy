@@ -1001,6 +1001,16 @@ test('Tamazight list archive confirmation uses a translated title', async ({ boa
   await expect(archivePopup.locator('.header-title')).not.toHaveText(/Archiver|liste/);
   await archivePopup.locator('.js-close-pop-over').click();
   await expect(new BoardPage(boardPage).list(board.listIds[0])).toBeVisible();
+  expect(db.findOne('lists', { _id: board.listIds[0] }).archived).toBe(false);
+  await boardPage.locator('.js-open-list-menu').first().click();
+  await boardPage.locator('.pop-over .js-close-list').click();
+  const [response] = await Promise.all([
+    boardPage.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith('/archive')),
+    archivePopup.locator('.js-confirm').click(),
+  ]);
+  expect(response.ok(), await response.text()).toBe(true);
+  await expect(new BoardPage(boardPage).list(board.listIds[0])).toHaveCount(0);
+  expect(db.findOne('lists', { _id: board.listIds[0] }).archived).toBe(true);
 });
 
 test('Tamazight card color removal uses an action label while Unset stays a status', async ({ boardPage, board, user }) => {

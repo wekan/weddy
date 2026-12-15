@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared search help tests passed in macOS WebKit on Weddy and WeLite. They verified that Corsican help explains missing due dates, descending sort and case-insensitive text, and that Southern Sotho help explains positive and negative integer values. [Shared test selection](https://github.com/wekan/weddy/commit/5f3b06275a382b085296a82fbdba41cbdb0c2106).
+
 - The card menu accepts custom hex colors. The shared macOS WebKit regression verified saving, rendering, reopening and removing a custom color in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/23391144426b56f6991d862a395683ddaf4b934a).
 
 - The card color picker shows a translated Unset option for uncolored cards. The shared Tamazight macOS WebKit test verified the initial selection, the separate Remove action, and the Indigo workflow in both apps. [Weddy implementation](https://github.com/wekan/caddy-wekan-plugin/commit/f4ada74e5a3c1269e93a0b259f4edca22c3807bb).

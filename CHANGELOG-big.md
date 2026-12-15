@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Activity notification parsing recognizes mentions immediately after quoted mentions. Go tests covered adjacent mentions, malformed quotes and email addresses. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0ab4d624adf9cfaf300d18eebed946c90213babc).
+
 - Notification planning retains the author when a board mention selects them and their watch settings allow delivery. The Go notification suite verified this alongside ordinary author suppression. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8dbfafc68397618b2b868b37a292a5725577d2d0).
 
 - Card-move notification planning includes eligible watchers of the previous swimlane. Go tests verified delivery to a tracking member for a same-board swimlane and exclusion for a swimlane on another board. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4f05d1419573ea8211d94d3f31893f4d21f7d7f3).

@@ -3784,6 +3784,24 @@ test('todo.txt: tasks import with their list, labels, priority and dates', async
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 
+test('todo.txt import can omit Scrum assignments', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/todotxt');
+    await page.locator('#import-textarea').fill('Review task due:2026-10-10 sprint:Sprint_One release:Release_One');
+    await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    const card = db.findOne('cards', { boardId, title: 'Review task' });
+    expect(new Date(card.dueAt).toISOString().slice(0, 10)).toBe('2026-10-10');
+    expect(card.scrum?.sprintId).toBeUndefined();
+    expect(card.scrum?.releaseId).toBeUndefined();
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    expect(db.find('scrumReleases', { boardId })).toEqual([]);
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 // Taskwarrior's export: an array of task objects, with dependencies by uuid.
 test('Taskwarrior: tasks import with their list, labels, dates, annotations and dependencies', async ({ loggedInPage: page }) => {
   let boardId;

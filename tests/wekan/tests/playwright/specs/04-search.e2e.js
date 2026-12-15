@@ -678,11 +678,32 @@ test.describe('Search', () => {
       await expect(search).toHaveValue('Alpha Card');
       const findCard = () => db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
       await expect.poll(() => Boolean(findCard()[`${kind}At`])).toBe(true);
+      const card = findCard();
+      const field = `${kind}At`;
+      const timestamp = new Date(card[field]).getTime();
+      const scope = { boardId: board.boardId, cardId: card._id, group: 'dates' };
+      await expect.poll(() => db.findOne('changeHistory', {
+        ...scope, changeType: 'added', 'newContent.field': field,
+      })).toMatchObject({ newContent: { value: timestamp, isDate: true } });
       await control.click();
       await popup.locator('.js-delete-date').click();
       await expect(control).toHaveAttribute('data-date', '');
       await expect(search).toHaveValue('Alpha Card');
       await expect.poll(() => Boolean(findCard()[`${kind}At`])).toBe(false);
+      await expect.poll(() => db.findOne('changeHistory', {
+        ...scope, changeType: 'removed', 'previousContent.field': field,
+      })).toMatchObject({ previousContent: { value: timestamp, isDate: true } });
+      for (const [method, key, expected] of [['undoLast', 'undone', timestamp], ['redoLast', 'redone', null]]) {
+        const response = await boardPage.request.post(new URL(`/_methods/changeHistory.${method}`, boardPage.url()).href, {
+          data: [board.boardId],
+        });
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toMatchObject({ result: { [key]: true } });
+        await expect.poll(() => {
+          const value = findCard()[field];
+          return value == null ? null : new Date(value).getTime();
+        }).toBe(expected);
+      }
     }
   });
 

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Shop HTTP suite verified SEPA details in checkout, the receipt, the confirmation email and the private order record. Disabling SEPA invalidated the outstanding checkout quote without creating an order card. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/cceff37f70b5ffaca7d0f3c212c5b35d1b1a17b6).
+
 - Shop admins can edit SEPA recipient details and enable the method. Checkout includes the enabled recipient details as text. The Shop HTTP suite verified IBAN normalization, checksum validation and preservation of the existing payment method ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ce3aa4097a8f460b9a3bb19e98e3d0aaf12993bd).
 
 - The Shop settings HTTP regression verified that saving other payment options preserves an existing SEPA method, including its enabled status, ID and recipient details. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/18bbe82304e90d01cbd67f1f7cd509b0816ebdc4).

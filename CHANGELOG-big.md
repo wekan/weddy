@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Admin Attachments HTTP regression verified that simultaneous S3 bucket and region edits survive a secret rotation. A blank secret submitted with the bucket edit preserved the rotated value. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/ce412466744982ced11efe449d68852193158930).
+
 - The Admin Attachments API writes only the submitted provider fields. This preserves updates to unrelated fields and keeps stored secrets when the submitted value is blank. The HTTP regression also verified that an empty provider configuration preserves existing settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/df0655f35730435dbc4f9bce953fbf9d71a3f9eb).
 
 - The Admin Attachments API validates local storage settings against each provider’s schema. The HTTP regression verified that filesystem paths and GridFS write settings save correctly and that fields from other providers are rejected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c54451ab644d3462f1ba34ea36f21382a6ed2a4a).

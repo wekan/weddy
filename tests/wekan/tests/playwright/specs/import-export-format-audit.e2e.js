@@ -1409,7 +1409,7 @@ for (const source of ['ZIP', 'JSON']) test(`Trello ${source} member mapping over
   }
 });
 
-for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
+for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zenkit', 'Zenkit'], ['trello', 'Trello'], ['trellozip', 'Trello ZIP'], ['github', 'GitHub'], ['gitea', 'Gitea'], ['forgejo', 'Forgejo'], ['markdown', 'Markdown'], ['opml', 'OPML'], ['leo', 'Leo'], ['todoist', 'Todoist'], ['meistertask', 'MeisterTask']]) test(`${title} export preserves selected sprint names in card descriptions`, async ({ boardPage: page, board, user }) => {
   const sprint = db.uid('deck-sprint');
   const cancelled = db.uid('deck-cancelled');
   const foreignSprint = db.uid('deck-foreign-sprint');
@@ -1454,6 +1454,15 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         expect(notes[0]).toBe(expected);
         expect(notes[1]).not.toContain('Sprint: Cancelled');
         expect(notes[2]).not.toContain('Sprint: Foreign sprint');
+        continue;
+      }
+      if (format === 'todoist' || format === 'meistertask') {
+        const { data } = require('papaparse').parse(await result.text(), { header: true, skipEmptyLines: true });
+        const [titleKey, notesKey] = format === 'todoist' ? ['CONTENT', 'DESCRIPTION'] : ['name', 'notes'];
+        const notes = title => data.find(row => row[titleKey] === title)[notesKey];
+        expect(notes(alpha.title)).toBe(expected);
+        expect(notes(beta.title)).not.toContain('Sprint: Cancelled');
+        expect(notes(gamma.title)).not.toContain('Sprint: Foreign sprint');
         continue;
       }
       let document;

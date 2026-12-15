@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Dragging a card to the visible edge of a long board scrolls the active container. Weddy and WeLite passed the shared macOS WebKit regression for scrolling and saving the reorder. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/afaf9ae35bf879c7e0b94d3a9b824d28accef1c2).
+
 - Weddy and WeLite render one hidden attachment viewer per board, with named native controls. The shared macOS WebKit audit verified the viewer before opening a card, while a card is open, and after returning to the board. The PDF navigation regression also passed. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/0f19eae458032ba878cfa7827ede79feaa7a94d8).
 
 - The shared sign-in audit passed in macOS WebKit. Option-Tab reaches the password visibility button, and Enter and Space toggle visibility without submitting or clearing the password. [Shared test fix](https://github.com/wekan/wekan/commit/e7b885ffa039d476f8975ff035be6c0f54461be0).

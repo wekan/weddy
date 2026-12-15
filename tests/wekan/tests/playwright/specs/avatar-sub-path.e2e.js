@@ -29,6 +29,25 @@ test('a stored avatar URL is drawn under the path WeKan is served at now', async
   }
 });
 
+test('WeLite shows stored avatars in opened card members', async ({ loggedInPage, user }) => {
+  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET !== 'welite-html5', 'WeLite opened-card markup');
+  const board = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Member avatar']] });
+  const card = db.findOne('cards', { listId: board.listIds[0] });
+  const avatar = '/cdn/storage/avatars/memberAvatar1';
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.avatarUrl': avatar } });
+  db.updateOne('cards', { _id: card._id }, { $set: { members: [user.id] } });
+  try {
+    await openBoard(loggedInPage, board.boardId, board.slug);
+    await loggedInPage.locator(`.js-minicard[data-card-id="${card._id}"] .minicard-title`).click();
+    const member = loggedInPage.locator(`.card-details-item-members [data-user="${user.id}"]`);
+    await expect(member).toContainText(user.username);
+    await expect(member.locator('img.avatar-image')).toHaveAttribute('src', avatar);
+  } finally {
+    db.updateOne('users', { _id: user.id }, { $unset: { 'profile.avatarUrl': '' } });
+    db.cleanup({ boardIds: [board.boardId] });
+  }
+});
+
 test('lazily loaded code is fetched from the page origin, not ROOT_URL\'s host', async ({ loggedInPage }) => {
   await loggedInPage.goto('/');
   const setting = await loggedInPage.evaluate(() => {

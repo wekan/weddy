@@ -362,3 +362,22 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours']) test(`We
     cleanup(id, intentId);
   }
 });
+
+test('WeLite retries a board activity without following previous-list watchers across boards', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('cross-board-list-history');
+  const oldListId = db.uid('foreign-list');
+  db.insertOne('lists', { _id: oldListId, boardId: db.uid('foreign-board'), title: 'Foreign list', watchers: [user.id] });
+  const intentId = seed(id, null, { boardId: board.boardId, listId: board.listIds[0], oldListId, activityType: 'moveCard' });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+  } finally {
+    db.deleteMany('lists', { _id: oldListId });
+    cleanup(id, intentId);
+  }
+});

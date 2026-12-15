@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All three Office attachment cases skipped by the baseline passed in macOS WebKit without retries with the viewer assets embedded. Uploaded DOCX, XLSX, and PPTX files opened in the Office overlay. This completed supplemental coverage of the 28 cases skipped by the baseline.
+
 - The four email recovery cases skipped by the baseline passed without retries in macOS WebKit with their required server settings. The greeting, idle, and total SMTP timeout cases verified that the socket closes and the delivery remains available for retry. The retention case verified that replaying an old cancellation preserves later mail.
 
 - All four organization and team feature-toggle tests passed without retries in serial macOS WebKit execution. They covered per-record and bulk updates and verified that a non-admin call leaves the flag unchanged.

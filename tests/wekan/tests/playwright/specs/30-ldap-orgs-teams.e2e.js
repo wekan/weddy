@@ -118,6 +118,16 @@ test('syncing an existing team grants board access only to the selected user', a
     const replay = await callMethod(page, 'setUserOrgsTeamsFromLdap', user2.id, [teamName], false);
     expect(replay.error).toBeUndefined();
     expect(db.findOne('boards', { _id: boardId }).members).toEqual(before.members);
+    const direct = { userId: user2.id, isActive: true, isReadOnly: true };
+    const withDirectMember = [...before.members, direct];
+    db.updateOne('boards', { _id: boardId }, { $set: { members: withDirectMember } });
+    db.updateOne('users', { _id: user2.id }, { $unset: { teams: '' } });
+    const directSync = await callMethod(page, 'setUserOrgsTeamsFromLdap', user2.id, [teamName], false);
+    expect(directSync.error).toBeUndefined();
+    expect(db.findOne('users', { _id: user2.id }).teams).toContainEqual(
+      expect.objectContaining({ teamId }),
+    );
+    expect(db.findOne('boards', { _id: boardId }).members).toEqual(withDirectMember);
   } finally {
     db.updateOne('boards', { _id: boardId }, { $set: { members: before.members }, $unset: { teams: '' } });
     db.updateOne('users', { _id: user2.id }, { $unset: { teams: '' } });

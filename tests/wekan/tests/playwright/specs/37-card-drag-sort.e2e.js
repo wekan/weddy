@@ -180,6 +180,7 @@ test.describe('Card drag-sort reordering', () => {
       cardTitlesPerList: [titles, [], []],
     });
     try {
+      db.updateOne('users', { _id: user.id }, { $set: { 'profile.showDesktopDragHandles': true } });
       await loggedInPage.setViewportSize({ width: 1000, height: 600 });
       await openBoard(loggedInPage, board.boardId, board.slug);
       await waitForMeteor(loggedInPage);
@@ -189,35 +190,35 @@ test.describe('Card drag-sort reordering', () => {
         boardId: board.boardId,
         title: titles[0],
       });
-      const source = list.locator(`.js-minicard:is([data-card-id="${sourceCard._id}"],[data-card="${sourceCard._id}"])`);
-      await expect(source).toBeVisible({ timeout: 20_000 });
+      const source = list.locator(`.js-minicard[data-card-id="${sourceCard._id}"]`);
+      const handle = source.locator('.handle');
+      await expect(handle).toBeVisible({ timeout: 20_000 });
+      const usesInteract = await loggedInPage.evaluate(() => typeof window.interact === 'function' && !!document.querySelector('.board-wrapper .js-card-drag-handle'));
+      if (!usesInteract) {
+        await expect.poll(() => list.locator('.js-minicards').evaluate(element =>
+          Boolean(window.$(element).data('ui-sortable')))).toBe(true);
+      }
       const originalSort = sourceCard.sort;
-      const usesSortable = await loggedInPage.evaluate(() => typeof window.jQuery?.fn?.sortable === 'function');
-      const scrollPosition = () => usesSortable ? body.evaluate(el => el.scrollTop)
-        : loggedInPage.evaluate(() => document.scrollingElement.scrollTop);
-      const initialScroll = await scrollPosition();
-      const sourceBox = await source.boundingBox();
-      const bodyBox = await body.boundingBox();
-      expect(sourceBox).toBeTruthy();
-      expect(bodyBox).toBeTruthy();
-
-      await loggedInPage.mouse.move(
-        sourceBox.x + sourceBox.width / 2,
-        sourceBox.y + sourceBox.height / 2,
-      );
+      const { x, y, width, height } = await handle.boundingBox();
+      const startX = x + width / 2;
+      const startY = y + height / 2;
+      await loggedInPage.mouse.move(startX, startY);
       await loggedInPage.mouse.down();
-      await loggedInPage.mouse.move(
-        sourceBox.x + sourceBox.width / 2 + 10,
-        sourceBox.y + sourceBox.height / 2 + 12,
-        { steps: 4 },
-      );
-      await expect(loggedInPage.locator('.ui-sortable-helper, .js-minicard.is-dragging')).toBeVisible();
+      await loggedInPage.mouse.move(startX, startY + 16, { steps: 4 });
+      await expect(usesInteract ? source.and(list.locator('.is-dragging')) :
+        list.locator('.ui-sortable-placeholder')).toHaveCount(1);
+      const scrollingList = usesInteract ? loggedInPage.locator('html') : body;
+      const bodyBox = await body.boundingBox();
+      const scrollBox = await scrollingList.boundingBox();
+      expect(bodyBox).toBeTruthy();
+      expect(scrollBox).toBeTruthy();
       const edgeX = bodyBox.x + bodyBox.width / 2;
       // A list can extend slightly below the viewport (Firefox's scrollbars
       // change its geometry). Keep the gesture at the visible bottom edge:
       // moving outside the browser does not deliver list mousemove events.
       const edgeY = Math.min(
         bodyBox.y + bodyBox.height,
+        scrollBox.y + scrollBox.height,
         loggedInPage.viewportSize().height,
       ) - 8;
       for (let i = 0; i < 45; i += 1) {
@@ -226,7 +227,8 @@ test.describe('Card drag-sort reordering', () => {
         });
         await loggedInPage.waitForTimeout(20);
       }
-      await expect.poll(scrollPosition).toBeGreaterThan(initialScroll);
+      const scrolled = await scrollingList.evaluate(element => element.scrollTop);
+      expect(scrolled).toBeGreaterThan(0);
       await loggedInPage.mouse.up();
 
       await expect.poll(() => db.findOne('cards', {
@@ -235,6 +237,7 @@ test.describe('Card drag-sort reordering', () => {
       }).sort).not.toBe(originalSort);
     } finally {
       await loggedInPage.mouse.up().catch(() => {});
+      db.updateOne('users', { _id: user.id }, { $unset: { 'profile.showDesktopDragHandles': '' } });
       db.cleanup({ boardIds: [board.boardId] });
     }
   });

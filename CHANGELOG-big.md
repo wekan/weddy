@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared Haitian Creole attachment search test passed in macOS WebKit on Weddy and WeLite. It verified the translated help, attachment predicate, and negation.
+
 - Shared macOS WebKit tests verify that Activity Recovery restores row controls when a delivery reservation clears and leaves idle reports alone. Both cases passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/e85dec35e48fda746454ae435032aef1bbc3a53a).
 
 - Card History search finds the previous comment text despite different casing and surrounding spaces. The shared macOS WebKit tests applied the Comments filter, verified that only the matching row remained, and restored the earlier text after edits from both the card and REST. Both cases passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/885ea802f35d4f8b343808e603e636d91d98bcfd).

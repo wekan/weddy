@@ -49,10 +49,11 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Open gaps include List Sync source and target configuration and execution,
   SAML, and specs that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
-- **Firefox and WebKit**: On the local macOS host, Playwright Firefox launches
-  with isolated app-data directories but crashes during `browserContext.newPage()`,
-  including in a standalone blank-page probe that starts neither app. Run
-  the remaining macOS WebKit specs. Completed browser coverage is recorded in
+- **Firefox and WebKit**: On macOS, standalone headless probes with
+  Playwright Firefox builds 1555 and 1572 now stop at startup with
+  `Could not find profile folder`. Earlier probes with isolated app-data
+  directories reached `browserContext.newPage()` before crashing.
+  Run the remaining macOS WebKit specs. Completed browser coverage is recorded in
   [CHANGELOG-big.md](CHANGELOG-big.md).
   The Linux sandbox needs Firefox namespace support and WebKit host libraries
   before running these browsers there.

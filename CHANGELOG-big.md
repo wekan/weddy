@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The minicard dependency badge exposes its translated name and count to assistive technology. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b5fbfe106bdb34609a413d2f92cc9af8a883d8d8).
+
 - Minicard stickers expose their names to assistive technology while retaining tooltips. The focused Go rendering test passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/29745ceab1ffdb7f6cc6d7e3ec9d2ed6787c21e7).
 
 - The minicard description badge has a translated accessible name, and its decorative icon is hidden from assistive technology. The focused Go rendering test verified the name and preserved tooltip. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6214092beeb5ebef29641b4b2d0aea4d41b1de51).

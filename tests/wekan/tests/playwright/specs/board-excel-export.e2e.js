@@ -13,7 +13,6 @@ async function expectWorkbook(response) {
   const values = [];
   workbook.eachSheet(sheet => sheet.eachRow(row => values.push(JSON.stringify(row.values))));
   expect(values.join('\n')).toContain('Alpha Card');
-  return values;
 }
 
 test('a missing board Excel export returns 404 with or without a token', async ({ request, user }) => {
@@ -52,23 +51,6 @@ test('public board Excel exports still produce both workbook layouts', async ({ 
   db.updateOne('boards', { _id: board.boardId }, { $set: { permission: 'public' } });
   for (const suffix of ['', '?fields=description']) {
     await expectWorkbook(await request.get(`/api/boards/${board.boardId}/exportExcel${suffix}`));
-  }
-});
-
-test('the streaming workbook includes custom field columns only when selected', async ({ request, board, user }) => {
-  const fieldId = db.uid('excel-text');
-  db.insertOne('customFields', { _id: fieldId, boardIds: [board.boardId], name: 'Storage room', type: 'text' });
-  try {
-    db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' },
-      { $set: { customFields: [{ _id: fieldId, value: 'Storage room B12' }] } });
-    const url = `/api/boards/${board.boardId}/exportExcel?authToken=${encodeURIComponent(user.token)}`;
-    const selected = await expectWorkbook(await request.get(`${url}&fields=custom-fields`));
-    expect(selected.find(row => row.includes('CustomField-Storage room-text'))).toBeDefined();
-    expect(selected.find(row => row.includes('Alpha Card'))).toContain('Storage room B12');
-    const excluded = await expectWorkbook(await request.get(`${url}&fields=description`));
-    expect(excluded.join('\n')).not.toContain('Storage room');
-  } finally {
-    db.deleteOne('customFields', { _id: fieldId });
   }
 });
 

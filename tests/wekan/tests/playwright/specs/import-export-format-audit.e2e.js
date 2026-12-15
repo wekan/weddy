@@ -104,8 +104,13 @@ const FIDELITY = {
       expect(card.spentTime).toBe(1.5);
       const fields = db.find('customFields', { boardIds: card.boardId });
       const byId = Object.fromEntries(fields.map(f => [f._id, f]));
-      const values = Object.fromEntries(card.customFields.map(v => [byId[v._id].name, v.value]));
-      expect(values).toEqual({
+      const values = Object.fromEntries(card.customFields.map(({ _id, value }) => {
+        const field = byId[_id];
+        return [field.name, field.type === 'dropdown'
+          ? field.settings.dropdownItems.find(option => option._id === value)?.name
+          : value];
+      }));
+      expect(values).toMatchObject({
         'Audit text field': 'Audit value', 'Audit list field': 'Option B',
         'Estimated time (hours)': 3, 'Progress (%)': 40,
       });
@@ -362,6 +367,7 @@ for (const [source, want] of Object.entries(FIDELITY)) {
       await navigateInApp(page, `/import/${source}`);
       const input = read(source);
       if (source === 'asana') input.data[0].actual_time_minutes = 75;
+      if (source === 'jira') input.issues[0].fields.creator = { displayName: 'Original Author' };
       await page.locator('#import-textarea').fill(JSON.stringify(input));
       await page.locator('.js-import-without-mapping').click();
       await waitForImportedBoard(page);

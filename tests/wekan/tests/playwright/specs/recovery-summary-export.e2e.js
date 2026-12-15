@@ -37,6 +37,16 @@ for (const dataset of [
       await expect(rows).toHaveCount(3);
       await panel.locator('.js-table-page-prev').click();
       await expect(rows).toHaveCount(10);
+
+      if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+        const url = new URL(page.url());
+        const parameter = dataset.status ? 'activity' : 'email';
+        url.searchParams.set(parameter + 'Page', '99');
+        await page.goto(url.href);
+        await expect(rows).toHaveCount(3);
+        await panel.locator('.js-table-page-prev').click();
+        await expect(rows).toHaveCount(10);
+      }
     } finally {
       db.deleteMany(dataset.collection, { _id: { $in: ids } });
     }

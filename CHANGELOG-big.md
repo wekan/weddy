@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The test manifest now runs the full card opening and view-mode suite. All 10 cases passed in macOS WebKit on both apps, including mobile Search navigation, full-screen card links and Markdown links in minicard titles.
+
 - All 10 board membership browser tests passed in macOS WebKit, including board visibility, adding and removing members, and changing roles. The test manifest now lists the full suite once.
 
 - All 10 shared Recovery summary and export browser tests passed in macOS WebKit on both apps, including report navigation, cancellation receipts and email queue controls. [Shared suite](https://github.com/wekan/weddy/blob/2a475c0/tests/wekan/tests/playwright/specs/recovery-summary-export.e2e.js).

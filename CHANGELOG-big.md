@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Minicard creator avatars are grouped under the translated Creator label for assistive technology. The Go rendering test verified local and linked creators and source visibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/be19909f9196f30c4ca4140bc3b5ec3f2824fbf9).
+
 - Minicards expose the translated Parent card label and the displayed parent name or path to assistive technology. The Go rendering test verified both placements and escaped titles. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2c6d446e7981dac260ce45e6173193c3e397e9b8).
 
 - Minicard attachment names expose the translated Attachments label and filename to assistive technology. The Go rendering test verified escaped filenames. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/40fb07243f5493c7f7786363c86109c12e6f57f4).

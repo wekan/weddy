@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All three shared sign-in group synchronization method tests passed on Weddy and WeLite in macOS WebKit. [WeLite implementation](https://github.com/wekan/welite/commit/f05c7efc45aee9790c4da8fea9ed387bbf4f5957).
+
 - All five shared organization and team feature method cases passed in macOS WebKit, including add-only organization membership propagation. [Shared test](https://github.com/wekan/weddy/commit/bd6ba039aad33c2d6b8e31e5a4e4f1a93d2a0319).
 
 - Three shared macOS WebKit cases verified organization and team feature setting through the browser methods, including bulk organization updates and a non-admin no-op.

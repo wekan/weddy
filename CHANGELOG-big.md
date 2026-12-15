@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Nextcloud Deck JSON preserves the assigned sprint name in card descriptions when Scrum is selected. The shared macOS WebKit test passed on Weddy and WeLite. It verified that the description and sprint can be selected independently and that cancelled sprints are omitted. [Test](https://github.com/wekan/weddy/commit/abadc2402ad7466dfd75ba986c1d800a1ad79b89). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b5c1fedbaefd827b9793e0e9cac2206f4656579c).
+
 - The Go notification test verified that a comment from another board leaves ordinary watcher delivery intact even when the comment carries the activity card ID. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/852aafe608d965890aefae2d1b412a4b0998f8bd).
 
 - Activity notification parsing recognizes mentions immediately after quoted mentions. Go tests covered adjacent mentions, malformed quotes and email addresses. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0ab4d624adf9cfaf300d18eebed946c90213babc).

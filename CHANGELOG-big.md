@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop checkout review lists the configured online payment option and PayPal.Me when available. Buyers receive the order-specific payment links on the receipt after submission. The Shop HTTP suite verified both stages. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4b43a0f39b91cab7f77ae207550ca03cce3ccbf7).
+
 - Shop checkout quotes include the configured payment link and PayPal.Me recipient. Changing either destination invalidates an outstanding quote. The Go Shop suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d3a78f6616dce3f7f4d5e1d179de3a03623772a9).
 
 - Shop checkout review shows all configured manual payment instructions, including bank transfer, cash, cheque, invoice and custom instructions. The quote includes the displayed instructions. The Shop HTTP suite passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1d43be42811c26caa68c813e85fb179e7e228acc). A further HTTP check verified that changing the instructions rejects the outstanding quote without creating an order card and that checkout succeeds after requesting a fresh quote. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/149bd1aaa404cfb48f4b547135ab2b53181594d9).

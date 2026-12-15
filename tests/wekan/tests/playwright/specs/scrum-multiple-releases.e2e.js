@@ -8,7 +8,13 @@
 const {test,expect}=require('../fixtures');const db=require('../helpers/db');
 const {loginWithToken,openBoard}=require('../helpers/auth');
 const call=(page,method,...args)=>page.evaluate(async({method,args})=>{try{return await Meteor.callAsync(method,...args);}catch(e){throw new Error(`${e.error}: ${e.reason||e.message}`);}},{method,args});
-const view=async(page,name)=>{await page.locator('.js-toggle-board-view').first().click();await page.locator(`.pop-over .js-open-${name}-view`).click();};
+const view=async(page,name)=>{
+ await page.locator('.js-toggle-board-view').first().click();
+ await Promise.all([
+  page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()),
+  page.locator(`.pop-over .js-open-${name}-view`).click(),
+ ]);
+};
 const selected=locator=>locator.evaluate(select=>[...select.selectedOptions].map(option=>option.value));
 function clean(boardIds){for(const boardId of boardIds)for(const collection of ['scrumSprints','scrumReleases','scrumEvents'])db.deleteMany(collection,{boardId});}
 
@@ -16,6 +22,7 @@ test('the Product Backlog puts a card in several releases, reports it in each, a
  const foreign=db.seedBoard({ownerId:user.id,title:'Other releases'});
  try{
   await loginWithToken(page,user.id,user.token);await openBoard(page,board.boardId,board.slug);
+  await call(page,'scrum.configure',board.boardId,{enabled:true},0);
   const first=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Spring'},null);
   const second=await call(page,'scrum.saveRelease',board.boardId,null,{name:'Autumn'},null);
   const elsewhere=await call(page,'scrum.saveRelease',foreign.boardId,null,{name:'Spring'},null);
@@ -39,6 +46,7 @@ test('the Product Backlog puts a card in several releases, reports it in each, a
   await releases.selectOption([second._id]);
   await form.locator('button[type="submit"]').click();
   await expect.poll(()=>db.findOne('cards',{_id:card._id}).scrum?.releaseIds).toEqual([second._id]);
+  await expect(row.locator('.scrum-card-release')).toHaveText('Autumn');
   await call(page,'changeHistory.undoLast',board.boardId);
   expect(db.findOne('cards',{_id:card._id}).scrum.releaseIds).toEqual([first._id,second._id]);
   await call(page,'changeHistory.redoLast',board.boardId);

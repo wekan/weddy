@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Taskwarrior exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Four selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccf9cb861cf8be06f68960d69cde09e0050830a7). [Tests](https://github.com/wekan/weddy/commit/392fc22312755ab967335aa6134246a38c40a246).
+- Taskwarrior exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Five macOS WebKit tests passed on each app, including a release-only import that enabled Scrum without creating a sprint. [Release-only test](https://github.com/wekan/weddy/commit/0cf465e3f4244eebb37d12fa217fba1251865ee0). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccf9cb861cf8be06f68960d69cde09e0050830a7). [Tests](https://github.com/wekan/weddy/commit/392fc22312755ab967335aa6134246a38c40a246).
 
 - Kanri exports and imports preserve planned Scrum assignments, release order, and ordinary card notes. The import form can omit Scrum. Seven selected macOS WebKit tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/902b49e669832ae19c3565ad8ae6bf69b14fe36b). [Tests](https://github.com/wekan/weddy/commit/e625480a5504e070a9e5a74583d75e9ea78dc9c3).
 

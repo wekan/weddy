@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The full selected macOS WebKit suite finished its baseline run with 2,335 passes, 135 failures, one flaky case, and 28 skips. The baseline used an earlier build and test snapshot. Focused reruns on newer builds are recorded below.
+
 - The shared due-date filter test passed in macOS WebKit without retries. It verifies that Due today returns the card dated today, No due date includes both null and missing dates, and Overdue uses the current time. [Shared test](https://github.com/wekan/weddy/commit/658aedb0d044afe77751d17e62dc7b2b11325f99).
 
 - The shared Latin due-date filter test passed in macOS WebKit without retries and is enabled in the regular test selection. It verifies the labels for undated cards and cards due today, and that choosing one clears the other. [Shared test](https://github.com/wekan/weddy/commit/8c23614962e099b0c107bd7db7eba59260bc43f4).

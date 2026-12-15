@@ -401,12 +401,25 @@ test.describe('Search', () => {
     await expect(boardPage.locator('.my-cards-board-table tbody'))
       .not.toContainText('Beta Card');
 
+    const table = boardPage.locator('.my-cards-board-table');
+    const title = table.getByRole('columnheader', { name: 'Title', exact: true });
+    await title.getByRole('link').click();
+    await expect(title).toHaveAttribute('aria-sort', 'ascending');
+    await table.getByRole('link', { name: 'Alpha Card', exact: true }).click();
+    const close = boardPage.locator('.js-close-card-details');
+    await expect(close).toBeVisible();
+    await expect(table.locator('tbody tr')).toHaveCount(1);
+    await close.click();
+    await expect(close).toHaveCount(0);
+    await expect(title).toHaveAttribute('aria-sort', 'ascending');
+    await expect(table.locator('tbody tr')).toHaveCount(1);
+    if (!(await labelFilter.isVisible())) await sp.openFilterSidebar();
+    await expect(labelFilter.locator('input[type=checkbox]')).toBeChecked();
     await boardPage.locator('.board-sidebar .js-clear-all').click();
     await expect(boardPage.locator('.my-cards-board-table tbody')).toContainText('Beta Card');
     const boardUrl = new URL(boardPage.url());
     boardUrl.search = '';
     await boardPage.goto(boardUrl.href);
-    const table = boardPage.locator('.my-cards-board-table');
     await expect(table).toBeVisible();
     await table.getByRole('link', { name: 'Alpha Card' }).click();
     await expect(boardPage.locator('.card-details')).toBeVisible();

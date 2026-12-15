@@ -318,3 +318,30 @@ test('WeLite retries an unplanned removed card activity using a saved card-membe
     cleanup(id, intentId);
   }
 });
+
+test('WeLite retries an unplanned board activity with email enabled', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('unplanned-email');
+  const settings = db.findOne('settings', {});
+  db.updateOne('settings', { _id: settings._id }, { $set: { 'mailServer.host': 'localhost' } });
+  db.updateOne('users', { _id: user.id }, { $set: {
+    'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
+  } });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
+  const intentId = seed(id, null, { boardId: board.boardId });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.find('notificationEmailJobs', { eventId: id })).toEqual([
+      expect.objectContaining({ userId: user.id, boardId: board.boardId, state: 'pending', subject: 'Activity Notification' }),
+    ]);
+    expect(db.findOne('users', { _id: user.id }).profile.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+  } finally {
+    db.deleteMany('notificationEmailJobs', { eventId: id });
+    if (settings.mailServer) db.updateOne('settings', { _id: settings._id }, { $set: { mailServer: settings.mailServer } });
+    else db.updateOne('settings', { _id: settings._id }, { $unset: { mailServer: 1 } });
+    cleanup(id, intentId);
+  }
+});

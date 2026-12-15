@@ -100,3 +100,24 @@ test('WeLite retries an empty saved activity plan from the report', async ({ pag
     cleanup(id, intentId);
   }
 });
+
+test('WeLite bulk activity retry completes eligible plans and skips paused plans', async ({ page, adminUser }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('bulk-activity');
+  const pausedId = id + '-paused';
+  const intentId = seed(id);
+  const pausedIntentId = seed(pausedId);
+  try {
+    db.insertOne('activityNotificationControls', { _id: pausedIntentId, revision: 1, paused: true });
+    const panel = await openReport(page, adminUser, pausedId);
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryAllActivityNotifications');
+    await panel.locator('.js-welite-activity-retry-all').click();
+    expect(await (await response).json()).toMatchObject({ result: { completed: 1, skipped: 1, remaining: 1 } });
+    await expect(panel.locator('.js-welite-activity-bulk-result')).toContainText('1');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId })).toMatchObject({ state: 'completed' });
+    expect(db.findOne('activityNotificationIntents', { _id: pausedIntentId })).toMatchObject({ state: 'pending' });
+  } finally {
+    cleanup(id, intentId);
+    cleanup(pausedId, pausedIntentId);
+  }
+});

@@ -415,6 +415,26 @@ test('WeLite retries a board activity without following previous-list watchers a
   }
 });
 
+test('WeLite retries a board activity without following card watchers across boards', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('cross-board-card-history');
+  const foreignBoard = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [["Foreign card"]] });
+  const foreign = db.findOne('cards', { boardId: foreignBoard.boardId });
+  db.updateOne('cards', { _id: foreign._id }, { $set: { watchers: [user.id] } });
+  const intentId = seed(id, null, { boardId: board.boardId, listId: board.listIds[0], cardId: foreign._id, activityType: 'moveCard' });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+  } finally {
+    db.cleanup({ boardIds: [foreignBoard.boardId] });
+    cleanup(id, intentId);
+  }
+});
+
 test('WeLite includes both tracking recipients in an unplanned assignment', async ({ page, adminUser, user, user2, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
   const id = db.uid('unplanned-assignment');

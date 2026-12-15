@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All five shared organization and team feature method cases passed in macOS WebKit, including add-only organization membership propagation. [Shared test](https://github.com/wekan/weddy/commit/bd6ba039aad33c2d6b8e31e5a4e4f1a93d2a0319).
+
 - Three shared macOS WebKit cases verified organization and team feature setting through the browser methods, including bulk organization updates and a non-admin no-op.
 
 - The shared macOS WebKit test verified that email Recovery retains a recorded pause even when its timestamp and administrator are absent. WeLite also displays the pause in the table. [Shared test](https://github.com/wekan/weddy/commit/cd2e6424b25a84fd67ae66d284df68923ff448d2).

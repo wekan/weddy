@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verify that email and activity Recovery show an empty message when a search has no matches. [Shared tests](https://github.com/wekan/weddy/commit/96cd4e5427391bb19d3e829f7b6bb2c4fcbcea82).
+
 - The shared Recovery suite now checks out-of-range links for WeLite’s server-rendered reports. [Shared tests](https://github.com/wekan/weddy/commit/27e1a2fbe657f1b12026040d2f998c979bc3a9f0).
 
 - The shared WebKit regression verified that cancelling older activity notifications preserves intents with active delivery leases and counts them as remaining. [Shared test](https://github.com/wekan/weddy/commit/0986d974304d05585131f6a8a94ec45433a1c47e).

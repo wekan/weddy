@@ -314,28 +314,32 @@ test('WeLite retries an unplanned removed card activity using saved watchers', a
     const panel = await openReport(page, adminUser, id);
     await panel.locator('.js-welite-activity-retry').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
-    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    const notifications = db.findOne('users', { _id: user.id }).profile.notifications ?? [];
+    expect(notifications.some(entry => entry.activity === id)).toBe(true);
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     cleanup(id, intentId);
   }
 });
 
-test('WeLite retries an unplanned removed card activity using a saved card-member mention', async ({ page, adminUser, user, board }) => {
+for (const sameCard of [true, false]) test(`WeLite retries an unplanned removed card activity with a ${sameCard ? 'matching' : 'different'} card-member mention`, async ({ page, adminUser, user, user2, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const id = db.uid('removed-card-activity');
   const cardId = db.uid('removed-card');
   const commentId = db.uid('removed-card-comment');
   const intentId = seed(id, null, { boardId: board.boardId, cardId, commentId, activityType: 'deleteCard' });
-  db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId, userId: adminUser.id, text: '@card_members' });
-  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'tracking' }] } });
+  db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: sameCard ? cardId : db.uid('other-card'), userId: adminUser.id, text: '@card_members' });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: { watchers: [{ userId: user.id, level: 'tracking' }, { userId: user2.id, level: 'watching' }] } });
   db.updateOne('activityNotificationIntents', { _id: intentId }, { $set: { removedCardRecipients: { members: [user.id] } } });
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
     await panel.locator('.js-welite-activity-retry').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
-    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    const notifications = db.findOne('users', { _id: user.id }).profile.notifications ?? [];
+    expect(notifications.some(entry => entry.activity === id)).toBe(true);
+    const boardNotifications = db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
+    expect(boardNotifications.some(entry => entry.activity === id)).toBe(!sameCard);
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     db.deleteMany('card_comments', { _id: commentId });

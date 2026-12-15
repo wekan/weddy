@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The global search icon renders in the board header. All 12 Chromium viewport cases passed without retries, covering phone, foldable, tablet, laptop, and large-touchscreen layouts. The five protocol-driven keyboard and drag cases skipped by WebKit were also verified in Chromium. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5d613d8f).
+
 - With desktop drag handles disabled, the open-card caret supports mouse and touch dragging while a tap still collapses the card. All three shared Chromium window-drag tests passed without retries, including handle mode and popup dragging. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/b7359601a37bbbedc2ec9ec37672fe96f8501168).
 
 - Card Settings inline menu buttons sit clear of the pane scrollbar and popup resize grip. The shared macOS WebKit test verified opening and closing the panel by pointer, switching sections, and dismissing the panel with Escape. All 11 Card Settings section tests passed without retries, including reordering, responsive panes, resizing, and inline custom fields. [Weddy change](https://github.com/wekan/caddy-wekan-plugin/commit/f9cfafb11ce81f2b96312ea64c1ae4b3d9a449c0).

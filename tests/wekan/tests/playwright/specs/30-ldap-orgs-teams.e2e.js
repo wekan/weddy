@@ -114,6 +114,10 @@ test('syncing an existing team grants board access only to the selected user', a
       expect(members.some(member => member.userId === unrelated)).toBe(false);
       for (const member of before.members) expect(members).toContainEqual(member);
     }
+    db.updateOne('boards', { _id: boardId }, { $set: { members: before.members } });
+    const replay = await callMethod(page, 'setUserOrgsTeamsFromLdap', user2.id, [teamName], false);
+    expect(replay.error).toBeUndefined();
+    expect(db.findOne('boards', { _id: boardId }).members).toEqual(before.members);
   } finally {
     db.updateOne('boards', { _id: boardId }, { $set: { members: before.members }, $unset: { teams: '' } });
     db.updateOne('users', { _id: user2.id }, { $unset: { teams: '' } });

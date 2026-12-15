@@ -319,7 +319,7 @@ test('WeLite retries an unplanned removed card activity using a saved card-membe
   }
 });
 
-for (const schedule of ['interval', 'daily']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
+for (const schedule of ['interval', 'daily', 'daily with quiet hours']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
   test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
   const id = db.uid('unplanned-email');
   const settings = db.findOne('settings', {});
@@ -327,9 +327,13 @@ for (const schedule of ['interval', 'daily']) test(`WeLite retries an unplanned 
   db.updateOne('users', { _id: user.id }, { $set: {
     'profile.notifyOverrideEmail': true, 'profile.notifyOverrideTray': false,
     'profile.notificationDelivery.email.grouping': 'card',
-    'profile.notificationDelivery.email.schedule': schedule,
+    'profile.notificationDelivery.email.schedule': schedule.startsWith('daily') ? 'daily' : schedule,
     'profile.notificationDelivery.email.dailyTime': '13:37',
     'profile.notificationDelivery.email.intervalMinutes': 60,
+  } });
+  if (schedule === 'daily with quiet hours') db.updateOne('users', { _id: user.id }, { $set: {
+    'profile.notificationDelivery.email.quietStart': '12:00',
+    'profile.notificationDelivery.email.quietEnd': '14:00',
   } });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
@@ -349,7 +353,7 @@ for (const schedule of ['interval', 'daily']) test(`WeLite retries an unplanned 
     const daily = Math.floor(start / 86400000) * 86400000 + (13 * 60 + 37) * 60000;
     const due = schedule === 'interval' ? (Math.floor(start / 3600000) + 1) * 3600000
       : daily < start ? daily + 86400000 : daily;
-    expect(Date.parse(jobs[0].nextAttemptAt)).toBe(due);
+    expect(Date.parse(jobs[0].nextAttemptAt)).toBe(due + (schedule === 'daily with quiet hours' ? 23 * 60000 : 0));
     expect(db.findOne('users', { _id: user.id }).profile.notifications ?? []).not.toContainEqual({ activity: id, read: null });
   } finally {
     db.deleteMany('notificationEmailJobs', { eventId: id });

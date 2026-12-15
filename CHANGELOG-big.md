@@ -1,5 +1,7 @@
 # Platforms
 
+- Shop administrators can set an optional receipt footer for private order cards, buyer receipts and confirmation emails. The Shop HTTP suite verified the saved footer and literal rendering on the receipt. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccbc79e94012d09af918d63d195ced73318ecf24).
+
 - The Shop HTTP suite verified that clearing the invoicer name, VAT ID and address removes all three from the settings editor and preserves the existing payment link. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/99423d839c920101fd5e869f28273435fb08f4a7).
 
 - Shop checkout review shows the invoicer name, VAT ID and address before the buyer submits an order. The Shop HTTP suite verified the displayed details and confirmed that changing the address invalidates an outstanding quote without creating an order card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7c271c3de339f921fe4d77e492da5902dcdf118f).

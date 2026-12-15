@@ -304,16 +304,17 @@ test.describe('Search', () => {
       .not.toBe(first);
   });
 
-  test('filter sidebar filters cards by title fragment', async ({ boardPage, board }) => {
+  test('filter sidebar filters cards by title fragment', async ({ boardPage }) => {
     const sp = new SearchPage(boardPage);
     await sp.openFilterSidebar();
     await sp.filterByTitle('Alpha');
 
-    // Beta and Gamma cards should not be visible
+    await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Alpha Card' })).toBeVisible();
     await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Beta Card' })).not.toBeVisible({ timeout: 5_000 });
     await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Gamma Card' })).not.toBeVisible({ timeout: 5_000 });
 
-    await sp.clearFilters();
+    await boardPage.locator('.board-sidebar .js-clear-all').click();
+    await expect(boardPage.locator('.js-minicard').filter({ hasText: 'Beta Card' })).toBeVisible();
   });
 
   test('filter sidebar filters cards by member', async ({ boardPage, board, user }) => {

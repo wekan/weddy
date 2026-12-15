@@ -15,8 +15,8 @@ const { planId } = require('../server/lib/activityNotificationPlan');
 
 // A pending notification with its plan, for a disabled recipient, so automatic
 // recovery does not deliver it during the test (as WeKan's spec seeds it).
-function seed(id, recipientId) {
-  const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date() };
+function seed(id, recipientId, fields = {}) {
+  const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date(), ...fields };
   const activityHash = sha256(canonical(activity));
   const intentId = sha256(canonical(['activity-notification-intent', id]));
   db.insertOne('activities', activity);
@@ -233,6 +233,23 @@ test('WeLite retries an activity without a board or saved plan', async ({ page, 
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toMatchObject({
       checksum: original.checksum, compactReceiptVersion: 1,
     });
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
+test('WeLite retries an unplanned board activity for its watchers', async ({ page, adminUser, user, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+  const id = db.uid('unplanned-board-activity');
+  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
+  const intentId = seed(id, null, { boardId: board.boardId });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     cleanup(id, intentId);
   }

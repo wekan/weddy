@@ -1,5 +1,7 @@
 # Platforms
 
+- Private Shop order cards retain the generated payment link and PayPal.Me link sent to the buyer. The Shop HTTP suite verified that both links are saved on the order card as literal text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fed0e7b9c8c5a86f237a9afcb1ef295e3cc4bf20).
+
 - Private Shop order cards retain the manual payment instructions shown to the buyer. The Shop HTTP suite verified that invoice, bank transfer and custom instructions are saved as literal text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/50c57f04c1234c8be33fdc0f52b938241b5f0b65).
 
 - Shop settings, checkout and receipts use the shared WeKan translations for invoicer details, VAT ID, footer and invoice labels. The Go Shop suite passed after importing the existing translations. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4fd68c3f1c90675c74af08a3b001640196f68f8f). The HTTP regression also verified that Finnish checkout displays localized invoicer and VAT ID labels and retains the same quote as English checkout. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/52f8af2b69ce16238a75ce8bda613993a42b379f).

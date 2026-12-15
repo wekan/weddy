@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- EUR Shop receipts show a locally generated SEPA QR code when valid recipient details are enabled. The Shop suite verified the EPC payload and the embedded PNG in the HTTP receipt. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5cb1aab4f7aaa21498d1de2abf1d2492224ae2e6).
+
 - The Shop HTTP suite verified SEPA details in checkout, the receipt, the confirmation email and the private order record. Disabling SEPA invalidated the outstanding checkout quote without creating an order card. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/cceff37f70b5ffaca7d0f3c212c5b35d1b1a17b6).
 
 - Shop admins can edit SEPA recipient details and enable the method. Checkout includes the enabled recipient details as text. The Shop HTTP suite verified IBAN normalization, checksum validation and preservation of the existing payment method ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ce3aa4097a8f460b9a3bb19e98e3d0aaf12993bd).

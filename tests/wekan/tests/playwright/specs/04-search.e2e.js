@@ -686,6 +686,36 @@ test.describe('Search', () => {
     }
   });
 
+  test('Board Table drops a card immediately before the target row', async ({ boardPage, board }) => {
+    const alpha = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const gamma = db.findOne('cards', { boardId: board.boardId, title: 'Gamma Card' });
+    db.updateOne('cards', { _id: alpha._id }, { $set: { title: 'Drag Alpha', sort: 10 } });
+    db.updateOne('cards', { _id: gamma._id }, { $set: { title: 'Drag Gamma', sort: 20 } });
+    const neighbor = db.uid('card');
+    db.insertOne('cards', { ...gamma, _id: neighbor, title: 'Drag Neighbor', sort: 15 });
+    await boardPage.reload();
+    await boardPage.locator('.js-toggle-board-view').first().click();
+    await boardPage.locator('.pop-over .js-open-table-view').click();
+    const view = boardPage.locator('.table-view');
+    const search = view.getByRole('searchbox', { name: 'Search', exact: true });
+    const source = view.locator(`[data-card-id="${alpha._id}"]`);
+    const target = view.locator(`[data-card-id="${gamma._id}"]`);
+    await search.fill('Drag');
+    await search.press('Enter');
+    await expect(source).toHaveAttribute('draggable', 'true');
+    const transfer = await boardPage.evaluateHandle(() => new DataTransfer());
+    await source.dispatchEvent('dragstart', { dataTransfer: transfer });
+    await target.dispatchEvent('dragover', { dataTransfer: transfer });
+    await target.dispatchEvent('drop', { dataTransfer: transfer });
+    await expect(view.locator('tbody .table-view-cell-card-title')).toHaveText([
+      'Drag Neighbor', 'Drag Alpha', 'Drag Gamma',
+    ]);
+    await expect(search).toHaveValue('Drag');
+    expect(db.findOne('cards', { _id: alpha._id })).toMatchObject({
+      listId: gamma.listId, swimlaneId: gamma.swimlaneId,
+    });
+  });
+
   test('#6634: Table view optionally groups cards by swimlane and remembers it', async ({
     boardPage,
     board,

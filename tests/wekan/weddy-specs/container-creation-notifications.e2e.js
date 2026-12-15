@@ -1,5 +1,5 @@
 'use strict';
-const { putWithRevision } = require('../tests/playwright/helpers/restRevision');
+const { putWithRevision, writeWithRevision } = require('../tests/playwright/helpers/restRevision');
 
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
@@ -833,7 +833,7 @@ for (const mode of ['HTML5', 'REST']) {
     const form = '/b/' + board.boardId + '/cards/' + card._id + '/custom-fields/' + fieldId;
     for (const input of [value, value, null, null]) {
       if (mode === 'REST') {
-        expect((await request.post(route, { headers, data: { value: input } })).status()).toBe(200);
+        expect((await writeWithRevision(request, 'POST', route, { headers, data: { value: input } }, '/api/cards/' + card._id)).status()).toBe(200);
       } else {
         const status = await page.evaluate(async ({ form, input }) =>
           (await fetch(form, { method: 'POST', body: new URLSearchParams({ value: input ?? '' }) })).status, { form, input });

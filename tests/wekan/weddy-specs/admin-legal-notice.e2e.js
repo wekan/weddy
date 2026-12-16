@@ -1,0 +1,39 @@
+'use strict';
+
+const { test, expect } = require('../tests/playwright/fixtures');
+const db = require('../tests/playwright/helpers/db');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
+
+test('Admin Appearance configures the sign-in legal notice link', async ({ page, browser, adminUser, baseURL }) => {
+  const saved = db.findOne('settings', {});
+  const context = await browser.newContext({ baseURL });
+  try {
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-login-text');
+    const input = form.locator('[name="legalNotice"]');
+    const signIn = await context.newPage();
+    for (const [value, visible] of [
+      ['https://example.com/legal', true],
+      ['mailto:legal@example.com', false],
+      ['', false],
+    ]) {
+      await input.fill(value);
+      await form.locator('button[type="submit"]').click();
+      await expect.poll(() => db.findOne('settings', { _id: saved._id }).legalNotice).toBe(value);
+      await signIn.goto('/sign-in');
+      const link = signIn.locator('#legalNoticeAtLink');
+      if (visible) {
+        await expect(link).toHaveAttribute('href', value);
+        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      } else {
+        await expect(link).toHaveCount(0);
+      }
+    }
+  } finally {
+    db.updateOne('settings', { _id: saved._id }, saved.legalNotice === undefined
+      ? { $unset: { legalNotice: '' } }
+      : { $set: { legalNotice: saved.legalNotice } });
+    await context.close();
+  }
+});

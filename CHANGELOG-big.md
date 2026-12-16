@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Go REST list-color History test verified that a null color preserves the current value and an empty string clears it. It passed against FerretDB `803f3406`. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/1da2eca2).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color input labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/854b88005d284ffa2038443ed11a48e4159e6c35).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color undo and redo labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/a8ea9fae5f9212a0703c04bf7a326c8d17b120f3).

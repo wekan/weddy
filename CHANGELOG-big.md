@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Zenkit JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b23c8eb577080a765e4395fcc7b7998c04aad2f9). [Tests](https://github.com/wekan/weddy/commit/74b7b88ee0ecf1afba89512b115e4af631cdb7f8).
+
 - Focalboard JSONL preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/21e768c6f8f4ffe895ad05c893a3419aa9367b57). [Tests](https://github.com/wekan/weddy/commit/d383b8d6975e6dd7912314de079a1f64f6506ecc).
 
 - Notion CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/62a4e7f24c2d9aefcb655ee3126244997e6759b4). [Tests](https://github.com/wekan/weddy/commit/3264f25e5205830d9ab4b9847ee1ce85f819881c).

@@ -349,6 +349,8 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
       lastMoveReason: 'Link moved for planning', labelIds: [localLabel._id], cardNumber: 81,
       customFields: [{ _id: localField, value: 'Quarterly planning' }],
+      stickers: [{ name: 'Link badge', icon: 'star', position: 'top-right' }],
+      locations: [{ name: 'Planning room', latitude: 0, longitude: 24.5 }],
       parentId: localParent._id, cardDependencies: [{ cardId: targetCard._id, type: 'blocks' }],
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
@@ -378,6 +380,8 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Labels: Local planning');
     expect(localDetails).toContain('Card number: 81');
     expect(localDetails).toContain('Link context: Quarterly planning');
+    expect(localDetails).toContain('Sticker: Link badge, star, top-right');
+    expect(localDetails).toContain('Location: Planning room, 0, 24.5');
     expect(localDetails).toContain('Parent: Beta Card');
     expect(localDetails).toContain('blocks: Release goal');
     expect(localDetails).toContain('Created by: Board Owner');

@@ -1000,3 +1000,35 @@ test('Dashboard summarizes cards by assignee, label, and list and exports the co
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Dashboard export anonymizes unresolved assignees without changing the board view', { tag: '@site-wide' }, async ({ boardPage: page, board, user }) => {
+  const { unzipSync, strFromU8 } = require('fflate');
+  const settings = db.findOne('settings', {});
+  const original = settings.anonymizeExportUsers;
+  const fullName = 'Dashboard Export Identity';
+  const unresolved = db.uid('dashboard-unresolved-person');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': fullName } });
+  db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
+    $set: { assignees: [user.id, unresolved] },
+  });
+  try {
+    db.updateOne('settings', { _id: settings._id }, { $set: { anonymizeExportUsers: true } });
+    await page.goto(`/b/${board.boardId}/${board.slug}?view=dashboard`);
+    const report = page.locator('.weekly-flow-view');
+    await expect(report.getByRole('cell', { name: fullName, exact: true })).toBeVisible();
+    await expect(report.getByRole('cell', { name: unresolved, exact: true })).toBeVisible();
+    const response = await page.request.get(`/api/boards/${board.boardId}/charts/dashboard/exportExcel`, {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(response.status()).toBe(200);
+    const files = unzipSync(new Uint8Array(await response.body()));
+    const workbook = strFromU8(files['xl/worksheets/sheet1.xml']);
+    expect(workbook).not.toContain(fullName);
+    expect(workbook).not.toContain(unresolved);
+    expect(new Set(workbook.match(/\buser\d+\b/g)).size).toBe(2);
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, original === undefined
+      ? { $unset: { anonymizeExportUsers: '' } }
+      : { $set: { anonymizeExportUsers: original } });
+  }
+});

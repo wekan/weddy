@@ -971,3 +971,57 @@ test('List Sync popup detaches only the reviewed GitHub duplicate', async ({ boa
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup maps optional GitHub milestones to Scrum releases and preserves local planning', async ({ boardPage: page, board }) => {
+  const { boardId, listIds: [list] } = board;
+  const form = page.locator('.js-github-sync');
+  const issue = { number: 91, title: 'Ship', state: 'open', milestone: { id: 123, title: 'Launch', state: 'open' } };
+  const read = () => db.findOne('cards', { listId: list, syncExternalId: '91' });
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function sync() {
+    await open();
+    await expect(form.locator('[name=releases]')).toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+  }
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await expect(form.locator('[name=releases]')).not.toBeChecked();
+    await form.locator('[name=releases]').check();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await sync();
+    expect(read().scrum?.releaseId).toBeFalsy();
+    db.updateOne('boards', { _id: boardId }, { $set: { scrum: { enabled: true } } });
+    await page.reload();
+    await sync();
+    const id = 'sync-release-' + require('node:crypto').createHash('sha256')
+      .update(JSON.stringify([boardId, 'release', 'github', 'https://api.github.com', '123'])).digest('hex').slice(0, 24);
+    expect(read().scrum.releaseIds).toEqual([id]);
+    expect(db.findOne('scrumReleases', { _id: id })).toMatchObject({ boardId, name: 'Launch', state: 'planned' });
+    db.insertOne('scrumReleases', { _id: 'local-' + boardId, boardId, name: 'Local', state: 'planned' });
+    db.updateOne('cards', { _id: read()._id }, { $set: { 'scrum.releaseIds': [id, 'local-' + boardId] } });
+    await sync();
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(2);
+    issue.milestone = null;
+    await sync();
+    expect(read().scrum.releaseIds).toEqual(['local-' + boardId]);
+    expect(read().syncLastSource.releases).toEqual([]);
+    issue.number = 92;
+    issue.milestone = { id: 123, title: 'Launch', state: 'open' };
+    await sync();
+    const second = db.findOne('cards', { listId: list, syncExternalId: '92' });
+    expect(second.scrum.releaseIds).toEqual([id]);
+    expect(second.syncLastSource.releases).toEqual([id]);
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(2);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

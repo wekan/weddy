@@ -1185,7 +1185,9 @@ for (const [provider, origin] of [['forgejo', 'https://codeberg.org'], ['gitea',
       await project.fill('group/../project');
       await form.locator('button').click();
       await expect(form.locator('[role=alert]')).toBeVisible();
-      await project.fill('team/project/81');
+      await project.fill(provider === 'forgejo' ? 'team/project@81' : 'team/project/81');
+      await form.locator('.js-github-preview').click();
+      await expect(form.locator('.js-github-results p')).toHaveText(['#17 Review']);
       await form.locator('[name=people]').check();
       await form.locator('[name=releases]').check();
       await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
@@ -1400,6 +1402,40 @@ test('List Sync popup archives closed issues only when enabled and protects acti
     await save(action);
     expect(read()).toMatchObject({ _id: id, archived: true, title: 'Reopened' });
     expect(db.find('activities', { cardId: id, activityType: 'restoredCard' })).toHaveLength(1);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
+test('List Sync popup repository credential status follows source, revision and incarnation', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const call = async (name, ...args) => (await page.request.post('/_methods/' + name, { data: [list, ...args] })).json();
+  const status = () => call('hasListSyncCredential');
+  const sourceKey = JSON.stringify(['forgejo', 'https://codeberg.org', 'team.name/project']);
+  try {
+    expect(await status()).toEqual({ result: false });
+    expect(await call('setListSyncSource', { type: 'forgejo', projectKey: '../project@5' })).toHaveProperty('error');
+    expect(await call('setListSyncSource', { type: 'forgejo', projectKey: 'team.name/project@5' })).toEqual({ result: { ok: true } });
+    const { syncSource, syncRevision } = db.findOne('lists', { _id: list });
+    expect(syncSource).toMatchObject({ projectKey: 'team.name/project', filterId: '5' });
+    expect(await status()).toEqual({ result: false });
+    const set = patch => db.updateOne('listSyncCredentials', { _id: syncRevision }, { $set: patch });
+    set({ token: 'test-only' });
+    expect(await status()).toEqual({ result: true });
+    set({ sourceKey: 'other' });
+    expect(await status()).toEqual({ result: false });
+    set({ sourceKey, configurationId: 'stale' });
+    expect(await status()).toEqual({ result: false });
+    set({ configurationId: syncRevision, incarnation: 'other' });
+    expect(await status()).toEqual({ result: false });
+    db.updateOne('lists', { _id: list }, { $unset: { syncRevision: '', syncCredentialIncarnation: '' } });
+    expect(await status()).toEqual({ result: false });
+    db.updateOne('listSyncCredentials', { _id: syncRevision }, { $unset: { configurationId: '', incarnation: '' } });
+    expect(await status()).toEqual({ result: true });
+    db.updateOne('boards', { _id: board.boardId }, { $set: {
+      members: [{ userId: user.id, isActive: true, isAdmin: false, isReadOnly: true }],
+    } });
+    expect(await status()).toMatchObject({ error: 'not-authorized' });
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

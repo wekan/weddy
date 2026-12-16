@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Dashboard exports anonymize unresolved assignee IDs along with known names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1785e81e283a252c64120c1356497343a9001218). [Shared test](https://github.com/wekan/weddy/commit/b49f9b7a2b31d83a5e65541f835c34b9c8e7a713).
+
 - Dashboard shows card counts and percentages by assignee, label, and list, with PDF and Excel downloads. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/155fe78b8ddfd4ae2b4fa1ff1c920e102cec0aa3). [Shared test](https://github.com/wekan/weddy/commit/09962fa7126aff34c4705511f63882b891e7bc76).
 
 - Workload sorts named rows by display name when open card totals tie. The shared macOS WebKit tests passed for tied totals and Excel anonymization. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/02454adf07984c57d9d65dc5532dd207b8d8e2b4). [Shared test](https://github.com/wekan/weddy/commit/97d07e0a4855dc9414558e3e1c0918268e11612b).

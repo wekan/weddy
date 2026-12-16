@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Average Age remembers the selected board view. Shared macOS WebKit tests verified a fractional average, the weekly snapshot boundary, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a9056c3c14376684ef8831fd8725e5ba12e50720). [Shared test](https://github.com/wekan/weddy/commit/4ed29a7dc90e9d533f019905381ff87d3a6a38b6).
+
 - Due Date Performance remembers the selected board view. Shared macOS WebKit tests verified the weekly row for late and undated completions and both download formats in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1a33946798dbaa344122704ca4a7ea56833be467). [Shared test](https://github.com/wekan/weddy/commit/d34999e98460e97d68c331f78600fa179e3591f3).
 
 - The Throughput Run Chart remembers the selected board view. Shared macOS WebKit tests verified the counts, median and downloads in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6d36a2145cf747e7059b9e6176309d7caee11cd5). [Shared test](https://github.com/wekan/weddy/commit/cf0bdb5e1cf376afcc444777c97f1204b51f90c5).

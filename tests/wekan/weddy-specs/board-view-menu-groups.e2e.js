@@ -549,12 +549,12 @@ test('Distribution groups open and completed cards by label', async ({ boardPage
   const { boardId } = board;
   const labelId = db.uid('distribution-label');
   const label = { _id: labelId, name: 'Planning', color: 'green' };
-  db.updateOne('boards', { _id: boardId }, { $set: { labels: [label] } });
+  db.updateOne('boards', { _id: boardId }, { $set: { labels: [label, { _id: 'audit-label', name: 'Audit', color: 'blue' }] } });
   db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { labelIds: [labelId] } });
   db.updateOne('cards', { boardId, title: 'Beta Card' }, {
     $set: { labelIds: [labelId], endAt: new Date('2026-03-01T12:00:00Z') },
   });
-  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { labelIds: [labelId, ''] } });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { labelIds: [labelId, '', 'audit-label'] } });
   const beta = db.findOne('cards', { boardId, title: 'Beta Card' });
   db.insertOne('cards', {
     _id: db.uid('distribution-archived'), boardId, listId: beta.listId, swimlaneId: beta.swimlaneId,
@@ -571,7 +571,8 @@ test('Distribution groups open and completed cards by label', async ({ boardPage
   await expect(planning.locator('td').nth(2)).toHaveText('2');
   const unlabeled = report.locator('tbody tr').filter({ has: page.getByText('-', { exact: true }) });
   await expect(unlabeled.locator('td').nth(1)).toHaveText('2');
-  await expect.poll(async () => Number(await planning.locator('td').nth(3).textContent())).toBe(33.3);
+  await expect.poll(async () => Number(await planning.locator('td').nth(3).textContent())).toBe(25);
+  await expect(report.locator('tbody tr td:first-child')).toHaveText(['-', 'Audit', 'Planning']);
   await report.locator('.js-export-chart').click();
   for (const [label, extension, mediaType, signature] of [
     ['Excel', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'PK'],

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Release Burndown remembers the selected board view. Shared macOS WebKit tests verified that each card counts once per release, the finish forecast, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9dc8d37f14407afe1c2dcf7c6ea254652255b82e). [Shared test](https://github.com/wekan/weddy/commit/02eac90d2cc732a84b919e4b341bdc6c6c9c14cb).
+
 - Dependency Map remembers the selected board view. The shared macOS WebKit test verified the chain length, target status, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a3bedf7b12cd18f3b4d68ea9cb50890bcaa4765a). [Shared test](https://github.com/wekan/weddy/commit/d5e37a4f79065943dfa34be9b603e0e257a145f4).
 
 - Activity Heatmap remembers the selected board view. Shared macOS WebKit tests verified the hourly counts, the exclusion of older events, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a0d68f6461b3f19725ca26bd86b612e5813f8f37). [Shared test](https://github.com/wekan/weddy/commit/5c402f86bd3804f44f7c8e30d5ca8a1bb28bd19b).

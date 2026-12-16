@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Distribution shows open and completed card counts by label and each label’s share of open cards. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6aa6d0c6e122cb3b5773d65f2c650def1ff116c5). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9eae238331302d94587aad363008b94dc19f8270).
+
 - All seven shared Map cases passed without retries on macOS WebKit in both apps, covering image management, markers, read-only card navigation, per-board preferences and audience settings. [Shared test](https://github.com/wekan/weddy/commit/c836fd73).
 
 - Shared macOS WebKit tests verify that read-only members can open card details from a Map marker and close them without losing the map or the marker. [Shared test](https://github.com/wekan/weddy/commit/c836fd73def43ee41c1794e85663d90c54407ab5).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that completing a blocking card ends its episode and reopening it starts a new one. [Shared test](https://github.com/wekan/weddy/commit/473958bf47aecf78e24885c3d02a6143d6c48e36). Blocker Analysis now decodes the completion timestamps stored by History. [Fix](https://github.com/wekan/caddy-wekan-plugin/commit/3bc8ee7de48aff4ce2768d511d308a15267348c3).
+
 - The shared macOS WebKit test verified that moving a blocked card closes its episode in the old list and opens one in the new list without double-counting blocked time. [Shared test](https://github.com/wekan/weddy/commit/ecbc9e71d40ab22c64c47e73e34358c0a83d4b28).
 
 - Blocker Analysis is available from the board view menu. It shows blocked card-days by blocker and lists the underlying dependency episodes. The macOS WebKit test verified completed and open episodes and PDF and Excel downloads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/94366fa641383f62451c8ae493fa362f648f2693). [Test](https://github.com/wekan/weddy/commit/410415a1f5531c176f9b129f9482810e07fa4be3).

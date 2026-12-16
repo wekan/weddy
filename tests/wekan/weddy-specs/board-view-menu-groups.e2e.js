@@ -522,3 +522,42 @@ test('Distribution groups open and completed cards by label', async ({ boardPage
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Weekly flow reports count created and resolved cards and export the results', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const monday = new Date();
+  monday.setUTCHours(0, 0, 0, 0);
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7 - 7);
+  const previous = new Date(monday);
+  previous.setUTCDate(previous.getUTCDate() - 7);
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { createdAt: previous, endAt: monday },
+  });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, {
+    $set: { createdAt: previous, endAt: monday },
+  });
+  await page.reload();
+  for (const [slug, chart, title, arrivals, departures, last] of [
+    ['created-resolved', 'createdResolved', 'Created vs. Resolved', 0, 2, 0],
+    ['net-flow', 'netFlow', 'Net Flow', 0, 2, 2],
+  ]) {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.js-pop-over .js-open-' + slug + '-view').click();
+    const report = page.locator('.weekly-flow-view');
+    await expect(report.locator('h2')).toHaveText(title);
+    const date = monday.toISOString().slice(0, 10);
+    await expect(report.locator('tbody tr').filter({ hasText: date }).locator('td')).toHaveText([
+      date, String(arrivals), String(departures), String(last),
+    ]);
+    await report.locator('.js-export-chart').click();
+    for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+      const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+      const href = await link.getAttribute('href');
+      expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/' + chart + '/export' + format);
+      const response = await page.request.get(href);
+      expect(response.ok()).toBe(true);
+      expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+    }
+    await page.keyboard.press('Escape');
+  }
+});

@@ -15,7 +15,7 @@ const { planId } = require('../server/lib/activityNotificationPlan');
 
 // A pending notification with its plan, for a disabled recipient, so automatic
 // recovery does not deliver it during the test (as WeKan's spec seeds it).
-function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, removedCardRecipients) {
+function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, removedCardRecipients, mismatchedField) {
   const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date(), ...fields };
   const activityHash = sha256(canonical(activity));
   const intentId = sha256(canonical(['activity-notification-intent', id]));
@@ -23,6 +23,8 @@ function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, r
   const plan = { version: 1, activityId: id, activityHash, dispatchUserId,
     recipients: recipients ?? (recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
       language: 'en', subject: 'S', html: 'H' } }] : []) };
+  if (mismatchedField === 'activityHash') plan.activityHash = sha256('different activity');
+  if (mismatchedField === 'dispatchUserId') plan.dispatchUserId = recipients[0].userId;
   if (recipients !== null) db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
   db.insertOne('activityNotificationIntents', { _id: intentId, activityHash, version: 1, state: 'pending',
     activity, writerId: 'test-writer', dispatchUserId, ...(removedCardRecipients && { removedCardRecipients }) });
@@ -207,6 +209,30 @@ for (const preference of ['tray opt-out', 'card creation mute']) test('recovery 
     for (const userId of [adminUser.id, user2.id]) {
       expect(notifications(userId).filter(row => row.activity === id)).toEqual([{ activity: id, read: null }]);
     }
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
+for (const field of ['activityHash', 'dispatchUserId']) test('recovery rejects a saved plan with mismatched ' + field, async ({ page, adminUser, user2 }) => {
+  const id = db.uid('mismatched-plan');
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, field);
+  const selector = { _id: planId(id) };
+  const { plan } = db.findOne('activityNotificationPlans', selector);
+  const { activityHash, dispatchUserId } = db.findOne('activityNotificationIntents', { _id: intentId });
+  const original = { ...plan, activityHash, dispatchUserId };
+  try {
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+    const error = await page.evaluate(id => Meteor.callAsync('retryActivityNotification', { intentId: id })
+      .then(() => null, result => result.error || result.message), intentId);
+    expect(error).toContain('activity-recovery-failed');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    db.updateOne('activityNotificationPlans', selector, { $set: { plan: original, checksum: sha256(canonical(original)) } });
+    await retryOrWaitForCompletion(page, adminUser, intentId);
+    expect(db.findOne('users', { _id: user2.id }).profile.notifications.filter(row => row.activity === id))
+      .toEqual([{ activity: id, read: null }]);
   } finally {
     cleanup(id, intentId);
   }

@@ -33,8 +33,12 @@ function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, r
     plan.recipients[0].email[mismatchedField] = 'unrelated-item';
   }
   if (recipients !== null) db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
-  db.insertOne('activityNotificationIntents', { _id: intentId, activityHash, version: 1, state: 'pending',
-    activity, writerId: 'test-writer', dispatchUserId, ...(removedCardRecipients && { removedCardRecipients }) });
+  db.insertOne('activityNotificationIntents', {
+    _id: intentId, activityHash, state: 'pending', activity, dispatchUserId,
+    version: mismatchedField === 'intentVersion' ? 2 : 1,
+    ...(mismatchedField !== 'intentWriter' && { writerId: 'test-writer' }),
+    ...(removedCardRecipients && { removedCardRecipients }),
+  });
   return intentId;
 }
 
@@ -239,6 +243,26 @@ for (const source of ['missing', 'changed', 'misbound']) test('recovery rejects 
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) }).plan.activityId).toBe(id);
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
+for (const field of ['intentVersion', 'intentWriter']) test('recovery rejects invalid intent metadata: ' + field, async ({ page, adminUser, user2 }) => {
+  const id = db.uid('invalid-intent-meta');
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, field);
+  try {
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+    const error = await page.evaluate(id => Meteor.callAsync('retryActivityNotification', { intentId: id })
+      .then(() => null, result => result.error || result.message), intentId);
+    expect(error).toContain('activity-recovery-failed');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    db.updateOne('activityNotificationIntents', { _id: intentId }, { $set: { version: 1, writerId: 'test-writer' } });
+    await retryOrWaitForCompletion(page, adminUser, intentId);
+    expect(db.findOne('users', { _id: user2.id }).profile.notifications.filter(row => row.activity === id))
+      .toEqual([{ activity: id, read: null }]);
   } finally {
     cleanup(id, intentId);
   }

@@ -125,16 +125,21 @@ test('Scrum History displays event type, schedule and timebox changes', async ({
     const event = await call('scrum.saveEvent', boardId, null, {
       sprintId: sprint._id, name: 'Customer demo', kind: 'review', startsAt: '2026-09-30T12:00:00Z', timeboxMinutes: 0,
     }, null);
-    await call('scrum.saveEvent', boardId, event._id, { kind: 'planning', timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z' }, event.revision);
+    const card = db.findOne('cards', { boardId });
+    await call('scrum.saveEvent', boardId, event._id, {
+      kind: 'planning', timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z', followUpCardIds: [card._id],
+    }, event.revision);
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
     await expect(summaries.filter({ hasText: 'Customer demo — Sprint Review → Customer demo — Sprint Planning' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 0 → 25' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 0 → 1' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 12:00 → 2026-09-30 13:15' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Customer demo — Sprint Planning → Customer demo — Sprint Review' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 25 → 0' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 0' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 13:15 → 2026-09-30 12:00' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumEvents', 'scrumSprints', 'scrumHistoryCompletions']) {

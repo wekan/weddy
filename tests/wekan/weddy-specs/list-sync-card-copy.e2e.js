@@ -1382,6 +1382,24 @@ test('List Sync popup archives closed issues only when enabled and protects acti
     await save(action);
     expect(read().archivedAt).toEqual(stamp);
     expect(db.find('activities', { cardId: read()._id, activityType: 'archivedCard' })).toHaveLength(1);
+    const id = read()._id;
+    expect(read().syncArchivedFromSourceAt).toEqual(stamp);
+    issue.state = 'open';
+    issue.title = 'Reopened';
+    await open();
+    await preview.click();
+    await save(action);
+    expect(read()).toMatchObject({ _id: id, archived: false, title: 'Reopened' });
+    expect(read()).not.toHaveProperty('archivedAt');
+    expect(read()).not.toHaveProperty('syncArchivedFromSourceAt');
+    db.updateOne('cards', { _id: id }, { $set: { archived: true, archivedAt: new Date(1700000000000),
+      syncArchivedFromSourceAt: new Date(1600000000000) } });
+    issue.title = 'Do not overwrite';
+    await open();
+    await preview.click();
+    await save(action);
+    expect(read()).toMatchObject({ _id: id, archived: true, title: 'Reopened' });
+    expect(db.find('activities', { cardId: id, activityType: 'restoredCard' })).toHaveLength(1);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

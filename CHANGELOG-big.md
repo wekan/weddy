@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Monte Carlo Forecasts explains when there are too few finished cards to forecast. The shared macOS WebKit test verified that days with zero completions remain visible. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/791aa13b29a794fac621bdc3033df03f9599e070). [Shared test](https://github.com/wekan/weddy/commit/ae2d819e1dfe99081f9429f013c999ce29ac15f8).
+
 - Monte Carlo Forecasts keeps the form available when forecast options are invalid. The shared macOS WebKit test verified that readers can correct a past target date and then download the recalculated report. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0178dc061fb6a3751685b9d1f5483116330d1ebe). [Shared test](https://github.com/wekan/weddy/commit/fddff3efd3290c02bd7533b7c59f34f903924d70).
 
 - Monte Carlo Forecasts lets readers set the target count, target date, and history window from the board. The shared macOS WebKit test verified the updated forecast and that both downloads use the submitted options. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fb8b7d9da871fe29de442987639930d8ba2ab7d9). [Shared test](https://github.com/wekan/weddy/commit/98c3115823ec43044ce8eb4a467f8c5d5689a269).

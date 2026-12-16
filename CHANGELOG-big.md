@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Trello JSON and ZIP import can omit Scrum planning while preserving ordinary card notes. Both shared WebKit tests passed on Weddy and WeLite with Scrum selected and cleared. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/85287a8744f4342b7e17054fa0042c5d4189f818). [Tests](https://github.com/wekan/weddy/commit/efa2e9834522628f1425231fda2fc30dc13e156c).
+
 - Trello JSON and ZIP reimport restores sprint assignments and release order while preserving ordinary card notes. Both shared WebKit round-trip tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/26830d3f100fcfbcdc5c3a7b5d9e0883a619e0d1). [Tests](https://github.com/wekan/weddy/commit/cd667586f3f00e2146326ac0d2a95b3cbe7e1ccb).
 
 - Trello JSON and ZIP exports include sprint names and ordered release names in card notes when Scrum is selected. Four WebKit tests passed on Weddy and WeLite, covering field selection and omission of cancelled releases. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/595d2e6b147778feae5a5fcb268cca671a4c2420). [Tests](https://github.com/wekan/weddy/commit/f10c26022523c8c5e108021661c7f4c18f2d91dd).

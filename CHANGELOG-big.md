@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board local detail labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/20592d2c6a2dbcd37e99afd6966b9d2f10b990d3).
+
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines admin-only custom field labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/f3b3015f11082e1a7a34a3bafc78b020267172c9).
 
 - The shared macOS WebKit SMTP test on WeLite verified that Rules email combines missing object attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/84df9cd46d3397d73059b58bdc0b0904cce3250f).

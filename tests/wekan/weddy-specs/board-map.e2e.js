@@ -167,3 +167,33 @@ test('Map selection is remembered only on the current board', async ({ boardPage
     db.cleanup({ boardIds: [other.boardId] });
   }
 });
+
+test('Board settings can make Map public by default and hide it for members', async ({ boardPage: page, board, browser, baseURL, user }) => {
+  const boardUrl = `/b/${board.boardId}/${board.slug}`;
+  db.updateOne('boards', { _id: board.boardId }, { $set: { permission: 'public' } });
+  db.updateOne('users', { _id: user.id }, { $unset: { 'profile.boardViews': '', 'profile.boardView': '' } });
+  const openSettings = async () => {
+    const menu = page.locator('.board-sidebar .js-open-board-menu');
+    if (!(await menu.isVisible())) await page.locator('.js-toggle-page-sidebar').first().click();
+    await menu.click();
+    await page.locator('.js-pop-over .js-open-board-view-settings').click();
+    return page.locator('.js-pop-over .board-view-settings [data-view="board-view-map"]');
+  };
+  await page.goto(boardUrl);
+  const publicDefault = (await openSettings()).locator('.js-board-view-default[data-visibility="public"]');
+  await publicDefault.press('Enter');
+  await expect.poll(() => db.getBoard(board.boardId).defaultPublicBoardView).toBe('board-view-map');
+  await page.reload();
+  const privateVisibility = (await openSettings()).locator('.js-board-view-show[data-visibility="private"]');
+  await privateVisibility.press('Space');
+  await expect.poll(() => db.getBoard(board.boardId).boardViewSettings?.['board-view-map']?.showOnPrivate).toBe(false);
+  await page.goto(boardUrl + '?view=map');
+  await expect(page.locator('.js-map-view')).toHaveCount(0);
+  const visitor = await browser.newPage({ baseURL });
+  try {
+    await visitor.goto(boardUrl);
+    await expect(visitor.locator('.js-map-view')).toBeVisible();
+  } finally {
+    await visitor.close();
+  }
+});

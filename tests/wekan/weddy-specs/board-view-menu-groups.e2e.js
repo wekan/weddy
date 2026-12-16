@@ -1444,3 +1444,28 @@ test('Blocker Analysis displays completed and open dependency episodes', async (
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Monte Carlo shows forecast probabilities and daily throughput', async ({ boardPage: page, board }) => {
+  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5', 'WeLite needs Monte Carlo forecast and export support');
+  const { boardId } = board;
+  const yesterday = new Date(Date.now() - 86400000);
+  const createdAt = new Date(yesterday.getTime() - 86400000);
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { createdAt, endAt: yesterday } });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-monte-carlo-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Monte Carlo Forecasts');
+  await expect(report.locator('table').first().locator('tbody tr').first().locator('td').first()).toHaveText('50%');
+  await expect(report.locator('table').nth(1).locator('tbody tr').filter({
+    has: page.getByRole('cell', { name: yesterday.toISOString().slice(0, 10), exact: true }),
+  }).locator('td').last()).toHaveText('1');
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/monteCarlo/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

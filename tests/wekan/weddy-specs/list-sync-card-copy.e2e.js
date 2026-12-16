@@ -1610,16 +1610,31 @@ test('List Sync popup imports authenticated preview results only for the credent
   try {
     db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'review@example.org', verified: true }] } });
     const saved = await page.request.post('/_methods/setListSyncSource', { data: [list, {
-      type: 'github', projectKey: 'example/project', token, fields: ['title', 'description', 'repositoryPeople'],
+      type: 'github', projectKey: 'example/project', token, syncComments: true, fields: ['title', 'description', 'repositoryPeople'],
     }] });
     expect(saved.ok()).toBe(true);
     const revision = db.findOne('lists', { _id: list }).syncRevision;
     const owner = runAsUserId => db.updateOne('listSyncCredentials', { _id: revision }, { $set: { runAsUserId } });
-    await page.route('**/_methods/repositoryIssuePage', route => route.fulfill({ json: { result: issues } }));
+    const calls = [];
+    async function deniedPage(rev, number) {
+      const result = await page.request.post('/_methods/repositoryIssuePage', { data: [list, rev, 1, number] });
+      expect(result.status()).toBe(400);
+      expect(await result.text()).not.toContain(token);
+    }
+    await deniedPage(revision, '../41');
+    await deniedPage('stale', '41');
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const args = route.request().postDataJSON();
+      if (args.length === 3) return route.fulfill({ json: { result: issues } });
+      calls.push(args);
+      const result = args[3] === '41' ? [{ id: 33, user: { login: 'jo' }, body: 'Private discussion' }] : [];
+      return route.fulfill({ json: { result } });
+    });
     await page.reload();
     await preview();
     expect(read()).toHaveLength(0);
     owner('another-admin');
+    await deniedPage(revision, '41');
     const reuse = await page.request.post('/_methods/setListSyncSource', { data: [list, {
       type: 'github', projectKey: 'example/project', token: null,
     }] });
@@ -1638,6 +1653,9 @@ test('List Sync popup imports authenticated preview results only for the credent
     const card = read().find(row => row.syncExternalId === '41');
     expect(card.description).toBe('From repository\n\nSource: #41 https://github.com/example/project/issues/41');
     expect(card.members).toEqual([user.id]);
+    expect(calls).toContainEqual([list, revision, 1, '41']);
+    expect(calls).toContainEqual([list, revision, 1, '42']);
+    expect(db.findOne('card_comments', { cardId: card._id, syncCommentId: '33' }).text).toBe('jo: Private discussion');
     issues[0].syncAssigneeEmails = [''];
     issues[0].title = 'Revised';
     await page.reload();

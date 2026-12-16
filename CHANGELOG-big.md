@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync removes the previous credential when replacing or disconnecting a source. The cleanup matches the list, revision, configuration ID and list lifetime so a stale disconnect cannot remove a newer credential. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f2550791e4f51d6fa411fe6649234ac857121017). [Tests](https://github.com/wekan/weddy/commit/eca2b4407fbb131e6c0e0bca65c77bd7a39ee86d).
+
 - `setListSyncSource` stores repository tokens and usernames in versioned listSyncCredentials records for the four supported hosts. A matching repository can retain its token across milestone edits. Changing projects never transfers a saved token. Credentialed sources stay out of public browser imports. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7e2511251c774c76f6ae6f15be5cd8baf3a9be00). [Tests](https://github.com/wekan/weddy/commit/986b6593d249fe532fe0042a9d2f07bd994a3d22).
 
 - Board administrators can check `hasListSyncCredential` for supported repository hosts. The boolean result checks list identity, source key, revision and incarnation, including legacy records. Gitea.com and Codeberg accept `owner/repo@milestone` and owner names containing dots or underscores. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/237772cfa2d09e195f088f2bd5355b313b0c813e). [Tests](https://github.com/wekan/weddy/commit/28781823463e06ea26bedc77d78f1fff76159331).

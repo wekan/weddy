@@ -41,7 +41,7 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
   const call = (method, ...args) =>
     page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
   try {
-    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Iteration One', goal: 'Prepare a demo' }, null);
+    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Iteration One', goal: 'Prepare a demo', capacity: 0, capacityUnit: 'points' }, null);
     const release = await call('scrum.saveRelease', boardId, null, { name: 'Version One' }, null);
     await call('scrum.saveRelease', boardId, release._id, { state: 'released', releasedAt: '2026-09-30T13:15:00Z' }, release.revision);
     await page.goto('/b/' + boardId + '/history');
@@ -66,15 +66,19 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Notes and outcomes: Ready for review → —' })).toHaveCount(1);
-    await call('scrum.saveSprint', boardId, sprint._id, { goal: 'Present the demo', plannedStart: '2026-09-30', plannedEnd: '2026-10-02' }, sprint.revision);
+    await call('scrum.saveSprint', boardId, sprint._id, { goal: 'Present the demo', plannedStart: '2026-09-30', plannedEnd: '2026-10-02', capacity: 12.5, capacityUnit: 'hours' }, sprint.revision);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Sprint Goal: Prepare a demo → Present the demo' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Start: — → 2026-09-30' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'End: — → 2026-10-02' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Capacity: 0 → 12.5' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Estimate unit: points → hours' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Sprint Goal: Present the demo → Prepare a demo' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'End: 2026-10-02 → —' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Capacity: 12.5 → 0' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Estimate unit: hours → points' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumReleases', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

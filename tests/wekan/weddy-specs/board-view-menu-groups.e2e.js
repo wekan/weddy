@@ -1320,7 +1320,11 @@ test('Size vs Cycle Time reads Planning Poker and selected numerical estimates',
   await expect(report.locator('h2')).toHaveText('Work Item Size vs. Cycle Time');
   const cells = report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td');
   await expect(cells).toHaveText(['Alpha Card', 'Planning Poker', '3', '2', '2026-03-03T00:00:00.000Z']);
-  await page.goto(`/b/${boardId}/${board.slug}?view=size-cycle-time&sizeField=${field}`);
+  const picker = report.locator('.js-chart-size-field');
+  await expect(picker).toHaveValue('poker');
+  await picker.selectOption({ label: 'Story points' });
+  await report.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(picker).toHaveValue(field);
   await expect(cells).toHaveText(['Alpha Card', 'Story points', '8', '2', '2026-03-03T00:00:00.000Z']);
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {

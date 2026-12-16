@@ -171,7 +171,19 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     expect(readDate()).toBe(first);
     expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(originalRows);
     await replayDate(null, first);
+    const headers = { Authorization: `Bearer ${user.token}` };
+    const before = await page.request.get(url, { headers });
+    expect(before.status()).toBe(200);
+    const staleRevision = before.headers().etag;
+    expect(staleRevision).toBeTruthy();
     await setDate(second, '2027-02-03T06:00:00.987-05:00');
+    const changedRows = db.find('changeHistory', scope).map(row => row._id).sort();
+    const stale = await page.request.put(url, {
+      headers: { ...headers, 'If-Match': staleRevision }, data: { [field]: '2027-05-06T14:00:00.456Z' },
+    });
+    expect(stale.status()).toBe(412);
+    expect(readDate()).toBe(second);
+    expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(changedRows);
     await replayDate(first, second);
     const combined = await updateWithRevision(page.request, url, user.token, {
       title: 'Date review', [field]: '2027-03-04T10:00:00.456Z',

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync can show open and closed issues in the preview and save their status on linked cards without archiving them. Enable Status separately from Archive cards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3bfbaf0a7684a84187180590ea1b1ff3b1dfe616). [Tests](https://github.com/wekan/weddy/commit/5fba04c51bd0e43c71e889007925b16fd14bb3ff).
+
 - With archiving enabled, an unfiltered repository preview offers separate archive actions for linked cards absent after pagination reaches an empty page. Missing items stay outside bulk imports. A changed card title or identity invalidates the review. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9735cd9d28a019660bb8fb9ae64ecf614da05835). [Tests](https://github.com/wekan/weddy/commit/c0bf14cf68c2ede9a16f0e76300c911437840521).
 
 - Authenticated List Sync imports optionally match assignees to unique verified board members. The server checks tracker profile IDs and excludes bots and inactive users. Missing profile data preserves assignments while explicit unassignment removes synced members. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/567a6699dce468f53c42738207ff0ac37087c654). [Tests](https://github.com/wekan/weddy/commit/489c98e55f727da6920657b8cdf99e91555f994c).

@@ -372,8 +372,16 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await expect(page.locator('.js-card-details')).toHaveCount(0);
     await expect(columns).toHaveCount(board.listIds.length + 1);
     await expect(page.locator(`#swimlane-${laneId}`)).toHaveCount(0);
+    const newTitle = 'Created from Lists view';
+    const column = page.locator(`#js-list-${listId}`);
+    await column.locator('.js-add-card.list-header-plus-top').click();
+    const composer = column.locator('form.js-card-composer');
+    await composer.locator('.js-card-title').fill(newTitle);
+    await composer.locator('button[type="submit"]').click();
+    await expect.poll(() => db.findOne('cards', { boardId, title: newTitle }))
+      .toMatchObject({ listId, swimlaneId: laneId });
   } finally {
-    db.deleteOne('cards', { _id: cardId });
+    db.deleteMany('cards', { boardId, listId });
     db.deleteOne('lists', { _id: listId });
     db.deleteOne('swimlanes', { _id: laneId });
   }

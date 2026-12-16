@@ -90,8 +90,15 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const privateField = db.uid('privateField');
   db.insertOne('customFields', { _id: publicField, boardIds: [boardId], name: 'Release channel', type: 'text' });
   db.insertOne('customFields', { _id: privateField, boardIds: [boardId], name: 'Internal code', type: 'text', adminOnly: true });
+  const multiField = db.uid('multiField');
+  const currencyField = db.uid('currencyField');
+  db.insertOne('customFields', { _id: multiField, boardIds: [boardId], name: 'Release targets', type: 'dropdownMultiSelect',
+    settings: { dropdownItems: [{ _id: 'web', name: 'Web' }, { _id: 'desktop', name: 'Desktop' }] } });
+  db.insertOne('customFields', { _id: currencyField, boardIds: [boardId], name: 'Budget', type: 'currency',
+    settings: { currencyCode: 'EUR' } });
   db.updateOne('cards', { _id: card._id }, { $set: { customFields: [
     { _id: publicField, value: 'Stable' }, { _id: privateField, value: 'Private field value' },
+    { _id: multiField, value: ['desktop', 'web'] }, { _id: currencyField, value: 42.5 },
   ] } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
@@ -129,6 +136,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       expect(text()).toContain(detail);
     }
     expect(text()).toContain('Release channel: Stable');
+    expect(text()).toContain('Release targets: Desktop, Web');
+    expect(text()).toContain('Budget: 42.5 EUR');
     expect(text()).not.toContain('Private field value');
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');

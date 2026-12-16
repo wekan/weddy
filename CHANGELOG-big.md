@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines subject whitespace labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/fad029de7311ba73dd33b5ae024fe753963f81d1).
+
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines card link and footer labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/668da7e957ec82b545d1a9b0f7cab6ecb5466df5).
 
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card Scrum visibility labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/745c1a0070c7348fb09f999714c63167d8906b34).

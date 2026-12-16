@@ -1459,10 +1459,24 @@ test('Monte Carlo shows forecast probabilities and daily throughput', async ({ b
   await expect(report.locator('table').nth(1).locator('tbody tr').filter({
     has: page.getByRole('cell', { name: yesterday.toISOString().slice(0, 10), exact: true }),
   }).locator('td').last()).toHaveText('1');
+  // Two full UTC days with one completion on each yield an exact forecast.
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, { $set: { createdAt, endAt: createdAt } });
+  const date = offset => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+  const targetDate = date(7);
+  const url = new URL(page.url());
+  const options = { targetCount: '4', targetDate, historyDays: '7' };
+  for (const [key, value] of Object.entries(options)) url.searchParams.set(key, value);
+  await page.goto(url.href);
+  for (const [index, probability] of ['50%', '70%', '85%', '95%'].entries()) {
+    await expect(report.locator('table').first().locator('tbody tr').nth(index).locator('td'))
+      .toHaveText([probability, '4', '4', date(4), targetDate, '7', '2']);
+  }
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
-    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/monteCarlo/export' + format);
+    const download = new URL(href, page.url());
+    expect(download.pathname).toBe('/api/boards/' + boardId + '/charts/monteCarlo/export' + format);
+    for (const [key, value] of Object.entries(options)) expect(download.searchParams.get(key)).toBe(value);
     const response = await page.request.get(href);
     expect(response.ok()).toBe(true);
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);

@@ -175,15 +175,16 @@ test('Weddy retries a failed tray write without repeating an earlier delivery', 
   }
 });
 
-test('recovery retries a tray plan only when all recipients still allow delivery', async ({ page, adminUser, user2 }) => {
+for (const preference of ['tray opt-out', 'card creation mute']) test('recovery checks a saved tray plan for ' + preference, async ({ page, adminUser, user2 }) => {
   const id = db.uid('tray-opt-out');
-  const intentId = seed(id);
-  const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
-  plan.recipients = [{ userId: adminUser.id, tray: true }, { userId: user2.id, tray: true }];
-  db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  const recipients = [{ userId: adminUser.id, tray: true }, { userId: user2.id, tray: true }];
+  const field = preference === 'tray opt-out' ? 'profile.notifyOverrideTray' : 'profile.notifyMutedActivities';
+  const value = preference === 'tray opt-out' ? false : ['created'];
+  db.updateOne('users', { _id: user2.id }, { $set: { [field]: value } });
+  const intentId = seed(id, null, {}, recipients);
+  const { plan } = db.findOne('activityNotificationPlans', { _id: planId(id) });
   const notifications = userId => db.findOne('users', { _id: userId }).profile?.notifications ?? [];
   try {
-    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
     const panel = await openReport(page, adminUser, id);
     const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
     const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
@@ -194,7 +195,7 @@ test('recovery retries a tray plan only when all recipients still allow delivery
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) }).plan).toEqual(plan);
 
-    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
+    db.updateOne('users', { _id: user2.id }, { $unset: { [field]: 1 } });
     await retry.click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     for (const userId of [adminUser.id, user2.id]) {

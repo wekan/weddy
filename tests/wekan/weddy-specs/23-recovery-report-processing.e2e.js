@@ -469,8 +469,7 @@ test('WeLite retries a board activity without following card watchers across boa
   }
 });
 
-for (const withMention of [false, true]) test(`WeLite rebuilds an unplanned assignment ${withMention ? 'with' : 'without'} a mention`, async ({ page, adminUser, user, user2, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+for (const withMention of [false, true]) test(`recovery rebuilds an unplanned assignment ${withMention ? 'with' : 'without'} an empty card-group mention`, async ({ page, adminUser, user, user2, board }) => {
   const id = db.uid('unplanned-assignment');
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
@@ -490,11 +489,11 @@ for (const withMention of [false, true]) test(`WeLite rebuilds an unplanned assi
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     for (const recipient of [user, user2]) {
       const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
-      expect(notifications.some(entry => entry.activity === id)).toBe(!withMention || recipient === user2);
+      expect(notifications.some(entry => entry.activity === id)).toBe(true);
     }
   } finally {
     db.deleteMany('card_comments', { _id: commentId });

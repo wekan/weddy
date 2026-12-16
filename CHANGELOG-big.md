@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board card discussion labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/b97b7003941fd070aa590832abc28b05985fd88a).
+
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines attachment opt-out labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/73428e45c150a630f08a3acc5c182dab8be74779).
 
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines GridFS cover labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/3198ae58a921a937e25e65f44dbd9956e5d48977).

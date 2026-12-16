@@ -1377,6 +1377,26 @@ test('Blocker Analysis displays completed and open dependency episodes', async (
   await page.reload();
   await expect(summary.locator('td')).toHaveText(['Alpha Card', '2', '1', '3', '0', 'Beta Card', list.title]);
   await expect(episodes.last().locator('td').nth(3)).toHaveText(start.toISOString());
+  const nextList = db.findOne('lists', { boardId, _id: { $ne: list._id } });
+  const movedAt = new Date(start.getTime() + 43200000);
+  db.updateOne('cards', { _id: blocked._id }, { $set: { listId: nextList._id } });
+  db.insertOne('changeHistory', {
+    _id: db.uid('blocker-position'), boardId, entityType: 'card', entityId: blocked._id,
+    group: 'position', changeType: 'moved', createdAt: movedAt,
+    previousContent: { boardId, listId: list._id },
+    newContent: { boardId, listId: nextList._id },
+  });
+  await page.reload();
+  await expect(summary.locator('td')).toHaveText([
+    'Alpha Card', '3', '1', '3', '0', 'Beta Card', list.title + ', ' + nextList.title,
+  ]);
+  await expect(episodes.nth(1).locator('td')).toHaveText([
+    'Alpha Card', 'Beta Card', list.title, start.toISOString(), movedAt.toISOString(), '0.5',
+  ]);
+  await expect(episodes.last().locator('td')).toHaveText([
+    'Alpha Card', 'Beta Card', nextList.title, movedAt.toISOString(), 'Open episodes', '0.5',
+  ]);
+
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');

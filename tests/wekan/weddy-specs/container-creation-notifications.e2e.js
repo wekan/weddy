@@ -818,7 +818,16 @@ for (const crossBoard of [false, true]) {
         expect(etag).toBeTruthy();
         updates.push({ cardId: card._id, fields, revision: JSON.parse(etag) });
       }
-      const response = await request.put('/api/boards/' + board.boardId + '/cards/bulk', { headers, data: { cards: updates } });
+      const rejected = { ...updates[0], revision: '1' === updates[0].revision ? '2' : '1' };
+      const route = '/api/boards/' + board.boardId + '/cards/bulk';
+      const conflict = await request.put(route, { headers, data: { cards: [rejected] } });
+      expect(conflict.status()).toBe(200);
+      expect(await conflict.json()).toMatchObject({
+        results: [{ cardId: rejected.cardId, status: 412, updated: false }],
+      });
+      expect(db.find('activities', { cardId: rejected.cardId, activityType: 'moveCard' })).toHaveLength(0);
+
+      const response = await request.put(route, { headers, data: { cards: updates } });
       expect(response.status(), await response.text()).toBe(200);
       expect(await response.json()).toMatchObject({
         results: moving.map(card => ({ cardId: card._id, status: 200, updated: true })),

@@ -275,6 +275,30 @@ for (const field of ['eventId', 'boardId', 'cardId']) test('recovery rejects sav
   }
 });
 
+test('recovery waits for a saved email recipient to opt back in', async ({ page, adminUser, user2 }) => {
+  const id = db.uid('saved-email-opt-out');
+  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideEmail': false } });
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: false, email: {
+    userId: user2.id, eventId: id, boardId: null, cardId: null,
+    language: 'en', subject: 'S', html: 'H', deliverAt: Date.now() + 600000,
+  } }]);
+  try {
+    const panel = await openReport(page, adminUser, id);
+    const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
+    await retry.click();
+    expect(await (await response).text()).toContain('activity-recovery-denied');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.find('notificationEmailJobs', { eventId: id })).toHaveLength(0);
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideEmail': true } });
+    await retryOrWaitForCompletion(page, adminUser, intentId);
+    expect(db.find('notificationEmailJobs', { eventId: id })).toHaveLength(1);
+  } finally {
+    db.deleteMany('notificationEmailJobs', { eventId: id });
+    cleanup(id, intentId);
+  }
+});
+
 for (const existing of ['missing', 'pending', 'sent']) test('recovery preserves the email outbox when job is ' + existing, async ({ page, adminUser, user2 }) => {
   const id = db.uid('email-activity');
   const deliverAt = Date.now() + 600000;

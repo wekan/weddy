@@ -70,6 +70,15 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       fileName: 'release.txt', fileType: 'text/plain', fileData },
   });
   expect(upload.status(), await upload.text()).toBe(200);
+  const { ObjectId, Binary } = require('mongodb');
+  const gridId = new ObjectId();
+  const gridAttachment = db.uid('gridMailAttachment');
+  const gridBytes = Buffer.from('GridFS release attachment');
+  db.insertOne('attachments.files', { _id: gridId, length: gridBytes.length, chunkSize: 255,
+    metadata: { fileId: gridAttachment, versionName: 'original' } });
+  db.insertOne('attachments.chunks', { _id: new ObjectId(), files_id: gridId, n: 0, data: new Binary(gridBytes) });
+  db.insertOne('attachments', { _id: gridAttachment, name: 'grid-release.txt', type: 'text/plain', size: gridBytes.length,
+    meta: { boardId, cardId: card._id }, versions: { original: { storage: 'gridfs', meta: { gridFsFileId: gridId.toHexString() } } } });
   db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0,
     resetInterval: 'weekly', lastResetAt: new Date('2026-01-02T03:04:05.000Z'),
   });
@@ -175,13 +184,16 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(text).toContain('Previous discussion');
     expect(text()).toContain('File: release.txt');
+    expect(text()).toContain('File: grid-release.txt');
     if (queueOnly) {
-      expect(db.findOne('ruleEmailJobs', { to: recipient }).attachments).toEqual([
+      expect(db.findOne('ruleEmailJobs', { to: recipient }).attachments).toEqual(expect.arrayContaining([
         { filename: 'release.txt', contenttype: 'text/plain', base64: fileData },
-      ]);
+        { filename: 'grid-release.txt', contenttype: 'text/plain', base64: gridBytes.toString('base64') },
+      ]));
     } else {
       expect(text()).toContain('multipart/mixed');
       expect(text()).toContain(fileData);
+      expect(text()).toContain(gridBytes.toString('base64'));
     }
     expect(text()).toContain('Card: Alpha Card');
     const localDetails = text().split('Linked card local details:')[1];
@@ -241,6 +253,9 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(text()).toMatch(/Reactions: (?:👍|=F0=9F=91=8D) 2/);
     expect(text()).not.toContain(outsider.username);
   } finally {
+    db.deleteOne('attachments', { _id: gridAttachment });
+    db.deleteOne('attachments.chunks', { files_id: gridId });
+    db.deleteOne('attachments.files', { _id: gridId });
     db.deleteMany('rules', { _id: ruleId });
     db.deleteMany('actions', { _id: actionId });
     db.deleteMany('triggers', { _id: triggerId });

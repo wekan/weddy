@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card details can save daily, weekly, monthly or disabled checklist reset settings. Shared macOS WebKit tests passed in both apps for changing and clearing the setting, retaining checked items, and rejecting unsupported intervals. [Shared test](https://github.com/wekan/weddy/commit/10884faeff5f9109e9fd082d6c38d5162a227c33). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/03405f9b321e4cfc2b641143c5bf394b2bf7f235).
+
 - The [WeKan plugin](https://github.com/wekan/caddy-wekan-plugin/commit/dd865306) now includes the 16 missing interface labels across 245 languages. Tests check the selected import option independently of other controls and recognize the language check on comment hints and the final position recorded for a group move.
 
 - [Weddy builds](https://github.com/wekan/weddy/commit/be5b60a7) and the [FerretDB](https://github.com/wekan/caddy-ferretdb-plugin/commit/f8d98b0) and [WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/5152cca1) plugins now use the wire module bundled with the FerretDB fork. The [Plane import fixtures](https://github.com/wekan/caddy-wekan-plugin/commit/5f447010) also check that a single cycle becomes a Scrum sprint.

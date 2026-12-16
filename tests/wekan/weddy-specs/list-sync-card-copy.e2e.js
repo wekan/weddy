@@ -1713,3 +1713,50 @@ test('List Sync popup reviews missing cards separately after an unfiltered compl
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup preserves local labels when issue labels change', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  const enabled = form.locator('[name=syncLabels]');
+  const issue = { number: 39, title: 'Triage', state: 'open', labels: [{ name: 'Bug' }, { name: 'Bug' }] };
+  const labels = () => db.findOne('boards', { _id: board.boardId }).labels;
+  const read = () => db.findOne('cards', { listId: list, syncExternalId: '39' });
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function apply() {
+    await open();
+    await expect(enabled).toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+  }
+  await open();
+  await expect(enabled).not.toBeChecked();
+  await enabled.check();
+  await form.locator('[name=project]').fill('example/project');
+  await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+  await apply();
+  const bug = labels().find(label => label.name === 'Bug')._id;
+  expect(read()).toMatchObject({ labelIds: [bug], syncLabelIds: [bug] });
+  db.updateOne('boards', { _id: board.boardId }, { $push: { labels: { _id: 'local', name: 'Local', color: 'green' } } });
+  db.updateOne('cards', { _id: read()._id }, { $set: { labelIds: [bug, 'local'] } });
+  issue.labels = ['Local', 'New'];
+  await apply();
+  const next = labels().find(label => label.name === 'New')._id;
+  expect(read()).toMatchObject({ labelIds: ['local', next], syncLabelIds: [next] });
+  issue.reviewedLabels = [];
+  delete issue.labels;
+  await apply();
+  expect(read().labelIds).toEqual(['local', next]);
+  issue.labels = [null];
+  await apply();
+  expect(read().labelIds).toEqual(['local', next]);
+  issue.labels = [];
+  await apply();
+  expect(read()).toMatchObject({ labelIds: ['local'], syncLabelIds: [] });
+  expect(labels().filter(label => label.name === 'Bug')).toHaveLength(1);
+});

@@ -135,7 +135,7 @@ test('History restores a swimlane color changed from the board', async ({ page, 
 
 for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], ['dueAt', 'Due'], ['endAt', 'End']]) {
   test(`History shows when a card ${label} date is set, changed, cleared and restored`, async ({ boardPage: page, board, user }) => {
-    const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
+    const { _id: cardId, listId, title } = db.findOne('cards', { boardId: board.boardId });
     const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
     const [first, second] = ['2027-01-02T10:00:00.123Z', '2027-02-03T11:00:00.987Z'];
     const readDate = () => {
@@ -161,8 +161,13 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     expect(originalRows).toHaveLength(1);
     await setDate(first, '2027-01-02T05:00:00.123-05:00');
     expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(originalRows);
-    const invalid = await updateWithRevision(page.request, url, user.token, { [field]: 'not-a-date' });
+    const invalid = await updateWithRevision(page.request, url, user.token, {
+      title: 'Rejected date update', [field]: 'not-a-date',
+    });
     expect(invalid.status()).toBe(400);
+    expect(db.findOne('cards', { _id: cardId }).title).toBe(title);
+    expect(db.findOne('changeHistory', { boardId: board.boardId, entityId: cardId,
+      'newContent.field': 'title', 'newContent.value': 'Rejected date update' })).toBeNull();
     expect(readDate()).toBe(first);
     expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(originalRows);
     await replayDate(null, first);

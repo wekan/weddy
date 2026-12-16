@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Redmine CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d1492eca35d2ce141920165dc23ccf091109ed52). [Tests](https://github.com/wekan/weddy/commit/4eb04ecc5c34535b149e2d853da44c00add692e3).
+
 - Quire CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/24cb8840d0d1823bd696962d2b780b86f58a9c8e). [Tests](https://github.com/wekan/weddy/commit/38fc1c9c8267d135d16a4c793c368d0a7a763b0b).
 
 - MeisterTask CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2f1251ed8be7d809bb80991cd8e84b0ffa0342c3). [Tests](https://github.com/wekan/weddy/commit/115b26c312c58bfebf4645f50525a268afeabbe3).

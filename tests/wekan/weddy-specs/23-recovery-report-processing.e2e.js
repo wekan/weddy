@@ -18,7 +18,8 @@ const { planId } = require('../server/lib/activityNotificationPlan');
 function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, removedCardRecipients, mismatchedField) {
   const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date(), ...fields };
   const activityHash = sha256(canonical(activity));
-  const intentId = sha256(canonical(['activity-notification-intent', id]));
+  const intentId = sha256(canonical(['activity-notification-intent',
+    mismatchedField === 'intentId' ? id + '-other' : id]));
   if (mismatchedField !== 'missingActivity') db.insertOne('activities',
     mismatchedField === 'changedActivity' ? { ...activity, activityType: 'archivedCard' } : activity);
   const plan = { version: 1, activityId: id, activityHash, dispatchUserId,
@@ -223,9 +224,9 @@ for (const preference of ['tray opt-out', 'card creation mute']) test('recovery 
   }
 });
 
-for (const source of ['missing', 'changed']) test('recovery rejects a ' + source + ' source activity', async ({ page, adminUser, user2 }) => {
+for (const source of ['missing', 'changed', 'misbound']) test('recovery rejects a ' + source + ' source activity', async ({ page, adminUser, user2 }) => {
   const id = db.uid('missing-source-activity');
-  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, source + 'Activity');
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, source === 'misbound' ? 'intentId' : source + 'Activity');
   try {
     await loginWithToken(page, adminUser.id, adminUser.token);
     await navigateInApp(page, '/admin/problems/recovery');
@@ -234,7 +235,7 @@ for (const source of ['missing', 'changed']) test('recovery rejects a ' + source
     expect(error).toContain('activity-recovery-source-unavailable');
     const activity = db.findOne('activities', { _id: id });
     if (source === 'missing') expect(activity).toBeFalsy();
-    else expect(activity.activityType).toBe('archivedCard');
+    else expect(activity.activityType).toBe(source === 'changed' ? 'archivedCard' : 'createCard');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) }).plan.activityId).toBe(id);

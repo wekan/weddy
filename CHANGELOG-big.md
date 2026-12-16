@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Throughput Histogram shows card completions in Monday-start UTC weeks and exports to PDF and Excel. The shared macOS WebKit test verified the Sunday-to-Monday boundary in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b6c025c2ad8ec3fec745de22f11aa7f093e60eee). [Shared test](https://github.com/wekan/weddy/commit/bdd646026bddf4d01acc7211a3fa0ca615238886).
+
 - Shared macOS WebKit tests verified that Dashboard appears under Overview, respects menu visibility, and reopens from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/f3597e664a37037f02cfde37c595d5f34f90be2b).
 
 - Dashboard breaks ties in card counts by display name. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9d8d1bfa745de3508cae2329be2ae66cc69f1607). [Shared test](https://github.com/wekan/weddy/commit/869e4a93e776706e54a931cdc0c8a9d4835f7da1).

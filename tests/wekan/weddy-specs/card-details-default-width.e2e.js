@@ -78,6 +78,15 @@ test('Personal card details width persists for one member and can be reset', asy
     const otherCard = other.locator('.js-card-details');
     await expect.poll(() => otherCard.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(780);
     expect(db.findOne('users', { _id: user2.id }).profile?.cardDetailsWidth).toBeUndefined();
+    await member.evaluate(() => Meteor.callAsync('setLanguage', 'ar'));
+    await openBoard(member, board.boardId, board.slug);
+    await expect(member.locator('html')).toHaveAttribute('dir', 'rtl');
+    await new BoardPage(member).clickCard(board.listIds[0], 'Alpha Card');
+    await handle.press('ArrowRight');
+    await expect(card).toHaveAttribute('data-user-width', '712');
+    await expect.poll(() => db.findOne('users', { _id: board.owner.id }).profile.cardDetailsWidth).toBe(712);
+    await handle.press('ArrowLeft');
+    await expect(card).toHaveAttribute('data-user-width', '696');
     await card.locator('.js-reset-card-details-width').click();
     await expect(card).toHaveAttribute('data-user-width', '');
     await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(780);

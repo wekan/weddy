@@ -7574,7 +7574,7 @@ interrupted batch, and a completed operation notifies watchers.
 <summary><a href="https://github.com/wekan/caddy-wekan-plugin/commit/8cb9e4dad7f662616dc75a6c7999b7c80efbe949">Notify watchers when lists or swimlanes are deleted</a></summary>
 
 Deleting a list or swimlane records an activity and notifies board
-watchers. The notification retains the deleted item's title.
+watchers. The notification retains the deleted item's title. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/blob/a645a2766bb79802c1c798bf81c7177717bbf394/tests/wekan/weddy-specs/container-creation-notifications.e2e.js).
 
 </details>
 

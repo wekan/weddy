@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verified that members and public visitors see their configured board reports and that the menu omits Overview when all of its entries are hidden. [Shared test](https://github.com/wekan/weddy/commit/9cd7d3a80e7a0902f356622e51da4536926948e0).
+
 - The shared macOS WebKit test verified the placement of all twelve report entries within Scrum, Kanban flow, and Overview in both apps. [Shared test](https://github.com/wekan/weddy/commit/4c384afb6a9311f5a388d0ca58e713689330cca2).
 
 - The shared macOS WebKit test inspected the Workload Excel workbook and verified that enabling export anonymization replaces both known names and unresolved assignee IDs with distinct aliases. [Shared test](https://github.com/wekan/weddy/commit/be10a9673a029ebb533349d760400bac54ec4349).

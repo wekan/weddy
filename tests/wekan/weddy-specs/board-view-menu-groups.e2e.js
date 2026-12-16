@@ -1093,3 +1093,28 @@ test('Lead Time and Cycle Time use their respective start dates and export the d
     await page.keyboard.press('Escape');
   }
 });
+
+test('Control Chart reports the rolling mean and population deviation', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const startAt = new Date('2026-03-01T00:00:00Z');
+  for (const [title, day] of [['Alpha Card', 2], ['Beta Card', 4]]) {
+    db.updateOne('cards', { boardId, title }, {
+      $set: { startAt, endAt: new Date(Date.UTC(2026, 2, day)) },
+    });
+  }
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-control-chart-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Control');
+  await expect(report.locator('tbody tr').filter({ hasText: 'Beta Card' }).locator('td'))
+    .toHaveText(['Beta Card', '2026-03-04T00:00:00.000Z', '3', '2', '1']);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/controlChart/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Vikunja ZIP preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d977f6f7d1f578e35d1d921803d92d894db94a33). [Tests](https://github.com/wekan/weddy/commit/7a2a043e82e5b1899c44a5c1da731f4cd78e0a84).
+
 - Nextcloud Deck JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e615db109aba61e537be05360efdd384cb73d8a4). [Tests](https://github.com/wekan/weddy/commit/7111aa69fcd0dbb48bb9b0a2f953d2b84a4549de).
 
 - Kanboard JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ff6546d4780f0d6d5ae6d7dc3605df64797b0c70). [Tests](https://github.com/wekan/weddy/commit/1015f1933b3abc903ac05f217a9f03f1a6c3316f).

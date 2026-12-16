@@ -1259,12 +1259,22 @@ test('card details saves and clears the checklist reset interval', async ({ page
       expect(db.findOne('checklists', checklist).resetInterval).toBe(interval);
       expect(db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);
     }
+    const history = { boardId, entityId: checklistId, group: 'checklists', 'newContent.field': 'resetInterval' };
+    expect(db.countDocuments('changeHistory', history)).toBe(4);
+    await replayHistoryEdit(page, boardId, () => db.findOne('checklists', checklist).resetInterval, 'monthly', 'none');
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const changed = db.findOne('changeHistory', { ...history, 'newContent.value': 'weekly' });
+    const row = page.locator(`.js-history-row[data-id="${changed._id}"]`);
+    await expect(row.locator('.history-group')).toHaveText(words['checklist-reset-interval']);
+    await expect(row.locator('.history-content')).toHaveText(
+      `${words['checklist-reset-interval-daily']} → ${words['checklist-reset-interval-weekly']}`);
     const invalid = await page.request.post(`/b/${boardId}/cards/${cardId}/checklists/${checklistId}/reset-interval`, {
       form: { resetInterval: 'yearly' },
     });
     expect(invalid.status()).toBe(400);
     expect(db.findOne('checklists', checklist).resetInterval).toBe('none');
   } finally {
+    db.deleteMany('changeHistory', { boardId, entityId: checklistId });
     db.deleteOne('checklistItems', { _id: itemId });
     db.deleteOne('checklists', checklist);
   }

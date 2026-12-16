@@ -1593,7 +1593,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const card = cards.find(card => (card.title ?? card.name) === title);
         return card.description ?? card.desc ?? card.body;
       };
-      expect(description(alpha.title)).toBe(expected + (['kanri', 'taskwarrior', 'zenkit', 'kanboard'].includes(format) && fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
+      expect(description(alpha.title)).toBe(expected + (['kanri', 'taskwarrior', 'zenkit', 'kanboard', 'deck'].includes(format) && fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
       expect(description(beta.title)).not.toContain('Cancelled');
       expect(description(gamma.title)).not.toContain('Foreign sprint');
     }
@@ -2296,6 +2296,48 @@ test('Kanboard JSON restores Scrum assignments on import', async ({ boardPage: p
       await page.locator('.js-import-without-mapping').click();
       const imported = await pending;
       expect(imported.ok(), await imported.text()).toBe(true);
+      await waitForImportedBoard(page);
+      const boardId = page.url().match(/\/b\/([^/]+)/)[1];
+      importedIds.push(boardId);
+      const restored = db.findOne('cards', { boardId, title: 'Alpha Card' });
+      expect(restored.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+      const sprints = db.find('scrumSprints', { boardId });
+      const releases = db.find('scrumReleases', { boardId });
+      if (includeScrum) {
+        expect(sprints.map(row => row.name)).toEqual(['Sprint One']);
+        expect(restored.scrum.sprintId).toBe(sprints[0]._id);
+        expect(restored.scrum.releaseIds).toEqual(['First', 'Second'].map(name => releases.find(row => row.name === name)._id));
+      } else {
+        expect(sprints).toEqual([]);
+        expect(releases).toEqual([]);
+        expect(restored.scrum?.releaseId).toBeUndefined();
+      }
+    }
+  } finally { db.cleanup({ boardIds: importedIds }); }
+});
+
+test('Deck JSON restores Scrum assignments on import', async ({ boardPage: page, board }) => {
+  const importedIds = [];
+  try {
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const sprint = db.uid('workbook-sprint');
+    const first = db.uid('workbook-release');
+    const second = db.uid('workbook-release');
+    db.insertOne('scrumSprints', { _id: sprint, boardId: board.boardId, name: 'Sprint One', state: 'planned' });
+    for (const [id, name] of [[first, 'First'], [second, 'Second']]) {
+      db.insertOne('scrumReleases', { _id: id, boardId: board.boardId, name, state: 'planned' });
+    }
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      description: 'Sprint: ordinary notes\nRelease: ordinary notes', scrum: { sprintId: sprint, releaseId: first, releaseIds: [first, second] },
+    } });
+    const response = await page.request.get('/api/boards/' + board.boardId + '/export/deck');
+    expect(response.status()).toBe(200);
+    const buffer = await response.body();
+    for (const includeScrum of [true, false]) {
+      await navigateInApp(page, '/import/deck');
+      await page.locator('#import-textarea').fill(buffer.toString());
+      if (!includeScrum) await page.locator('.js-import-part-toggle[data-field="scrum"]').click();
+      await page.locator('.js-import-without-mapping').click();
       await waitForImportedBoard(page);
       const boardId = page.url().match(/\/b\/([^/]+)/)[1];
       importedIds.push(boardId);

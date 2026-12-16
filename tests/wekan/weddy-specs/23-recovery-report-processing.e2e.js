@@ -264,7 +264,14 @@ test('recovery rebuilds plans for watchers within their assigned-card scope', as
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
     const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
     db.updateOne('cards', { _id: card._id }, { $addToSet: { assignees: user2.id } });
-    for (const cardId of ['', card._id]) {
+    const otherCard = db.findOne('cards', { boardId: board.boardId, listId: board.listIds[1] });
+    for (const [cardId, expectedDeliveries, deleted] of [
+      ['', 0, false],
+      [otherCard._id, 0, false],
+      [card._id, 1, false],
+      [card._id, 0, true],
+    ]) {
+      if (deleted) db.updateOne('cards', { _id: cardId }, { $set: { deletedAt: new Date() } });
       const scopedId = db.uid('assigned-only-activity');
       const scopedIntent = seed(scopedId, null, { boardId: board.boardId, ...(cardId ? { cardId } : {}) });
       db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });
@@ -274,7 +281,7 @@ test('recovery rebuilds plans for watchers within their assigned-card scope', as
         await expect(scopedPanel.locator('tbody tr')).toHaveCount(0);
         expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: scopedId, read: null });
         const scopedNotifications = db.findOne('users', { _id: user2.id }).profile?.notifications ?? [];
-        expect(scopedNotifications.filter(row => row.activity === scopedId)).toHaveLength(cardId ? 1 : 0);
+        expect(scopedNotifications.filter(row => row.activity === scopedId)).toHaveLength(expectedDeliveries);
       } finally {
         cleanup(scopedId, scopedIntent);
       }

@@ -368,7 +368,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
     db.insertOne('actions', { _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
-      emailSubject: 'About {card}', emailMsg: '{description}', includeCardDetails: true, includeChecklistsAndComments: true });
+      emailSubject: 'About {card}', emailMsg: 'Open {cardLink}', includeCardDetails: true, includeChecklistsAndComments: true });
     db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send linked board', enabled: true });
     const response = await request.post('/api/boards/' + boardId + '/cards/' + card._id + '/comments', {
       headers: { Authorization: 'Bearer ' + user.token }, data: { comment: 'Trigger linked board mail' },
@@ -379,7 +379,11 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       ? db.findOne('ruleEmailJobs', { to: recipient })?.text
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(mail).toContain('Linked board: Linked release board');
-    expect(mail()).toContain('Description: Source board notes');
+    const rendered = mail().replace(/=\r?\n/g, '');
+    const link = rendered.match(/^Link: (.+)$/m)?.[1]?.trim();
+    expect(link).toBeTruthy();
+    expect(rendered).toContain('Open ' + link);
+    expect(rendered).toMatch(/^Description: Source board notes\r?$/m);
     expect(mail()).toContain('Due: 2026-04-15T12:30:00.000Z');
     expect(mail()).toContain('Spent time (hours): 2.5');
     expect(mail()).toContain('Overtime: true');

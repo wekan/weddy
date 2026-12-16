@@ -96,9 +96,14 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     settings: { dropdownItems: [{ _id: 'web', name: 'Web' }, { _id: 'desktop', name: 'Desktop' }] } });
   db.insertOne('customFields', { _id: currencyField, boardIds: [boardId], name: 'Budget', type: 'currency',
     settings: { currencyCode: 'EUR' } });
+  const checkboxField = db.uid('checkboxField');
+  const dateField = db.uid('dateField');
+  db.insertOne('customFields', { _id: checkboxField, boardIds: [boardId], name: 'Release approved', type: 'checkbox' });
+  db.insertOne('customFields', { _id: dateField, boardIds: [boardId], name: 'Release window', type: 'date' });
   db.updateOne('cards', { _id: card._id }, { $set: { customFields: [
     { _id: publicField, value: 'Stable' }, { _id: privateField, value: 'Private field value' },
     { _id: multiField, value: ['desktop', 'web'] }, { _id: currencyField, value: 42.5 },
+    { _id: checkboxField, value: false }, { _id: dateField, value: new Date('2026-01-04T03:04:05.321Z') },
   ] } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
@@ -138,6 +143,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(text()).toContain('Release channel: Stable');
     expect(text()).toContain('Release targets: Desktop, Web');
     expect(text()).toContain('Budget: 42.5 EUR');
+    expect(text()).toContain('Release approved: false');
+    expect(text()).toContain('Release window: 2026-01-04T03:04:05.321Z');
     expect(text()).not.toContain('Private field value');
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');

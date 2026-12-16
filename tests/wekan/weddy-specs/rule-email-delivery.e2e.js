@@ -63,6 +63,13 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const ruleId = db.uid('discussionRule');
   const checklistId = db.uid('discussionChecklist');
   const recipient = 'rule-discussion@example.invalid';
+  const fileData = Buffer.from('Release checklist attachment').toString('base64');
+  const upload = await request.post('/api/attachment/upload', {
+    headers: { Authorization: 'Bearer ' + user.token },
+    data: { boardId, cardId: card._id, listId: card.listId, swimlaneId: card.swimlaneId,
+      fileName: 'release.txt', fileType: 'text/plain', fileData },
+  });
+  expect(upload.status(), await upload.text()).toBe(200);
   db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0,
     resetInterval: 'weekly', lastResetAt: new Date('2026-01-02T03:04:05.000Z'),
   });
@@ -154,7 +161,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
   db.insertOne('actions', {
     _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
-    emailSubject: 'Discussion for {card}', emailMsg: 'A new comment has been added.', includeChecklistsAndComments: true, includeCardDetails: true,
+    emailSubject: 'Discussion for {card}', emailMsg: 'A new comment has been added.', includeChecklistsAndComments: true, includeAttachments: true, includeCardDetails: true,
   });
   db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send discussion', enabled: true });
   try {
@@ -167,6 +174,15 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       ? db.findOne('ruleEmailJobs', { to: recipient })?.text
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(text).toContain('Previous discussion');
+    expect(text()).toContain('File: release.txt');
+    if (queueOnly) {
+      expect(db.findOne('ruleEmailJobs', { to: recipient }).attachments).toEqual([
+        { filename: 'release.txt', contenttype: 'text/plain', base64: fileData },
+      ]);
+    } else {
+      expect(text()).toContain('multipart/mixed');
+      expect(text()).toContain(fileData);
+    }
     expect(text()).toContain('Card: Alpha Card');
     const localDetails = text().split('Linked card local details:')[1];
     expect(localDetails).toContain('Last move reason: Wrapper moved separately');

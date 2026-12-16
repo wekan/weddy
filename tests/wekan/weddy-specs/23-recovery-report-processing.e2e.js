@@ -241,8 +241,7 @@ test('WeLite retries an activity without a board or saved plan', async ({ page, 
   }
 });
 
-test('WeLite retries an unplanned board activity for its watchers', async ({ page, adminUser, user, user2, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery rebuilds plans for watchers within their assigned-card scope', async ({ page, adminUser, user, user2, board }) => {
   const id = db.uid('unplanned-board-activity');
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
   db.updateOne('boards', { _id: board.boardId }, { $push: {
@@ -254,7 +253,7 @@ test('WeLite retries an unplanned board activity for its watchers', async ({ pag
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
     expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
@@ -271,7 +270,7 @@ test('WeLite retries an unplanned board activity for its watchers', async ({ pag
       db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });
       try {
         const scopedPanel = await openReport(page, adminUser, scopedId);
-        await scopedPanel.locator('.js-welite-activity-retry').click();
+        await scopedPanel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
         await expect(scopedPanel.locator('tbody tr')).toHaveCount(0);
         expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: scopedId, read: null });
         const scopedNotifications = db.findOne('users', { _id: user2.id }).profile?.notifications ?? [];

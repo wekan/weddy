@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Rules email card-details option includes scalar card metadata in WeLite, including card number, archive and due completion flags, timestamps, sort values, move reason, time spent, and location. The shared macOS WebKit SMTP test verified the card number, due completion, time spent, and move reason on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/eb9be827a02d0571a35b566c2413ab10ab6d1946).
+
 - The Rules email card-details option includes display names for card members, assignees, requesters and assigners. The shared macOS WebKit test captured all four fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/1315fab6555f19d02bf2b5c814cd08ac8248eee0).
 
 - The Rules email card-details option includes board, list, swimlane, card dates, creator and labels in WeLite. The shared macOS WebKit SMTP test verified the label and UTC due date on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/343dcd655ebd24e1873939153e7d30a2e3659327).

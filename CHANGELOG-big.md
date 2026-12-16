@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines source card text note labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/2ca008fbfd415f90b5e73cec34cc5cc78eb01b5c).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines dependency and Gantt labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/635904770be8d6050b5074da36133b6c78d91789).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email shows a readable parent once, includes a subtask linked through the parent list, and omits the private parent title. [Shared test](https://github.com/wekan/weddy/commit/91401b10dfd65008426ec38ad077f7a84b53862e).

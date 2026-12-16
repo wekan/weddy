@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum History shows why a sprint was cancelled and records the reason being cleared when the cancellation is undone. All five shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/393763b2d094ec239cfc1665f734a0778ee24ce1). [Shared test](https://github.com/wekan/weddy/commit/b166806dce2d89374d4d2b17b40e06d1489b8c9d).
+
 - Scrum History includes planning goals and shows the previous and new text when a goal changes. The shared regression verifies editing a sprint goal and undoing the edit. Four shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bd29ea8f8190a0d3a929bb6101e9389e79f07130). [Shared test](https://github.com/wekan/weddy/commit/a00dffb4b95a7b59696dc3e722c52758600221d8).
 
 - Scrum History includes release and event notes and shows both values when notes change. The shared regression verifies adding release notes and clearing them through undo. Four shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/acca26de042f14fee5fc0a4116feae17012841d4). [Shared test](https://github.com/wekan/weddy/commit/e5b56664d892dd5165b6b85ae6f0950d470210b4).

@@ -135,3 +135,18 @@ test('Map follows the board visibility setting', async ({ boardPage: page, board
   await page.locator('.js-toggle-board-view').first().click();
   await expect(page.locator(selector)).toBeVisible();
 });
+
+test('Map selection is remembered only on the current board', async ({ boardPage: page, board, user }) => {
+  const other = db.seedBoard({ ownerId: user.id, title: 'Board with independent view' });
+  try {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.js-pop-over .js-open-map-view').click();
+    await expect(page.locator('.js-map-view')).toBeVisible();
+    await page.goto('/b/' + other.boardId + '/' + other.slug);
+    await expect(page.locator('.js-map-view')).toHaveCount(0);
+    await page.goto('/b/' + board.boardId + '/' + board.slug);
+    await expect(page.locator('.js-map-view')).toBeVisible();
+  } finally {
+    db.cleanup({ boardIds: [other.boardId] });
+  }
+});

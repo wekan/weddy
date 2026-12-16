@@ -1593,7 +1593,7 @@ for (const [format, title] of [['deck', 'Deck'], ['kanboard', 'Kanboard'], ['zen
         const card = cards.find(card => (card.title ?? card.name) === title);
         return card.description ?? card.desc ?? card.body;
       };
-      expect(description(alpha.title)).toBe(expected + (['kanri', 'taskwarrior', 'zenkit', 'kanboard', 'deck', 'github', 'gitea', 'forgejo'].includes(format) && fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
+      expect(description(alpha.title)).toBe(expected + (['kanri', 'taskwarrior', 'zenkit', 'kanboard', 'deck', 'github', 'gitea', 'forgejo', 'trello', 'trellozip'].includes(format) && fields.includes('scrum') ? ' <!-- wekan:sprint -->' : ''));
       expect(description(beta.title)).not.toContain('Cancelled');
       expect(description(gamma.title)).not.toContain('Foreign sprint');
     }
@@ -2440,6 +2440,31 @@ for (const format of ['github', 'gitea', 'forgejo']) test(format + ' JSON restor
       }
     }
   } finally { db.cleanup({ boardIds: importedIds }); }
+});
+
+for (const format of ['trello', 'trellozip']) test(format + ' exports ordered Scrum releases', async ({ boardPage: page, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const first = db.uid('trello-release');
+  const second = db.uid('trello-release');
+  const cancelled = db.uid('trello-release');
+  try {
+    for (const [id, name, state] of [[first, 'First', 'planned'], [second, 'Second', 'released'], [cancelled, 'Hidden', 'cancelled']]) {
+      db.insertOne('scrumReleases', { _id: id, boardId: board.boardId, name, state });
+    }
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      description: 'Ordinary notes', scrum: { releaseId: first, releaseIds: [second, cancelled, first] },
+    } });
+    for (const fields of ['description,scrum', 'description']) {
+      const response = await page.request.get('/api/boards/' + board.boardId + '/export/' + format, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const exported = format === 'trellozip'
+        ? JSON.parse(await (await require('jszip').loadAsync(await response.body())).file('board.json').async('string'))
+        : await response.json();
+      expect(exported.cards.find(row => row.name === 'Alpha Card').desc).toBe(fields.includes('scrum')
+        ? 'Ordinary notes\nRelease: First <!-- wekan:release -->\nRelease: Second <!-- wekan:release -->'
+        : 'Ordinary notes');
+    }
+  } finally { db.deleteMany('scrumReleases', { _id: { $in: [first, second, cancelled] } }); }
 });
 
 test('Markdown import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {

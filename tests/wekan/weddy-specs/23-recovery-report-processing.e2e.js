@@ -729,8 +729,7 @@ for (const watchingCard of [false, true]) test(`recovery handles muted assignmen
   }
 });
 
-test('WeLite refuses a saved assigned-only plan after card deletion', async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+test('recovery refuses a saved assigned-only plan after card deletion', async ({ page, adminUser, user, board }) => {
   const id = db.uid('deleted-assigned-card');
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   db.updateOne('boards', { _id: board.boardId, 'members.userId': user.id }, {
@@ -739,14 +738,13 @@ test('WeLite refuses a saved assigned-only plan after card deletion', async ({ p
   db.updateOne('cards', { _id: card._id }, {
     $set: { deletedAt: new Date(), assignees: [user.id] },
   });
-  const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id });
-  const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
-  plan.recipients = [{ userId: user.id, tray: true }];
-  db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id },
+    [{ userId: user.id, tray: true }]);
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
-    await expect(panel.getByRole('alert')).toBeVisible();
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
+    expect(await (await response).text()).toContain('activity-recovery-denied');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
   } finally {

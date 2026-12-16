@@ -583,3 +583,53 @@ test('List Sync popup shows only the selected list’s public settings', async (
   await expect(page.locator('.js-list-sync-none')).toBeVisible();
   await expect(page.locator('.js-list-sync-summary')).toBeHidden();
 });
+
+test('List Sync popup disconnects only the displayed revision', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const source = { type: 'jira', projectKey: 'DEMO', enabled: true };
+  const save = revision => db.updateOne('lists', { _id: list }, {
+    $set: { syncSource: source, syncRevision: revision, syncCredentialIncarnation: 'original-life' },
+  });
+  const read = () => db.findOne('lists', { _id: list });
+  const cards = () => db.find('cards', { listId: list }).map(card => card._id).sort();
+  const original = cards();
+  expect(original.length).toBeGreaterThan(0);
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    page.once('dialog', dialog => dialog.accept());
+  }
+  save('old-version');
+  await open();
+  save('new-version');
+  await page.locator('.js-list-sync-clear').click();
+  await expect(page.locator('.js-list-sync-error')).toBeVisible();
+  expect(read().syncSource).toEqual(source);
+  await open();
+  await page.locator('.js-list-sync-clear').click();
+  await expect.poll(() => read().syncSource).toBeUndefined();
+  expect(read().syncRevision).toBeTruthy();
+  expect(read().syncRevision).not.toBe('new-version');
+  expect(read().syncCredentialIncarnation).toBe('original-life');
+  expect(cards()).toEqual(original);
+});
+
+test('List Sync popup rechecks board admin rights before disconnecting', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const revision = 'protected-version';
+  db.updateOne('lists', { _id: list }, { $set: {
+    syncSource: { type: 'jira', projectKey: 'DEMO' }, syncRevision: revision,
+  } });
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    members: [{ userId: user.id, isActive: true, isAdmin: false }],
+  } });
+  const result = await page.evaluate(async ({ boardId, list, revision }) => {
+    const response = await fetch('/b/' + boardId + '/lists/stop-sync', {
+      method: 'POST', body: new URLSearchParams({ list, revision }),
+    });
+    return response.status;
+  }, { boardId: board.boardId, list, revision });
+  expect(result).toBe(403);
+  expect(db.findOne('lists', { _id: list }).syncSource.type).toBe('jira');
+});

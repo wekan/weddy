@@ -535,6 +535,29 @@ test('WeLite retains the dispatch user selected by a board mention', async ({ pa
   }
 });
 
+test('recovery skips disabled watchers when rebuilding a plan', async ({ page, adminUser, user, user2, board }) => {
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [user, user2].map(member => ({ userId: member.id, level: 'watching' })) },
+  });
+  db.updateOne('users', { _id: user2.id }, { $set: { loginDisabled: true } });
+  const id = db.uid('disabled-watchers');
+  const intentId = seed(id, null, { boardId: board.boardId });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
+    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+    for (const recipient of [user, user2]) {
+      const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
+      expect(notifications.some(entry => entry.activity === id)).toBe(recipient === user);
+    }
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
 test('an inactive member mention suppresses board-watch delivery during recovery', async ({ page, adminUser, user, user2, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   db.updateOne('boards', { _id: board.boardId }, {

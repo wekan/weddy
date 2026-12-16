@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that linked-board Rules email shows a private vote’s count without voter names and includes the completed poker tally and voter name. [Shared test](https://github.com/wekan/weddy/commit/ebb234cadd15b2fd8883d19f12486fd60a4ec79a).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified the linked board’s due date, spent time and overtime flag. [Shared test](https://github.com/wekan/weddy/commit/0d9817ea6bf201b1e3503f005d26c53b6b6142f7).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email includes a readable linked-board card’s title and comment when discussion is enabled. [Shared test](https://github.com/wekan/weddy/commit/ea085cc8aa9083adbaf6b873b7bd440376901042).

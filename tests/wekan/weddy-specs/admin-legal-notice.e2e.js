@@ -31,6 +31,15 @@ test('Admin Appearance configures the authentication legal notice link', async (
           await expect(link).toHaveCount(0);
         }
       }
+      if (visible) {
+        const failed = await signIn.request.post('/sign-up', {
+          form: { username: '', email: '', password: '', password2: '', confirm: '' },
+        });
+        expect([400, 403]).toContain(failed.status());
+        await signIn.setContent(await failed.text());
+        await expect(signIn.locator('#at-signup-form')).toBeVisible();
+        await expect(signIn.locator('#legalNoticeAtLink')).toHaveAttribute('href', value);
+      }
     }
   } finally {
     db.updateOne('settings', { _id: saved._id }, saved.legalNotice === undefined

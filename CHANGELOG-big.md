@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync maps GitLab weight in points or time estimates in hours to a numeric custom field on the board. The preview shows the incoming estimate, and conflicting edits can be reviewed before import. Missing values leave estimates alone and an explicit null clears the mapped field. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/909050d5bff7e1986a0fd88efc7a21fb1af114be). [Tests](https://github.com/wekan/weddy/commit/f087b39b1fe65bfb7663cd695860324cec18f007).
+
 - List Sync can map GitLab iterations to Scrum sprints alongside milestone releases. Select Sprint in the GitLab popup or include sprint in the fields passed to setListSyncSource. Moving a card retains past sprint IDs. Closed or missing iterations leave the assignment alone, and an unchanged iteration preserves local edits. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/68e53fc27a6ad6e43c9f26f77de43e45d6fdcd38). [Tests](https://github.com/wekan/weddy/commit/0637985cd92d50206850a2d158e036b5e2c00f37).
 
 - List Sync can import issue titles while keeping descriptions local. Clear Description in the repository popup or omit description from the fields selected in setListSyncSource. New cards start with an empty description and repeat imports preserve local notes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ff8d5e0018c2e611e265ad83b1e16737ca9b370d). [Tests](https://github.com/wekan/weddy/commit/13d42b412877109cccb8acdafa0e7261ba4a98ad).

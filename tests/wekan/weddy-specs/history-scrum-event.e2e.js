@@ -115,13 +115,15 @@ test('Scrum History displays event timebox changes', async ({ page, user, board 
     const event = await call('scrum.saveEvent', boardId, null, {
       sprintId: sprint._id, kind: 'review', startsAt: '2026-09-30T12:00:00Z', timeboxMinutes: 0,
     }, null);
-    await call('scrum.saveEvent', boardId, event._id, { timeboxMinutes: 25 }, event.revision);
+    await call('scrum.saveEvent', boardId, event._id, { timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z' }, event.revision);
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 0 → 25' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Date: 2026-09-30 12:00 → 2026-09-30 13:15' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 25 → 0' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Date: 2026-09-30 13:15 → 2026-09-30 12:00' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumEvents', 'scrumSprints', 'scrumHistoryCompletions']) {
       db.deleteMany(collection, { boardId });

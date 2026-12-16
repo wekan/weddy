@@ -657,7 +657,11 @@ test('an inactive member mention suppresses board-watch delivery during recovery
     $push: { members: { userId: user2.id, isActive: false } },
     $set: { watchers: [user, user2].map(member => ({ userId: member.id, level: 'watching' })) },
   });
-  for (const [name, expected] of [['not-a-board-member', true], [user2.username, false]]) {
+  for (const [name, expected] of [
+    ['not-a-board-member', true],
+    [adminUser.username, true],
+    [user2.username, false],
+  ]) {
     const id = db.uid('inactive-mention');
     const commentId = db.uid('inactive-comment');
     db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id,
@@ -669,7 +673,7 @@ test('an inactive member mention suppresses board-watch delivery during recovery
       const panel = await openReport(page, adminUser, id);
       await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
       await expect(panel.locator('tbody tr')).toHaveCount(0);
-      for (const recipient of [user, user2]) {
+      for (const recipient of [user, user2, adminUser]) {
         const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
         expect(notifications.some(entry => entry.activity === id)).toBe(expected && recipient === user);
       }

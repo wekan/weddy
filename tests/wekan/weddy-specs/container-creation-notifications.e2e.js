@@ -784,28 +784,31 @@ for (const mode of ['HTML5', 'REST']) {
   });
 }
 
-test('deleted card notifications retain its title without a card link', async ({ boardPage: page, board, user, user2, request }) => {
-  const { loginWithToken } = require('../tests/playwright/helpers/auth');
-  const card = db.findOne('cards', { boardId: board.boardId });
-  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
-  db.updateOne('cards', { _id: card._id }, { $set: { watchers: [user2.id, user.id] } });
-  const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
-  const headers = { Authorization: `Bearer ${user.token}` };
-  expect((await request.delete(route, { headers })).status()).toBe(200);
-  expect((await request.delete(route, { headers })).status()).toBe(404);
-  const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'deleteCard' });
-  expect(rows).toHaveLength(1);
-  expect(rows[0].cardTitle).toBe(card.title);
-  const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-    .filter(note => note.activity === rows[0]._id).length;
-  await expect.poll(() => count(user2.id)).toBe(1);
-  expect(count(user.id)).toBe(0);
-  await loginWithToken(page, user2.id, user2.token);
-  await page.locator('.notifications-drawer-toggle').first().click();
-  const notice = page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: card.title });
-  await expect(notice).toHaveCount(1);
-  await expect(notice.getByRole('link')).toHaveCount(0);
-});
+for (const scope of ['card', 'list']) {
+  test('deleted card notifications for a ' + scope + ' watcher retain its title without a card link', async ({ boardPage: page, board, user, user2, request }) => {
+    const { loginWithToken } = require('../tests/playwright/helpers/auth');
+    const card = db.findOne('cards', { boardId: board.boardId });
+    db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+    const watchedId = scope === 'list' ? card.listId : card._id;
+    db.updateOne(scope + 's', { _id: watchedId }, { $set: { watchers: [user2.id, user.id] } });
+    const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
+    const headers = { Authorization: `Bearer ${user.token}` };
+    expect((await request.delete(route, { headers })).status()).toBe(200);
+    expect((await request.delete(route, { headers })).status()).toBe(404);
+    const rows = db.find('activities', { boardId: board.boardId, cardId: card._id, activityType: 'deleteCard' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].cardTitle).toBe(card.title);
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+    await loginWithToken(page, user2.id, user2.token);
+    await page.locator('.notifications-drawer-toggle').first().click();
+    const notice = page.locator('#notifications-drawer .notification-clear-item').filter({ hasText: card.title });
+    await expect(notice).toHaveCount(1);
+    await expect(notice.getByRole('link')).toHaveCount(0);
+  });
+}
 
 for (const mode of ['HTML5', 'REST']) {
   test(mode + ' custom field creation notifies board watchers', async ({ boardPage: page, board, user, user2, request }) => {

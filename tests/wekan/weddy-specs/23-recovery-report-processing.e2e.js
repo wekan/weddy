@@ -263,19 +263,16 @@ test('recovery retries a saved email plan and queues one compatible job', async 
   }
 });
 
-test('WeLite recovered activity email reaches SMTP through the shared worker', { tag: '@shared-smtp' }, async ({ page, adminUser, user2 }) => {
-  test.skip(!process.env.WEDDY_RECEIPT_URL, 'Requires the shared worker and local SMTP capture');
+test('recovered activity email reaches local SMTP', { tag: '@shared-smtp' }, async ({ page, adminUser, user2 }) => {
+  test.skip(Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL, 'Requires the shared worker and local SMTP capture');
   const sink = await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
   const id = db.uid('recovered-smtp');
-  const intentId = seed(id, user2.id);
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: false, email: {
+    userId: user2.id, eventId: id, boardId: null, cardId: null,
+    language: 'en', subject: 'S', html: 'H', deliverAt: Date.now(),
+  } }]);
   try {
-    const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
-    plan.recipients[0].email.deliverAt = Date.now();
-    db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
-    const panel = await openReport(page, adminUser, id);
-    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
-    await panel.locator('.js-welite-activity-retry').click();
-    expect(await (await response).json()).toEqual({ result: { status: 'completed' } });
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     const jobId = sha256(JSON.stringify([user2.id, id]));
     await expect.poll(() => db.findOne('notificationEmailJobs', { _id: jobId })?.state, { timeout: 15000 }).toBe('sent');
     expect(sink.messages.filter(mail => mail.recipients.includes(user2.email))).toHaveLength(1);

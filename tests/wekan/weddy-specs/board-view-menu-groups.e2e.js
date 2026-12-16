@@ -485,3 +485,25 @@ test('Lists and Swimlanes use the same order when list positions tie', async ({ 
     db.deleteOne('lists', { _id: id });
   }
 });
+
+test('Distribution groups open and completed cards by label', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const labelId = db.uid('distribution-label');
+  const label = { _id: labelId, name: 'Planning', color: 'green' };
+  db.updateOne('boards', { _id: boardId }, { $set: { labels: [label] } });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { labelIds: [labelId] } });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, {
+    $set: { labelIds: [labelId], endAt: new Date('2026-03-01T12:00:00Z') },
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-distribution-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Distribution');
+  const planning = report.locator('tbody tr').filter({ hasText: 'Planning' });
+  await expect(planning.locator('td').nth(1)).toHaveText('1');
+  await expect(planning.locator('td').nth(2)).toHaveText('1');
+  const unlabeled = report.locator('tbody tr').filter({ has: page.getByText('-', { exact: true }) });
+  await expect(unlabeled.locator('td').nth(1)).toHaveText('1');
+  await expect.poll(async () => Number(await planning.locator('td').nth(3).textContent())).toBe(50);
+});

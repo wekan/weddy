@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Dashboard shows card counts and percentages by assignee, label, and list, with PDF and Excel downloads. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/155fe78b8ddfd4ae2b4fa1ff1c920e102cec0aa3). [Shared test](https://github.com/wekan/weddy/commit/09962fa7126aff34c4705511f63882b891e7bc76).
+
 - Workload sorts named rows by display name when open card totals tie. The shared macOS WebKit tests passed for tied totals and Excel anonymization. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/02454adf07984c57d9d65dc5532dd207b8d8e2b4). [Shared test](https://github.com/wekan/weddy/commit/97d07e0a4855dc9414558e3e1c0918268e11612b).
 
 - Epic Progress sorts parent cards by title when completion percentages tie. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bdffc0b81e38f3888c8aa62c0568bb57ca8a795f). [Shared test](https://github.com/wekan/weddy/commit/c80757fb3edc2796c2c2b33d48b9e4cac0274e62).

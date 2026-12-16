@@ -536,6 +536,33 @@ test('WeLite retains the dispatch user selected by a board mention', async ({ pa
   }
 });
 
+for (const flag of ['disableNotifications', 'disableActivities']) test(`recovery waits while ${flag} is enabled`, async ({ page, adminUser, user, board }) => {
+  const settings = db.findOne('settings', {});
+  const selector = { _id: settings._id };
+  const id = db.uid('recovery-disabled');
+  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
+  db.updateOne('settings', selector, { $set: { [flag]: true } });
+  const intentId = seed(id, null, { boardId: board.boardId });
+  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  try {
+    const panel = await openReport(page, adminUser, id);
+    const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
+    await retry.click();
+    expect(await (await response).text()).toContain('activity-recovery-disabled');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toBeFalsy();
+    db.updateOne('settings', selector, { $set: { [flag]: false } });
+    await retry.click();
+    await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
+    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+  } finally {
+    db.updateOne('settings', selector, settings[flag] === undefined
+      ? { $unset: { [flag]: 1 } } : { $set: { [flag]: settings[flag] } });
+    cleanup(id, intentId);
+  }
+});
+
 test('recovery skips disabled watchers when rebuilding a plan', async ({ page, adminUser, user, user2, board }) => {
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },

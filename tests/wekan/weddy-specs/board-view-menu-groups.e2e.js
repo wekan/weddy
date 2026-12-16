@@ -352,6 +352,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
       _id: cardId, boardId, listId, swimlaneId: laneId, title, userId: user.id,
       sort: 50, archived: false, createdAt: stamp, modifiedAt: stamp, dateLastActivity: stamp,
     });
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.showCardsCountAt': 0 } });
     await page.reload();
     await expect(page.locator(`#swimlane-${laneId}`).getByText(title, { exact: true })).toBeVisible();
     await page.locator('.js-toggle-board-view').first().click();
@@ -359,6 +360,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await page.waitForURL(/\?view=lists$/, { waitUntil: 'load' });
     const columns = page.locator('.list-group.js-lists .js-list:not(.js-list-composer)');
     await expect(columns).toHaveCount(board.listIds.length + 1);
+    await expect(page.locator(`#js-list-${listId} .cardCount`).filter({ visible: true })).toHaveText('1 Card');
     await expect(page.locator(`#js-list-${listId}`).getByText(title, { exact: true })).toBeVisible();
     boardUrl.search = '';
     await page.goto(boardUrl.href);

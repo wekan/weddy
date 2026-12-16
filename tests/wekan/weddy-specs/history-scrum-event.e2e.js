@@ -112,7 +112,7 @@ test('Scrum History displays the sprint cancellation reason', async ({ page, use
   }
 });
 
-test('Scrum History displays event timebox changes', async ({ page, user, board }) => {
+test('Scrum History displays event type, schedule and timebox changes', async ({ page, user, board }) => {
   const boardId = board.boardId;
   await loginWithToken(page, user.id, user.token);
   await openBoard(page, boardId, board.slug);
@@ -121,15 +121,17 @@ test('Scrum History displays event timebox changes', async ({ page, user, board 
   try {
     const sprint = await call('scrum.saveSprint', boardId, null, { name: 'History sprint' }, null);
     const event = await call('scrum.saveEvent', boardId, null, {
-      sprintId: sprint._id, kind: 'review', startsAt: '2026-09-30T12:00:00Z', timeboxMinutes: 0,
+      sprintId: sprint._id, name: 'Customer demo', kind: 'review', startsAt: '2026-09-30T12:00:00Z', timeboxMinutes: 0,
     }, null);
-    await call('scrum.saveEvent', boardId, event._id, { timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z' }, event.revision);
+    await call('scrum.saveEvent', boardId, event._id, { kind: 'planning', timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z' }, event.revision);
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
+    await expect(summaries.filter({ hasText: 'Customer demo — Sprint Review → Customer demo — Sprint Planning' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 0 → 25' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 12:00 → 2026-09-30 13:15' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
+    await expect(summaries.filter({ hasText: 'Customer demo — Sprint Planning → Customer demo — Sprint Review' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 25 → 0' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 13:15 → 2026-09-30 12:00' })).toHaveCount(1);
   } finally {

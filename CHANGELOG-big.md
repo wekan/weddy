@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- With archiving enabled, an unfiltered repository preview offers separate archive actions for linked cards absent after pagination reaches an empty page. Missing items stay outside bulk imports. A changed card title or identity invalidates the review. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9735cd9d28a019660bb8fb9ae64ecf614da05835). [Tests](https://github.com/wekan/weddy/commit/c0bf14cf68c2ede9a16f0e76300c911437840521).
+
 - Authenticated List Sync imports optionally match assignees to unique verified board members. The server checks tracker profile IDs and excludes bots and inactive users. Missing profile data preserves assignments while explicit unassignment removes synced members. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/567a6699dce468f53c42738207ff0ac37087c654). [Tests](https://github.com/wekan/weddy/commit/489c98e55f727da6920657b8cdf99e91555f994c).
 
 - The administrator who saved a repository token can import individual issues or batches from authenticated previews. The server checks credential ownership again on each import and before reusing a token during settings changes. Authenticated imports skip public profile requests. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d878eb813aebda8263c676711f54ae40dfe89860). [Tests](https://github.com/wekan/weddy/commit/3f1c423e3e32644fa6ad4279d5e92440fdcf4962).

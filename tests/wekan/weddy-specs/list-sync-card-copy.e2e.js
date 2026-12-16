@@ -1240,3 +1240,43 @@ test('List Sync popup and setListSyncSource share a revision-safe disconnect', a
   expect(await call(null)).toMatchObject({ error: 'not-authorized' });
   expect(read().syncSource).toEqual(source);
 });
+
+test('List Sync popup edits setListSyncSource public repository settings', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const read = () => db.findOne('lists', { _id: list });
+  const call = async config => (await page.request.post('/_methods/setListSyncSource', { data: [list, config] })).json();
+  const form = page.locator('.js-github-sync');
+  try {
+    for (const [type, url] of [['github', 'https://api.github.com'], ['gitlab', 'https://gitlab.com'],
+      ['forgejo', 'https://codeberg.org'], ['gitea', 'https://gitea.com']]) {
+      const config = { type, url, projectKey: 'team/project', filterId: '23', enabled: false,
+        fields: ['title', 'description', 'releases', 'repositoryPeople'] };
+      expect(await call(config)).toEqual({ result: { ok: true } });
+      const { syncSource, syncRevision } = read();
+      expect(syncSource).toMatchObject({ ...config, publicRepository: true });
+      expect(db.findOne('listSyncCredentials', { _id: syncRevision })).toMatchObject({
+        runAsUserId: user.id, listId: list, sourceKey: JSON.stringify([type, url, 'team/project']),
+      });
+      for (const patch of [{ token: 'unsupported' }, { url: 'https://example.org' }, { fields: ['title'] },
+        { writeBack: true }, { enabled: 'true' }, { projectKey: '../repo' }]) {
+        expect(await call({ ...config, ...patch })).toMatchObject({ error: 'invalid-sync-source' });
+      }
+      expect(read().syncRevision).toBe(syncRevision);
+      expect(await call({ ...config, enabled: true })).toEqual({ result: { ok: true } });
+      expect(read().syncRevision).not.toBe(syncRevision);
+      await page.reload();
+      await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+      await page.locator('.js-pop-over .js-list-sync').click();
+      await expect(form.locator('[name=provider]')).toHaveValue(type);
+      await expect(form.locator('[name=enabled]')).toBeChecked();
+      await expect(form.locator('[name=people]')).toBeChecked();
+      await expect(form.locator('[name=releases]')).toBeChecked();
+      await form.locator('[name=filterId]').fill('32');
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      expect(read().syncSource.filterId).toBe('32');
+      expect(await call(null)).toEqual({ result: { cleared: true } });
+    }
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

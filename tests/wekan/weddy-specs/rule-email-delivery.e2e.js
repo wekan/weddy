@@ -323,6 +323,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
   const queueOnly = Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL;
   const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
   const target = db.seedBoard({ ownerId: user.id, title: 'Linked release board', cardTitlesPerList: [['Release goal']] });
+  const localSprint = db.uid('linkedBoardSprint');
   const boardId = board.boardId;
   const card = db.findOne('cards', { boardId });
   const triggerId = db.uid('linkedBoardTrigger');
@@ -345,6 +346,10 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     const localParent = db.findOne('cards', { boardId, title: 'Beta Card' });
     db.insertOne('card_text_notes', { _id: db.uid('linkedBoardLocalNote'), boardId, cardId: card._id,
       title: 'Link handover', text: 'Review at the planning meeting', createdAt: new Date() });
+    db.insertOne('scrumSprints', { _id: localSprint, boardId, name: 'Link sprint', state: 'active' });
+    db.updateOne('boards', { _id: boardId }, { $set: { 'scrum.visibility': {
+      cardSprint: true, cardIssueType: true, cardAcceptanceCriteria: false,
+    } } });
     const localField = db.uid('linkedBoardLocalField');
     db.insertOne('customFields', { _id: localField, boardIds: [boardId], name: 'Link context', type: 'text' });
     const localTemplate = db.uid('linkedBoardLocalTemplate');
@@ -358,6 +363,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       color: 'green', locationName: 'Main office', locationAddress: '7 Harbor Road', locationLatitude: 60, locationLongitude: 25,
       locations: [{ name: 'Planning room', latitude: 0, longitude: 24.5 }],
       requesters: [user.id], assigners: [user2.id],
+      scrum: { sprintId: localSprint, issueType: 'bug', acceptanceCriteria: 'Hidden linked acceptance' },
       parentId: localParent._id, cardDependencies: [{ cardId: targetCard._id, type: 'blocks' }],
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
@@ -395,6 +401,9 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Location: Main office');
     expect(localDetails).toContain('Address: 7 Harbor Road');
     expect(localDetails).toMatch(/Latitude: 60(?:\.0)?\b/);
+    expect(localDetails).toContain('Scrum sprint: Link sprint');
+    expect(localDetails).toContain('Scrum issue type: bug');
+    expect(localDetails).not.toContain('Hidden linked acceptance');
     expect(localDetails).toContain('Requesters: Board Owner');
     expect(localDetails).toContain('Assigners: Inactive Board Member');
     expect(localDetails).toContain('Parent: Beta Card');
@@ -411,6 +420,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(mail().split('Linked card local details:')[0]).not.toContain('Inactive Board Member');
     expect(mail()).not.toContain('Stale wrapper');
   } finally {
+    db.deleteOne('scrumSprints', { _id: localSprint });
     db.deleteMany('rules', { _id: ruleId });
     db.deleteMany('actions', { _id: actionId });
     db.deleteMany('triggers', { _id: triggerId });

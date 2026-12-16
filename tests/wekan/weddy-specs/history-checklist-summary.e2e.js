@@ -1306,6 +1306,8 @@ test('WeLite refreshes an open card when a checklist reset is stored', async ({ 
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const checklistId = db.uid('checklist');
+  const legacyChecklistId = db.uid('checklist');
+  const legacyItemId = db.uid('checklist-item');
   const itemId = db.uid('checklist-item');
   try {
     db.insertOne('checklists', {
@@ -1314,6 +1316,13 @@ test('WeLite refreshes an open card when a checklist reset is stored', async ({ 
     db.insertOne('checklistItems', {
       _id: itemId, boardId, cardId, checklistId, title: 'Reset this item', sort: 0, isFinished: true,
     });
+    db.insertOne('checklists', {
+      _id: legacyChecklistId, cardId, title: 'Legacy checklist reset', sort: 1,
+    });
+    db.insertOne('checklistItems', {
+      _id: legacyItemId, cardId, checklistId: legacyChecklistId, title: 'Reset this legacy item',
+      sort: 0, isFinished: true,
+    });
     await loginWithToken(page, user.id, user.token);
     await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
     const item = page.locator(`.js-checklist-item[data-item="${itemId}"]`);
@@ -1321,8 +1330,15 @@ test('WeLite refreshes an open card when a checklist reset is stored', async ({ 
     db.updateOne('checklistItems', { _id: itemId }, { $set: { isFinished: false } });
     db.updateOne('checklists', { _id: checklistId }, { $set: { lastResetAt: new Date() } });
     await expect(item).toHaveAttribute('aria-checked', 'false');
+    const legacyItem = page.locator(`.js-checklist-item[data-item="${legacyItemId}"]`);
+    await expect(legacyItem).toHaveAttribute('aria-checked', 'true');
+    db.updateOne('checklistItems', { _id: legacyItemId }, { $set: { isFinished: false } });
+    db.updateOne('checklists', { _id: legacyChecklistId }, { $set: { lastResetAt: new Date() } });
+    await expect(legacyItem).toHaveAttribute('aria-checked', 'false');
     await expect(page).toHaveURL(new RegExp(cardId + '$'));
   } finally {
+    db.deleteOne('checklistItems', { _id: legacyItemId });
+    db.deleteOne('checklists', { _id: legacyChecklistId });
     db.deleteOne('checklistItems', { _id: itemId });
     db.deleteOne('checklists', { _id: checklistId });
   }

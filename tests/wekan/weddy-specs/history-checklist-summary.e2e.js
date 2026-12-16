@@ -560,10 +560,11 @@ for (const entryPoint of ['REST', 'collection method', 'rule button']) {
     const triggerId = db.uid('trigger');
     const actionId = db.uid('action');
     const dueAt = new Date('2026-10-01T10:20:00.000Z');
+    const reset = { resetInterval: 'monthly', lastResetAt: '2026-09-10T12:00:00.123Z' };
     try {
       db.insertOne('checklists', {
         _id: checklistId, boardId, cardId, title: 'Release checklist', sort: 2, dueAt,
-        showChecklistAtMinicard: true,
+        showChecklistAtMinicard: true, ...reset, lastResetAt: new Date(reset.lastResetAt),
       });
       db.insertOne('checklistItems', {
         _id: itemId, boardId, cardId, checklistId, title: 'Signed review', sort: 3,
@@ -592,7 +593,7 @@ for (const entryPoint of ['REST', 'collection method', 'rule button']) {
       const row = db.findOne('changeHistory', scope);
       expect(row?.previousContent.document).toMatchObject({
         _id: checklistId, boardId, cardId, title: 'Release checklist', sort: 2,
-        dueAt: dueAt.toISOString(), showChecklistAtMinicard: true,
+        dueAt: dueAt.toISOString(), showChecklistAtMinicard: true, ...reset,
         items: [{
           _id: itemId, boardId, cardId, checklistId, title: 'Signed review', sort: 3,
           isFinished: true, dueAt: dueAt.toISOString(), assigneeId: user.id,
@@ -605,7 +606,7 @@ for (const entryPoint of ['REST', 'collection method', 'rule button']) {
       await page.locator('.js-history-restore').click();
       await expect.poll(() => db.findOne('checklists', { _id: checklistId })).toMatchObject({
         boardId, cardId, title: 'Release checklist', sort: 2, dueAt: dueAt.toISOString(),
-        showChecklistAtMinicard: true,
+        showChecklistAtMinicard: true, ...reset,
       });
       expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({
         boardId, cardId, checklistId, title: 'Signed review', sort: 3,

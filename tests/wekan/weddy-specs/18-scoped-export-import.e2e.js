@@ -30,9 +30,26 @@ test('a list export includes only the selected list', async ({ boardPage: page, 
   await page.locator('.js-pop-over .js-close-pop-over').click();
 });
 
+function seedMonthlyChecklist(boardId, cardId) {
+  const lastResetAt = new Date('2026-01-01T00:00:00.000Z');
+  db.insertOne('checklists', {
+    _id: db.uid('checklist'), boardId, cardId, title: 'Monthly review',
+    sort: 0, resetInterval: 'monthly', lastResetAt, createdAt: lastResetAt, modifiedAt: lastResetAt,
+  });
+}
+
+function expectImportedMonthlyChecklist(cardId, importStarted) {
+  const checklist = db.findOne('checklists', { cardId, title: 'Monthly review' });
+  expect(checklist).toMatchObject({ resetInterval: 'monthly' });
+  expect(Date.parse(checklist.lastResetAt)).toBeGreaterThanOrEqual(importStarted - 1000);
+  expect(Date.parse(checklist.lastResetAt)).toBeLessThanOrEqual(Date.now());
+}
+
 for (const format of ['json', 'zip']) {
   test(`a list import brings a ${format.toUpperCase()} export in after the selected list`, async ({ boardPage: page, board, user }) => {
     const list = board.listIds[0];
+    const { _id: sourceCardId, title: sourceTitle } = db.findOne('cards', { boardId: board.boardId, listId: list });
+    seedMonthlyChecklist(board.boardId, sourceCardId);
     const syncState = {
       syncCredentialIncarnation: 'original-list-identity',
       syncSource: { type: 'jira', projectKey: 'DEMO' },
@@ -58,6 +75,7 @@ for (const format of ['json', 'zip']) {
     await page.locator(`#js-list-${list} .js-open-list-menu`).first().click();
     await page.locator('.js-pop-over .js-import-list').click();
     await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Import list');
+    const importStarted = Date.now();
     await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
       name: `list.${format}`, mimeType: `application/${format}`, buffer,
     });
@@ -75,6 +93,9 @@ for (const format of ['json', 'zip']) {
     expect(ordered[ordered.findIndex(row => row._id === list) + 1]._id).toBe(added[0]._id);
     expect(db.find('cards', { listId: added[0]._id }).map(card => card.title).sort())
       .toEqual(exported.cards.map(card => card.title).sort());
+
+    const importedCard = db.findOne('cards', { boardId: board.boardId, listId: added[0]._id, title: sourceTitle });
+    expectImportedMonthlyChecklist(importedCard._id, importStarted);
 
     // A file that is not JSON says so, and imports nothing.
     await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{broken') });
@@ -97,6 +118,8 @@ for (const format of ['json', 'zip']) {
   test(`a swimlane import inserts a ${format.toUpperCase()} export after the selected swimlane`, async ({ boardPage: page, board, user }) => {
     const lane = board.swimlaneId;
     const sourceList = board.listIds[0];
+    const { _id: sourceCardId, title: sourceTitle } = db.findOne('cards', { boardId: board.boardId, swimlaneId: lane });
+    seedMonthlyChecklist(board.boardId, sourceCardId);
     const syncState = {
       syncCredentialIncarnation: 'original-swimlane-list-identity',
       syncSource: { type: 'jira', projectKey: 'DEMO' },
@@ -113,6 +136,7 @@ for (const format of ['json', 'zip']) {
     await page.locator('.js-open-swimlane-menu').first().click();
     await page.locator('.js-pop-over .js-import-swimlane').click();
     await expect(page.locator('.js-pop-over .js-scope-title')).toHaveText('Import swimlane');
+    const importStarted = Date.now();
     await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
       name: `lane.${format}`, mimeType: `application/${format}`, buffer: await response.body(),
     });
@@ -140,6 +164,8 @@ for (const format of ['json', 'zip']) {
       expect(list).not.toHaveProperty('importSyncStatus');
     }
     expect(db.findOne('lists', { _id: sourceList })).toMatchObject(syncState);
+    const importedCard = db.findOne('cards', { boardId: board.boardId, swimlaneId: imported._id, title: sourceTitle });
+    expectImportedMonthlyChecklist(importedCard._id, importStarted);
   });
 }
 

@@ -201,7 +201,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   }
 });
 
-test('Rules email uses the linked board title and description', { tag: '@shared-smtp' }, async ({ request, user, board }) => {
+test('Rules email uses the linked board title and description', { tag: '@shared-smtp' }, async ({ request, user, user2, board }) => {
   const queueOnly = Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL;
   const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
   const target = db.seedBoard({ ownerId: user.id, title: 'Linked release board' });
@@ -212,6 +212,9 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
   const ruleId = db.uid('linkedBoardRule');
   const recipient = 'linked-board-rule@example.invalid';
   try {
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Board Owner' } });
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.fullname': 'Inactive Board Member' } });
+    db.updateOne('boards', { _id: target.boardId }, { $push: { members: { userId: user2.id, isActive: false } } });
     db.updateOne('boards', { _id: target.boardId }, { $set: { description: 'Source board notes' } });
     db.updateOne('cards', { _id: card._id }, { $set: {
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
@@ -230,6 +233,9 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(mail).toContain('Linked board: Linked release board');
     expect(mail()).toContain('Description: Source board notes');
+    expect(mail()).toContain('Members: Board Owner');
+    expect(mail()).toContain('Assignees: Board Owner');
+    expect(mail()).not.toContain('Inactive Board Member');
     expect(mail()).not.toContain('Stale wrapper');
   } finally {
     db.deleteMany('rules', { _id: ruleId });

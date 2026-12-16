@@ -1216,6 +1216,7 @@ string-template-context.e2e.js: String Template regex matches supplementary Unic
 string-template-context.e2e.js: String Template regex anchors repeated classes to complete lines
 string-template-context.e2e.js: String Template regex anchors literal repeat sequences to complete lines
 string-template-context.e2e.js: String Template regex keeps absolute anchors at the value boundaries
+weddy-specs/17-export-tools.e2e.js: every other-tool export in the Export pop-over answers its file and refuses a stranger
 weddy-specs/17-export-tools.e2e.js: Jira download includes mapped issue metadata and releases when Scrum is selected
 weddy-specs/17-export-tools.e2e.js: Taiga download includes typed custom attributes only when selected
 weddy-specs/17-export-tools.e2e.js: Taiga export includes dated sprints only when Scrum is selected

@@ -292,8 +292,7 @@ test('recovery rebuilds plans for watchers within their assigned-card scope', as
   }
 });
 
-test('WeLite retries an unplanned list move for a watcher of the previous list', async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery notifies a watcher of the previous list', async ({ page, adminUser, user, board }) => {
   const id = db.uid('unplanned-list-move');
   const [oldListId, listId] = board.listIds;
   db.updateOne('lists', { _id: oldListId }, { $set: { watchers: [user.id] } });
@@ -301,7 +300,7 @@ test('WeLite retries an unplanned list move for a watcher of the previous list',
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
@@ -413,8 +412,7 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily wi
   }
 });
 
-test('WeLite retries a board activity without following previous-list watchers across boards', async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery ignores previous-list watchers across boards', async ({ page, adminUser, user, board }) => {
   const id = db.uid('cross-board-list-history');
   const oldListId = db.uid('foreign-list');
   db.insertOne('lists', { _id: oldListId, boardId: db.uid('foreign-board'), title: 'Foreign list', watchers: [user.id] });
@@ -422,7 +420,7 @@ test('WeLite retries a board activity without following previous-list watchers a
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
@@ -432,8 +430,7 @@ test('WeLite retries a board activity without following previous-list watchers a
   }
 });
 
-test('WeLite recovers eligible previous swimlane watchers', async ({ page, adminUser, user, user2, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+test('recovery notifies eligible previous swimlane watchers', async ({ page, adminUser, user, user2, board }) => {
   const lane = db.findOne('swimlanes', { boardId: board.boardId });
   db.updateOne('swimlanes', { _id: lane._id }, { $set: { watchers: [user.id, user2.id] } });
   db.updateOne('boards', { _id: board.boardId }, {
@@ -445,7 +442,7 @@ test('WeLite recovers eligible previous swimlane watchers', async ({ page, admin
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     for (const recipient of [user, user2]) {
       const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];

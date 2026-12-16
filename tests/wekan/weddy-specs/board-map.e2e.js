@@ -40,6 +40,36 @@ test('read-only members can open saved Map markers', async ({ page, board, user2
   await expect(marker).toHaveAttribute('draggable', 'false');
   expect(await marker.evaluate(el => [el.style.left, el.style.top])).toEqual(['0%', '100%']);
   await expect(page.locator('.js-map-upload-button, .js-map-remove-image, .js-map-unplaced')).toHaveCount(0);
+  const response = await page.request.post('/b/' + board.boardId + '/cards/' + card._id + '/map-position', {
+    form: { x: '10', y: '20' },
+  });
+  expect(response.status()).toBe(403);
+  expect(db.findOne('cards', { _id: card._id })).toMatchObject({ mapX: 0, mapY: 100 });
   await marker.click();
   await expect(page).toHaveURL(new RegExp('/' + card._id + '(?:[?#]|$)'));
+});
+
+test('editors can place and reposition a Map marker', async ({ boardPage: page, board }) => {
+  const { solidPng } = require('../tests/playwright/helpers/images');
+  const png = await solidPng(page, 400, 200, '#dfe9f3');
+  await page.route('**/cdn/storage/attachments/seeded-map-image', route =>
+    route.fulfill({ contentType: 'image/png', body: png }));
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { mapImageAttachmentId: 'seeded-map-image' } });
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-map-view').click();
+  const image = page.locator('.map-view-image');
+  await expect.poll(() => image.evaluate(el => el.naturalWidth)).toBe(400);
+  const position = () => db.findOne('cards', { _id: card._id });
+
+  await page.locator('.js-map-unplaced', { hasText: card.title }).click();
+  await image.click({ position: { x: 100, y: 100 } });
+  await expect.poll(() => position().mapX).toBeCloseTo(25, 0);
+  expect(position().mapY).toBeCloseTo(50, 0);
+  const marker = page.locator('.js-map-marker[data-card-id="' + card._id + '"]');
+  await expect(marker).toHaveAttribute('draggable', 'true');
+  await marker.dragTo(image, { targetPosition: { x: 300, y: 50 } });
+  await expect.poll(() => position().mapX).toBeCloseTo(75, 0);
+  expect(position().mapY).toBeCloseTo(25, 0);
+  await expect(marker).toHaveCSS('left', '300px');
 });

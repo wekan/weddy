@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields now handle large lazy repeats of nested optional groups that can match empty text. Tests check the final named captures and missing suffixes with 1,200 required repetitions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/365c0c6251297c36d2c4b5395ce2c92108607144). [Tests](https://github.com/wekan/weddy/commit/3b2cc2978d51611e3c0809038216d9b7ec02555e).
+
 - String Template fields preserve start anchors and word boundaries in lazy repeats of optional terms. Tests cover 1,200 required iterations, including an assertion inside a capture and a missing suffix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6589a5015fab5ec2f17c0acdc73b624fcc5e3639). [Tests](https://github.com/wekan/weddy/commit/9a82f9dc6bd4c60a663d1adb8c3c60600f115a68).
 
 - String Template fields keep the final named captures when large lazy repeats mix greedy and lazy optional terms. Tests cover both term orders, two lazy terms and a missing suffix with 1,200 required iterations. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3f33be5cad4e86f324def69a24a6081b74e764dc). [Tests](https://github.com/wekan/weddy/commit/fe499c425731e2186771e678b35bb767ad46fec8).

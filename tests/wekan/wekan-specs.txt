@@ -635,6 +635,7 @@ scrum-board-copy.e2e.js
 scrum-card-copy.e2e.js
 scrum-container-move.e2e.js
 scrum-history.e2e.js
+weddy-specs/history-scrum-event.e2e.js
 scrum-history-checkpoint-recovery.e2e.js
 history-recovery-notice.e2e.js
 weddy-specs/23-recovery-report-processing.e2e.js

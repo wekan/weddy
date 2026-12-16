@@ -1465,6 +1465,12 @@ test('Monte Carlo shows forecast probabilities and daily throughput', async ({ b
   const targetDate = date(7);
   const options = { targetCount: '4', targetDate, historyDays: '7' };
   const form = report.locator('.js-chart-forecast-form');
+  const invalid = new URL(page.url());
+  invalid.searchParams.set('targetDate', date(-1));
+  await page.goto(invalid.href);
+  await expect(report.getByRole('alert')).toHaveText('Error');
+  await expect(report.locator('.js-export-chart')).toHaveCount(0);
+  await expect(form.locator('[name="targetDate"]')).toHaveValue(date(-1));
   for (const [key, value] of Object.entries(options)) await form.locator(`[name="${key}"]`).fill(value);
   await form.getByRole('button', { name: 'Apply', exact: true }).click();
   for (const [key, value] of Object.entries(options)) await expect(form.locator(`[name="${key}"]`)).toHaveValue(value);

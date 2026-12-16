@@ -77,6 +77,14 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     _id: db.uid('hiddenDiscussionItem'), boardId, cardId: card._id, checklistId,
     title: 'Hidden link', sort: 1, linkedCardId: hidden._id,
   });
+  const reactedComment = db.uid('reactedComment');
+  db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
+    userId: user.id, text: 'Previous discussion', createdAt: new Date() });
+  db.insertOne('card_comment_reactions', { _id: db.uid('reaction'), boardId, cardId: card._id,
+    cardCommentId: reactedComment, reactions: [
+      { reactionCodepoint: '&#128077;', userIds: [user.id, outsider.id, user.id] },
+      { reactionCodepoint: '&#1;', userIds: [user.id] },
+    ] });
   db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment' });
   db.insertOne('actions', {
     _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
@@ -98,6 +106,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     }
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');
+    expect(text()).toMatch(/Reactions: (?:👍|=F0=9F=91=8D) 2/);
+    expect(text()).not.toContain(outsider.username);
   } finally {
     db.deleteMany('rules', { _id: ruleId });
     db.deleteMany('actions', { _id: actionId });

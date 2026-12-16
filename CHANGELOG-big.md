@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Signed-in users can resize card details and carry that width to other cards. Reset width returns to the site default. The shared drag, persistence and reset test passed in macOS WebKit on both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d34c261ef64438692f38cd1f5a0eb826848771ee). [Shared test](https://github.com/wekan/weddy/commit/2ea05b7a6ffcb7d96cf398ee0e2a110af4452d9c).
+
 - Site administrators can set or clear the default card details width in Appearance. The shared macOS WebKit test passed on both apps and measured a 780-pixel panel at 65 percent of a 1,200-pixel viewport. It also verified validation and administrator permissions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4d638af51ec4fa90357cc3dadceb5be08acf0fc8). [Shared test](https://github.com/wekan/weddy/commit/e568644f7ba4b1ca7c426f94b2729e23f723d4ce).
 
 - A shared macOS WebKit regression verifies that a British English viewer sees the regional comment hint when configured and falls back to the base English hint once the regional hint is cleared. [Shared test](https://github.com/wekan/weddy/commit/4c2738b3f764568542dfc77d25b66724ffb9618f).

@@ -200,3 +200,43 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     if (sink) await sink.close();
   }
 });
+
+test('Rules email uses the linked board title and description', { tag: '@shared-smtp' }, async ({ request, user, board }) => {
+  const queueOnly = Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL;
+  const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
+  const target = db.seedBoard({ ownerId: user.id, title: 'Linked release board' });
+  const boardId = board.boardId;
+  const card = db.findOne('cards', { boardId });
+  const triggerId = db.uid('linkedBoardTrigger');
+  const actionId = db.uid('linkedBoardAction');
+  const ruleId = db.uid('linkedBoardRule');
+  const recipient = 'linked-board-rule@example.invalid';
+  try {
+    db.updateOne('boards', { _id: target.boardId }, { $set: { description: 'Source board notes' } });
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
+    } });
+    db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
+    db.insertOne('actions', { _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
+      emailSubject: 'About {card}', emailMsg: '{description}', includeCardDetails: true });
+    db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send linked board', enabled: true });
+    const response = await request.post('/api/boards/' + boardId + '/cards/' + card._id + '/comments', {
+      headers: { Authorization: 'Bearer ' + user.token }, data: { comment: 'Trigger linked board mail' },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    if (process.env.WELITE_START_RECEIPT_WORKER) execFileSync(process.env.WELITE_START_RECEIPT_WORKER);
+    const mail = () => queueOnly
+      ? db.findOne('ruleEmailJobs', { to: recipient })?.text
+      : sink.messages.find(message => message.recipients.includes(recipient))?.data;
+    await expect.poll(mail).toContain('Linked board: Linked release board');
+    expect(mail()).toContain('Description: Source board notes');
+    expect(mail()).not.toContain('Stale wrapper');
+  } finally {
+    db.deleteMany('rules', { _id: ruleId });
+    db.deleteMany('actions', { _id: actionId });
+    db.deleteMany('triggers', { _id: triggerId });
+    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: recipient });
+    db.cleanup({ boardIds: [target.boardId] });
+    if (sink) await sink.close();
+  }
+});

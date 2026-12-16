@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test verified that Rules email shows visible sprint and release names for the linked card on its own board. Duplicate release references appear once, and hidden past sprints and foreign-board release names are omitted. [Shared test](https://github.com/wekan/weddy/commit/1b2bc9572d5789579b4bc32e726c8d38fa024459).
+
 - The linked-card local details section in Rules email includes the Flowtime and Pomodoro users’ display names. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a8e67147b19de22a08754c96bd5ca594e8799166).
 
 - The linked-card local details section in Rules email includes recurrence, Flowtime and Pomodoro metadata. The shared macOS WebKit SMTP test passed on Weddy and WeLite and verified the recurrence interval, Flowtime start and interruption count, and Pomodoro phase, interval count and duration. [Shared test](https://github.com/wekan/weddy/commit/0853967e733e12bfbf7caf2e010739db8223b155).

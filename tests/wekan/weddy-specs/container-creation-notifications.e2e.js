@@ -32,15 +32,18 @@ test('creating a list or swimlane notifies a board watcher', async ({ boardPage:
   }
 });
 
-for (const preference of ['activity mute', 'board tray override']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
+for (const preference of ['activity mute', 'board tray override', 'member tray override']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
   });
   if (preference === 'activity mute') {
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyMutedActivities': ['created'] } });
-  } else {
+  } else if (preference === 'board tray override') {
     db.updateOne('boards', { _id: board.boardId }, { $set: { notifyOverrideTray: false } });
+  } else {
+    db.updateOne('boards', { _id: board.boardId }, { $set: { notifyOverrideTray: true } });
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
   }
 
   const status = await page.evaluate(async boardId => {

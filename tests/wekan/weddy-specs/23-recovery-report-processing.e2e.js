@@ -265,13 +265,14 @@ test('recovery rebuilds plans for watchers within their assigned-card scope', as
     const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
     db.updateOne('cards', { _id: card._id }, { $addToSet: { assignees: user2.id } });
     const otherCard = db.findOne('cards', { boardId: board.boardId, listId: board.listIds[1] });
-    for (const [cardId, expectedDeliveries, deleted] of [
-      ['', 0, false],
-      [otherCard._id, 0, false],
-      [card._id, 1, false],
-      [card._id, 0, true],
+    for (const { cardId, expectedDeliveries, deletionChange } of [
+      { expectedDeliveries: 0 },
+      { cardId: otherCard._id, expectedDeliveries: 0 },
+      { cardId: card._id, expectedDeliveries: 1 },
+      { cardId: card._id, expectedDeliveries: 0, deletionChange: { $set: { deletedAt: new Date() } } },
+      { cardId: card._id, expectedDeliveries: 1, deletionChange: { $unset: { deletedAt: 1 } } },
     ]) {
-      if (deleted) db.updateOne('cards', { _id: cardId }, { $set: { deletedAt: new Date() } });
+      if (deletionChange) db.updateOne('cards', { _id: cardId }, deletionChange);
       const scopedId = db.uid('assigned-only-activity');
       const scopedIntent = seed(scopedId, null, { boardId: board.boardId, ...(cardId ? { cardId } : {}) });
       db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });

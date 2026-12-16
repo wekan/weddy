@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that moving a blocked card closes its episode in the old list and opens one in the new list without double-counting blocked time. [Shared test](https://github.com/wekan/weddy/commit/ecbc9e71d40ab22c64c47e73e34358c0a83d4b28).
+
 - Blocker Analysis is available from the board view menu. It shows blocked card-days by blocker and lists the underlying dependency episodes. The macOS WebKit test verified completed and open episodes and PDF and Excel downloads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/94366fa641383f62451c8ae493fa362f648f2693). [Test](https://github.com/wekan/weddy/commit/410415a1f5531c176f9b129f9482810e07fa4be3).
 
 - The shared macOS WebKit test verified that undoing or redoing an attachment rename preserves a newer filename and keeps the original file bytes downloadable in both apps. [Shared test](https://github.com/wekan/weddy/commit/17ac32b04bd4650699893cdabf6ccd3b21be2065).

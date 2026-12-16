@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Creating lists and swimlanes through HTML5 or REST delivers one tray notification to the board watcher and excludes the author. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/eb003147a66ed998689b8554563fb3bac62a6c45).
+
 - All 56 tests in the shared live notification suite passed on Weddy in macOS WebKit, including live tray preferences and assigned-only access.
 
 - The shared macOS WebKit regression verifies that disabling notifications for the instance suppresses live new-list tray notifications and that re-enabling notifications restores delivery on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/536669d57c3601799f4e32342aee1024605cf92d).

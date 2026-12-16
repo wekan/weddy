@@ -85,6 +85,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     members: [user.id], assignees: [user.id], requesters: [user.id], assigners: [user.id],
     cardNumber: 42, dueComplete: true, spentTime: 2.5, lastMoveReason: 'Ready for review',
     listEnteredAt: new Date('2026-01-03T03:04:05.000Z'), flowInterruptions: 2, pomodoroCount: 3,
+    vote: { question: 'Approve source card?', public: true, positive: [user.id] },
+    poker: { question: true, end: new Date('2099-01-01T00:00:00Z'), five: [user.id] },
   } });
   db.addBoardMember({ boardId, userId: user2.id, isAdmin: false });
   const publicField = db.uid('publicField');
@@ -174,6 +176,11 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(sourceDetails).toContain('Entered list: 2026-01-03T03:04:05.000Z');
     expect(sourceDetails).toContain('Flowtime interruptions: 2');
     expect(sourceDetails).toContain('Pomodoro completed intervals: 3');
+    expect(sourceDetails).toContain('Vote question: Approve source card?');
+    expect(sourceDetails).toContain('For voters: Release Coordinator');
+    expect(sourceDetails).toContain('Poker enabled: true');
+    expect(sourceDetails).not.toContain('Poker 5 votes:');
+    expect(sourceDetails).not.toContain('Poker 5 voters:');
     for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Converted subtask: Beta Card', 'Comments:', 'Author:']) {
       expect(text()).toContain(fragment);
     }

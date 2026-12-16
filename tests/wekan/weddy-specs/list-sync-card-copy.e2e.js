@@ -1092,3 +1092,66 @@ test('List Sync popup maps public GitHub assignees to unique verified board memb
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup imports public GitLab milestones by nested project path and issue IID', async ({ boardPage: page, board, user }) => {
+  const { boardId, listIds: [list] } = board;
+  const form = page.locator('.js-github-sync');
+  const issue = { id: 501, iid: 17, state: 'opened', title: 'Review', description: 'Public',
+    confidential: false, milestone: { id: 81, title: 'First', state: 'active', due_date: '2027-01-03' },
+    assignees: [{ id: 22 }] };
+  await page.route('https://gitlab.com/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    const json = path === '/api/v4/projects/42/issues' ? [{ ...issue, milestone: null, iid: 29 }]
+      : path === '/api/v4/users/22' ? { id: 22, public_email: 'gitlab@example.org' }
+      : path === '/api/v4/projects/group%2Fteam%2Fproject/milestones/81/issues'
+        ? [issue, { ...issue, iid: 18, confidential: true, title: 'Private' }] : [];
+    return route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  try {
+    db.updateOne('boards', { _id: boardId }, { $set: { scrum: { enabled: true } } });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'gitlab@example.org', verified: true }] } });
+    await open();
+    await form.locator('[name=provider]').selectOption('gitlab');
+    const project = form.locator('[name=project]');
+    await project.fill('group/../project');
+    await form.locator('button').click();
+    await expect(form.locator('[role=alert]')).toBeVisible();
+    await project.fill('group/team/project@81');
+    await form.locator('[name=people]').check();
+    await form.locator('[name=releases]').check();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    expect(db.findOne('lists', { _id: list }).syncSource).toMatchObject({
+      type: 'gitlab', projectKey: 'group/team/project', url: 'https://gitlab.com', filterId: '81',
+    });
+    await open();
+    await expect(form.locator('[name=provider]')).toHaveValue('gitlab');
+    await form.locator('.js-github-preview').click();
+    await expect(form.locator('.js-github-results p')).toHaveText(['#17 Review']);
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+    const card = db.findOne('cards', { listId: list, syncExternalId: '17' });
+    expect(card).toMatchObject({ title: 'Review', syncSourceType: 'gitlab', members: [user.id],
+      description: 'Public\n\nSource: #17 https://gitlab.com/group/team/project/-/issues/17',
+      syncSourceKey: JSON.stringify(['gitlab', 'https://gitlab.com', 'group/team/project']) });
+    expect(db.findOne('scrumReleases', { _id: card.scrum.releaseId })).toMatchObject({
+      provenance: { system: 'gitlab', projectId: 'https://gitlab.com', recordId: '81' },
+    });
+    await open();
+    await project.fill('42');
+    await form.locator('[name=filterId]').fill('');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await open();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+    expect(db.findOne('cards', { listId: list, syncExternalId: '29' })).toMatchObject({
+      description: 'Public\n\nSource: #29 https://gitlab.com/api/v4/projects/42/issues/29',
+      syncSourceKey: JSON.stringify(['gitlab', 'https://gitlab.com', '42']),
+    });
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+    db.deleteMany('scrumReleases', { boardId });
+  }
+});

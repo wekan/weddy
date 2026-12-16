@@ -103,3 +103,28 @@ test('Scrum History displays the sprint cancellation reason', async ({ page, use
     }
   }
 });
+
+test('Scrum History displays event timebox changes', async ({ page, user, board }) => {
+  const boardId = board.boardId;
+  await loginWithToken(page, user.id, user.token);
+  await openBoard(page, boardId, board.slug);
+  const call = (method, ...args) =>
+    page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
+  try {
+    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'History sprint' }, null);
+    const event = await call('scrum.saveEvent', boardId, null, {
+      sprintId: sprint._id, kind: 'review', startsAt: '2026-09-30T12:00:00Z', timeboxMinutes: 0,
+    }, null);
+    await call('scrum.saveEvent', boardId, event._id, { timeboxMinutes: 25 }, event.revision);
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    await expect(summaries.filter({ hasText: 'Timebox (minutes): 0 → 25' })).toHaveCount(1);
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Timebox (minutes): 25 → 0' })).toHaveCount(1);
+  } finally {
+    for (const collection of ['scrumEvents', 'scrumSprints', 'scrumHistoryCompletions']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

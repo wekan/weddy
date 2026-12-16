@@ -279,13 +279,14 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(text()).not.toContain(outsider.username);
     db.updateOne('actions', { _id: actionId }, { $set: { includeAttachments: false, emailTo: noFilesRecipient } });
     const withoutFiles = await request.post('/api/boards/' + boardId + '/cards/' + wrapper._id + '/comments', {
-      headers: { Authorization: 'Bearer ' + user2.token }, data: { comment: 'Send without attachments' },
+      headers: { Authorization: 'Bearer ' + user.token }, data: { comment: 'Send without attachments' },
     });
     expect(withoutFiles.status(), await withoutFiles.text()).toBe(200);
     const queued = () => db.findOne('ruleEmailJobs', { to: noFilesRecipient });
     const body = () => queueOnly ? queued()?.text
       : sink.messages.find(message => message.recipients.includes(noFilesRecipient))?.data;
     await expect.poll(body).toContain('Previous discussion');
+    expect(body()).toContain('Internal code: Private field value');
     expect(body()).not.toContain('Attachments:');
     expect(body()).not.toContain('release.txt');
     expect(body()).not.toContain('multipart/mixed');

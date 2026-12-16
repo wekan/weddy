@@ -1577,7 +1577,7 @@ test('List Sync popup previews saved repository pages without browser credential
 test('List Sync popup imports authenticated preview results only for the credential owner', async ({ boardPage: page, board, user }) => {
   const [list] = board.listIds;
   const token = 'synthetic-import-token';
-  const issues = [{ number: 41, title: 'Review', body: 'From repository', state: 'open' },
+  const issues = [{ number: 41, title: 'Review', body: 'From repository', state: 'open', assignees: [{ id: 21 }], syncAssigneeEmails: ['Review@Example.org'] },
     { number: 42, title: 'Follow up', state: 'open' }];
   const output = page.locator('.js-private-results');
   const read = () => db.find('cards', { listId: list, syncSourceType: 'github' });
@@ -1588,8 +1588,9 @@ test('List Sync popup imports authenticated preview results only for the credent
     await expect(output.locator('p')).toHaveCount(2);
   }
   try {
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'review@example.org', verified: true }] } });
     const saved = await page.request.post('/_methods/setListSyncSource', { data: [list, {
-      type: 'github', projectKey: 'example/project', token,
+      type: 'github', projectKey: 'example/project', token, fields: ['title', 'description', 'repositoryPeople'],
     }] });
     expect(saved.ok()).toBe(true);
     const revision = db.findOne('lists', { _id: list }).syncRevision;
@@ -1616,12 +1617,19 @@ test('List Sync popup imports authenticated preview results only for the credent
     expect(JSON.stringify(read())).not.toContain(token);
     const card = read().find(row => row.syncExternalId === '41');
     expect(card.description).toBe('From repository\n\nSource: #41 https://github.com/example/project/issues/41');
+    expect(card.members).toEqual([user.id]);
+    issues[0].syncAssigneeEmails = [''];
     issues[0].title = 'Revised';
     await page.reload();
     await preview();
     await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').first().click()]);
     expect(read()).toHaveLength(2);
-    expect(db.findOne('cards', { _id: card._id }).title).toBe('Revised');
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject({ title: 'Revised', members: [user.id] });
+    issues[0].assignees = [];
+    issues[0].syncAssigneeEmails = [];
+    await preview();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').first().click()]);
+    expect(db.findOne('cards', { _id: card._id }).members).toEqual([]);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

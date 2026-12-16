@@ -723,3 +723,41 @@ test('List Sync popup sets, changes and clears a GitHub milestone without changi
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup previews public issues across pages and rejects unrelated milestones', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const calls = [];
+  let wrong = false;
+  await page.route('https://api.github.com/**', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const headers = await request.allHeaders();
+    calls.push({ path: url.pathname + url.search, cookie: headers.cookie, referrer: headers.referer });
+    const issue = { number: 7, title: '<b>literal</b>', milestone: { number: 12 } };
+    let json;
+    if (url.pathname.endsWith('/milestones/12')) json = { number: 12 };
+    else if (url.searchParams.get('page') === '1') {
+      json = [issue, ...Array.from({ length: 99 }, (_, i) => ({ ...issue, number: 100 + i, pull_request: {} }))];
+    } else json = [issue, { number: 8, title: 'Second page', milestone: { number: wrong ? 13 : 12 } }];
+    await route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+  await page.locator('.js-pop-over .js-list-sync').click();
+  const form = page.locator('.js-github-sync');
+  await form.locator('[name=project]').fill('Example/Project/12');
+  const preview = form.locator('.js-github-preview');
+  await preview.click();
+  const rows = form.locator('.js-github-results p');
+  await expect(rows).toHaveText(['#7 <b>literal</b>', '#8 Second page']);
+  expect(calls.map(call => call.path)).toEqual([
+    '/repos/example/project/milestones/12',
+    '/repos/example/project/issues?state=all&per_page=100&page=1&milestone=12',
+    '/repos/example/project/issues?state=all&per_page=100&page=2&milestone=12',
+  ]);
+  expect(calls.every(call => !call.cookie && !call.referrer)).toBe(true);
+  wrong = true;
+  await preview.click();
+  await expect(form.locator('[role=alert]')).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  expect(db.findOne('lists', { _id: list }).syncSource).toBeUndefined();
+});

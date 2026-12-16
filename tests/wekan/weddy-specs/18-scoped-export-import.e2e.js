@@ -160,6 +160,10 @@ for (const format of ['json', 'zip']) {
       _id: db.uid('checklist'), boardId: board.boardId, cardId: source._id, title: 'Unscheduled review',
       sort: 1, createdAt: oldReset, modifiedAt: oldReset,
     });
+    db.insertOne('checklists', {
+      _id: db.uid('checklist'), boardId: board.boardId, cardId: source._id, title: 'Disabled review',
+      sort: 2, resetInterval: 'none', lastResetAt: oldReset, createdAt: oldReset, modifiedAt: oldReset,
+    });
     const route = format === 'zip' ? 'exportZip' : 'export';
     const response = await page.request.get(`/api/boards/${board.boardId}/${route}?cardId=${encodeURIComponent(source._id)}`, {
       headers: { Authorization: `Bearer ${user.token}` },
@@ -197,6 +201,8 @@ for (const format of ['json', 'zip']) {
     expect(unscheduled).toBeTruthy();
     expect(unscheduled.resetInterval ?? null).toBeNull();
     expect(unscheduled.lastResetAt ?? null).toBeNull();
+    const disabled = db.findOne('checklists', { cardId: imported._id, title: 'Disabled review' });
+    expect(disabled).toMatchObject({ resetInterval: 'none', lastResetAt: checklist.lastResetAt });
     expect(before.some(card => card._id === imported._id)).toBe(false);
     expect(db.find('card_comments', { cardId: source._id })).toHaveLength(1);
     expect(db.find('card_comments', { cardId: imported._id })).toHaveLength(0);

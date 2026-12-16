@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Preview in List Sync reads public GitHub issues without sending cookies or the board URL. It excludes pull requests, checks milestone membership and rejects incomplete results after ten full pages. Shared WebKit tests used simulated GitHub responses. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e9d4dec87ace5cc8b645dc6e11518d4f808f2279). [Tests](https://github.com/wekan/weddy/commit/3dd3beaef1bf5818192f6c82373961ab8fcdf7b9).
+
 - List Sync accepts a public GitHub milestone as a separate number or as `owner/repo/number`. The shared WebKit test verified that changing or clearing the milestone keeps the repository identity and conflicting numbers are rejected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9477c04cdf4a92f152c0a74f486eed61668b1787). [Tests](https://github.com/wekan/weddy/commit/791aa2a8cb9a1d1debf769a2c8618036ae5b23ce).
 
 - Board admins can configure a public GitHub repository in the List Sync popup, change the repository and save its enabled state. The shared WebKit test verified the saved owner, token-free configuration, invalid input and stale saves. This configures the source only. Fetching issues remains pending. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/03710eb9f08ba6abb11cadc34d4a3b0aade3c6a9). [Tests](https://github.com/wekan/weddy/commit/f9d441581f07d8d31ea5d485372f28297bff7a36).

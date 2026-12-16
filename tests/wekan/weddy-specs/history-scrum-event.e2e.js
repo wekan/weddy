@@ -77,3 +77,29 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
     }
   }
 });
+
+test('Scrum History displays the sprint cancellation reason', async ({ page, user, board }) => {
+  const boardId = board.boardId;
+  await loginWithToken(page, user.id, user.token);
+  await openBoard(page, boardId, board.slug);
+  const call = (method, ...args) =>
+    page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
+  try {
+    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Deferred sprint' }, null);
+    await call('scrum.cancelSprint', boardId, sprint._id, sprint.revision, 'Waiting on approval');
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    await expect(summaries.filter({
+      hasText: 'Deferred sprint — Planned → Cancelled — Cancellation reason: — → Waiting on approval',
+    })).toHaveCount(1);
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({
+      hasText: 'Deferred sprint — Cancelled → Planned — Cancellation reason: Waiting on approval → —',
+    })).toHaveCount(1);
+  } finally {
+    for (const collection of ['scrumSprints', 'scrumHistoryCompletions']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

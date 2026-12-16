@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified the unlabeled group and open-card percentages for empty legacy label IDs. [Shared test](https://github.com/wekan/weddy/commit/5d7304ce65b024ab86ddc4e2c502e6fd3e8094cb).
+
 - The shared macOS WebKit test verified the Finnish Workload worksheet tab with export anonymization both enabled and disabled. [Shared test](https://github.com/wekan/weddy/commit/e92aca20346e5e43d47c427f777a0af1c148810a).
 
 - The shared macOS WebKit test verified the Finnish Time worksheet tab in both apps. [Shared test](https://github.com/wekan/weddy/commit/f986207d87e6a1c33cf887351a58c832392281d8).

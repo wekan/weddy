@@ -304,3 +304,27 @@ test('a listless multi-swimlane import creates a fallback list per occupied swim
   expect(importActivities()).toEqual(beforeActivities);
   expect(notices()).toEqual(before);
 });
+
+test('full WeKan board import restarts checklist reset schedules', async ({ boardPage: page, board, user }) => {
+  const { _id: cardId, title } = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  seedMonthlyChecklist(board.boardId, cardId);
+  const response = await page.request.get(`/api/boards/${board.boardId}/export`, {
+    headers: { Authorization: `Bearer ${user.token}` },
+  });
+  expect(response.status()).toBe(200);
+  const document = await response.json();
+  let importedBoardId;
+  try {
+    const importStarted = Date.now();
+    const imported = await page.request.post('/_methods/importBoard', {
+      data: [document, { membersMode: 'me' }, 'wekan'],
+    });
+    const body = await imported.json();
+    importedBoardId = body.result;
+    expect(importedBoardId, JSON.stringify(body)).toEqual(expect.any(String));
+    const card = db.findOne('cards', { boardId: importedBoardId, title });
+    expectImportedMonthlyChecklist(card._id, importStarted);
+  } finally {
+    if (importedBoardId) db.cleanup({ boardIds: [importedBoardId] });
+  }
+});

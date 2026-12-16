@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The List Sync popup and `setListSyncSource` support optional archiving of linked cards for explicitly closed public repository issues. Active subcards block archival. Repeated imports preserve the archive timestamp and activity. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/07f81ee61da2bba62de1c7961d4abc5a0b62fe6a). [Tests](https://github.com/wekan/weddy/commit/dc67ff68d561e153ebd42202f68782153b9733d3).
+
 - The List Sync popup and `setListSyncSource` now support disabling **Create cards** for public repositories. Manual imports skip unmatched issues and continue updating linked cards. Creation stays enabled by default. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/43fa5b16835b0a6371c3978f055b3ed5ca2a6c9a). [Tests](https://github.com/wekan/weddy/commit/64f4adc646ec9f19d20380f81a6ff4ea1ff88ea9).
 
 - Board administrators can create and edit public GitHub, GitLab.com, Codeberg and Gitea.com sources through `setListSyncSource`. The method and popup share versioned saves for milestone filters, enabled status, member matching and release mapping. Unsupported settings are rejected before saving. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9c294b9f564954c978add5818b8af9b5ed6e1fc8). [Tests](https://github.com/wekan/weddy/commit/9ba8fe012145e715798393daa8116ff0ad67f79d).

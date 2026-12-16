@@ -1259,7 +1259,7 @@ test('List Sync popup edits setListSyncSource public repository settings', async
       expect(db.findOne('listSyncCredentials', { _id: syncRevision })).toMatchObject({
         runAsUserId: user.id, listId: list, sourceKey: JSON.stringify([type, url, 'team/project']),
       });
-      for (const patch of [{ token: 'unsupported' }, { url: 'https://example.org' }, { fields: ['title'] },
+      for (const patch of [{ token: 'invalid\nheader' }, { url: 'https://example.org' }, { fields: ['title'] },
         { writeBack: true }, { enabled: 'true' }, { projectKey: '../repo' }]) {
         expect(await call({ ...config, ...patch })).toMatchObject({ error: 'invalid-sync-source' });
       }
@@ -1436,6 +1436,42 @@ test('List Sync popup repository credential status follows source, revision and 
       members: [{ userId: user.id, isActive: true, isAdmin: false, isReadOnly: true }],
     } });
     expect(await status()).toMatchObject({ error: 'not-authorized' });
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
+test('List Sync popup keeps repository tokens private and scoped across revisions', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const call = async (name, ...args) => (await page.request.post('/_methods/' + name, { data: [list, ...args] })).json();
+  const save = patch => call('setListSyncSource', { type: 'github', projectKey: 'example/project', ...patch });
+  const read = () => db.findOne('lists', { _id: list });
+  const active = () => db.findOne('listSyncCredentials', { _id: read().syncRevision });
+  const token = 'synthetic-only-token';
+  try {
+    expect(await save({ token, username: 'test-account' })).toEqual({ result: { ok: true } });
+    expect(await call('hasListSyncCredential')).toEqual({ result: true });
+    const first = read();
+    expect(first.syncSource.publicRepository).toBe(false);
+    expect(JSON.stringify(first)).not.toContain(token);
+    expect(active()).toMatchObject({ token, username: 'test-account', runAsUserId: user.id });
+    await page.reload();
+    expect(await page.content()).not.toContain(token);
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-github-sync')).toBeHidden();
+    expect(await save({ token: null, filterId: '4' })).toEqual({ result: { ok: true } });
+    expect(read().syncRevision).not.toBe(first.syncRevision);
+    expect(active()).toMatchObject({ token, username: 'test-account' });
+    expect(await save({ token: 'replacement' })).toEqual({ result: { ok: true } });
+    expect(active().token).toBe('replacement');
+    db.updateOne('listSyncCredentials', { _id: read().syncRevision }, { $set: { incarnation: 'other' } });
+    expect(await save({})).toMatchObject({ error: 'sync-config-changed' });
+    expect(await save({ projectKey: 'example/other' })).toEqual({ result: { ok: true } });
+    expect(active()).not.toHaveProperty('token');
+    expect(await call('hasListSyncCredential')).toEqual({ result: false });
+    expect(await save({})).toEqual({ result: { ok: true } });
+    expect(active()).not.toHaveProperty('token');
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

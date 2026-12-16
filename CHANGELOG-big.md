@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Go tests verified that CSV imports assign distinct List Sync identities to new lists and that Jira imports assign an identity to an archived list created from closed sprint history. [Tests](https://github.com/wekan/caddy-wekan-plugin/commit/5accd682402a082a7093e11f29bb531e1123bcb9).
+
 - The shared macOS WebKit test verified that Linear CSV imports give the new list a List Sync identity with no saved source or revision. [Test](https://github.com/wekan/weddy/commit/ac08f4f69e1c1fe17dd9046d6d62da083075828e). [Import changes](https://github.com/wekan/caddy-wekan-plugin/commit/d460b6f318e1f6108bc8f787c7834c7d9dd4fdd3).
 
 - Moving a swimlane to another board gives its copy of a board-wide list a fresh List Sync identity. The shared macOS WebKit test verified that the original alone retains its sync settings. [Test](https://github.com/wekan/weddy/commit/76c73125bdb35a31ed6a5f5cbe6457306a9d589c). [Fix](https://github.com/wekan/caddy-wekan-plugin/commit/50e130b239af157412613a9528f83eed91175a63).

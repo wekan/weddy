@@ -156,13 +156,17 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
       }
     };
     await setDate(first, '2027-01-02T12:30:00.123+02:30');
+    const scope = { boardId: board.boardId, cardId, group: 'dates' };
+    const originalRows = db.find('changeHistory', scope).map(row => row._id).sort();
+    expect(originalRows).toHaveLength(1);
+    await setDate(first, '2027-01-02T05:00:00.123-05:00');
+    expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(originalRows);
     await replayDate(null, first);
     await setDate(second, '2027-02-03T06:00:00.987-05:00');
     await replayDate(first, second);
     await setDate(null);
     await replayDate(second, null);
     await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
-    const scope = { boardId: board.boardId, cardId, group: 'dates' };
     const dated = db.findOne('changeHistory', { ...scope, changeType: 'added', 'newContent.field': field, 'newContent.value': Date.parse(first) });
     const edited = db.findOne('changeHistory', { ...scope, changeType: 'edited', 'newContent.field': field, 'newContent.value': Date.parse(second) });
     const cleared = db.findOne('changeHistory', { ...scope, changeType: 'removed', 'previousContent.field': field, 'previousContent.value': Date.parse(second) });

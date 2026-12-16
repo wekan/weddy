@@ -1273,6 +1273,16 @@ test('card details saves and clears the checklist reset interval', async ({ page
     });
     expect(invalid.status()).toBe(400);
     expect(db.findOne('checklists', checklist).resetInterval).toBe('none');
+    await row.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('checklists', checklist).resetInterval).toBe('weekly');
+    await expect.poll(() => db.findOne('changeHistory', { ...history, restoredFromId: changed._id }))
+      .toMatchObject({
+        changeType: 'restored',
+        previousContent: { field: 'resetInterval', value: 'none' },
+        newContent: { field: 'resetInterval', value: 'weekly' },
+      });
+    expect(db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);
   } finally {
     db.deleteMany('changeHistory', { boardId, entityId: checklistId });
     db.deleteOne('checklistItems', { _id: itemId });

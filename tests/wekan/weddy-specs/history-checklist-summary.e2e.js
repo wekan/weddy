@@ -340,7 +340,7 @@ for (const source of ['card details', 'REST']) {
     const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
     const checklistId = db.uid('checklist');
     const itemId = db.uid('checklist-item');
-    const at = '2026-10-01T10:20:00.000Z';
+    const at = '2026-10-01T10:20:00.123Z';
     const scope = { boardId, cardId, group: 'checklists', 'newContent.field': 'dueAt' };
     try {
       db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Deadline checklist', sort: 0 });
@@ -410,6 +410,14 @@ for (const source of ['card details', 'REST']) {
         expect(await response.json()).toMatchObject({ result: { restored: 2 } });
         for (const [collection, id] of [['checklists', checklistId], ['checklistItems', itemId]]) {
           await expect.poll(() => db.findOne(collection, { _id: id }).dueAt ?? null).toBe(expected);
+        }
+        for (const restoredFromId of ids) {
+          await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId }))
+            .toMatchObject({
+              changeType: 'restored',
+              previousContent: { field: 'dueAt', value: expected ? null : Date.parse(at) },
+              newContent: { field: 'dueAt', value: expected ? Date.parse(at) : null },
+            });
         }
       }
     } finally {

@@ -1130,7 +1130,7 @@ test('Control Chart reports the rolling mean and population deviation', async ({
 
 test('Flow Efficiency compares logged and elapsed hours and caps the percentage', async ({ boardPage: page, board }) => {
   const { boardId } = board;
-  for (const [title, spentTime] of [['Alpha Card', 6], ['Beta Card', 30]]) {
+  for (const [title, spentTime] of [['Alpha Card', 6], ['Beta Card', 12345.67]]) {
     db.updateOne('cards', { boardId, title }, { $set: {
       startAt: new Date('2026-03-01T00:00:00Z'),
       endAt: new Date('2026-03-02T00:00:00Z'),
@@ -1142,7 +1142,7 @@ test('Flow Efficiency compares logged and elapsed hours and caps the percentage'
   await page.locator('.js-pop-over .js-open-flow-efficiency-view').click();
   const report = page.locator('.weekly-flow-view');
   await expect(report.locator('h2')).toHaveText('Flow Efficiency');
-  for (const [name, values] of [['Alpha Card', ['25', '6', '24']], ['Beta Card', ['100', '30', '30']]]) {
+  for (const [name, values] of [['Alpha Card', ['25', '6', '24']], ['Beta Card', ['100', '12345.67', '12345.67']]]) {
     await expect(report.locator('tbody tr').filter({ hasText: name }).locator('td')).toHaveText([name, ...values]);
   }
   await expect(report.locator('.weekly-flow-bars li').filter({ hasText: 'Alpha Card' })).toContainText('25%');
@@ -1152,6 +1152,17 @@ test('Flow Efficiency compares logged and elapsed hours and caps the percentage'
     expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/flowEfficiency/export' + format);
     const response = await page.request.get(href);
     expect(response.ok()).toBe(true);
-    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+    const body = await response.body();
+    expect(body.subarray(0, signature.length).toString()).toBe(signature);
+    if (format === 'Excel') {
+      const { unzipSync, strFromU8 } = require('fflate');
+      const files = unzipSync(new Uint8Array(body));
+      const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
+      const row = [...sheet.matchAll(/<row\b[^>]*>(.*?)<\/row>/gs)]
+        .map(([, cells]) => cells).find(cells => cells.includes('Beta Card'));
+      expect(row).toBeDefined();
+      const values = [...row.matchAll(/<v>([^<]+)<\/v>/g)].map(([, value]) => Number(value));
+      expect(values, row).toEqual([100, 12345.67, 12345.67]);
+    }
   }
 });

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum History shows planned sprint and release dates and the release timestamp. The shared regression verifies setting sprint dates, undoing the edit and displaying the release timestamp. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/46d85eee291c3e0a192ca289c8e1f33daeec213e). [Shared test](https://github.com/wekan/weddy/commit/4bc023a2df09e4a7832cb4f25b7087d0862eb7e5).
+
 - Scrum History shows the previous and new event times after rescheduling using the existing History date format. The shared regression verifies rescheduling and undo. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5a5aaf3c0ad9e42e913cc13663e8bbc04a3252ca). [Shared test](https://github.com/wekan/weddy/commit/964960d1a3d67f39eb90c324bfb71fca04b0cdca).
 
 - Scrum History includes event timeboxes and shows the previous and new durations. The shared regression verifies changing a zero-minute timebox to 25 minutes and undoing the edit. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/558af91b483bda8b071d64448906239de5c3ab8f). [Shared test](https://github.com/wekan/weddy/commit/71379acbd46a0bf7828558dda2bde20962b503e3).

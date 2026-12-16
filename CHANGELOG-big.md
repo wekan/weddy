@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Importing a scoped export into occupied swimlanes leaves the board watcher’s tray unchanged. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8e4fba6c98abc32012bdb1ffe34a1fc933261bf5).
+- Importing a scoped export into occupied swimlanes leaves the board watcher’s tray unchanged. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8e4fba6c98abc32012bdb1ffe34a1fc933261bf5). The test also checks that the import creates no whole-board activity. [Activity assertion](https://github.com/wekan/weddy/commit/54db24e755c46003933552d935c66fb740ae8d28).
 
 - REST bulk card moves within and across boards send the destination list watcher one tray notification per moved card and exclude the author. Both shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/4ae6de84dc12914a1bd2eb36dee8199fdcd90a20). The tests also verified that stale revisions return a per-card conflict without recording a move activity. [Conflict coverage](https://github.com/wekan/weddy/commit/2fea13b286e08ca013cfa3247f461adace35b23c). In a mixed batch, other cards still move, and retrying the conflicted card with its current revision delivers one notification. [Mixed batch test](https://github.com/wekan/weddy/commit/23ebb9041c2a899b3987a9d3ffede36c5a908d4a).
 

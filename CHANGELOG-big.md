@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Enable Labels in List Sync to preview repository labels and add them to linked cards. Imports reuse board labels by name and remove only assignments made by sync when the tracker supplies an updated list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b83e694ed5ab7f843e8022cf7273961d54fbf5e9). [Tests](https://github.com/wekan/weddy/commit/861c8be7972d6e2d742dc760e8498360817d5266).
+
 - List Sync can show open and closed issues in the preview and save their status on linked cards without archiving them. Enable Status separately from Archive cards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3bfbaf0a7684a84187180590ea1b1ff3b1dfe616). [Tests](https://github.com/wekan/weddy/commit/5fba04c51bd0e43c71e889007925b16fd14bb3ff).
 
 - With archiving enabled, an unfiltered repository preview offers separate archive actions for linked cards absent after pagination reaches an empty page. Missing items stay outside bulk imports. A changed card title or identity invalidates the review. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9735cd9d28a019660bb8fb9ae64ecf614da05835). [Tests](https://github.com/wekan/weddy/commit/c0bf14cf68c2ede9a16f0e76300c911437840521).

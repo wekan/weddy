@@ -20,7 +20,7 @@ test('Rules deliver expanded mail to an explicit address', { tag: '@shared-smtp'
   db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'createCard', cardTitle: '*' });
   db.insertOne('actions', {
     _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipients.join(', '),
-    emailSubject: 'New card {card}', emailMsg: 'On {board}: {card}',
+    emailSubject: '  New\t card\r\n {card}  ', emailMsg: 'On {board}: {card}',
   });
   db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send mail', enabled: true });
   try {

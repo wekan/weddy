@@ -204,7 +204,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
 test('Rules email uses the linked board title and description', { tag: '@shared-smtp' }, async ({ request, user, user2, board }) => {
   const queueOnly = Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL;
   const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
-  const target = db.seedBoard({ ownerId: user.id, title: 'Linked release board' });
+  const target = db.seedBoard({ ownerId: user.id, title: 'Linked release board', cardTitlesPerList: [['Release goal']] });
   const boardId = board.boardId;
   const card = db.findOne('cards', { boardId });
   const triggerId = db.uid('linkedBoardTrigger');
@@ -216,12 +216,15 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.fullname': 'Inactive Board Member' } });
     db.updateOne('boards', { _id: target.boardId }, { $push: { members: { userId: user2.id, isActive: false } } });
     db.updateOne('boards', { _id: target.boardId }, { $set: { description: 'Source board notes' } });
+    const targetCard = db.findOne('cards', { boardId: target.boardId });
+    db.insertOne('card_comments', { _id: db.uid('boardDiscussion'), boardId: target.boardId,
+      cardId: targetCard._id, userId: user.id, text: 'Schedule the linked release', createdAt: new Date() });
     db.updateOne('cards', { _id: card._id }, { $set: {
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
     db.insertOne('actions', { _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
-      emailSubject: 'About {card}', emailMsg: '{description}', includeCardDetails: true });
+      emailSubject: 'About {card}', emailMsg: '{description}', includeCardDetails: true, includeChecklistsAndComments: true });
     db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send linked board', enabled: true });
     const response = await request.post('/api/boards/' + boardId + '/cards/' + card._id + '/comments', {
       headers: { Authorization: 'Bearer ' + user.token }, data: { comment: 'Trigger linked board mail' },
@@ -233,6 +236,9 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(mail).toContain('Linked board: Linked release board');
     expect(mail()).toContain('Description: Source board notes');
+    expect(mail()).toContain('Linked board discussion:');
+    expect(mail()).toContain('Card: Release goal');
+    expect(mail()).toContain('Schedule the linked release');
     expect(mail()).toContain('Members: Board Owner');
     expect(mail()).toContain('Assignees: Board Owner');
     expect(mail()).not.toContain('Inactive Board Member');

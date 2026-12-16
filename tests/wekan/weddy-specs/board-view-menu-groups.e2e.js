@@ -1278,3 +1278,28 @@ test('Aging WIP keeps missing ages unknown and flags stays above the historical 
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Process Behavior calculates moving ranges and control limits', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  for (const [title, day] of [['Alpha Card', 2], ['Beta Card', 4]]) {
+    db.updateOne('cards', { boardId, title }, { $set: {
+      startAt: new Date('2026-03-01T00:00:00Z'), endAt: new Date(Date.UTC(2026, 2, day)),
+    } });
+  }
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-process-behavior-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Process Behavior (XmR)');
+  await expect(report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td').nth(6)).toHaveText('Unknown');
+  await expect(report.locator('tbody tr').filter({ hasText: 'Beta Card' }).locator('td'))
+    .toHaveText(['Beta Card', '2026-03-04T00:00:00.000Z', '3', '2', '-3.32', '7.32', '2', '2', '6.53', '']);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/processBehavior/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Distribution orders labels by name when open card counts tie. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/80d9f80b3e95d45c44f715346092117f3d6189d6). [Shared test](https://github.com/wekan/weddy/commit/5e4a9fc761b2a84d905533f1df5a3403bec2cff6).
+
 - The shared macOS WebKit test verified the unlabeled group and open-card percentages for empty legacy label IDs. [Shared test](https://github.com/wekan/weddy/commit/5d7304ce65b024ab86ddc4e2c502e6fd3e8094cb).
 
 - The shared macOS WebKit test verified the Finnish Workload worksheet tab with export anonymization both enabled and disabled. [Shared test](https://github.com/wekan/weddy/commit/e92aca20346e5e43d47c427f777a0af1c148810a).

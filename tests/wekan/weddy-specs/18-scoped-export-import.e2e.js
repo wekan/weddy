@@ -211,12 +211,18 @@ test('a listless swimlane import creates a list in the imported swimlane', async
   expect(card).toMatchObject({ listId: list._id, swimlaneId: lane._id });
 });
 
-test('a listless multi-swimlane import creates a fallback list per occupied swimlane', async ({ boardPage: page, board }) => {
+test('a listless multi-swimlane import creates a fallback list per occupied swimlane', async ({ boardPage: page, board, user2 }) => {
   const title = 'Multiple swimlanes without lists';
   const swimlanes = ['First', 'Second', 'Empty'].map(name => ({ _id: name.toLowerCase(), title: title + ' ' + name }));
   const cards = ['first', 'second', 'second'].map((swimlaneId, index) => ({
     _id: 'source-card-' + index, swimlaneId, title: 'Imported card ' + index,
   }));
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
+  });
+  const notices = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
+  const before = notices();
   await page.locator('.js-open-swimlane-menu').first().click();
   await page.locator('.js-pop-over .js-import-swimlane').click();
   await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
@@ -242,4 +248,5 @@ test('a listless multi-swimlane import creates a fallback list per occupied swim
     }
   }
   expect(identities.size).toBe(2);
+  expect(notices()).toEqual(before);
 });

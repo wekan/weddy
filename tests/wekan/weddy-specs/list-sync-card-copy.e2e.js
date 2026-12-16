@@ -1364,6 +1364,25 @@ test('List Sync popup archives closed issues only when enabled and protects acti
     await preview.click();
     await expect(form.locator('.js-github-results p')).toHaveText('#31 Linked');
     await expect(action).toHaveCount(0);
+    expect(read()).not.toHaveProperty('syncIssueState');
+    const status = form.locator('[name=syncState]');
+    await expect(status).not.toBeChecked();
+    await status.check();
+    await save(form.locator('button'));
+    await open();
+    await expect(status).toBeChecked();
+    await preview.click();
+    await expect(form.locator('.js-github-results p')).toContainText('#31 Linked (Closed)');
+    await save(action);
+    expect(read().syncIssueState).toBe('closed');
+    expect(read().archived).not.toBe(true);
+    issue.state = 'open';
+    await open();
+    await preview.click();
+    await save(action);
+    expect(read().syncIssueState).toBe('open');
+    issue.state = 'closed';
+    await open();
     await archive.check();
     await save(form.locator('button'));
     await open();
@@ -1377,6 +1396,7 @@ test('List Sync popup archives closed issues only when enabled and protects acti
     db.updateOne('cards', { _id: child._id }, { $unset: { parentId: '' } });
     await save(action);
     expect(read().archived).toBe(true);
+    expect(read().syncIssueState).toBe('closed');
     const stamp = read().archivedAt;
     expect(stamp).toBeTruthy();
     await open();
@@ -1391,7 +1411,7 @@ test('List Sync popup archives closed issues only when enabled and protects acti
     await open();
     await preview.click();
     await save(action);
-    expect(read()).toMatchObject({ _id: id, archived: false, title: 'Reopened' });
+    expect(read()).toMatchObject({ _id: id, archived: false, title: 'Reopened', syncIssueState: 'open' });
     expect(read()).not.toHaveProperty('archivedAt');
     expect(read()).not.toHaveProperty('syncArchivedFromSourceAt');
     db.updateOne('cards', { _id: id }, { $set: { archived: true, archivedAt: new Date(1700000000000),

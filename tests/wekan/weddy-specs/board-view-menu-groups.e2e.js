@@ -25,6 +25,15 @@ test('board view menus group available views and keep headings inert', async ({ 
   expect(groups.get('js-open-swimlanes-view')).toBe('Board');
   expect(groups.get('js-open-cal-view')).toBe('Calendar and time');
   expect(groups.get('js-open-sprints-view')).toBe('Scrum');
+  for (const view of ['release-burndown', 'epic-progress']) {
+    expect(groups.get('js-open-' + view + '-view')).toBe('Scrum');
+  }
+  for (const view of ['created-resolved', 'net-flow', 'throughput-run', 'due-date-performance', 'average-age', 'time-in-list']) {
+    expect(groups.get('js-open-' + view + '-view')).toBe('Kanban flow');
+  }
+  for (const view of ['workload', 'distribution', 'dependency-map', 'activity-heatmap']) {
+    expect(groups.get('js-open-' + view + '-view')).toBe('Overview');
+  }
   const url = page.url();
   await headings.first().click();
   await expect(menu).toBeVisible();

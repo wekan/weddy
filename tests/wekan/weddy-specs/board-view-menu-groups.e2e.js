@@ -337,6 +337,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
   const listId = db.uid('lists-view-list');
   const laneId = db.uid('lists-view-lane');
   const cardId = db.uid('lists-view-card');
+  const numberId = db.uid('lists-view-number');
   const sharedCardId = db.uid('lists-view-shared-card');
   const boardUrl = new URL(page.url());
   const title = 'Card in a second swimlane';
@@ -359,6 +360,14 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
       title: 'Shared list card in second swimlane', userId: user.id, sort: 55, archived: false,
       createdAt: stamp, modifiedAt: stamp, dateLastActivity: stamp,
     });
+    db.insertOne('customFields', {
+      _id: numberId, boardIds: [boardId], name: 'Points', type: 'number', settings: {},
+      showOnCard: true, showSumAtTopOfList: true, createdAt: stamp, modifiedAt: stamp,
+    });
+    const firstCard = db.findOne('cards', { boardId, title: 'Alpha Card' });
+    for (const [id, value] of [[firstCard._id, 3], [sharedCardId, 5]]) {
+      db.updateOne('cards', { _id: id }, { $set: { customFields: [{ _id: numberId, value }] } });
+    }
     db.updateOne('users', { _id: user.id }, { $set: { 'profile.showCardsCountAt': 0 } });
     await page.reload();
     await expect(page.locator(`#swimlane-${laneId}`).getByText(title, { exact: true })).toBeVisible();
@@ -372,6 +381,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await expect(sharedColumn.getByText('Alpha Card', { exact: true })).toBeVisible();
     await expect(sharedColumn.getByText('Shared list card in second swimlane', { exact: true })).toBeVisible();
     await expect(sharedColumn.locator('.cardCount').filter({ visible: true })).toHaveText('2 Cards');
+    await expect(sharedColumn.locator('.list-sum-badge').filter({ visible: true })).toHaveText('∑ 8');
     await expect(page.locator(`#js-list-${listId}`).getByText(title, { exact: true })).toBeVisible();
     boardUrl.search = '';
     await page.goto(boardUrl.href);
@@ -394,6 +404,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await expect.poll(() => db.findOne('cards', { boardId, title: newTitle }))
       .toMatchObject({ listId, swimlaneId: laneId });
   } finally {
+    db.deleteOne('customFields', { _id: numberId });
     db.deleteOne('cards', { _id: sharedCardId });
     db.deleteMany('cards', { boardId, listId });
     db.deleteOne('lists', { _id: listId });

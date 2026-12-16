@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Lists board view groups cards by list across swimlanes. Both upstream Lists view rendering and list-order checks passed in macOS WebKit on both apps and are in the default suites. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/54845e3c17997b383ab2ace4bd867fe147f50c2b).
+
 - The default Web UI suite includes WeKan’s upstream check that the swimlane view renders all three lists under the correct swimlane. It passed in macOS WebKit on both apps. [Test selection](https://github.com/wekan/weddy/commit/cfceb7c1a119704c577727cae4d5caa2aacd13c8).
 
 - Scheduled checklist resets send a single refresh event to each affected open board. Tests cover simultaneous resets on the same board and older checklists that identify their board through the parent card. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/e59cbce436e5b91e8483e259000a4214e29b7008). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6db9e0462ac05e10146c0033aa5aa77bb3986270).

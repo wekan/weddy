@@ -215,7 +215,10 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Board Owner' } });
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.fullname': 'Inactive Board Member' } });
     db.updateOne('boards', { _id: target.boardId }, { $push: { members: { userId: user2.id, isActive: false } } });
-    db.updateOne('boards', { _id: target.boardId }, { $set: { description: 'Source board notes', dueAt: new Date('2026-04-15T12:30:00Z'), spentTime: 2.5, isOvertime: true } });
+    db.updateOne('boards', { _id: target.boardId }, { $set: { description: 'Source board notes', dueAt: new Date('2026-04-15T12:30:00Z'), spentTime: 2.5, isOvertime: true,
+      vote: { question: 'Approve release?', public: false, positive: [user2.id] },
+      poker: { question: true, end: new Date('2025-01-01T00:00:00Z'), estimation: 5, five: [user.id] },
+    } });
     const targetCard = db.findOne('cards', { boardId: target.boardId });
     db.insertOne('card_comments', { _id: db.uid('boardDiscussion'), boardId: target.boardId,
       cardId: targetCard._id, userId: user.id, text: 'Schedule the linked release', createdAt: new Date() });
@@ -239,6 +242,11 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(mail()).toContain('Due: 2026-04-15T12:30:00.000Z');
     expect(mail()).toContain('Spent time (hours): 2.5');
     expect(mail()).toContain('Overtime: true');
+    expect(mail()).toContain('Vote question: Approve release?');
+    expect(mail()).toContain('Votes for: 1');
+    expect(mail()).not.toContain('For voters:');
+    expect(mail()).toContain('Poker 5 votes: 1');
+    expect(mail()).toContain('Poker 5 voters: Board Owner');
     expect(mail()).toContain('Linked board discussion:');
     expect(mail()).toContain('Card: Release goal');
     expect(mail()).toContain('Schedule the linked release');

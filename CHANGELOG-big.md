@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit regression verifies that a saved personal card width fits a narrow viewport and returns to the saved width when the viewport widens on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/b1747cd81dcd01bcb6e0d0f8abf40af1aa27bc47).
+
 - The focused card details resize control responds to the left and right arrow keys and saves the personal width. The shared macOS WebKit test passed on both apps and verifies the keyboard edit and reset. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/db22da471b23ceb853446e621820734297bb401c). [Shared test](https://github.com/wekan/weddy/commit/95e828e709c236c2907443a02763b9248669d7dd).
 
 - Signed-in users can resize card details and carry that width to other cards. Reset width returns to the site default. The shared drag, persistence and reset test passed in macOS WebKit on both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d34c261ef64438692f38cd1f5a0eb826848771ee). [Shared test](https://github.com/wekan/weddy/commit/2ea05b7a6ffcb7d96cf398ee0e2a110af4452d9c).

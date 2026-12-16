@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit regression verifies that recovery reports a missing source activity, leaves its intent pending, and neither recreates the source nor delivers the saved notification on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/bbef2aa558b178730aed297543a2cf53f053a6f8).
+
 - Recovery returns database read errors when loading an activity, intent or pause control. An unavailable pause control stops delivery until it can be checked. The macOS WebKit bulk retry regression passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d2898c7ebab404d185c0202393015195b83c283f).
 
 - The shared macOS WebKit regression verifies that a saved email plan remains pending while its recipient opts out of email. Recovery queues one job after the recipient opts back in on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a677f8dbd2f5e04d6ffefaae3d09f6ea33e2cb30).

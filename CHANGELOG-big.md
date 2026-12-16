@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit Rules email test checks captured SMTP recipients for a direct address, the card creator and an active board member. It verifies that repeated addresses are deduplicated and a username outside the board is excluded. [Shared test](https://github.com/wekan/weddy/commit/bd3f570141a31c89d62bd779e4f1da2ab5b73d83).
+
 - The shared worker delivers queued Rules email to an explicit address. A Go test verified one delivery to a local SMTP sink and removal of the delivery payload from the sent receipt. [Worker and test](https://github.com/wekan/caddy-wekan-plugin/commit/9fab3e7ccde486272f3f9668ef1bb381a865cda8).
 
 - All eight Go tests for the Rules sendEmail action passed against a local SMTP sink. They cover recipient resolution, single-line subjects, card details, checklists and comments, attachments, voting and Scrum data, String Templates, and linked cards and boards. [Tests](https://github.com/wekan/caddy-wekan-plugin/blob/de6bf4581ee86a41f4fe0edd4e5ab7f2f1d55add/web/rule_mail_test.go).

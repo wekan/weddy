@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Burnup and Burndown are available in the Kanban flow board menu. The shared macOS WebKit tests verified the menu placement and matching first-day values in the board views and Excel exports. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f11365dc2e29a70f6e1daf8d538c5d435e0798f1). [Shared test](https://github.com/wekan/weddy/commit/f722facef68f3f131f9c7aa62a2fcaa843bd9492).
+
 - Shared macOS WebKit coverage verified first-day Burnup and Burndown workbook values when an imported completion predates the report. [Shared test](https://github.com/wekan/weddy/commit/31565bb7a7a619904fe713e5a88a85914f559ad3).
 
 - The shared Distribution test verifies that archived cards without end dates count as completed. Verified in macOS WebKit in both apps. [Shared test](https://github.com/wekan/weddy/commit/d512f8cb2b4dd0b0acff61c9d167afc65cbe1986).

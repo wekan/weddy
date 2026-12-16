@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verified that Dashboard appears under Overview, respects menu visibility, and reopens from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/f3597e664a37037f02cfde37c595d5f34f90be2b).
+
 - Dashboard breaks ties in card counts by display name. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9d8d1bfa745de3508cae2329be2ae66cc69f1607). [Shared test](https://github.com/wekan/weddy/commit/869e4a93e776706e54a931cdc0c8a9d4835f7da1).
 
 - Dashboard exports anonymize unresolved assignee IDs along with known names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1785e81e283a252c64120c1356497343a9001218). [Shared test](https://github.com/wekan/weddy/commit/b49f9b7a2b31d83a5e65541f835c34b9c8e7a713).

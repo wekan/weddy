@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- [Weddy builds](https://github.com/wekan/weddy/commit/be5b60a7) and the [FerretDB](https://github.com/wekan/caddy-ferretdb-plugin/commit/f8d98b0) and [WeKan](https://github.com/wekan/caddy-wekan-plugin/commit/5152cca1) plugins now use the wire module bundled with the FerretDB fork. The [Plane import fixtures](https://github.com/wekan/caddy-wekan-plugin/commit/5f447010) also check that a single cycle becomes a Scrum sprint.
+
 - Shared macOS WebKit coverage verifies that full WeKan board imports discard old checklist reset timestamps when the schedule is missing or unsupported. [Shared test](https://github.com/wekan/weddy/commit/f3cfa3ade5f770731064c8c6388f7fe60c051989).
 
 - Full WeKan board imports preserve checklist reset intervals and start the clock at import time. The shared macOS WebKit round trip passed in both Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/5f7525ac5c0061811460b1cb8284a58f3ee524ef). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/435eb4d7242c0fb16bab9dc514b9e4b9a03692d6).

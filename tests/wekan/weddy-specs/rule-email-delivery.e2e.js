@@ -123,9 +123,11 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.insertOne('scrumSprints', { _id: pastId, boardId, name: 'Local past sprint', state: 'closed' });
   db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Local delivery release' });
   db.insertOne('scrumReleases', { _id: foreignReleaseId, boardId: privateBoard.boardId, name: 'Foreign release name' });
-  db.updateOne('boards', { _id: boardId }, { $set: { 'scrum.visibility': { cardSprint: true, cardRelease: true, cardPastSprints: false } } });
+  db.updateOne('boards', { _id: boardId }, { $set: { 'scrum.visibility': { cardSprint: true, cardRelease: true, cardPastSprints: false,
+    cardIssueType: true, cardAcceptanceCriteria: false, cardBacklogRank: true } } });
   db.updateOne('cards', { _id: wrapper._id }, { $set: {
-    scrum: { sprintId, pastSprintIds: [pastId], releaseId, releaseIds: [releaseId, foreignReleaseId] },
+    scrum: { sprintId, pastSprintIds: [pastId], releaseId, releaseIds: [releaseId, foreignReleaseId],
+      issueType: 'bug', acceptanceCriteria: 'Hidden acceptance criteria', backlogRank: 7 },
   } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
@@ -155,6 +157,9 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     const localDetails = text().split('Linked card local details:')[1];
     expect(localDetails).toContain('Last move reason: Wrapper moved separately');
     expect(localDetails).toContain('Scrum sprint: Local delivery sprint');
+    expect(localDetails).toContain('Scrum issue type: bug');
+    expect(localDetails).toContain('Scrum backlog rank: 7');
+    expect(localDetails).not.toContain('Hidden acceptance criteria');
     expect(localDetails.match(/Local delivery release/g)).toHaveLength(1);
     expect(localDetails).not.toContain('Local past sprint');
     expect(localDetails).not.toContain('Foreign release name');

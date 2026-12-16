@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Registration displays the configured legal notice link alongside sign-in. The shared regression passed in macOS WebKit on both apps and verifies both pages when the setting is saved, cleared, or contains an unsupported scheme. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8e76de9910a6a83b7674301e966703b29a3ae577). [Shared test](https://github.com/wekan/weddy/commit/87364e8a3b60718ea8ad112f587bc2e26fd31d1c).
+
 - Admin Appearance can configure a legal notice URL for the sign-in page. The shared regression passed in macOS WebKit on both apps and verifies saving the link, hiding unsupported schemes, and clearing the setting. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/41a6b349275c370a5657aaa1e20447ac7eacaf9d). [Shared test](https://github.com/wekan/weddy/commit/e06f106cd0355649fdafbfeea5025831e1514172).
 
 - Card details round fractional personal widths and apply the supported bounds when reading existing preferences. All three shared width tests passed in macOS WebKit on both apps, including verifying that opening cards preserves the stored values. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1cdd90d158428f48b22927de3683ef2e4b2057bb). [Shared test](https://github.com/wekan/weddy/commit/c9164252ba3414468d1c073b10c76512271223f4).

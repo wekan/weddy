@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Administrators can save the Support page title, content and visibility in Appearance with JavaScript disabled. Both shared macOS WebKit save tests passed on Weddy and WeLite, including rejection of a regular member’s form submission. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/71ed17b530115c11f6623e74f4fff95d3efd14d4). [Shared test](https://github.com/wekan/weddy/commit/df72dc309911e6ad782a300ffac72c77ff618930).
+
 - A shared macOS WebKit regression verifies that the configured legal notice stays visible after an unsuccessful sign-in on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0191e382657fe576f6adb5946a9b022b4ef189b0).
 
 - A shared macOS WebKit regression verifies that the registration form retains its configured legal notice link after an invalid submission on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e8e6aabb7ec260af9015c0ac40b6f8957da03624).

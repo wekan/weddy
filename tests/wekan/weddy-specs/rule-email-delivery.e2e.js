@@ -351,6 +351,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       customFields: [{ _id: localField, value: 'Quarterly planning' }],
       stickers: [{ name: 'Link badge', icon: 'star', position: 'top-right' }],
       locations: [{ name: 'Planning room', latitude: 0, longitude: 24.5 }],
+      requesters: [user.id], assigners: [user2.id],
       parentId: localParent._id, cardDependencies: [{ cardId: targetCard._id, type: 'blocks' }],
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
@@ -382,6 +383,8 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Link context: Quarterly planning');
     expect(localDetails).toContain('Sticker: Link badge, star, top-right');
     expect(localDetails).toContain('Location: Planning room, 0, 24.5');
+    expect(localDetails).toContain('Requesters: Board Owner');
+    expect(localDetails).toContain('Assigners: Inactive Board Member');
     expect(localDetails).toContain('Parent: Beta Card');
     expect(localDetails).toContain('blocks: Release goal');
     expect(localDetails).toContain('Created by: Board Owner');
@@ -393,7 +396,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(mail()).toContain('Schedule the linked release');
     expect(mail()).toContain('Members: Board Owner');
     expect(mail()).toContain('Assignees: Board Owner');
-    expect(mail()).not.toContain('Inactive Board Member');
+    expect(mail().split('Linked card local details:')[0]).not.toContain('Inactive Board Member');
     expect(mail()).not.toContain('Stale wrapper');
   } finally {
     db.deleteMany('rules', { _id: ruleId });

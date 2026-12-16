@@ -25,6 +25,18 @@ test('Configured comment hints are plain text and use the viewer language', asyn
     await openBoard(page, board.boardId, board.slug);
     await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
     await expect(hint).toHaveText('Käytä Markdownia');
+    db.updateOne('settings', { _id: saved._id }, { $set: {
+      'commentEditorHints.en': 'Base English hint',
+      'commentEditorHints.en-GB': 'Regional English hint',
+    } });
+    await page.evaluate(() => Meteor.callAsync('setLanguage', 'en-GB'));
+    await openBoard(page, board.boardId, board.slug);
+    await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
+    await expect(hint).toHaveText('Regional English hint');
+    db.updateOne('settings', { _id: saved._id }, { $unset: { 'commentEditorHints.en-GB': '' } });
+    await openBoard(page, board.boardId, board.slug);
+    await new BoardPage(page).clickCard(board.listIds[0], 'Alpha Card');
+    await expect(hint).toHaveText('Base English hint');
   } finally {
     await page.evaluate(() => Meteor.callAsync('setLanguage', 'en'));
     db.updateOne('settings', { _id: saved._id }, saved.commentEditorHints

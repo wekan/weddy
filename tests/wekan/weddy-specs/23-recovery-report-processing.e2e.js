@@ -536,6 +536,35 @@ test('WeLite retains the dispatch user selected by a board mention', async ({ pa
   }
 });
 
+test('an inactive member mention suppresses board-watch delivery during recovery', async ({ page, adminUser, user, user2, board }) => {
+  const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: false } },
+    $set: { watchers: [user, user2].map(member => ({ userId: member.id, level: 'watching' })) },
+  });
+  for (const [name, expected] of [['not-a-board-member', true], [user2.username, false]]) {
+    const id = db.uid('inactive-mention');
+    const commentId = db.uid('inactive-comment');
+    db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id,
+      userId: adminUser.id, text: `@"${name}"` });
+    const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id,
+      commentId, activityType: 'addComment' });
+    db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+    try {
+      const panel = await openReport(page, adminUser, id);
+      await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
+      await expect(panel.locator('tbody tr')).toHaveCount(0);
+      for (const recipient of [user, user2]) {
+        const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
+        expect(notifications.some(entry => entry.activity === id)).toBe(expected && recipient === user);
+      }
+    } finally {
+      db.deleteMany('card_comments', { _id: commentId });
+      cleanup(id, intentId);
+    }
+  }
+});
+
 test('WeLite applies the big event pattern to eligible tracking members', async ({ page, adminUser, user, user2, board }) => {
   test.skip(process.env.BIGEVENTS_PATTERN !== '^moveCard$', 'Requires the moveCard event pattern');
   db.updateOne('boards', { _id: board.boardId }, {

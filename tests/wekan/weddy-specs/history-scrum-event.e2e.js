@@ -43,11 +43,12 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
   try {
     const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Iteration One', goal: 'Prepare a demo' }, null);
     const release = await call('scrum.saveRelease', boardId, null, { name: 'Version One' }, null);
-    await call('scrum.saveRelease', boardId, release._id, { state: 'released' }, release.revision);
+    await call('scrum.saveRelease', boardId, release._id, { state: 'released', releasedAt: '2026-09-30T13:15:00Z' }, release.revision);
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
     await expect(summaries.filter({ hasText: 'Iteration One — Planned' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Version One — Planned → Released' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Released at: — → 2026-09-30 13:15' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Version One — Released → Planned' })).toHaveCount(1);
@@ -65,12 +66,15 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Notes and outcomes: Ready for review → —' })).toHaveCount(1);
-    await call('scrum.saveSprint', boardId, sprint._id, { goal: 'Present the demo' }, sprint.revision);
+    await call('scrum.saveSprint', boardId, sprint._id, { goal: 'Present the demo', plannedStart: '2026-09-30', plannedEnd: '2026-10-02' }, sprint.revision);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Sprint Goal: Prepare a demo → Present the demo' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Start: — → 2026-09-30' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'End: — → 2026-10-02' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Sprint Goal: Present the demo → Prepare a demo' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'End: 2026-10-02 → —' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumReleases', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

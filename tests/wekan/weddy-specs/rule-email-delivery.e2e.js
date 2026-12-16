@@ -1,5 +1,6 @@
 'use strict';
 
+const { execFileSync } = require('node:child_process');
 const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { smtpSink } = require('../tests/playwright/helpers/smtpSink');
@@ -38,6 +39,7 @@ test('Rules deliver expanded mail to an explicit address', { tag: '@shared-smtp'
       }
       return;
     }
+    if (process.env.WELITE_START_RECEIPT_WORKER) execFileSync(process.env.WELITE_START_RECEIPT_WORKER);
     const messages = () => sink.messages.filter(message => message.data.includes('Card: Rule email example'));
     await expect.poll(() => messages().flatMap(message => message.recipients).sort()).toEqual(expected);
     for (const message of messages()) expect(message.data).toContain('New card Rule email example');

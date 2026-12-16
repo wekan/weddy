@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields preserve the last matching branch when a lazy optional capture contains nested literal alternatives. Tests cover 1,200 required repetitions, empty input before a delimiter and a missing suffix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/042aa0ebb548e6f89686f1241401a16ab2570260). [Tests](https://github.com/wekan/weddy/commit/cfca8ec6dbb575e4c3374336acd66d03649bc823).
+
 - String Template fields now handle large lazy repeats of nested optional groups that can match empty text. Tests check the final named captures and missing suffixes with 1,200 required repetitions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/365c0c6251297c36d2c4b5395ce2c92108607144). [Tests](https://github.com/wekan/weddy/commit/3b2cc2978d51611e3c0809038216d9b7ec02555e).
 
 - String Template fields preserve start anchors and word boundaries in lazy repeats of optional terms. Tests cover 1,200 required iterations, including an assertion inside a capture and a missing suffix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6589a5015fab5ec2f17c0acdc73b624fcc5e3639). [Tests](https://github.com/wekan/weddy/commit/9a82f9dc6bd4c60a663d1adb8c3c60600f115a68).

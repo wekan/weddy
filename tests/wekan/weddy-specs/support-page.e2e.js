@@ -86,6 +86,7 @@ test('Site admins can save Support settings with JavaScript disabled', async ({ 
   const before = db.findOne('settings', {});
   const fields = ['supportPageEnabled', 'supportPagePublic', 'supportTitle', 'supportPageText'];
   const loginContext = await browser.newContext({ baseURL });
+  const guestContext = await browser.newContext({ baseURL, javaScriptEnabled: false });
   let context;
   try {
     const login = await loginContext.newPage();
@@ -105,6 +106,26 @@ test('Site admins can save Support settings with JavaScript disabled', async ({ 
     await form.getByRole('link', { name: /^support$/i }).click();
     await expect(page.getByRole('heading', { name: 'Support without scripts', exact: true })).toBeVisible();
     await expect(page.locator('.support-page-content')).toContainText('Second line');
+    const guest = await guestContext.newPage();
+    await guest.goto('/support');
+    await expect(guest.locator('.support-page-content')).toContainText('Second line');
+
+    await page.goto('/admin/settings/appearance');
+    await form.locator('[name=public]').uncheck();
+    await form.locator('button[type=submit]').click();
+    await guest.reload();
+    await expect(guest.locator('.support-page-content')).toContainText('Support info is only for logged in users.');
+    await expect(guest.locator('.support-page-content')).not.toContainText('Second line');
+    await page.goto('/support');
+    await expect(page.locator('.support-page-content')).toContainText('Second line');
+
+    await page.goto('/admin/settings/appearance');
+    await form.locator('[name=enabled]').uncheck();
+    await form.locator('button[type=submit]').click();
+    await page.goto('/support');
+    await expect(page.locator('.support-page-content')).not.toContainText('Second line');
+    await guest.reload();
+    await expect(guest.locator('.support-page-content')).not.toContainText('Second line');
   } finally {
     const $set = {}, $unset = {};
     for (const field of fields) {
@@ -112,6 +133,7 @@ test('Site admins can save Support settings with JavaScript disabled', async ({ 
       else $unset[field] = '';
     }
     db.updateOne('settings', {}, { $set, $unset });
+    await guestContext.close();
     await context?.close();
     await loginContext.close();
   }

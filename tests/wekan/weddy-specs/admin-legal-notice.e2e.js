@@ -4,7 +4,7 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
-test('Admin Appearance configures the sign-in legal notice link', async ({ page, browser, adminUser, baseURL }) => {
+test('Admin Appearance configures the authentication legal notice link', async ({ page, browser, adminUser, baseURL }) => {
   const saved = db.findOne('settings', {});
   const context = await browser.newContext({ baseURL });
   try {
@@ -21,13 +21,15 @@ test('Admin Appearance configures the sign-in legal notice link', async ({ page,
       await input.fill(value);
       await form.locator('button[type="submit"]').click();
       await expect.poll(() => db.findOne('settings', { _id: saved._id }).legalNotice).toBe(value);
-      await signIn.goto('/sign-in');
-      const link = signIn.locator('#legalNoticeAtLink');
-      if (visible) {
-        await expect(link).toHaveAttribute('href', value);
-        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      } else {
-        await expect(link).toHaveCount(0);
+      for (const path of ['/sign-in', '/sign-up']) {
+        await signIn.goto(path);
+        const link = signIn.locator('#legalNoticeAtLink');
+        if (visible) {
+          await expect(link).toHaveAttribute('href', value);
+          await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        } else {
+          await expect(link).toHaveCount(0);
+        }
       }
     }
   } finally {

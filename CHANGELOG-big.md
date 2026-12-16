@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified the source card’s list-entry timestamp, Flowtime interruptions and completed Pomodoro intervals. [Shared test](https://github.com/wekan/weddy/commit/ad6a91ae0d12f8a6ef3aa7e2ad392ff38a1ad59b).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that linked-board Rules email shows a private vote’s count without voter names and includes the completed poker tally and voter name. [Shared test](https://github.com/wekan/weddy/commit/ebb234cadd15b2fd8883d19f12486fd60a4ec79a).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified the linked board’s due date, spent time and overtime flag. [Shared test](https://github.com/wekan/weddy/commit/0d9817ea6bf201b1e3503f005d26c53b6b6142f7).

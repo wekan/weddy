@@ -137,13 +137,13 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
   test(`History shows when a card ${label} date is set, changed, cleared and restored`, async ({ boardPage: page, board, user }) => {
     const { _id: cardId, listId } = db.findOne('cards', { boardId: board.boardId });
     const url = `/api/boards/${board.boardId}/lists/${listId}/cards/${cardId}`;
-    const [first, second] = ['2027-01-02T10:00:00.000Z', '2027-02-03T11:00:00.000Z'];
+    const [first, second] = ['2027-01-02T10:00:00.123Z', '2027-02-03T11:00:00.987Z'];
     const readDate = () => {
       const value = db.findOne('cards', { _id: cardId })[field];
       return value == null ? null : new Date(value).toISOString();
     };
-    const setDate = async date => {
-      const response = await updateWithRevision(page.request, url, user.token, { [field]: date });
+    const setDate = async (date, input = date) => {
+      const response = await updateWithRevision(page.request, url, user.token, { [field]: input });
       expect(response.ok()).toBe(true);
       await expect.poll(readDate).toBe(date);
     };
@@ -155,9 +155,9 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
         await expect.poll(readDate).toBe(date);
       }
     };
-    await setDate(first);
+    await setDate(first, '2027-01-02T12:30:00.123+02:30');
     await replayDate(null, first);
-    await setDate(second);
+    await setDate(second, '2027-02-03T06:00:00.987-05:00');
     await replayDate(first, second);
     await setDate(null);
     await replayDate(second, null);

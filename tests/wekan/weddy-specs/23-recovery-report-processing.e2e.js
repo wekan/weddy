@@ -808,7 +808,7 @@ for (const watchingCard of [false, true]) test(`recovery handles muted assignmen
   }
 });
 
-for (const scope of ['list', 'card', 'previous list', 'foreign previous list']) test('recovery rechecks board and ' + scope + ' watches on a saved plan', async ({ page, adminUser, user, board }) => {
+for (const scope of ['list', 'card', 'previous list', 'foreign previous list', 'board tracking']) test('recovery rechecks board and ' + scope + ' watches on a saved plan', async ({ page, adminUser, user, board }) => {
   const id = db.uid('saved-watch-change');
   const [listId, localPreviousList] = board.listIds;
   const foreignBoard = scope === 'foreign previous list' ? db.seedBoard({ ownerId: user.id }) : null;
@@ -826,8 +826,12 @@ for (const scope of ['list', 'card', 'previous list', 'foreign previous list']) 
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     if (foreignBoard) return;
-    db.updateOne(scope === 'card' ? 'cards' : 'lists', { _id: scope === 'card' ? card._id : scope === 'list' ? listId : oldListId },
-      { $set: { watchers: [user.id] } });
+    if (scope === 'board tracking') {
+      db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'tracking' }] } });
+    } else {
+      db.updateOne(scope === 'card' ? 'cards' : 'lists', { _id: scope === 'card' ? card._id : scope === 'list' ? listId : oldListId },
+        { $set: { watchers: [user.id] } });
+    }
     await retry.click();
     await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });

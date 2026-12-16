@@ -309,8 +309,7 @@ test('recovery notifies a watcher of the previous list', async ({ page, adminUse
   }
 });
 
-test('WeLite retries an unplanned removed card activity using saved watchers', async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery retries an unplanned removed card activity using saved watchers', async ({ page, adminUser, user, board }) => {
   const id = db.uid('removed-card-activity');
   const cardId = db.uid('removed-card');
   const intentId = seed(id, null, { boardId: board.boardId, cardId, activityType: 'deleteCard' });
@@ -318,7 +317,7 @@ test('WeLite retries an unplanned removed card activity using saved watchers', a
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     const notifications = db.findOne('users', { _id: user.id }).profile.notifications ?? [];
     expect(notifications.some(entry => entry.activity === id)).toBe(true);
@@ -328,8 +327,7 @@ test('WeLite retries an unplanned removed card activity using saved watchers', a
   }
 });
 
-for (const scope of ['matching', 'different-card', 'different-board']) test(`WeLite retries an unplanned removed card activity with a ${scope} card-member mention`, async ({ page, adminUser, user, user2, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+for (const scope of ['matching', 'different-card', 'different-board']) test(`recovery retries an unplanned removed card activity with a ${scope} card-member mention`, async ({ page, adminUser, user, user2, board }) => {
   const id = db.uid('removed-card-activity');
   const cardId = db.uid('removed-card');
   const commentId = db.uid('removed-card-comment');
@@ -346,7 +344,7 @@ for (const scope of ['matching', 'different-card', 'different-board']) test(`WeL
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     const notifications = db.findOne('users', { _id: user.id }).profile.notifications ?? [];
     expect(notifications.some(entry => entry.activity === id)).toBe(true);

@@ -777,3 +777,37 @@ test('Workload counts open cards by person and list and exports the results', as
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Workload Excel anonymizes known and unresolved people when enabled', { tag: '@site-wide' }, async ({ request, board, user }) => {
+  const { unzipSync, strFromU8 } = require('fflate');
+  const settings = db.findOne('settings', {});
+  const original = settings.anonymizeExportUsers;
+  const fullName = 'Workload Export Identity';
+  const unresolved = db.uid('unresolved-person');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': fullName } });
+  db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
+    $set: { assignees: [user.id, unresolved] },
+  });
+  const url = '/api/boards/' + board.boardId + '/charts/workload/exportExcel?authToken=' + encodeURIComponent(user.token);
+  async function workbook(anonymize) {
+    db.updateOne('settings', { _id: settings._id }, { $set: { anonymizeExportUsers: anonymize } });
+    const response = await request.get(url);
+    expect(response.status()).toBe(200);
+    const entries = unzipSync(new Uint8Array(await response.body()));
+    return Object.entries(entries).filter(([name]) => name.endsWith('.xml'))
+      .map(([, bytes]) => strFromU8(bytes)).join('\n');
+  }
+  try {
+    const plain = await workbook(false);
+    expect(plain).toContain(fullName);
+    expect(plain).toContain(unresolved);
+    const privateWorkbook = await workbook(true);
+    expect(privateWorkbook).not.toContain(fullName);
+    expect(privateWorkbook).not.toContain(unresolved);
+    expect(new Set(privateWorkbook.match(/\buser\d+\b/g)).size).toBe(2);
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, original === undefined
+      ? { $unset: { anonymizeExportUsers: '' } }
+      : { $set: { anonymizeExportUsers: original } });
+  }
+});

@@ -1042,3 +1042,53 @@ test('List Sync popup maps optional GitHub milestones to Scrum releases and pres
     db.deleteMany('scrumReleases', { boardId });
   }
 });
+
+test('List Sync popup maps public GitHub assignees to unique verified board members', async ({ boardPage: page, board, user, user2 }) => {
+  const { boardId, listIds: [list] } = board;
+  const form = page.locator('.js-github-sync');
+  const issue = { number: 44, title: 'Review', state: 'open', assignees: [{ id: 21 }] };
+  const profile = { id: 21, email: 'Review@Example.org' };
+  const read = () => db.findOne('cards', { listId: list, syncExternalId: '44' });
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    json: route.request().url().endsWith('/user/21') ? profile : [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function sync() {
+    await open();
+    await expect(form.locator('[name=people]')).toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+  }
+  try {
+    db.updateOne('boards', { _id: boardId }, { $push: { members: { userId: user2.id, isActive: true, isAdmin: false } } });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'review@example.org', verified: true }] } });
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await expect(form.locator('[name=people]')).not.toBeChecked();
+    await form.locator('[name=people]').check();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await sync();
+    expect(read()).toMatchObject({ members: [user.id], repositorySyncedMemberIds: [user.id] });
+    db.updateOne('cards', { _id: read()._id }, { $push: { members: user2.id } });
+    profile.email = null;
+    await sync();
+    expect(read().members).toEqual([user.id, user2.id]);
+    issue.assignees = [];
+    await sync();
+    expect(read()).toMatchObject({ members: [user2.id], repositorySyncedMemberIds: [] });
+    issue.assignees = [{ id: 21 }];
+    profile.email = 'review@example.org';
+    db.updateOne('users', { _id: user2.id }, { $set: { emails: [{ address: profile.email, verified: true }] } });
+    await sync();
+    expect(read().members).toEqual([user2.id]);
+    db.updateOne('users', { _id: user2.id }, { $set: { emails: [{ address: profile.email, verified: false }] } });
+    await sync();
+    expect(read()).toMatchObject({ members: [user2.id, user.id], repositorySyncedMemberIds: [user.id] });
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

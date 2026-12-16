@@ -4986,7 +4986,7 @@ test('Plane cycles map to sprints only when unambiguous and selected', async ({ 
     for (const includeScrum of [true, false]) {
       await navigateInApp(page, '/import/plane');
       await page.locator('#import-textarea').fill(JSON.stringify([
-        planeIssue({ name: 'One cycle', identifier: 'WEB-1', cycles: ['Sprint 7', 'Sprint 7'] }),
+        planeIssue({ name: 'One cycle', identifier: 'WEB-1', cycles: ['Sprint 7', { name: 'Sprint 7' }, false, {}] }),
         planeIssue({ name: 'Multiple cycles', identifier: 'WEB-2', cycles: ['Sprint 7', 'Sprint 8'] }),
       ]));
       if (!includeScrum) await page.locator('[data-field="scrum"] input[type="checkbox"]').uncheck();

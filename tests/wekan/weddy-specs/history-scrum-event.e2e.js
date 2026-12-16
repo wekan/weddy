@@ -58,6 +58,13 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Version Two → Version One — Planned' })).toHaveCount(1);
+    const restored = db.findOne('scrumReleases', { _id: release._id });
+    await call('scrum.saveRelease', boardId, release._id, { notes: 'Ready for review' }, restored.revision);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Notes and outcomes: — → Ready for review' })).toHaveCount(1);
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Notes and outcomes: Ready for review → —' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumReleases', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- MeisterTask CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2f1251ed8be7d809bb80991cd8e84b0ffa0342c3). [Tests](https://github.com/wekan/weddy/commit/115b26c312c58bfebf4645f50525a268afeabbe3).
+
 - Todoist CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ee548915edcfe3ca92a5523365285a0d9af12aca). [Tests](https://github.com/wekan/weddy/commit/9c935fca1c84017ae1e965be8b279e898bb1eb06).
 
 - Azure DevOps CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/efb887f20b47e0afb9dad2fad030aa23d74e2646). [Tests](https://github.com/wekan/weddy/commit/b6abbd8007ea003a86747de8dfdada8df6dd45b5).

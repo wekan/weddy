@@ -1259,7 +1259,7 @@ test('List Sync popup edits setListSyncSource public repository settings', async
       expect(db.findOne('listSyncCredentials', { _id: syncRevision })).toMatchObject({
         runAsUserId: user.id, listId: list, sourceKey: JSON.stringify([type, url, 'team/project']),
       });
-      for (const patch of [{ token: 'invalid\nheader' }, { url: 'https://example.org' }, { fields: ['title'] },
+      for (const patch of [{ token: 'invalid\nheader' }, { url: 'https://example.org' }, { fields: ['description'] },
         { writeBack: true }, { enabled: 'true' }, { projectKey: '../repo' }]) {
         expect(await call({ ...config, ...patch })).toMatchObject({ error: 'invalid-sync-source' });
       }
@@ -1837,3 +1837,48 @@ for (const provider of ['github', 'gitlab']) {
     expect(db.findOne('card_comments', { _id: cardId }).text).toBe('Local note');
   });
 }
+
+test('List Sync popup keeps descriptions local when only titles are selected', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  const description = form.locator('[name=syncDescription]');
+  const issue = { number: 87, title: 'Initial', body: 'Remote notes', state: 'open' };
+  const config = { type: 'github', projectKey: 'example/project', fields: ['title'] };
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function importIssue() {
+    await open();
+    await expect(description).not.toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+  }
+  try {
+    await open();
+    await expect(description).toBeChecked();
+    await form.locator('[name=project]').fill(config.projectKey);
+    await description.uncheck();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    expect(db.findOne('lists', { _id: list }).syncSource.fields).toEqual(['title']);
+    await importIssue();
+    const card = db.findOne('cards', { listId: list, syncExternalId: '87' });
+    expect(card).toMatchObject({ title: 'Initial', description: '' });
+    expect(card.syncLastSource.description).toBe('');
+    db.updateOne('cards', { _id: card._id }, { $set: { description: 'Local notes' } });
+    issue.title = 'Revised';
+    issue.body = 'Changed remotely';
+    const result = await page.request.post('/_methods/setListSyncSource', { data: [list, config] });
+    expect(await result.json()).toEqual({ result: { ok: true } });
+    await page.reload();
+    await importIssue();
+    expect(db.findOne('cards', { _id: card._id })).toMatchObject({
+      title: 'Revised', description: 'Local notes', syncLastSource: { title: 'Revised', description: '' },
+    });
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Scheduled checklist resets send a single refresh event to each affected open board. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6db9e0462ac05e10146c0033aa5aa77bb3986270).
+- Scheduled checklist resets send a single refresh event to each affected open board. Tests cover simultaneous resets on the same board and older checklists that identify their board through the parent card. [Test](https://github.com/wekan/caddy-wekan-plugin/commit/e59cbce436e5b91e8483e259000a4214e29b7008). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6db9e0462ac05e10146c0033aa5aa77bb3986270).
 
 - Database initialization creates an index on checklist reset intervals for the hourly scan. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/005e82ae760f632238dae7b41bacbc74f095ff4c).
 

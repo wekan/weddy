@@ -1300,3 +1300,30 @@ test('card details saves and clears the checklist reset interval', async ({ page
     db.deleteOne('checklists', checklist);
   }
 });
+
+test('WeLite refreshes an open card when a checklist reset is stored', async ({ page, board, user }) => {
+  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET !== 'welite-html5', 'WeLite detects shared writes by polling');
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  try {
+    db.insertOne('checklists', {
+      _id: checklistId, boardId, cardId, title: 'Live checklist reset', sort: 0,
+    });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId, checklistId, title: 'Reset this item', sort: 0, isFinished: true,
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const item = page.locator(`.js-checklist-item[data-item="${itemId}"]`);
+    await expect(item).toHaveAttribute('aria-checked', 'true');
+    db.updateOne('checklistItems', { _id: itemId }, { $set: { isFinished: false } });
+    db.updateOne('checklists', { _id: checklistId }, { $set: { lastResetAt: new Date() } });
+    await expect(item).toHaveAttribute('aria-checked', 'false');
+    await expect(page).toHaveURL(new RegExp(cardId + '$'));
+  } finally {
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

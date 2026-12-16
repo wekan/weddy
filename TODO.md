@@ -54,7 +54,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   lists complete specs or selected tests. Add each WeKan spec or test when
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
   Open gaps include List Sync setup beyond public GitHub repositories and the `setListSyncSource`
-  method, other tracker targets, member mapping and scheduled sync,
+  method, other tracker targets and scheduled sync,
   SAML, and specs that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.
 - **Firefox and WebKit**: On macOS, standalone headless probes with

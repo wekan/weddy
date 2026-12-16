@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The optional Members setting matches public GitHub assignee emails to unique verified addresses of active board members. Shared WebKit tests with simulated profiles verified that missing addresses preserve assignments, ambiguous matches are skipped and removing an assignee keeps local members. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3a3b0127e680d002858614a8ba018138c6be1918). [Tests](https://github.com/wekan/weddy/commit/710121d6e9aa04affb00cb7f6e31b0e32a0c51af).
+
 - New Scrum releases from public GitHub milestones include notes and the planned end date. Closed milestones use the closing timestamp or, when unavailable, the due date. Shared WebKit tests with simulated issues checked time zones, invalid dates and preservation of local notes on reimport. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9f1d48b0830350e4dad7549363f5e2a76680e759). [Tests](https://github.com/wekan/weddy/commit/726670e2ebee546048333254f111a7dbb990b689).
 
 - On Scrum boards, board admins can opt into mapping public GitHub milestones to releases. Shared WebKit tests with simulated issues checked release reuse, skipping disabled Scrum boards and preserving local releases when an issue loses its milestone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/69276c580c837373de015fa7faffe221f27a4c1b). [Tests](https://github.com/wekan/weddy/commit/3110ec1015b1951b98a1c99d45853c5e76dc20bc).

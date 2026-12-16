@@ -343,6 +343,8 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     const localLabel = { _id: db.uid('linkedBoardLabel'), name: 'Local planning', color: 'green' };
     db.updateOne('boards', { _id: boardId }, { $push: { labels: localLabel } });
     const localParent = db.findOne('cards', { boardId, title: 'Beta Card' });
+    db.insertOne('card_text_notes', { _id: db.uid('linkedBoardLocalNote'), boardId, cardId: card._id,
+      title: 'Link handover', text: 'Review at the planning meeting', createdAt: new Date() });
     const localField = db.uid('linkedBoardLocalField');
     db.insertOne('customFields', { _id: localField, boardIds: [boardId], name: 'Link context', type: 'text' });
     db.updateOne('cards', { _id: card._id }, { $set: {
@@ -381,6 +383,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Labels: Local planning');
     expect(localDetails).toContain('Card number: 81');
     expect(localDetails).toContain('Link context: Quarterly planning');
+    expect(localDetails).toContain('Link handover: Review at the planning meeting');
     expect(localDetails).toContain('Sticker: Link badge, star, top-right');
     expect(localDetails).toContain('Location: Planning room, 0, 24.5');
     expect(localDetails).toContain('Requesters: Board Owner');

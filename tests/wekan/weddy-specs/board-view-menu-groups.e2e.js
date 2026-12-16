@@ -531,7 +531,7 @@ test('Weekly flow reports count created and resolved cards and export the result
   const previous = new Date(monday);
   previous.setUTCDate(previous.getUTCDate() - 7);
   db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
-    $set: { createdAt: previous, endAt: monday },
+    $set: { createdAt: previous, endAt: monday, dueAt: new Date(monday.getTime() - 12 * 60 * 60 * 1000) },
   });
   db.updateOne('cards', { boardId, title: 'Beta Card' }, {
     $set: { createdAt: previous, endAt: monday },
@@ -539,6 +539,7 @@ test('Weekly flow reports count created and resolved cards and export the result
   await page.reload();
   for (const [slug, chart, title, ...values] of [
     ['created-resolved', 'createdResolved', 'Created vs. Resolved', 0, 2, 0],
+    ['due-date-performance', 'dueDatePerformance', 'Due Date Performance', 0, 1, 1, 0.5],
     ['throughput-run', 'throughputRun', 'Throughput Run Chart', 2, 0],
     ['net-flow', 'netFlow', 'Net Flow', 0, 2, 2],
   ]) {

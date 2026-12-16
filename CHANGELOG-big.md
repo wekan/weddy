@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines invalid card date labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/01637b2844751b2ca6a1cc877846c546313a6e0d).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines equivalent REST date labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/88858618c55dfda1f384d60f3e3181023eec4a74).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines REST date precision labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/6cbb32bc031a78ef00998ba1c33a55e697b1699c).

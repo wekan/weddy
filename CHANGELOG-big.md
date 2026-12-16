@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- A shared macOS WebKit test verified that Lists view includes a list and card from a second swimlane and stays selected when opening the board without a view parameter. [Shared test](https://github.com/wekan/weddy/commit/2c0bbdb6897da803be7558875fb7e6be61a8547e).
+
 - The Lists board view groups cards by list across swimlanes. Both upstream Lists view rendering and list-order checks passed in macOS WebKit on both apps and are in the default suites. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/54845e3c17997b383ab2ace4bd867fe147f50c2b).
 
 - The default Web UI suite includes WeKan’s upstream check that the swimlane view renders all three lists under the correct swimlane. It passed in macOS WebKit on both apps. [Test selection](https://github.com/wekan/weddy/commit/cfceb7c1a119704c577727cae4d5caa2aacd13c8).

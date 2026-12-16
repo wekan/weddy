@@ -32,12 +32,16 @@ test('creating a list or swimlane notifies a board watcher', async ({ boardPage:
   }
 });
 
-test('a watcher can mute and unmute new list notifications', async ({ boardPage: page, board, user2 }) => {
+for (const preference of ['activity mute', 'board tray override']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
   });
-  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyMutedActivities': ['created'] } });
+  if (preference === 'activity mute') {
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyMutedActivities': ['created'] } });
+  } else {
+    db.updateOne('boards', { _id: board.boardId }, { $set: { notifyOverrideTray: false } });
+  }
 
   const status = await page.evaluate(async boardId => {
     const response = await fetch('/b/' + encodeURIComponent(boardId) + '/lists', {
@@ -52,7 +56,11 @@ test('a watcher can mute and unmute new list notifications', async ({ boardPage:
   const notes = () => db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
   expect(notes().some(note => note.activity === created._id)).toBe(false);
 
-  db.updateOne('users', { _id: user2.id }, { $unset: { 'profile.notifyMutedActivities': 1 } });
+  if (preference === 'activity mute') {
+    db.updateOne('users', { _id: user2.id }, { $unset: { 'profile.notifyMutedActivities': 1 } });
+  } else {
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
+  }
   const secondStatus = await page.evaluate(async boardId => {
     const response = await fetch('/b/' + encodeURIComponent(boardId) + '/lists', {
       method: 'POST', body: new URLSearchParams({ title: 'Unmuted new list' }),

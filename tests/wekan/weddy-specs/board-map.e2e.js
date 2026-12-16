@@ -47,6 +47,12 @@ test('read-only members can open saved Map markers', async ({ page, board, user2
   expect(db.findOne('cards', { _id: card._id })).toMatchObject({ mapX: 0, mapY: 100 });
   await marker.click();
   await expect(page).toHaveURL(new RegExp('/' + card._id + '(?:[?#]|$)'));
+  await expect(page.locator('.js-card-details')).toBeVisible();
+  await expect(page.locator('.js-map-view')).toBeVisible();
+  await page.locator('.js-close-card-details').click();
+  await expect(page.locator('.js-card-details')).toHaveCount(0);
+  await expect(page.locator('.js-map-view')).toBeVisible();
+  await expect(marker).toHaveText(card.title);
 });
 
 test('editors can place and reposition a Map marker', async ({ boardPage: page, board }) => {

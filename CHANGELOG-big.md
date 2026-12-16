@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum History shows the previous and new names for renamed planning records. The shared regression verifies a release rename and the reverse transition after undo. Four shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/973f9eace3f57da2d3e7ee267b7d13540e7b4448). [Shared test](https://github.com/wekan/weddy/commit/4e9814ae6cc64ee2618c51e56adcbf26458988ae).
+
 - Scrum History shows the previous and new translated status on planning records when the status changes. The shared test verifies Planned → Released and the reverse transition after undo. Four shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/038f7638e62be29edc5b6ab104371ac16ad60439). [Shared test](https://github.com/wekan/weddy/commit/bd65c23d7e9e4a733483c106fcca41eb8dd669f6).
 
 - Scrum History uses translated sprint and release status labels. Four shared Scrum History cases passed in macOS WebKit on each app, including the planned sprint and released version labels. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/65c03fc9cbb9fd1cf66de6d3c5826669e45997f5). [Shared test](https://github.com/wekan/weddy/commit/a79580620f72409ab2bd757d70d8a365b0c07b10).

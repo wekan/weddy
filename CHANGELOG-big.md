@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that retrospective lists receive distinct List Sync identities. [Test](https://github.com/wekan/weddy/commit/ad1bfa9533bf60dd30b1989e820db61d0a0b032a). Subtask queues also receive an identity that stays the same when another subtask is added. [Change and Go test](https://github.com/wekan/caddy-wekan-plugin/commit/9d0082d7a3fe7445b7876a0b19ee8b8d85723d84).
+
 - Go tests verified that CSV imports assign distinct List Sync identities to new lists and that Jira imports assign an identity to an archived list created from closed sprint history. [Tests](https://github.com/wekan/caddy-wekan-plugin/commit/5accd682402a082a7093e11f29bb531e1123bcb9).
 
 - The shared macOS WebKit test verified that Linear CSV imports give the new list a List Sync identity with no saved source or revision. [Test](https://github.com/wekan/weddy/commit/ac08f4f69e1c1fe17dd9046d6d62da083075828e). [Import changes](https://github.com/wekan/caddy-wekan-plugin/commit/d460b6f318e1f6108bc8f787c7834c7d9dd4fdd3).

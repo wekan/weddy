@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Cumulative Flow shows daily card counts at or beyond each list, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in Cumulative Flow and WIP Run in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/26d9cc11f9b3e56c01e999fb5073eeb7c7c75072). [Shared test](https://github.com/wekan/weddy/commit/d8a47d9378ee08b051cc797ea04f992320dd2d62).
+
 - WIP Run shows daily work in progress from board activity against the configured list limits, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c96dc21e4fbba61922be0fd9dcd225f0c5ba4074). [Shared test](https://github.com/wekan/weddy/commit/228e8b63b134fcb623d4720f7f7c67afab5c87d0).
 
 - Shared macOS WebKit tests verified that Lead Time, Cycle Time, Control, and Flow Efficiency appear under Kanban flow and reopen from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/d4338164e04b6a94814b320d5ce2ff442bf7fb0a).

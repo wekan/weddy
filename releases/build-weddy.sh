@@ -67,12 +67,14 @@ platforms | while read -r p; do
   extra=()
   [ "$os" = netbsd ] && extra=(--replace "github.com/coreos/go-systemd/v22=github.com/coreos/go-systemd/v22@v22.6.0")
   echo "== $p"
+  # xcaddy creates a main module, so it must repeat FerretDB’s local wire replacement.
   if GOOS="$os" GOARCH="$goarch" GOARM="$goarm" $XCADDY build "${CADDY[@]}" --output "$OUT/$name" \
       --with "github.com/wekan/caddy-gitea-plugin=$SRC/caddy-gitea-plugin" \
       --with "github.com/wekan/caddy-wekan-plugin=$SRC/caddy-wekan-plugin" \
       --with "github.com/wekan/caddy-rclone-plugin=$SRC/caddy-rclone-plugin" \
       --with "github.com/wekan/caddy-ferretdb-plugin=$SRC/caddy-ferretdb-plugin" \
-      --replace "github.com/FerretDB/FerretDB=$SRC/FerretDB" ${extra[@]+"${extra[@]}"} > "$OUT/$name.log" 2>&1; then
+      --replace "github.com/FerretDB/FerretDB=$SRC/FerretDB" \
+      --replace "github.com/FerretDB/wire=$SRC/FerretDB/third_party/wire" ${extra[@]+"${extra[@]}"} > "$OUT/$name.log" 2>&1; then
     xz -k -f -9 -T0 "$OUT/$name"
     rm -f "$OUT/$name.log"
   else

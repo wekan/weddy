@@ -242,9 +242,10 @@ for (const field of ['activityHash', 'dispatchUserId', 'version', 'recipients'])
 
 test('recovery retries a saved email plan and queues one compatible job', async ({ page, adminUser, user2 }) => {
   const id = db.uid('email-activity');
+  const deliverAt = Date.now() + 600000;
   const intentId = seed(id, null, {}, [{ userId: user2.id, tray: false, email: {
     userId: user2.id, eventId: id, boardId: null, cardId: null,
-    language: 'en', subject: 'S', html: 'H', deliverAt: Date.now() + 600000,
+    language: 'en', subject: 'S', html: 'H', deliverAt,
   } }]);
   try {
     await retryOrWaitForCompletion(page, adminUser, intentId);
@@ -254,7 +255,7 @@ test('recovery retries a saved email plan and queues one compatible job', async 
       _id: sha256(JSON.stringify([user2.id, id])), userId: user2.id,
       state: 'pending', attempts: 0, subject: 'S', html: 'H',
     });
-    expect(Date.parse(jobs[0].nextAttemptAt)).toBeGreaterThanOrEqual(Date.parse(jobs[0].createdAt));
+    expect(Date.parse(jobs[0].nextAttemptAt)).toBe(deliverAt);
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     db.deleteMany('notificationEmailJobs', { eventId: id });

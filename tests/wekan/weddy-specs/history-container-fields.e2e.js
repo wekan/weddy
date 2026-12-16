@@ -199,6 +199,16 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     expect(db.findOne('cards', { _id: cardId }).title).toBe('Date review');
     await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: dated._id }))
       .toMatchObject({ changeType: 'restored', newContent: dated.newContent });
+    const titleRow = db.findOne('changeHistory', { boardId: board.boardId, entityId: cardId,
+      'newContent.field': 'title', 'newContent.value': 'Date review' });
+    expect(titleRow).toBeTruthy();
+    const rename = await updateWithRevision(page.request, url, user.token, { title: 'Later title' });
+    expect(rename.status()).toBe(200);
+    await page.reload();
+    await page.locator(`.js-history-row[data-id="${titleRow._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).title).toBe('Date review');
+    expect(readDate()).toBe(first);
   });
 }
 

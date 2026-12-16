@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified the Finnish Workload worksheet tab with export anonymization both enabled and disabled. [Shared test](https://github.com/wekan/weddy/commit/e92aca20346e5e43d47c427f777a0af1c148810a).
+
 - The shared macOS WebKit test verified the Finnish Time worksheet tab in both apps. [Shared test](https://github.com/wekan/weddy/commit/f986207d87e6a1c33cf887351a58c832392281d8).
 
 - The shared macOS WebKit test verified the Finnish heading in the Time Excel workbook in both apps. [Shared test](https://github.com/wekan/weddy/commit/ed73effd26d931de5be1bb978ad3dc9509555541).

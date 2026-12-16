@@ -1227,3 +1227,41 @@ test('WIP Run replays moves, archives and restores in both flow reports', async 
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Aging WIP keeps missing ages unknown and flags stays above the historical threshold', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const [listId, otherListId] = board.listIds;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const now = Date.now();
+  const day = offset => new Date(now - offset * 86400000);
+  db.updateOne('cards', { _id: card._id }, { $set: { listId, createdAt: day(10) } });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, { $set: { listId, createdAt: day(10) } });
+  db.updateOne('lists', { _id: listId }, { $set: { title: 'Aging stage' } });
+  function event(cardId, activityType, listId, createdAt, oldListId) {
+    db.insertOne('activities', { _id: db.uid('aging-event'), boardId, cardId, activityType, listId, createdAt, oldListId });
+  }
+  for (let i = 1; i <= 5; i++) {
+    const historical = db.uid('aging-historical');
+    event(historical, 'createCard', listId, day(30));
+    event(historical, 'moveCard', otherListId, day(30 - i), listId);
+  }
+  event(card._id, 'createCard', listId, day(10));
+  event(card._id, 'moveCard', listId, day(1), listId);
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-aging-wip-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Aging WIP');
+  await expect(report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td'))
+    .toHaveText(['Alpha Card', 'Aging stage', '10', '5', '5', 'Outside limit']);
+  await expect(report.locator('tbody tr').filter({ hasText: 'Beta Card' }).locator('td'))
+    .toHaveText(['Beta Card', 'Aging stage', 'Unknown', '5', '5', '']);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/agingWip/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

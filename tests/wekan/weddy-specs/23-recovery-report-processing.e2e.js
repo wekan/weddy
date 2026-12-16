@@ -794,9 +794,12 @@ for (const watchingCard of [false, true]) test(`recovery handles muted assignmen
   }
 });
 
-for (const scope of ['list', 'card', 'previous list']) test('recovery rechecks board and ' + scope + ' watches on a saved plan', async ({ page, adminUser, user, board }) => {
+for (const scope of ['list', 'card', 'previous list', 'foreign previous list']) test('recovery rechecks board and ' + scope + ' watches on a saved plan', async ({ page, adminUser, user, board }) => {
   const id = db.uid('saved-watch-change');
-  const [listId, oldListId] = board.listIds;
+  const [listId, localPreviousList] = board.listIds;
+  const foreignBoard = scope === 'foreign previous list' ? db.seedBoard({ ownerId: user.id }) : null;
+  const oldListId = foreignBoard ? foreignBoard.listIds[0] : localPreviousList;
+  if (foreignBoard) db.updateOne('lists', { _id: oldListId }, { $set: { watchers: [user.id] } });
   const card = db.findOne('cards', { boardId: board.boardId, listId });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'muted' }] } });
   const intentId = seed(id, null, { boardId: board.boardId, listId, oldListId, cardId: card._id }, [{ userId: user.id, tray: true }]);
@@ -808,6 +811,7 @@ for (const scope of ['list', 'card', 'previous list']) test('recovery rechecks b
     expect(await (await response).text()).toContain('activity-recovery-denied');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    if (foreignBoard) return;
     db.updateOne(scope === 'card' ? 'cards' : 'lists', { _id: scope === 'card' ? card._id : scope === 'list' ? listId : oldListId },
       { $set: { watchers: [user.id] } });
     await retry.click();
@@ -815,6 +819,7 @@ for (const scope of ['list', 'card', 'previous list']) test('recovery rechecks b
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
   } finally {
     cleanup(id, intentId);
+    if (foreignBoard) db.cleanup({ boardIds: [foreignBoard.boardId] });
   }
 });
 

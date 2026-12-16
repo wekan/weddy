@@ -536,14 +536,28 @@ test('WeLite retains the dispatch user selected by a board mention', async ({ pa
   }
 });
 
-for (const flag of ['disableNotifications', 'disableActivities']) test(`recovery waits while ${flag} is enabled`, async ({ page, adminUser, user, board }) => {
+for (const [flag, savedPlan] of [
+  ['disableNotifications', false],
+  ['disableActivities', false],
+  ['disableNotifications', true],
+  ['disableActivities', true],
+]) test(`recovery waits while ${flag} is enabled ${savedPlan ? 'with' : 'without'} a saved plan`, async ({ page, adminUser, user, board }) => {
   const settings = db.findOne('settings', {});
   const selector = { _id: settings._id };
   const id = db.uid('recovery-disabled');
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
   db.updateOne('settings', selector, { $set: { [flag]: true } });
   const intentId = seed(id, null, { boardId: board.boardId });
-  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  const planSelector = { _id: planId(id) };
+  let savedChecksum;
+  if (savedPlan) {
+    const { plan } = db.findOne('activityNotificationPlans', planSelector);
+    plan.recipients = [{ userId: user.id, tray: true, email: null }];
+    savedChecksum = sha256(canonical(plan));
+    db.updateOne('activityNotificationPlans', planSelector, { $set: { plan, checksum: savedChecksum } });
+  } else {
+    db.deleteMany('activityNotificationPlans', planSelector);
+  }
   try {
     const panel = await openReport(page, adminUser, id);
     const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
@@ -551,7 +565,8 @@ for (const flag of ['disableNotifications', 'disableActivities']) test(`recovery
     await retry.click();
     expect(await (await response).text()).toContain('activity-recovery-disabled');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
-    expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toBeFalsy();
+    expect(db.findOne('activityNotificationPlans', planSelector)?.checksum).toBe(savedChecksum);
+    expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     db.updateOne('settings', selector, { $set: { [flag]: false } });
     await retry.click();
     await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');

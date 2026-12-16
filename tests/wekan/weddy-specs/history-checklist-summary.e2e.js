@@ -1165,10 +1165,12 @@ test('Card History records copied checklists and items on the destination card',
   const checklistId = db.uid('checklist');
   const itemId = db.uid('checklist-item');
   const title = 'Copied checklist';
+  const reset = { resetInterval: 'weekly', lastResetAt: '2026-09-10T12:00:00.123Z' };
   const scope = { boardId, cardId: destination, group: 'checklists', changeType: 'added' };
   try {
     db.insertOne('checklists', {
       _id: checklistId, boardId, cardId: source, title, sort: 0, showChecklistAtMinicard: true,
+      ...reset, lastResetAt: new Date(reset.lastResetAt),
     });
     db.insertOne('checklistItems', {
       _id: itemId, boardId, cardId: source, checklistId, title: 'Copied task', sort: 0,
@@ -1187,7 +1189,7 @@ test('Card History records copied checklists and items on the destination card',
     expect(db.findOne('checklists', { _id: checklistId })).toMatchObject({ cardId: source });
     expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: source });
     expect(db.findOne('changeHistory', { ...scope, entityType: 'checklist', entityId: copy._id })?.newContent.document)
-      .toMatchObject({ _id: copy._id, cardId: destination, title, showChecklistAtMinicard: true });
+      .toMatchObject({ _id: copy._id, cardId: destination, title, showChecklistAtMinicard: true, ...reset });
     expect(db.findOne('changeHistory', { ...scope, entityType: 'checklistItem', entityId: copiedItem._id })?.newContent.document)
       .toMatchObject({
         _id: copiedItem._id, cardId: destination, checklistId: copy._id, title: 'Copied task',
@@ -1204,7 +1206,7 @@ test('Card History records copied checklists and items on the destination card',
     expect(db.findOne('checklistItems', { _id: itemId })).toMatchObject({ cardId: source });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(db.findOne('checklists', { _id: copy._id })).toMatchObject({
-      cardId: destination, title, showChecklistAtMinicard: true,
+      cardId: destination, title, showChecklistAtMinicard: true, ...reset,
     });
     expect(await replay('redo')).toMatchObject({ result: { redone: true } });
     expect(db.findOne('checklistItems', { _id: copiedItem._id })).toMatchObject({

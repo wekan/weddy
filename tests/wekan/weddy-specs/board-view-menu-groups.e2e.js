@@ -910,3 +910,26 @@ test('Burnup and Burndown exports carry earlier completions into the first repor
     expect(values, firstData).toEqual([firstNumber, secondNumber]);
   }
 });
+
+test('Disabling exports hides the board report download menu and refuses direct downloads', { tag: '@site-wide' }, async ({ boardPage: page, board, user }) => {
+  const settings = db.findOne('settings', {});
+  try {
+    db.updateOne('settings', { _id: settings._id }, { $set: { disableAllExport: true } });
+    for (const [view, title, chart] of [['burnup', 'Burnup', 'burnup'], ['time-in-list', 'Time in List', 'timeInList']]) {
+      await page.goto(`/b/${board.boardId}/${board.slug}?view=${view}`);
+      const report = page.locator('.weekly-flow-view');
+      await expect(report.locator('h2')).toHaveText(title);
+      await expect(report.locator('.js-export-chart')).toHaveCount(0);
+      for (const format of ['PDF', 'Excel']) {
+        const response = await page.request.get(`/api/boards/${board.boardId}/charts/${chart}/export${format}`, {
+          headers: { Authorization: 'Bearer ' + user.token },
+        });
+        expect(response.status()).toBe(403);
+      }
+    }
+  } finally {
+    db.updateOne('settings', { _id: settings._id }, settings.disableAllExport === undefined
+      ? { $unset: { disableAllExport: '' } }
+      : { $set: { disableAllExport: settings.disableAllExport } });
+  }
+});

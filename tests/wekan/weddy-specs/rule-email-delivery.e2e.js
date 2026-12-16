@@ -63,7 +63,9 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const ruleId = db.uid('discussionRule');
   const checklistId = db.uid('discussionChecklist');
   const recipient = 'rule-discussion@example.invalid';
-  db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0 });
+  db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0,
+    resetInterval: 'weekly', lastResetAt: new Date('2026-01-02T03:04:05.000Z'),
+  });
   db.insertOne('checklistItems', {
     _id: db.uid('discussionItem'), boardId, cardId: card._id, checklistId, title: 'Verify release', isFinished: true, sort: 0,
   });
@@ -83,7 +85,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       ? db.findOne('ruleEmailJobs', { to: recipient })?.text
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(text).toContain('Ready to deploy');
-    for (const fragment of ['Checklists:', 'Release checklist', '[x] Verify release', 'Comments:', 'Author:']) {
+    for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Comments:', 'Author:']) {
       expect(text()).toContain(fragment);
     }
     expect(text()).not.toContain(user.email);

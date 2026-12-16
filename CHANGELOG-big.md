@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified the placement of all twelve report entries within Scrum, Kanban flow, and Overview in both apps. [Shared test](https://github.com/wekan/weddy/commit/4c384afb6a9311f5a388d0ca58e713689330cca2).
+
 - The shared macOS WebKit test inspected the Workload Excel workbook and verified that enabling export anonymization replaces both known names and unresolved assignee IDs with distinct aliases. [Shared test](https://github.com/wekan/weddy/commit/be10a9673a029ebb533349d760400bac54ec4349).
 
 - Workload remembers the selected board view. Shared macOS WebKit tests verified assignment fallback, exclusion of completed cards, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5e3c620642b1bd59575e1e947f97e043cc1f70ee). [Shared test](https://github.com/wekan/weddy/commit/ea9d0c2c6732ac75f52e2aa4ddc10ec6553fb208).

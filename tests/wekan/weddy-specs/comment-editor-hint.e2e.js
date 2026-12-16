@@ -45,11 +45,13 @@ test('Admin Appearance can save and clear comment editor hints', async ({ boardP
     await form.locator('input').fill('Käytä Markdownia');
     await form.locator('button').click();
     await expect.poll(() => db.findOne('settings', { _id: saved._id }).commentEditorHints?.fi).toBe('Käytä Markdownia');
-    await form.locator('select').selectOption('fi');
+    await expect(form.locator('select')).toHaveValue('fi');
     await expect(form.locator('input')).toHaveValue('Käytä Markdownia');
     await form.locator('input').fill('');
     await form.locator('button').click();
     await expect.poll(() => db.findOne('settings', { _id: saved._id }).commentEditorHints?.fi).toBeUndefined();
+    await expect(form.locator('select')).toHaveValue('fi');
+    await expect(form.locator('input')).toHaveValue('');
     const denied = await member.request.post('/admin/settings/comment-editor-hint', {
       form: { language: 'fi', hint: 'unauthorized' },
     });

@@ -73,3 +73,44 @@ test('editors can place and reposition a Map marker', async ({ boardPage: page, 
   expect(position().mapY).toBeCloseTo(25, 0);
   await expect(marker).toHaveCSS('left', '300px');
 });
+
+test('a board admin can upload and remove the Map image', async ({ boardPage: page, board, user2 }) => {
+  const { solidPng } = require('../tests/playwright/helpers/images');
+  const { loginWithToken, openBoard } = require('../tests/playwright/helpers/auth');
+  const png = await solidPng(page, 400, 200, '#dfe9f3');
+  const open = async () => {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.js-pop-over .js-open-map-view').click();
+  };
+  await open();
+  const upload = page.locator('.js-map-upload-input');
+  await upload.setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png });
+  const image = page.locator('.map-view-image');
+  await expect.poll(() => image.evaluate(el => el.naturalWidth)).toBe(400);
+  const saved = () => db.findOne('boards', { _id: board.boardId }).mapImageAttachmentId;
+  expect(saved()).toBeTruthy();
+
+  db.addBoardMember({ boardId: board.boardId, userId: user2.id, isAdmin: false });
+  const member = await page.context().browser().newPage();
+  try {
+    await loginWithToken(member, user2.id, user2.token);
+    await openBoard(member, board.boardId, board.slug);
+    await member.locator('.js-toggle-board-view').first().click();
+    await member.locator('.js-pop-over .js-open-map-view').click();
+    await expect.poll(() => member.locator('.map-view-image').evaluate(el => el.naturalWidth)).toBe(400);
+    await expect(member.locator('.js-map-remove-image, .js-map-upload-input')).toHaveCount(0);
+    const path = '/b/' + board.boardId + '/map-image';
+    const id = saved();
+    expect((await member.request.post(path + '?remove=1')).status()).toBe(403);
+    expect((await member.request.post(path, {
+      multipart: { file: { name: 'plan.png', mimeType: 'image/png', buffer: png } },
+    })).status()).toBe(403);
+    expect(saved()).toBe(id);
+  } finally {
+    await member.close();
+  }
+
+  await page.locator('.js-map-remove-image').click();
+  await expect(page.locator('.map-view-empty')).toBeVisible();
+  expect(saved()).toBeFalsy();
+});

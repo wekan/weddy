@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Lists view no longer exposes swimlane controls or applies a swimlane height. The upstream #6659 and #6660 test passed in macOS WebKit on both apps and now runs in both default suites. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9859ca841827496805085aa1abf49f24628a7ca4).
+
 - The upstream Lists view test verifies that saved list order survives reloads. It passed in macOS WebKit on both apps and runs in both default suites. [Test selection](https://github.com/wekan/weddy/commit/b2bb5b26428d07dd9aeb0cca8001a53f1efde3c4).
 
 - The shared macOS WebKit test passed in both apps for the earliest and latest custom field dates in one list spanning two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/096ee53c7e236f141cd84cc4771b647b93257054).

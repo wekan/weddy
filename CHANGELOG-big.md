@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Rules email worker delivers attachments in queued messages and removes their payload from finished receipts. A Go SMTP test verified the delivered filename and bytes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5be53ea3915e3f258ccfdc1cdf41406187a5a377).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines source card text note labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/2ca008fbfd415f90b5e73cec34cc5cc78eb01b5c).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines dependency and Gantt labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/635904770be8d6050b5074da36133b6c78d91789).

@@ -919,3 +919,55 @@ test('List Sync popup merges GitHub edits and rejects competing changes atomical
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup detaches only the reviewed GitHub duplicate', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    json: [{ number: 31, title: 'Linked', body: 'Source', state: 'open' }],
+  }));
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await open();
+    await form.locator('.js-github-preview').click();
+    const add = form.locator('.js-import-github-issue');
+    await Promise.all([page.waitForEvent('load'), add.click()]);
+    const original = db.findOne('cards', { listId: list, syncExternalId: '31' });
+    const id = db.uid('duplicate');
+    db.insertOne('cards', { ...original, _id: id, title: 'Local copy', description: 'Preserve me', cardNumber: 998 });
+    await open();
+    await form.locator('.js-github-preview').click();
+    await add.click();
+    const panel = form.locator('.js-github-conflict');
+    const select = panel.locator('[name=detach][value="' + id + '"]');
+    const apply = panel.locator('[type=button]');
+    await expect(panel).toContainText('Linked');
+    await expect(apply).toBeDisabled();
+    await select.check();
+    db.updateOne('cards', { _id: id }, { $set: { title: 'Renamed' } });
+    const [stale] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/lists/github-issue')), apply.click(),
+    ]);
+    expect(stale.status()).toBe(409);
+    expect(db.find('cards', { listId: list, syncExternalId: '31' })).toHaveLength(2);
+    await add.click();
+    await expect(panel).toContainText('Renamed');
+    await select.check();
+    await Promise.all([page.waitForEvent('load'), apply.click()]);
+    const local = db.findOne('cards', { _id: id });
+    expect(local).toMatchObject({ title: 'Renamed', description: 'Preserve me', listId: list });
+    for (const field of ['syncExternalId', 'syncSourceKey', 'syncSourceType', 'syncLastSource']) {
+      expect(local).not.toHaveProperty(field);
+    }
+    expect(db.find('cards', { listId: list, syncExternalId: '31' })).toEqual([original]);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

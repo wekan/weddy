@@ -1499,13 +1499,45 @@ test('List Sync popup removes only the outgoing credential on save and disconnec
     expect(credential(second)).toHaveLength(1);
     expect(await call(null)).toEqual({ result: { cleared: true } });
     expect(credential(second)).toHaveLength(0);
-    expect(credential(staged)).toHaveLength(1);
+    // A scheduled sweep can retire an abandoned version only after fencing saves.
+    if (!credential(staged).length) expect(db.findOne('lists', { _id: list }).syncCredentialFence).toBeTruthy();
     expect(await call(source)).toEqual({ result: { ok: true } });
     const third = revision();
+    const fence = db.findOne('lists', { _id: list }).syncCredentialFence;
     db.updateOne('listSyncCredentials', { _id: third }, { $set: { incarnation: 'different-life' } });
     expect(await call(null)).toEqual({ result: { cleared: true } });
-    expect(credential(third)).toHaveLength(1);
+    if (!credential(third).length) expect(db.findOne('lists', { _id: list }).syncCredentialFence).not.toBe(fence);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
+test('List Sync maintenance removes abandoned and orphaned versions while retaining current and legacy credentials', async ({ boardPage: page, board }) => {
+  test.setTimeout(155000);
+  const [list, legacy] = board.listIds;
+  const orphan = db.uid('missing-list');
+  const current = db.uid('current');
+  const old = db.uid('old');
+  const gone = db.uid('gone');
+  const original = db.uid('legacy');
+  const source = { type: 'github', projectKey: 'example/project' };
+  const lookup = id => db.find('listSyncCredentials', { _id: id });
+  try {
+    db.updateOne('lists', { _id: list }, { $set: { syncSource: source, syncRevision: current, syncCredentialGeneration: 7 } });
+    db.updateOne('lists', { _id: legacy }, { $set: { syncSource: source }, $unset: { syncRevision: '' } });
+    for (const [id, listId] of [[current, list], [old, list], [gone, orphan], [original, legacy]]) {
+      db.insertOne('listSyncCredentials', { _id: id, listId, token: 'synthetic-only',
+        ...(id === original ? {} : { configurationId: id }) });
+    }
+    await expect.poll(() => lookup(old).length + lookup(gone).length, { timeout: 140000, intervals: [2000] }).toBe(0);
+    expect(lookup(current)).toHaveLength(1);
+    expect(lookup(original)).toHaveLength(1);
+    const saved = db.findOne('lists', { _id: list });
+    expect(saved.syncCredentialGeneration).toBeGreaterThan(7);
+    expect(saved.syncCredentialFence).toBeTruthy();
+    expect(saved.syncRevision).toBe(current);
+    expect((await page.request.post('/_methods/setListSyncSource', { data: [list, null] })).ok()).toBe(true);
+  } finally {
+    for (const id of [current, old, gone, original]) db.deleteMany('listSyncCredentials', { _id: id });
   }
 });

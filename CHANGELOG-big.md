@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 29 shared board-view cases passed without retries on macOS WebKit in Weddy and WeLite. The suite covers menu grouping, audience defaults and visibility, report persistence, calculations, downloads, and Workload Excel anonymization. [Shared suite](https://github.com/wekan/weddy/blob/d1c7d212/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
+
 - The shared macOS WebKit test verified that selecting Distribution or Time in List saves the preference for that board and opens the saved report when the board is reopened without a view parameter. [Shared test](https://github.com/wekan/weddy/commit/d1c7d212808a23327d2803355d83a540f4bf30ba).
 
 - Direct links to a board report hidden for the current audience fall back to the board. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/48fd89e0a064295353882f7b01fb9b18c4394f59). Verified in the shared macOS WebKit test. [Shared test](https://github.com/wekan/weddy/commit/a45a6eece879ab216bee93645b594998a843cd63).

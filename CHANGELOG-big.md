@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum History reports how many event follow-up cards were added and removed when the total stays the same. The same-count replacement regression passed in macOS WebKit on both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e4e4ce0d38e55c3f1da08df6ed3d559e47510c90). [Shared test](https://github.com/wekan/weddy/commit/d073414b48c8d9012b50e064c4e8ed88db7437a4).
+
 - Scrum History shows the follow-up card count for events. The shared regression passed in macOS WebKit on both apps and verifies the count after adding a follow-up card and undoing the edit. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0d76c6ad5c77ac890fbdc01b426f1fd4e1ff92bd). [Shared test](https://github.com/wekan/weddy/commit/385fe48cd90c43e652deb86dce4ed4afbe84dc9f).
 
 - Scrum History shows when a sprint was started, closed or cancelled. Shared macOS WebKit tests on both apps verify those timestamps and their removal after undoing a close or cancellation. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3a03b7dec54326ae7777604052f83701dfe9bd10). [Shared test](https://github.com/wekan/weddy/commit/b8f06bf432c0d1621699abd82ab17a2d5d6a550b).

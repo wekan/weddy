@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- REST bulk card moves within and across boards send the destination list watcher one tray notification per moved card and exclude the author. Both shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/4ae6de84dc12914a1bd2eb36dee8199fdcd90a20).
+
 - Moving two selected cards across boards in HTML5 sends the destination list watcher one tray notification per card and excludes the author. The shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/f068c0a0cce4f30a7f6516ca2468fa7f6ae7e136).
 
 - REST card deletion sends one tray notification to a list-only watcher or a card watcher, excludes the author, and shows the deleted title without a broken card link. Both shared macOS WebKit tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/bc2427bec3ee66cf7b0b035f678be29a8aea5ab8).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified exact Monte Carlo forecasts for one completion per day and that PDF and Excel downloads carry the target count, target date, and history window. [Test](https://github.com/wekan/weddy/commit/8e1f549a2dc548b06522d57e697f8e25d2dd7211). [Download fix](https://github.com/wekan/caddy-wekan-plugin/commit/6f0c1bb94c939341776ef0d846914219bbfabe1d).
+
 - The Monte Carlo board view displays forecasts and the daily throughput used to calculate them. It offers PDF and Excel downloads. The macOS WebKit test passed for both downloads and the report data. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/86fbe52f64784d75b22290068c05d35ce96840db). [Test](https://github.com/wekan/weddy/commit/b431a90a50d887655ce5934e6b24111a594ca2d6).
 
 - The shared macOS WebKit test verified that a dependency without a recorded start appears as an open episode with unknown duration and contributes zero to known blocked card-days. [Shared test](https://github.com/wekan/weddy/commit/8cfcb5619eb3836c9b7f9af7df9cd975f3529728).

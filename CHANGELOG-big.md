@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Aging WIP reports time in the current stage and flags cards above the stage’s historical 85th percentile, with PDF and Excel downloads. The shared macOS WebKit test verified unknown ages, the threshold, and same-list moves in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4ccacaf3a248bd63d3defb7d9eef900360420fcf). [Shared test](https://github.com/wekan/weddy/commit/8d2a85645e4f65f7fc889be5077e5f4c0521e3b3).
+
 - All 39 shared board-view cases passed without retries on macOS WebKit in both apps, including WIP Run and Cumulative Flow menu placement and reopening either report from the board URL. [Shared suite](https://github.com/wekan/weddy/blob/06da572225560dc96c4a8a7f263277204554774b/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
 
 - Cumulative Flow shows daily card counts at or beyond each list, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in Cumulative Flow and WIP Run in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/26d9cc11f9b3e56c01e999fb5073eeb7c7c75072). [Shared test](https://github.com/wekan/weddy/commit/d8a47d9378ee08b051cc797ea04f992320dd2d62).

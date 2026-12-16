@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 56 tests in the shared live notification suite passed on Weddy in macOS WebKit, including live tray preferences and assigned-only access.
+
 - The shared macOS WebKit regression verifies that disabling notifications for the instance suppresses live new-list tray notifications and that re-enabling notifications restores delivery on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/536669d57c3601799f4e32342aee1024605cf92d).
 
 - A shared macOS WebKit regression verifies that assigned-only board members receive no new-list tray notifications until they have ordinary board access on Weddy and WeLite. Both apps send a live card title update to an assigned-only watcher when the card is assigned to them and suppress it for an unassigned card. Shared macOS WebKit tests cover the HTML5 and REST paths. [REST test](https://github.com/wekan/weddy/commit/9ed0c10e68e494d540072dea94892ef4fb8359bd). [Card edit test](https://github.com/wekan/weddy/commit/f49b3e941dfa6b97866d64513ce7cc47173ce0c4). [Shared test](https://github.com/wekan/weddy/commit/175367fccad19e4a69e2c1d55af529a29e8c9327).

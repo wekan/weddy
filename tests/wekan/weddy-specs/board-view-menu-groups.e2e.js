@@ -1169,7 +1169,7 @@ test('Flow Efficiency compares logged and elapsed hours and caps the percentage'
   }
 });
 
-test('WIP Run replays moves, archives and restores against the middle-list limit', async ({ boardPage: page, board }) => {
+test('WIP Run replays moves, archives and restores in both flow reports', async ({ boardPage: page, board }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const first = new Date();
@@ -1177,6 +1177,7 @@ test('WIP Run replays moves, archives and restores against the middle-list limit
   first.setUTCDate(first.getUTCDate() - 5);
   const eventDate = day => new Date(first.getTime() + day * 86400000);
   const middle = db.uid('wip-middle');
+  for (const id of board.listIds.slice(2)) db.updateOne('lists', { _id: id }, { $set: { archived: true } });
   db.updateOne('lists', { _id: board.listIds[0] }, { $set: { sort: 0 } });
   db.updateOne('lists', { _id: board.listIds[1] }, { $set: { sort: 2 } });
   db.insertOne('lists', { _id: middle, boardId, swimlaneId: card.swimlaneId, title: 'WIP Middle',
@@ -1203,6 +1204,23 @@ test('WIP Run replays moves, archives and restores against the middle-list limit
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
     expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/wipRun/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-cumulative-flow-view').click();
+  await expect(report.locator('h2')).toHaveText('Cumulative Flow');
+  await expect(report.locator('thead th').nth(2)).toHaveText('WIP Middle');
+  for (const [day, counts] of [[0, ['1', '0', '0']], [1, ['1', '1', '0']], [2, ['0', '0', '0']], [3, ['1', '1', '0']]]) {
+    const date = eventDate(day).toISOString().slice(0, 10);
+    await expect(report.locator('tbody tr').filter({ hasText: date }).locator('td')).toHaveText([date, ...counts]);
+  }
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/cumulativeFlow/export' + format);
     const response = await page.request.get(href);
     expect(response.ok()).toBe(true);
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);

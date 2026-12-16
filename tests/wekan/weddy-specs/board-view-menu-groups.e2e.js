@@ -741,3 +741,39 @@ test('Time in List uses recorded moves to calculate dwell percentiles and export
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Workload counts open cards by person and list and exports the results', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Workload Reporter' } });
+  db.updateOne('lists', { _id: board.listIds[0] }, { $set: { title: 'Workload first' } });
+  db.updateOne('lists', { _id: board.listIds[1] }, { $set: { title: 'Workload second' } });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { listId: board.listIds[0], assignees: [user.id], members: [db.uid('ignored-member')] },
+  });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, {
+    $set: { listId: board.listIds[1], assignees: [], members: [user.id] },
+  });
+  db.insertOne('cards', {
+    _id: db.uid('workload-completed'), boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+    title: 'Completed workload card', assignees: [user.id], endAt: new Date(), archived: false, sort: 30,
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-workload-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Workload');
+  const headers = await report.locator('thead th').allTextContents();
+  expect(headers.slice(0, 4)).toEqual(['Person', 'Open', 'Workload first', 'Workload second']);
+  const cells = report.locator('tbody tr').filter({ hasText: 'Workload Reporter' }).locator('td');
+  await expect(cells.first()).toHaveText('Workload Reporter');
+  await expect.poll(async () => (await cells.allTextContents()).slice(1, 4).map(Number)).toEqual([2, 1, 1]);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/workload/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

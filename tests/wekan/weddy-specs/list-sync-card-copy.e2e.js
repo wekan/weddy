@@ -687,3 +687,39 @@ test('List Sync popup saves public GitHub repositories with a versioned owner', 
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup sets, changes and clears a GitHub milestone without changing repository identity', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const read = () => db.findOne('lists', { _id: list });
+  const form = page.locator('.js-github-sync');
+  const project = form.locator('[name=project]');
+  const filter = form.locator('.js-list-sync-filter-id');
+  try {
+    let previous = '';
+    for (const milestone of ['17', '9999999999999999', '']) {
+      await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+      await page.locator('.js-pop-over .js-list-sync').click();
+      await expect(filter).toHaveValue(previous);
+      if (!previous) {
+        await project.fill('Example/Project/17');
+        await filter.fill('18');
+        await form.locator('button').click();
+        await expect(form.locator('[role=alert]')).toBeVisible();
+        expect(read().syncSource).toBeUndefined();
+        await filter.fill('');
+      } else {
+        await expect(project).toHaveValue('example/project');
+        await filter.fill(milestone);
+      }
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      const saved = read();
+      expect(saved.syncSource.projectKey).toBe('example/project');
+      expect(saved.syncSource.filterId).toBe(milestone || undefined);
+      const credential = db.findOne('listSyncCredentials', { _id: saved.syncRevision });
+      expect(credential.sourceKey).toBe(JSON.stringify(['github', 'https://api.github.com', 'example/project']));
+      previous = milestone;
+    }
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

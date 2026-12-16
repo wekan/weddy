@@ -118,3 +118,17 @@ test('Personal card details width persists for one member and can be reset', asy
     await context.close();
   }
 });
+
+test('Card details uses saved widths from earlier installations', async ({ boardPage: member, board }) => {
+  await member.setViewportSize({ width: 1200, height: 900 });
+  for (const [saved, expected] of [[612.5, '613'], [200, '280'], [15000, '10000']]) {
+    db.updateOne('users', { _id: board.owner.id }, { $set: { 'profile.cardDetailsWidth': saved } });
+    await openBoard(member, board.boardId, board.slug);
+    await new BoardPage(member).clickCard(board.listIds[0], 'Alpha Card');
+    const card = member.locator('.js-card-details');
+    await expect(card).toHaveAttribute('data-user-width', expected);
+    await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width)))
+      .toBe(Math.min(Number(expected), 1184));
+    expect(db.findOne('users', { _id: board.owner.id }).profile.cardDetailsWidth).toBe(saved);
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that selecting Distribution or Time in List saves the preference for that board and opens the saved report when the board is reopened without a view parameter. [Shared test](https://github.com/wekan/weddy/commit/d1c7d212808a23327d2803355d83a540f4bf30ba).
+
 - Direct links to a board report hidden for the current audience fall back to the board. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/48fd89e0a064295353882f7b01fb9b18c4394f59). Verified in the shared macOS WebKit test. [Shared test](https://github.com/wekan/weddy/commit/a45a6eece879ab216bee93645b594998a843cd63).
 
 - Shared macOS WebKit tests verified that members and public visitors see their configured board reports and that the menu omits Overview when all of its entries are hidden. [Shared test](https://github.com/wekan/weddy/commit/9cd7d3a80e7a0902f356622e51da4536926948e0).

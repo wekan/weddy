@@ -100,10 +100,14 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const dateField = db.uid('dateField');
   db.insertOne('customFields', { _id: checkboxField, boardIds: [boardId], name: 'Release approved', type: 'checkbox' });
   db.insertOne('customFields', { _id: dateField, boardIds: [boardId], name: 'Release window', type: 'date' });
+  const templateField = db.uid('templateField');
+  db.insertOne('customFields', { _id: templateField, boardIds: [boardId], name: 'Release refs', type: 'stringtemplate',
+    settings: { stringtemplateFormat: '%{card.title}/%{value|urlencode}', stringtemplateSeparator: ' | ' } });
   db.updateOne('cards', { _id: card._id }, { $set: { customFields: [
     { _id: publicField, value: 'Stable' }, { _id: privateField, value: 'Private field value' },
     { _id: multiField, value: ['desktop', 'web'] }, { _id: currencyField, value: 42.5 },
     { _id: checkboxField, value: false }, { _id: dateField, value: new Date('2026-01-04T03:04:05.321Z') },
+    { _id: templateField, value: ['A B', '', 'C&D'] },
   ] } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
@@ -141,6 +145,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       expect(text()).toContain(detail);
     }
     expect(text()).toContain('Release channel: Stable');
+    expect(text().replace(/=\r?\n/g, '')).toContain('Release refs: Alpha Card/A%20B | Alpha Card/C%26D');
     expect(text()).toContain('Release targets: Desktop, Web');
     expect(text()).toContain('Budget: 42.5 EUR');
     expect(text()).toContain('Release approved: false');

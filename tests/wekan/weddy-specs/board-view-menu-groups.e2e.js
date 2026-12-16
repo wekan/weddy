@@ -1425,6 +1425,16 @@ test('Blocker Analysis displays completed and open dependency episodes', async (
     'Alpha Card', 'Beta Card', nextList.title, reopenedAt.toISOString(), 'Open episodes', /^0\.1[23]$/,
   ]);
 
+  // Older cards can have a dependency without a recorded start.
+  db.deleteMany('changeHistory', { boardId, entityId: { $in: [blocked._id, blocker._id] } });
+  await page.reload();
+  await expect(summary.locator('td')).toHaveText([
+    'Alpha Card', '1', '1', '0', '1', 'Beta Card', nextList.title,
+  ]);
+  await expect(episodes.locator('td')).toHaveText([
+    'Alpha Card', 'Beta Card', nextList.title, 'Unknown', 'Open episodes', 'Unknown',
+  ]);
+
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');

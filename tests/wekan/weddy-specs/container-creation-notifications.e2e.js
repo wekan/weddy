@@ -32,6 +32,39 @@ test('creating a list or swimlane notifies a board watcher', async ({ boardPage:
   }
 });
 
+test('a watcher can mute and unmute new list notifications', async ({ boardPage: page, board, user2 }) => {
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
+  });
+  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyMutedActivities': ['created'] } });
+
+  const status = await page.evaluate(async boardId => {
+    const response = await fetch('/b/' + encodeURIComponent(boardId) + '/lists', {
+      method: 'POST', body: new URLSearchParams({ title: 'Muted new list' }),
+    });
+    return response.status;
+  }, board.boardId);
+  expect(status).toBe(200);
+  const list = db.findOne('lists', { boardId: board.boardId, title: 'Muted new list' });
+  const created = db.findOne('activities', { boardId: board.boardId, activityType: 'createList', listId: list._id });
+  expect(created).toBeTruthy();
+  const notes = () => db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
+  expect(notes().some(note => note.activity === created._id)).toBe(false);
+
+  db.updateOne('users', { _id: user2.id }, { $unset: { 'profile.notifyMutedActivities': 1 } });
+  const secondStatus = await page.evaluate(async boardId => {
+    const response = await fetch('/b/' + encodeURIComponent(boardId) + '/lists', {
+      method: 'POST', body: new URLSearchParams({ title: 'Unmuted new list' }),
+    });
+    return response.status;
+  }, board.boardId);
+  expect(secondStatus).toBe(200);
+  const second = db.findOne('lists', { boardId: board.boardId, title: 'Unmuted new list' });
+  const delivered = db.findOne('activities', { boardId: board.boardId, activityType: 'createList', listId: second._id });
+  await expect.poll(() => notes().filter(note => note.activity === delivered._id)).toHaveLength(1);
+});
+
 test('renaming a board, list or swimlane notifies its board watcher once', async ({ boardPage: page, board, user, user2, request }) => {
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
     watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],

@@ -81,6 +81,42 @@ test('Site admins can save Support settings from Appearance', async ({ page, adm
   }
 });
 
+test('Site admins can save Support settings with JavaScript disabled', async ({ browser, baseURL, adminUser, boardPage }) => {
+  const { loginWithToken } = require('../tests/playwright/helpers/auth');
+  const before = db.findOne('settings', {});
+  const fields = ['supportPageEnabled', 'supportPagePublic', 'supportTitle', 'supportPageText'];
+  const loginContext = await browser.newContext({ baseURL });
+  let context;
+  try {
+    const login = await loginContext.newPage();
+    await loginWithToken(login, adminUser.id, adminUser.token);
+    context = await browser.newContext({ baseURL, javaScriptEnabled: false, storageState: await loginContext.storageState() });
+    const page = await context.newPage();
+    await page.goto('/admin/settings/appearance');
+    const form = page.locator('.js-admin-support');
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=public]').check();
+    await form.locator('[name=title]').fill('Support without scripts');
+    await form.locator('[name=content]').fill('First line\nSecond line');
+    await form.locator('button[type=submit]').click();
+    await expect(form.locator('[name=title]')).toHaveValue('Support without scripts');
+    const denied = await boardPage.request.post('/admin/settings/support', { form: { title: 'Denied' } });
+    expect(denied.status()).toBe(404);
+    await form.getByRole('link', { name: /^support$/i }).click();
+    await expect(page.getByRole('heading', { name: 'Support without scripts', exact: true })).toBeVisible();
+    await expect(page.locator('.support-page-content')).toContainText('Second line');
+  } finally {
+    const $set = {}, $unset = {};
+    for (const field of fields) {
+      if (Object.hasOwn(before, field)) $set[field] = before[field];
+      else $unset[field] = '';
+    }
+    db.updateOne('settings', {}, { $set, $unset });
+    await context?.close();
+    await loginContext.close();
+  }
+});
+
 test('Accessibility page displays the configured statement to signed-in users', async ({ request, boardPage, board }) => {
   const before = db.findOne('accessibilitySettings', {});
   const id = before?._id ?? db.uid('accessibility');

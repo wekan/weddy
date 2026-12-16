@@ -379,6 +379,13 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     db.updateOne('users', { _id: user.id }, { $set: { 'profile.showCardsCountAt': 0 } });
     await page.reload();
     await expect(page.locator(`#swimlane-${laneId}`).getByText(title, { exact: true })).toBeVisible();
+    const firstLane = page.locator(`#swimlane-${board.swimlaneId}`);
+    const secondLane = page.locator(`#swimlane-${laneId}`);
+    const sharedTitle = 'Shared list card in second swimlane';
+    await expect(firstLane.getByText('Alpha Card', { exact: true })).toBeVisible();
+    await expect(secondLane.getByText(sharedTitle, { exact: true })).toBeVisible();
+    await expect(firstLane.getByText(sharedTitle, { exact: true })).toHaveCount(0);
+    await expect(secondLane.getByText('Alpha Card', { exact: true })).toHaveCount(0);
     await page.locator('.js-toggle-board-view').first().click();
     await page.locator('.js-pop-over .js-open-lists-view').click();
     await page.waitForURL(/\?view=lists$/, { waitUntil: 'load' });
@@ -415,6 +422,12 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await composer.locator('button[type="submit"]').click();
     await expect.poll(() => db.findOne('cards', { boardId, title: newTitle }))
       .toMatchObject({ listId, swimlaneId: laneId });
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.js-pop-over .js-open-swimlanes-view').click();
+    await expect(firstLane.getByText('Alpha Card', { exact: true })).toBeVisible();
+    await expect(secondLane.getByText(sharedTitle, { exact: true })).toBeVisible();
+    await expect(firstLane.getByText(sharedTitle, { exact: true })).toHaveCount(0);
+    await expect(secondLane.getByText('Alpha Card', { exact: true })).toHaveCount(0);
   } finally {
     db.deleteMany('customFields', { _id: { $in: [numberId, dateId] } });
     db.deleteOne('cards', { _id: sharedCardId });

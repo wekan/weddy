@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- When active cards in one list share a public GitHub issue, board admins can choose which duplicate to keep as a local card. The import retries against the remaining links. A shared WebKit test with simulated issues verified that a rename invalidates the selection and detaching preserves the card content. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/caece4bae353ed80c7cddecf55bfed0e0c14c816). [Tests](https://github.com/wekan/weddy/commit/bc65043aadfcdd21948fb54de44bb3ff71d01ac5).
+
 - When a public GitHub issue and its card change the same title or description, board admins can choose the local or source value for each field. Shared WebKit tests with simulated issues verified mixed choices, rejection of stale reviews and a repeat import that kept the chosen local title. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/69a4f3bd324d45e7cb5379a7c591a2a5403741f1). [Tests](https://github.com/wekan/weddy/commit/e184910004699affd52dc6ba73ac06bff9f6beb1).
 
 - Reimporting an open public GitHub issue updates the linked card title and description when the local values still match the last import. Shared WebKit tests with simulated issues verified that a local title survives a remote description change and competing edits to one field stop the entire card update. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/df8d32129a71f54c7d96771dae44422dc8ab9c2f). [Tests](https://github.com/wekan/weddy/commit/e0c071bee916415558aab74a6a28761f1a412570).

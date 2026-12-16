@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The administrator who saved a repository token can import individual issues or batches from authenticated previews. The server checks credential ownership again on each import and before reusing a token during settings changes. Authenticated imports skip public profile requests. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d878eb813aebda8263c676711f54ae40dfe89860). [Tests](https://github.com/wekan/weddy/commit/3f1c423e3e32644fa6ad4279d5e92440fdcf4962).
+
 - The administrator who saved a repository token can preview issues through the server for GitHub, GitLab.com, Codeberg and Gitea.com. Requests use the saved host and project, reject redirects and limit responses to 4 MiB per page. The preview is read-only. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e8a89cadf7fe45114135a13d19120fb6934e9cd4). [Tests](https://github.com/wekan/weddy/commit/2416031c9e26f701a55a873aa3b1e67705d400d7).
 
 - Background maintenance removes orphaned List Sync credentials and abandoned versions in batches of up to 500. Current and legacy credentials stay in place. A generation change and a new fence prevent concurrent saves from activating discarded versions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/565aa008cdb96b8b5c8065424942c443cef14a24). [Tests](https://github.com/wekan/weddy/commit/989d6ffe37d8163bae2699906e22292af4d8a324).

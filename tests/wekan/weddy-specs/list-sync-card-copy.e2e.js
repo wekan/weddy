@@ -513,3 +513,33 @@ test('New REST lists receive distinct List Sync credential lifetimes', async ({ 
   }
   expect(lifetimes.size).toBe(2);
 });
+
+test('Moving a swimlane detaches its copy of a board-wide list from List Sync', async ({ boardPage: page, board, user }) => {
+  const { boardId, swimlaneId } = board;
+  const destination = db.seedBoard({ ownerId: user.id });
+  const card = db.findOne('cards', { boardId, swimlaneId });
+  const original = { _id: card.listId, boardId };
+  const settings = {
+    syncCredentialIncarnation: db.uid('lifetime'), syncRevision: db.uid('revision'),
+    syncSource: { type: 'jira', projectKey: 'TEAM' }, syncCredentialGeneration: 3,
+    syncCredentialFence: 'old-fence', syncWriteBackError: 'old error',
+    importSyncStatus: { statusId: '42', sourceKey: 'old-source' },
+  };
+  try {
+    db.updateOne('lists', original, { $set: { swimlaneId: '', ...settings } });
+    const result = await page.request.post('/_methods/moveBoardObjects', {
+      data: [boardId, [{ kind: 'swimlane', id: swimlaneId }], { boardId: destination.boardId }],
+    });
+    expect(await result.json()).toMatchObject({ result: { moved: 1 } });
+    const moved = db.findOne('cards', { _id: card._id, boardId: destination.boardId });
+    const copy = db.findOne('lists', { _id: moved.listId, boardId: destination.boardId });
+    expect(copy.syncCredentialIncarnation).toBeTruthy();
+    expect(copy.syncCredentialIncarnation).not.toBe(settings.syncCredentialIncarnation);
+    for (const field of Object.keys(settings)) {
+      if (field !== 'syncCredentialIncarnation') expect(copy).not.toHaveProperty(field);
+    }
+    expect(db.findOne('lists', original)).toMatchObject(settings);
+  } finally {
+    db.cleanup({ boardIds: [destination.boardId] });
+  }
+});

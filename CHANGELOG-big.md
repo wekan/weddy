@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that Control Chart drops the oldest sample when the sixth card completes and reports the rolling mean and population standard deviation for the five remaining samples. [Shared test](https://github.com/wekan/weddy/commit/0acb2d7a1cd00ee45164fbc162e3e2a49cae8c91).
+
 - Control Chart shows cycle time with a rolling mean and population standard deviation over up to five completed cards, with PDF and Excel downloads. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1cd9ce17df4b373aa7c59bbde2e9b04458b1495e). [Shared test](https://github.com/wekan/weddy/commit/7e33434c0362474b927bd6580b280401bbb10280).
 
 - Lead Time and Cycle Time show completed cards and their durations in days, with PDF and Excel downloads. The shared macOS WebKit test verified the creation and start date calculations in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b2f41c1c907ba42a0be163cb19333d519284c83c). [Shared test](https://github.com/wekan/weddy/commit/ca8ca11bb3dfa69ec13bb40de3f0128d277a3180).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verify that switching to Lists and back keeps shared-list cards in their original swimlanes without duplicating them. [Shared test](https://github.com/wekan/weddy/commit/f4527329a357cb22e756ffb38d09eb0ee0e6c1dc).
+
 - Lists view no longer exposes swimlane controls or applies a swimlane height. The upstream #6659 and #6660 test passed in macOS WebKit on both apps and now runs in both default suites. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9859ca841827496805085aa1abf49f24628a7ca4).
 
 - The upstream Lists view test verifies that saved list order survives reloads. It passed in macOS WebKit on both apps and runs in both default suites. [Test selection](https://github.com/wekan/weddy/commit/b2bb5b26428d07dd9aeb0cca8001a53f1efde3c4).

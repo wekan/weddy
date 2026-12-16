@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Rules email card-details option includes display names for card members, assignees, requesters and assigners. The shared macOS WebKit test captured all four fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/1315fab6555f19d02bf2b5c814cd08ac8248eee0).
+
 - The Rules email card-details option includes board, list, swimlane, card dates, creator and labels in WeLite. The shared macOS WebKit SMTP test verified the label and UTC due date on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/343dcd655ebd24e1873939153e7d30a2e3659327).
 
 - Rules email with the discussion option includes comment reaction counts. The shared macOS WebKit SMTP test passed on Weddy and WeLite and confirmed that duplicate reactions from the same user count once and reactor names are omitted. [Shared test](https://github.com/wekan/weddy/commit/daf8233c0076c5fce46f690451d794cde9266613).

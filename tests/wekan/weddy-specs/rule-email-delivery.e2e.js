@@ -84,6 +84,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.updateOne('cards', { _id: card._id }, { $set: {
     members: [user.id], assignees: [user.id], requesters: [user.id], assigners: [user.id],
     cardNumber: 42, dueComplete: true, spentTime: 2.5, lastMoveReason: 'Ready for review',
+    listEnteredAt: new Date('2026-01-03T03:04:05.000Z'), flowInterruptions: 2, pomodoroCount: 3,
   } });
   db.addBoardMember({ boardId, userId: user2.id, isAdmin: false });
   const publicField = db.uid('publicField');
@@ -169,6 +170,10 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       expect(localDetails).toContain(detail);
     }
     expect(localDetails).not.toContain('Last move reason: Ready for review');
+    const sourceDetails = text().split('Linked card local details:')[0];
+    expect(sourceDetails).toContain('Entered list: 2026-01-03T03:04:05.000Z');
+    expect(sourceDetails).toContain('Flowtime interruptions: 2');
+    expect(sourceDetails).toContain('Pomodoro completed intervals: 3');
     for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Converted subtask: Beta Card', 'Comments:', 'Author:']) {
       expect(text()).toContain(fragment);
     }

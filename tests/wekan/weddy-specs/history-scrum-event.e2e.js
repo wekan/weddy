@@ -144,9 +144,16 @@ test('Scrum History displays event type, schedule and timebox changes', async ({
     const restored = db.findOne('scrumEvents', { _id: event._id });
     const first = await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [card._id] }, restored.revision);
     const other = db.find('cards', { boardId }).find(candidate => candidate._id !== card._id);
-    await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [other._id] }, first.revision);
+    const replaced = await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [other._id] }, first.revision);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Follow-up cards: 1 — Added: 1 — Removed: 1' })).toHaveCount(1);
+    const third = db.find('cards', { boardId }).find(candidate => ![card._id, other._id].includes(candidate._id));
+    await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [card._id, third._id] }, replaced.revision);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 2 — Added: 2 — Removed: 1' })).toHaveCount(1);
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 2 → 1 — Added: 1 — Removed: 2' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumEvents', 'scrumSprints', 'scrumHistoryCompletions']) {
       db.deleteMany(collection, { boardId });

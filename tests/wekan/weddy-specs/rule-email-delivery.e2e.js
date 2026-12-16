@@ -78,6 +78,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     metadata: { fileId: gridAttachment, versionName: 'original' } });
   db.insertOne('attachments.chunks', { _id: new ObjectId(), files_id: gridId, n: 0, data: new Binary(gridBytes) });
   db.insertOne('attachments', { _id: gridAttachment, name: 'grid-release.txt', type: 'text/plain', size: gridBytes.length,
+    uploadedAt: new Date('2026-03-04T05:06:07.123Z'),
     meta: { boardId, cardId: card._id }, versions: { original: { storage: 'gridfs', meta: { gridFsFileId: gridId.toHexString() } } } });
   db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0,
     resetInterval: 'weekly', lastResetAt: new Date('2026-01-02T03:04:05.000Z'),
@@ -186,6 +187,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     await expect.poll(text).toContain('Previous discussion');
     expect(text()).toContain('File: release.txt');
     expect(text()).toContain('File: grid-release.txt');
+    expect(text()).toContain('Uploaded: 2026-03-04T05:06:07.123Z');
     if (queueOnly) {
       expect(db.findOne('ruleEmailJobs', { to: recipient }).attachments).toEqual(expect.arrayContaining([
         { filename: 'release.txt', contenttype: 'text/plain', base64: fileData },

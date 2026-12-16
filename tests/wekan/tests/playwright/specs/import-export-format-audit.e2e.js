@@ -5006,6 +5006,32 @@ test('Plane cycles map to sprints only when unambiguous and selected', async ({ 
   } finally { db.cleanup({ boardIds }); }
 });
 
+test('Plane member mapping retains the Scrum import selection', async ({ loggedInPage: page }) => {
+  let boardId;
+  const person = 'Plane mapping ' + Date.now();
+  try {
+    await navigateInApp(page, '/import/plane');
+    await page.locator('#import-textarea').fill(JSON.stringify([
+      planeIssue({ name: 'Mapped cycle', identifier: 'WEB-1', assignees: [person], cycles: ['Sprint 7'] }),
+    ]));
+    await page.locator('[data-field="scrum"] input[type="checkbox"]').uncheck();
+    await page.locator('.js-import-members-mode[data-mode="map"]').click();
+    await page.locator('main form [type="submit"]').first().click();
+    await expect(page.locator('.mapping-item .username', { hasText: person })).toBeVisible();
+    await page.locator('.map-members form input[type="submit"]').click();
+    await waitForImportedBoard(page);
+    boardId = page.url().match(/\/b\/([^/]+)/)[1];
+    expect(db.find('scrumSprints', { boardId })).toEqual([]);
+    const card = db.findOne('cards', { boardId, title: 'Mapped cycle' });
+    expect(card.scrum?.sprintId ?? '').toBe('');
+    const cycle = db.findOne('customFields', { boardIds: boardId, name: 'Cycle' });
+    expect(card.customFields.find(field => field._id === cycle._id).value).toBe('Sprint 7');
+  } finally {
+    if (boardId) db.cleanup({ boardIds: [boardId] });
+    db.deleteMany('users', { importUsernames: person });
+  }
+});
+
 test('Plane: a pasted JSON export imports, and broken text or a zip without export files is refused', async ({ loggedInPage: page }) => {
   let boardId;
   try {

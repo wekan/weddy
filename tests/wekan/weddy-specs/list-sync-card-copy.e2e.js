@@ -495,3 +495,21 @@ test('Board import assigns distinct List Sync identities to fallback import list
     if (boardIds.length) db.cleanup({ boardIds });
   }
 });
+
+test('New REST lists receive distinct List Sync credential lifetimes', async ({ request, board, user }) => {
+  const lifetimes = new Set();
+  for (const title of ['First connection', 'Second connection']) {
+    const response = await request.post(`/api/boards/${board.boardId}/lists`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+      data: { title, swimlaneId: board.swimlaneId },
+    });
+    expect(response.status()).toBe(200);
+    const { _id } = await response.json();
+    const list = db.findOne('lists', { _id, boardId: board.boardId });
+    expect(list.syncCredentialIncarnation).toEqual(expect.any(String));
+    expect(list.syncCredentialIncarnation).toBeTruthy();
+    expect(list.syncCredentialIncarnation).not.toBe(_id);
+    lifetimes.add(list.syncCredentialIncarnation);
+  }
+  expect(lifetimes.size).toBe(2);
+});

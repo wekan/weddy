@@ -1573,3 +1573,56 @@ test('List Sync popup previews saved repository pages without browser credential
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup imports authenticated preview results only for the credential owner', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const token = 'synthetic-import-token';
+  const issues = [{ number: 41, title: 'Review', body: 'From repository', state: 'open' },
+    { number: 42, title: 'Follow up', state: 'open' }];
+  const output = page.locator('.js-private-results');
+  const read = () => db.find('cards', { listId: list, syncSourceType: 'github' });
+  async function preview() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await page.locator('.js-private-preview').click();
+    await expect(output.locator('p')).toHaveCount(2);
+  }
+  try {
+    const saved = await page.request.post('/_methods/setListSyncSource', { data: [list, {
+      type: 'github', projectKey: 'example/project', token,
+    }] });
+    expect(saved.ok()).toBe(true);
+    const revision = db.findOne('lists', { _id: list }).syncRevision;
+    const owner = runAsUserId => db.updateOne('listSyncCredentials', { _id: revision }, { $set: { runAsUserId } });
+    await page.route('**/_methods/repositoryIssuePage', route => route.fulfill({ json: { result: issues } }));
+    await page.reload();
+    await preview();
+    expect(read()).toHaveLength(0);
+    owner('another-admin');
+    const reuse = await page.request.post('/_methods/setListSyncSource', { data: [list, {
+      type: 'github', projectKey: 'example/project', token: null,
+    }] });
+    expect(await reuse.json()).toMatchObject({ error: 'sync-config-changed' });
+    expect(db.findOne('lists', { _id: list }).syncRevision).toBe(revision);
+    const bulk = output.locator('.js-import-github-all');
+    const response = () => page.waitForResponse(r => r.url().endsWith('/lists/github-issue'));
+    const [denied] = await Promise.all([response(), bulk.click()]);
+    expect(denied.status()).toBe(403);
+    expect(read()).toHaveLength(0);
+    owner(user.id);
+    const [accepted] = await Promise.all([response(), bulk.click()]);
+    expect(accepted.status()).toBe(204);
+    await expect.poll(() => read().length).toBe(2);
+    expect(JSON.stringify(read())).not.toContain(token);
+    const card = read().find(row => row.syncExternalId === '41');
+    expect(card.description).toBe('From repository\n\nSource: #41 https://github.com/example/project/issues/41');
+    issues[0].title = 'Revised';
+    await page.reload();
+    await preview();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').first().click()]);
+    expect(read()).toHaveLength(2);
+    expect(db.findOne('cards', { _id: card._id }).title).toBe('Revised');
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

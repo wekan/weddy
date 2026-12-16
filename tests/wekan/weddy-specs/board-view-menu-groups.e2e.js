@@ -1337,3 +1337,53 @@ test('Size vs Cycle Time reads Planning Poker and selected numerical estimates',
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Blocker Analysis displays completed and open dependency episodes', async ({ boardPage: page, board }) => {
+  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5', 'WeLite still needs Blocker Analysis episode replay');
+  const { boardId } = board;
+  const blocker = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const blocked = db.findOne('cards', { boardId, title: 'Beta Card' });
+  const list = db.findOne('lists', { _id: blocked.listId });
+  const dependencies = [{ cardId: blocker._id, type: 'is-blocked-by' }];
+  const day = offset => new Date(Date.UTC(2026, 2, 1 + offset));
+  for (const [offset, previous, next] of [[0, [], dependencies], [2, dependencies, []]]) {
+    db.insertOne('changeHistory', {
+      _id: db.uid('blocker-history'), boardId, entityType: 'card', entityId: blocked._id,
+      group: 'dependencies', changeType: 'edited', createdAt: day(offset),
+      previousContent: { field: 'cardDependencies', value: previous },
+      newContent: { field: 'cardDependencies', value: next },
+    });
+  }
+
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-blocker-analysis-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Blocker Analysis');
+  const summary = report.locator('table').nth(0).locator('tbody tr');
+  const episodes = report.locator('table').nth(1).locator('tbody tr');
+  await expect(summary.locator('td')).toHaveText(['Alpha Card', '1', '0', '2', '0', 'Beta Card', list.title]);
+  await expect(episodes.locator('td')).toHaveText([
+    'Alpha Card', 'Beta Card', list.title, day(0).toISOString(), day(2).toISOString(), '2',
+  ]);
+
+  const start = new Date(Date.now() - 86400000);
+  db.updateOne('cards', { _id: blocked._id }, { $set: { cardDependencies: dependencies } });
+  db.insertOne('changeHistory', {
+    _id: db.uid('blocker-history'), boardId, entityType: 'card', entityId: blocked._id,
+    group: 'dependencies', changeType: 'edited', createdAt: start,
+    previousContent: { field: 'cardDependencies', value: [] },
+    newContent: { field: 'cardDependencies', value: dependencies },
+  });
+  await page.reload();
+  await expect(summary.locator('td')).toHaveText(['Alpha Card', '2', '1', '3', '0', 'Beta Card', list.title]);
+  await expect(episodes.last().locator('td').nth(3)).toHaveText(start.toISOString());
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/blockerAnalysis/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

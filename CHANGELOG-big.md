@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Set `syncComments: true` in `setListSyncSource` to include comments in manual imports from authenticated repositories. Only the administrator who saved the credential can fetch comments. GitLab internal, confidential and system note contents stay out of the browser. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5666a71ba07d97b90b3d9751c2fa328bb59e866c). [Tests](https://github.com/wekan/weddy/commit/5a90cd6b3b0cd745f012cdc6f595bcbe08ea7444).
+
 - Enable Comments in public repository List Sync to import issue discussions with author names and dates. Repeated imports update edited comments by tracker ID and preserve local discussion. GitLab internal, confidential and system notes are skipped. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fd40249a3f388adf0807c4c8bd76f89fcce50435). [Tests](https://github.com/wekan/weddy/commit/bb473d320b0c179440e4f31a3e836d56572b0c26).
 
 - Enable Labels in List Sync to preview repository labels and add them to linked cards. Imports reuse board labels by name and remove only assignments made by sync when the tracker supplies an updated list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b83e694ed5ab7f843e8022cf7273961d54fbf5e9). [Tests](https://github.com/wekan/weddy/commit/861c8be7972d6e2d742dc760e8498360817d5266).

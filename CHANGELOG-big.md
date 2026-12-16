@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Recovery can deliver a saved move notification to a watcher of the previous list when that list belongs to the activity board. Three shared watch-scope tests passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2092dd7a2659b4ab20c41cf605f35c8451b9fca7). [Shared tests](https://github.com/wekan/weddy/commit/8cd721c036d599ce9d2188e6438e4f04200b61a4).
+
 - The shared macOS WebKit regression verifies that bulk activity recovery completes eligible plans, skips paused plans, and reports the number still pending on Weddy and WeLite. The test also checks the count displayed in Weddy’s recovery report. [Display test](https://github.com/wekan/weddy/commit/82cba04c8e2d870d16395f92bd2cee1c809d77ff). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4eca927d6eef1588e65c629dd061c83b6540580f). [Shared test](https://github.com/wekan/weddy/commit/16715c189040c61b9506775e937f639a6e65a8bf).
 
 - The shared macOS WebKit regression verifies that recovery completes an empty saved activity plan and replaces it with a compact receipt on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/32e8e786de06c7c605c04e1cec2b882d0385def9).

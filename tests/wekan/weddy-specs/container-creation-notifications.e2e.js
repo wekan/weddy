@@ -168,11 +168,6 @@ test('list archiving and archive restores notify board watchers', async ({ board
   expect(db.findOne('lists', { _id: listId }).archived).toBe(true);
   expect(await replay('redoLast')).toMatchObject({ result: { redone: true } });
   expect(db.findOne('lists', { _id: listId }).archived).toBe(false);
-
-  const laneId = db.uid('archivedLane');
-  db.insertOne('swimlanes', { _id: laneId, title: 'Archived lane', boardId: board.boardId, type: 'swimlane', archived: true, sort: 2 });
-  expect(await restore('swimlanes', laneId)).toBe(200);
-  await check('restoredSwimlane', { swimlaneId: laneId });
 });
 
 test('deleting a list or swimlane notifies watchers with the deleted name', async ({ boardPage: page, board, user, user2, request }) => {
@@ -204,9 +199,9 @@ test('deleting a list or swimlane notifies watchers with the deleted name', asyn
   await expect(page.locator('#notifications-drawer')).toContainText('Deleted test swimlane');
 });
 
-test('archive a swimlane from its menu and restore only cards archived with it', async ({ boardPage: page, board, user2 }) => {
+test('archive a swimlane from its menu and restore only cards archived with it', async ({ boardPage: page, board, user, user2 }) => {
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
-    watchers: [{ userId: user2.id, level: 'watching' }],
+    watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],
   } });
   const lane = { boardId: board.boardId, swimlaneId: board.swimlaneId };
   const [alreadyArchived, live] = db.find('cards', lane);
@@ -216,10 +211,15 @@ test('archive a swimlane from its menu and restore only cards archived with it',
   await page.locator('.js-pop-over .js-close-swimlane').click();
   await expect.poll(() => db.findOne('swimlanes', { _id: board.swimlaneId }).archived).toBe(true);
   expect(db.findOne('cards', { _id: live._id }).archived).toBe(true);
-  const activity = db.findOne('activities', { ...lane, activityType: 'archivedSwimlane' });
-  expect(activity).toBeTruthy();
-  await expect.poll(() => (db.findOne('users', { _id: user2.id }).profile.notifications || [])
-    .filter(note => note.activity === activity._id)).toHaveLength(1);
+  const checkNotification = async activityType => {
+    const rows = db.find('activities', { ...lane, activityType });
+    expect(rows).toHaveLength(1);
+    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+      .filter(note => note.activity === rows[0]._id).length;
+    await expect.poll(() => count(user2.id)).toBe(1);
+    expect(count(user.id)).toBe(0);
+  };
+  await checkNotification('archivedSwimlane');
 
   const restored = await page.evaluate(async ({ boardId, swimlaneId }) => {
     const response = await fetch('/b/' + encodeURIComponent(boardId) + '/archive/restore', {
@@ -228,6 +228,7 @@ test('archive a swimlane from its menu and restore only cards archived with it',
     return response.status;
   }, lane);
   expect(restored).toBe(200);
+  await checkNotification('restoredSwimlane');
   expect(db.findOne('cards', { _id: live._id }).archived).toBe(false);
   expect(db.findOne('cards', { _id: alreadyArchived._id }).archived).toBe(true);
 });

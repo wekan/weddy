@@ -1102,6 +1102,12 @@ test('Control Chart reports the rolling mean and population deviation', async ({
       $set: { startAt, endAt: new Date(Date.UTC(2026, 2, day)) },
     });
   }
+  for (const day of [5, 6, 7, 8]) {
+    db.insertOne('cards', {
+      _id: db.uid('control-window'), boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
+      title: 'Control sample ' + day, startAt, endAt: new Date(Date.UTC(2026, 2, day)), archived: false,
+    });
+  }
   await page.reload();
   await page.locator('.js-toggle-board-view').first().click();
   await page.locator('.js-pop-over .js-open-control-chart-view').click();
@@ -1109,6 +1115,9 @@ test('Control Chart reports the rolling mean and population deviation', async ({
   await expect(report.locator('h2')).toHaveText('Control');
   await expect(report.locator('tbody tr').filter({ hasText: 'Beta Card' }).locator('td'))
     .toHaveText(['Beta Card', '2026-03-04T00:00:00.000Z', '3', '2', '1']);
+  await expect(report.locator('tbody tr')).toHaveCount(6);
+  await expect(report.locator('tbody tr').filter({ hasText: 'Control sample 8' }).locator('td'))
+    .toHaveText(['Control sample 8', '2026-03-08T00:00:00.000Z', '7', '5', '1.41']);
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');

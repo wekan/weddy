@@ -23,6 +23,8 @@ function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, r
   const plan = { version: 1, activityId: id, activityHash, dispatchUserId,
     recipients: recipients ?? (recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
       language: 'en', subject: 'S', html: 'H' } }] : []) };
+  if (mismatchedField === 'version') plan.version = 2;
+  if (mismatchedField === 'recipients') plan.recipients = [...recipients, ...recipients];
   if (mismatchedField === 'activityHash') plan.activityHash = sha256('different activity');
   if (mismatchedField === 'dispatchUserId') plan.dispatchUserId = recipients[0].userId;
   if (recipients !== null) db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
@@ -214,13 +216,13 @@ for (const preference of ['tray opt-out', 'card creation mute']) test('recovery 
   }
 });
 
-for (const field of ['activityHash', 'dispatchUserId']) test('recovery rejects a saved plan with mismatched ' + field, async ({ page, adminUser, user2 }) => {
+for (const field of ['activityHash', 'dispatchUserId', 'version', 'recipients']) test('recovery rejects a saved plan with mismatched ' + field, async ({ page, adminUser, user2 }) => {
   const id = db.uid('mismatched-plan');
   const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, field);
   const selector = { _id: planId(id) };
   const { plan } = db.findOne('activityNotificationPlans', selector);
   const { activityHash, dispatchUserId } = db.findOne('activityNotificationIntents', { _id: intentId });
-  const original = { ...plan, activityHash, dispatchUserId };
+  const original = { ...plan, version: 1, activityHash, dispatchUserId, recipients: [{ userId: user2.id, tray: true }] };
   try {
     await loginWithToken(page, adminUser.id, adminUser.token);
     await navigateInApp(page, '/admin/problems/recovery');

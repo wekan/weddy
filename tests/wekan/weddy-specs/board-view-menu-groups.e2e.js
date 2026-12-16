@@ -1304,3 +1304,32 @@ test('Process Behavior calculates moving ranges and control limits', async ({ bo
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Size vs Cycle Time reads Planning Poker and selected numerical estimates', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const field = db.uid('size-field');
+  db.insertOne('customFields', { _id: field, boardIds: [boardId], name: 'Story points', type: 'number' });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: {
+    startAt: new Date('2026-03-01T00:00:00Z'), endAt: new Date('2026-03-03T00:00:00Z'),
+    poker: { estimation: '3' }, customFields: [{ _id: field, value: 8 }],
+  } });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-size-cycle-time-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Work Item Size vs. Cycle Time');
+  const cells = report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td');
+  await expect(cells).toHaveText(['Alpha Card', 'Planning Poker', '3', '2', '2026-03-03T00:00:00.000Z']);
+  await page.goto(`/b/${boardId}/${board.slug}?view=size-cycle-time&sizeField=${field}`);
+  await expect(cells).toHaveText(['Alpha Card', 'Story points', '8', '2', '2026-03-03T00:00:00.000Z']);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    const url = new URL(href, page.url());
+    expect(url.pathname).toBe('/api/boards/' + boardId + '/charts/sizeCycleTime/export' + format);
+    expect(url.searchParams.get('sizeField')).toBe(field);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

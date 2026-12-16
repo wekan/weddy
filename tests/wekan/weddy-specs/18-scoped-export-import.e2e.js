@@ -313,6 +313,11 @@ test('full WeKan board import restarts checklist reset schedules', async ({ boar
   });
   expect(response.status()).toBe(200);
   const document = await response.json();
+  const [monthly] = document.checklists.filter(checklist => checklist.title === 'Monthly review');
+  document.checklists.push(
+    { ...monthly, _id: db.uid('checklist'), title: 'Legacy timestamp', resetInterval: null },
+    { ...monthly, _id: db.uid('checklist'), title: 'Invalid interval', resetInterval: 'yearly' },
+  );
   let importedBoardId;
   try {
     const importStarted = Date.now();
@@ -324,6 +329,12 @@ test('full WeKan board import restarts checklist reset schedules', async ({ boar
     expect(importedBoardId, JSON.stringify(body)).toEqual(expect.any(String));
     const card = db.findOne('cards', { boardId: importedBoardId, title });
     expectImportedMonthlyChecklist(card._id, importStarted);
+    for (const title of ['Legacy timestamp', 'Invalid interval']) {
+      const checklist = db.findOne('checklists', { cardId: card._id, title });
+      expect(checklist).toBeTruthy();
+      expect(checklist.resetInterval ?? null).toBeNull();
+      expect(checklist.lastResetAt ?? null).toBeNull();
+    }
   } finally {
     if (importedBoardId) db.cleanup({ boardIds: [importedBoardId] });
   }

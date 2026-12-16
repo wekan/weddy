@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Recovery verifies that a saved delivery plan matches the activity snapshot and dispatch user before delivery. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8b3f39a7deff065acacb9d052b93eb49ef8af4f3).
+
 - Recovery keeps an activity pending when saving its delivery plan fails. If another writer already saved a plan, recovery uses that plan and checks current recipient eligibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/68df73696720f5ba6438d70e7930a145b6f23abf).
 
 - The macOS WebKit recovery suite completed with 32 passed, 12 skipped. Recovery fixtures now publish activities with their intended plan state before the background worker can pick them up. [Shared tests](https://github.com/wekan/weddy/commit/184669a1332e48d2bd09266d31d58326c25b9e73).

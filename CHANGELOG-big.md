@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified that selecting Burnup or Burndown saves the preference for that board and reopens the report from the board URL. [Shared test](https://github.com/wekan/weddy/commit/3769b2875b30a2131c0aad4daa0d49131dcd7bd0).
+
 - Burnup and Burndown are available in the Kanban flow board menu. The shared macOS WebKit tests verified the menu placement and matching first-day values in the board views and Excel exports. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f11365dc2e29a70f6e1daf8d538c5d435e0798f1). [Shared test](https://github.com/wekan/weddy/commit/f722facef68f3f131f9c7aa62a2fcaa843bd9492).
 
 - Shared macOS WebKit coverage verified first-day Burnup and Burndown workbook values when an imported completion predates the report. [Shared test](https://github.com/wekan/weddy/commit/31565bb7a7a619904fe713e5a88a85914f559ad3).

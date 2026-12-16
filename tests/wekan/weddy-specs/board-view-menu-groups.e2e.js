@@ -644,6 +644,17 @@ test('Epic Progress counts completed and open subtasks and exports the results',
     _id: db.uid('open-subtask'), boardId, listId: child.listId, swimlaneId: child.swimlaneId,
     title: 'Open subtask', parentId: parent._id, archived: false, sort: 30,
   });
+  const otherParentId = '0' + db.uid('tied-epic');
+  db.insertOne('cards', {
+    _id: otherParentId, boardId, listId: child.listId, swimlaneId: child.swimlaneId,
+    title: 'Zulu epic', archived: false, sort: 31,
+  });
+  for (const [title, endAt] of [['Finished epic child', new Date('2026-03-01T12:00:00Z')], ['Open epic child', null]]) {
+    db.insertOne('cards', {
+      _id: db.uid('tied-epic-child'), boardId, listId: child.listId, swimlaneId: child.swimlaneId,
+      title, endAt, parentId: otherParentId, archived: false, sort: 32,
+    });
+  }
   await page.reload();
   await page.locator('.js-toggle-board-view').first().click();
   await page.locator('.js-pop-over .js-open-epic-progress-view').click();
@@ -652,6 +663,7 @@ test('Epic Progress counts completed and open subtasks and exports the results',
   const cells = report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td');
   await expect(cells.first()).toHaveText('Alpha Card');
   await expect.poll(async () => (await cells.allTextContents()).slice(1).map(Number)).toEqual([2, 1, 1, 50]);
+  await expect(report.locator('tbody tr td:first-child')).toHaveText(['Alpha Card', 'Zulu epic']);
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });

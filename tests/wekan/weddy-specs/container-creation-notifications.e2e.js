@@ -32,7 +32,7 @@ test('creating a list or swimlane notifies a board watcher', async ({ boardPage:
   }
 });
 
-for (const preference of ['activity mute', 'board tray override', 'member tray override', 'site tray default']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
+for (const preference of ['activity mute', 'board tray override', 'member tray override', 'site tray default', 'assigned-only membership']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
@@ -45,6 +45,8 @@ for (const preference of ['activity mute', 'board tray override', 'member tray o
       db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyMutedActivities': ['created'] } });
     } else if (preference === 'board tray override') {
       db.updateOne('boards', { _id: board.boardId }, { $set: { notifyOverrideTray: false } });
+    } else if (preference === 'assigned-only membership') {
+      db.updateOne('boards', { _id: board.boardId, 'members.userId': user2.id }, { $set: { 'members.$.isReadAssignedOnly': true } });
     } else {
       db.updateOne('boards', { _id: board.boardId }, { $set: { notifyOverrideTray: true } });
       db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
@@ -67,6 +69,8 @@ for (const preference of ['activity mute', 'board tray override', 'member tray o
       db.updateOne('settings', { _id: settings._id }, { $set: { notifyDefaultTray: true } });
     } else if (preference === 'activity mute') {
       db.updateOne('users', { _id: user2.id }, { $unset: { 'profile.notifyMutedActivities': 1 } });
+    } else if (preference === 'assigned-only membership') {
+      db.updateOne('boards', { _id: board.boardId, 'members.userId': user2.id }, { $set: { 'members.$.isReadAssignedOnly': false } });
     } else {
       db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': true } });
     }

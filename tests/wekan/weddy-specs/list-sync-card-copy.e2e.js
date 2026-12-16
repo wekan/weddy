@@ -1882,3 +1882,68 @@ test('List Sync popup keeps descriptions local when only titles are selected', a
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup maps GitLab iterations to sprints alongside milestones', async ({ boardPage: page, board }) => {
+  const { boardId, listIds: [list] } = board;
+  const form = page.locator('.js-github-sync');
+  const issue = { iid: 42, state: 'opened', confidential: false, title: 'Plan',
+    iteration: { id: 21, start_date: '2027-01-01', due_date: '2027-01-14', description: 'First goal' },
+    milestone: { id: 9, title: 'Ship' } };
+  await page.route('https://gitlab.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function sync() {
+    await open();
+    await expect(form.locator('[name=sprint]')).toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+    return db.findOne('cards', { listId: list, syncExternalId: '42' });
+  }
+  try {
+    db.updateOne('boards', { _id: boardId }, { $set: { scrum: { enabled: true } } });
+    const save = type => page.request.post('/_methods/setListSyncSource', { data: [list,
+      { type, projectKey: 'example/team', fields: ['title', 'description', 'sprint', 'releases'] }] });
+    expect(await (await save('github')).json()).toMatchObject({ error: 'invalid-sync-source' });
+    await open();
+    await expect(form.locator('[name=sprint]')).toBeHidden();
+    await form.locator('[name=provider]').selectOption('gitlab');
+    await form.locator('[name=project]').fill('example/team');
+    await form.locator('[name=sprint]').check();
+    await form.locator('[name=releases]').check();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    const first = await sync();
+    const id = first.scrum.sprintId;
+    expect(first.scrum.releaseId).toBeTruthy();
+    expect(first.syncLastSource.sprint).toBe(id);
+    expect(db.findOne('scrumSprints', { _id: id, boardId })).toMatchObject({
+      name: 'Iteration 2027-01-01 - 2027-01-14', state: 'planned', goal: 'First goal',
+      provenance: { system: 'gitlab', recordId: '21' },
+    });
+    expect(await (await save('gitlab')).json()).toEqual({ result: { ok: true } });
+    await page.reload();
+    issue.iteration = { id: 22, title: 'Next', state: 3 };
+    expect((await sync()).scrum.sprintId).toBe(id);
+    issue.iteration.state = 2;
+    const second = await sync();
+    const next = second.scrum.sprintId;
+    expect(next).toBeTruthy();
+    expect(next).not.toBe(id);
+    expect(second.scrum.pastSprintIds).toEqual([id]);
+    expect(second.scrum.releaseId).toBe(first.scrum.releaseId);
+    db.updateOne('cards', { _id: first._id }, { $set: { 'scrum.sprintId': id } });
+    expect((await sync()).scrum.sprintId).toBe(id);
+    issue.iteration = null;
+    const cleared = await sync();
+    expect(cleared.scrum.sprintId).toBeFalsy();
+    expect(cleared.scrum.pastSprintIds).toEqual([id]);
+    expect(cleared.syncLastSource.sprint).toBe('');
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(2);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+    for (const collection of ['scrumSprints', 'scrumReleases']) db.deleteMany(collection, { boardId });
+  }
+});

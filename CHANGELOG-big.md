@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board administrators can check `hasListSyncCredential` for supported repository hosts. The boolean result checks list identity, source key, revision and incarnation, including legacy records. Gitea.com and Codeberg accept `owner/repo@milestone` and owner names containing dots or underscores. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/237772cfa2d09e195f088f2bd5355b313b0c813e). [Tests](https://github.com/wekan/weddy/commit/28781823463e06ea26bedc77d78f1fff76159331).
+
 - Reopening a public repository issue restores its original card on the next manual import when its archive timestamp still matches the one List Sync recorded. A later manual archive or an archive without a matching source timestamp stays in place. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c5509aae0a50a3ab9ff62befd94a5bd72355391b). [Tests](https://github.com/wekan/weddy/commit/047cd928c26014a3abcbd3bdc7fe755a38f613c7).
 
 - The List Sync popup and `setListSyncSource` support optional archiving of linked cards for explicitly closed public repository issues. Active subcards block archival. Repeated imports preserve the archive timestamp and activity. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/07f81ee61da2bba62de1c7961d4abc5a0b62fe6a). [Tests](https://github.com/wekan/weddy/commit/dc67ff68d561e153ebd42202f68782153b9733d3).

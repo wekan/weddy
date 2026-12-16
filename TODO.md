@@ -53,7 +53,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **More of WeKan's own specs against Weddy**: `tests/wekan/wekan-specs.txt`
   lists complete specs or selected tests. Add each WeKan spec or test when
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
-  Open gaps include the List Sync settings popup and its `setListSyncSource`
+  Open gaps include editing List Sync settings in the popup and the `setListSyncSource`
   method, target configuration, and execution,
   SAML, and specs that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
   the Go pages render differently.

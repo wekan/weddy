@@ -28,7 +28,7 @@ test('board view menus group available views and keep headings inert', async ({ 
   for (const view of ['release-burndown', 'epic-progress']) {
     expect(groups.get('js-open-' + view + '-view')).toBe('Scrum');
   }
-  for (const view of ['created-resolved', 'net-flow', 'throughput-run', 'due-date-performance', 'average-age', 'time-in-list']) {
+  for (const view of ['burndown', 'burnup', 'created-resolved', 'net-flow', 'throughput-run', 'due-date-performance', 'average-age', 'time-in-list']) {
     expect(groups.get('js-open-' + view + '-view')).toBe('Kanban flow');
   }
   for (const view of ['workload', 'distribution', 'dependency-map', 'activity-heatmap']) {
@@ -874,7 +874,7 @@ test('Workload Excel anonymizes known and unresolved people when enabled', { tag
   }
 });
 
-test('Burnup and Burndown exports carry earlier completions into the first report day', async ({ request, board, user }) => {
+test('Burnup and Burndown exports carry earlier completions into the first report day', async ({ boardPage: page, request, board, user }) => {
   const { unzipSync, strFromU8 } = require('fflate');
   const { boardId } = board;
   const first = new Date();
@@ -886,18 +886,24 @@ test('Burnup and Burndown exports carry earlier completions into the first repor
   });
   db.updateOne('cards', { boardId, title: 'Beta Card' }, { $set: { createdAt: first } });
   for (const [chart, firstNumber, secondNumber] of [['burnup', 2, 1], ['burndown', 1, 2]]) {
+    await page.goto(`/b/${boardId}/${board.slug}?view=${chart}`);
+    const report = page.locator('.weekly-flow-view');
+    await expect(report.locator('h2')).toHaveText(chart === 'burnup' ? 'Burnup' : 'Burndown');
+    const date = first.toISOString().slice(0, 10);
+    const cells = report.locator('tbody tr').filter({ hasText: date }).locator('td');
+    await expect(cells.first()).toHaveText(date);
+    await expect.poll(async () => (await cells.allTextContents()).slice(1).map(Number)).toEqual([firstNumber, secondNumber]);
     const response = await request.get('/api/boards/' + boardId + '/charts/' + chart + '/exportExcel', {
       headers: { Authorization: 'Bearer ' + user.token },
     });
     expect(response.status()).toBe(200);
     const files = unzipSync(new Uint8Array(await response.body()));
     const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
-    const date = first.toISOString().slice(0, 10);
     const firstData = [...sheet.matchAll(/<row\b[^>]*>(.*?)<\/row>/gs)]
       .map(([, row]) => row).find(row => row.includes(date));
     expect(firstData).toBeDefined();
-    const cells = [...firstData.matchAll(/<c\b[^>]*>(.*?)<\/c>/gs)];
-    const values = cells.slice(1).map(([, cell]) => Number(cell.match(/<(v|t)\b[^>]*>([^<]+)<\/\1>/)?.[2]));
+    const workbookCells = [...firstData.matchAll(/<c\b[^>]*>(.*?)<\/c>/gs)];
+    const values = workbookCells.slice(1).map(([, cell]) => Number(cell.match(/<(v|t)\b[^>]*>([^<]+)<\/\1>/)?.[2]));
     expect(values, firstData).toEqual([firstNumber, secondNumber]);
   }
 });

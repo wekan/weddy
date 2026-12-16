@@ -531,7 +531,10 @@ test('Lists and Swimlanes use the same order when list positions tie', async ({ 
 
 test('report selection persists per board and opens from a bare board link', async ({ boardPage: page, board, user }) => {
   const url = `/b/${board.boardId}/${board.slug}`;
-  for (const [view, title] of [['distribution', 'Distribution'], ['time-in-list', 'Time in List']]) {
+  for (const [view, title] of [
+    ['distribution', 'Distribution'], ['time-in-list', 'Time in List'],
+    ['burnup', 'Burnup'], ['burndown', 'Burndown'],
+  ]) {
     await page.locator('.js-toggle-board-view').first().click();
     await page.locator(`.js-pop-over .js-open-${view}-view`).click();
     await expect(page.locator('.weekly-flow-view h2')).toHaveText(title);

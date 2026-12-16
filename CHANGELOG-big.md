@@ -73,7 +73,7 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Recovery leaves an activity pending while the instance has disabled activities or notifications. Both shared macOS WebKit tests passed on Weddy and WeLite, including delivery after re-enabling the setting. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cbfe0383ca3e36bbf1ca7c7ea84da75c3e65f8e6). [Shared tests](https://github.com/wekan/weddy/commit/edcad09e51e1b52f84761a36587a6839bf330e8e).
+- Recovery leaves an activity pending while the instance has disabled activities or notifications. Four shared macOS WebKit tests passed on Weddy and WeLite. They verified that recovery preserves saved plans and resumes delivery after re-enabling either setting. [Saved-plan tests](https://github.com/wekan/weddy/commit/9e9dcd89e4dd36b141117235ab4a26de3ebf8a31). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cbfe0383ca3e36bbf1ca7c7ea84da75c3e65f8e6). [Shared tests](https://github.com/wekan/weddy/commit/edcad09e51e1b52f84761a36587a6839bf330e8e).
 
 - Shared macOS WebKit tests verified that recovery honors `NOTIFY_ON_ASSIGN=false` and that `BIGEVENTS_PATTERN=^moveCard$` reaches eligible tracking members for matching events while respecting muted boards. Both tests passed on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/98128ce63b0581fa317f7b50b0faa42d3bd98866).
 

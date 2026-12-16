@@ -52,3 +52,46 @@ test('Rules deliver expanded mail to an explicit address', { tag: '@shared-smtp'
     if (sink) await sink.close();
   }
 });
+
+test('Rules email can include card checklists and comments', { tag: '@shared-smtp' }, async ({ request, user, board }) => {
+  const queueOnly = Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL;
+  const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
+  const boardId = board.boardId;
+  const card = db.findOne('cards', { boardId });
+  const triggerId = db.uid('discussionTrigger');
+  const actionId = db.uid('discussionAction');
+  const ruleId = db.uid('discussionRule');
+  const checklistId = db.uid('discussionChecklist');
+  const recipient = 'rule-discussion@example.invalid';
+  db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0 });
+  db.insertOne('checklistItems', {
+    _id: db.uid('discussionItem'), boardId, cardId: card._id, checklistId, title: 'Verify release', isFinished: true, sort: 0,
+  });
+  db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment' });
+  db.insertOne('actions', {
+    _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
+    emailSubject: 'Discussion for {card}', emailMsg: 'A new comment has been added.', includeChecklistsAndComments: true,
+  });
+  db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send discussion', enabled: true });
+  try {
+    const response = await request.post('/api/boards/' + boardId + '/cards/' + card._id + '/comments', {
+      headers: { Authorization: 'Bearer ' + user.token }, data: { comment: 'Ready to deploy' },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    if (process.env.WELITE_START_RECEIPT_WORKER) execFileSync(process.env.WELITE_START_RECEIPT_WORKER);
+    const text = () => queueOnly
+      ? db.findOne('ruleEmailJobs', { to: recipient })?.text
+      : sink.messages.find(message => message.recipients.includes(recipient))?.data;
+    await expect.poll(text).toContain('Ready to deploy');
+    for (const fragment of ['Checklists:', 'Release checklist', '[x] Verify release', 'Comments:', 'Author:']) {
+      expect(text()).toContain(fragment);
+    }
+    expect(text()).not.toContain(user.email);
+  } finally {
+    db.deleteMany('rules', { _id: ruleId });
+    db.deleteMany('actions', { _id: actionId });
+    db.deleteMany('triggers', { _id: triggerId });
+    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: recipient });
+    if (sink) await sink.close();
+  }
+});

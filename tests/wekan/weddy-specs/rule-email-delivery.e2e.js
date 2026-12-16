@@ -80,6 +80,10 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const label = { _id: db.uid('mailLabel'), name: 'Release label', color: 'green' };
   db.updateOne('boards', { _id: boardId }, { $push: { labels: label } });
   db.updateOne('cards', { _id: card._id }, { $set: { labelIds: [label._id], dueAt: new Date('2026-01-03T03:04:05.000Z') } });
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Release Coordinator' } });
+  db.updateOne('cards', { _id: card._id }, { $set: {
+    members: [user.id], assignees: [user.id], requesters: [user.id], assigners: [user.id],
+  } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
     userId: user.id, text: 'Previous discussion', createdAt: new Date() });
@@ -108,6 +112,9 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       expect(text()).toContain(fragment);
     }
     expect(text()).toContain('Labels: Release label');
+    for (const role of ['Members', 'Assignees', 'Requesters', 'Assigners']) {
+      expect(text()).toContain(role + ': Release Coordinator');
+    }
     expect(text()).toContain('Due: 2026-01-03T03:04:05.000Z');
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');

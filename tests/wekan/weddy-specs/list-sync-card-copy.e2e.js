@@ -1760,3 +1760,62 @@ test('List Sync popup preserves local labels when issue labels change', async ({
   expect(read()).toMatchObject({ labelIds: ['local'], syncLabelIds: [] });
   expect(labels().filter(label => label.name === 'Bug')).toHaveLength(1);
 });
+
+for (const provider of ['github', 'gitlab']) {
+  test('List Sync popup imports issue comments once and preserves local discussion on ' + provider, async ({ boardPage: page, board }) => {
+    const gitlab = provider === 'gitlab';
+    const [list] = board.listIds;
+    const form = page.locator('.js-github-sync');
+    const enabled = form.locator('[name=syncComments]');
+    const note = { id: 700, user: { login: 'alex' }, body: 'Initial', created_at: '2025-03-01T10:00:00Z' };
+    const path = gitlab ? '/api/v4/projects/example%2Fproject/issues/42/notes' : '/repos/example/project/issues/42/comments';
+    const issue = { number: 42, iid: 42, confidential: false, title: 'Discuss', state: 'open' };
+    await page.route(gitlab ? 'https://gitlab.com/**' : 'https://api.github.com/**', route => {
+      const notes = gitlab ? [
+        { ...note, author: { username: 'alex' } },
+        { ...note, id: 701, internal: true },
+        { ...note, id: 702, confidential: true },
+        { ...note, id: 703, system: true },
+      ] : [note];
+      return route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        json: new URL(route.request().url()).pathname === path ? notes : [issue],
+      });
+    });
+    async function open() {
+      await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+      await page.locator('.js-pop-over .js-list-sync').click();
+    }
+    async function apply() {
+      await open();
+      await expect(enabled).toBeChecked();
+      await form.locator('.js-github-preview').click();
+      await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+    }
+    await open();
+    await expect(enabled).not.toBeChecked();
+    await form.locator('[name=provider]').selectOption(provider);
+    await enabled.check();
+    await form.locator('[name=project]').fill('example/project');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await apply();
+    const cardId = db.findOne('cards', { listId: list, syncExternalId: '42' })._id;
+    const read = () => db.find('card_comments', { cardId, syncCommentId: '700' });
+    expect(read()).toHaveLength(1);
+    expect(db.find('card_comments', { cardId })).toHaveLength(1);
+    const original = read()[0];
+    expect(original.text).toBe('alex: Initial');
+    expect(new Date(original.createdAt).toISOString()).toBe('2025-03-01T10:00:00.000Z');
+    db.insertOne('card_comments', { _id: cardId, boardId: board.boardId, cardId, userId: original.userId,
+      text: 'Local note', createdAt: new Date() });
+    note.body = 'Edited';
+    await apply();
+    const stamp = db.findOne('cards', { _id: cardId }).modifiedAt;
+    await apply();
+    expect(db.findOne('cards', { _id: cardId }).modifiedAt).toEqual(stamp);
+    expect(read()[0].createdAt).toEqual(original.createdAt);
+    expect(read()).toHaveLength(1);
+    expect(read()[0]).toMatchObject({ _id: original._id, text: 'alex: Edited' });
+    expect(db.findOne('card_comments', { _id: cardId }).text).toBe('Local note');
+  });
+}

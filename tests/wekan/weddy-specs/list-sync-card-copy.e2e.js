@@ -975,7 +975,8 @@ test('List Sync popup detaches only the reviewed GitHub duplicate', async ({ boa
 test('List Sync popup maps optional GitHub milestones to Scrum releases and preserves local planning', async ({ boardPage: page, board }) => {
   const { boardId, listIds: [list] } = board;
   const form = page.locator('.js-github-sync');
-  const issue = { number: 91, title: 'Ship', state: 'open', milestone: { id: 123, title: 'Launch', state: 'open' } };
+  const issue = { number: 91, title: 'Ship', state: 'open', milestone: { id: 123, title: 'Launch', state: 'open',
+    description: 'First release – Suomi', due_on: '2027-03-10T12:30:00+02:00', closed_at: '2027-03-01T10:00:00Z' } };
   const read = () => db.findOne('cards', { listId: list, syncExternalId: '91' });
   await page.route('https://api.github.com/**', route => route.fulfill({
     headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
@@ -1004,7 +1005,11 @@ test('List Sync popup maps optional GitHub milestones to Scrum releases and pres
     const id = 'sync-release-' + require('node:crypto').createHash('sha256')
       .update(JSON.stringify([boardId, 'release', 'github', 'https://api.github.com', '123'])).digest('hex').slice(0, 24);
     expect(read().scrum.releaseIds).toEqual([id]);
-    expect(db.findOne('scrumReleases', { _id: id })).toMatchObject({ boardId, name: 'Launch', state: 'planned' });
+    const release = db.findOne('scrumReleases', { _id: id });
+    expect(release).toMatchObject({ boardId, name: 'Launch', state: 'planned', notes: 'First release – Suomi' });
+    expect(new Date(release.plannedEnd).toISOString()).toBe('2027-03-10T10:30:00.000Z');
+    expect(release.releasedAt).toBeUndefined();
+    db.updateOne('scrumReleases', { _id: id }, { $set: { notes: 'Local notes' } });
     db.insertOne('scrumReleases', { _id: 'local-' + boardId, boardId, name: 'Local', state: 'planned' });
     db.updateOne('cards', { _id: read()._id }, { $set: { 'scrum.releaseIds': [id, 'local-' + boardId] } });
     await sync();
@@ -1020,6 +1025,18 @@ test('List Sync popup maps optional GitHub milestones to Scrum releases and pres
     expect(second.scrum.releaseIds).toEqual([id]);
     expect(second.syncLastSource.releases).toEqual([id]);
     expect(db.find('scrumReleases', { boardId })).toHaveLength(2);
+    expect(db.findOne('scrumReleases', { _id: id }).notes).toBe('Local notes');
+    issue.milestone = { id: 124, title: 'Closed', state: 'closed', due_on: '2027-02-30', closed_at: '2027-03-04T11:00:00.123Z' };
+    await sync();
+    const closed = db.findOne('scrumReleases', { boardId, name: 'Closed' });
+    expect(closed.state).toBe('released');
+    expect(closed.plannedEnd).toBeUndefined();
+    expect(new Date(closed.releasedAt).toISOString()).toBe('2027-03-04T11:00:00.123Z');
+    issue.milestone = { id: 125, title: 'Fallback', state: 'closed', due_on: '2027-04-03', closed_at: 'invalid' };
+    await sync();
+    const fallback = db.findOne('scrumReleases', { boardId, name: 'Fallback' });
+    expect(new Date(fallback.releasedAt).toISOString()).toBe('2027-04-03T00:00:00.000Z');
+    expect(fallback.plannedEnd).toEqual(fallback.releasedAt);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
     db.deleteMany('scrumReleases', { boardId });

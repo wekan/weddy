@@ -1676,12 +1676,25 @@ for (const format of ['monday', 'teamwork', 'businessmap', 'planner', 'wrike']) 
       db.insertOne('scrumReleases', { _id: id, boardId: board.boardId, name, state: 'planned' });
     }
     db.updateOne('cards', { _id: card._id }, { $set: {
-      description: 'Sprint: ordinary notes', scrum: { sprintId: sprint, releaseId: first, releaseIds: [first, second] },
+      description: 'Sprint: ordinary notes\nRelease: ordinary notes', scrum: { sprintId: sprint, releaseId: first, releaseIds: [first, second] },
     } });
     const response = await page.request.get('/api/boards/' + board.boardId + '/export/' + format);
     expect(response.status()).toBe(200);
-    const buffer = await response.body();
-    for (const includeScrum of [true, false]) {
+    const original = await response.body();
+    const workbook = new (require('../../../node_modules/@wekanteam/exceljs').Workbook)();
+    await workbook.xlsx.load(original);
+    let converted = 0;
+    for (const sheet of workbook.worksheets) {
+      sheet.eachRow(row => row.eachCell(cell => {
+        if (typeof cell.value === 'string' && cell.value.includes('<!-- wekan:release -->')) {
+          cell.value = cell.value.replace(/\r?\n/g, '\r\n');
+          converted++;
+        }
+      }));
+    }
+    expect(converted).toBe(1);
+    const windows = Buffer.from(await workbook.xlsx.writeBuffer());
+    for (const [includeScrum, buffer] of [[true, original], [true, windows], [false, windows]]) {
       await navigateInApp(page, '/import/' + format);
       await page.locator('.js-import-file').setInputFiles({
         name: format + '.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer,
@@ -1692,7 +1705,7 @@ for (const format of ['monday', 'teamwork', 'businessmap', 'planner', 'wrike']) 
       const boardId = page.url().match(/\/b\/([^/]+)/)[1];
       importedIds.push(boardId);
       const restored = db.findOne('cards', { boardId, title: 'Alpha Card' });
-      expect(restored.description).toBe('Sprint: ordinary notes');
+      expect(restored.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
       const sprints = db.find('scrumSprints', { boardId });
       const releases = db.find('scrumReleases', { boardId });
       if (includeScrum) {

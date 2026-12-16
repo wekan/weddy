@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit regression verifies that recovering a saved email plan queues one compatible outbox job and completes the intent on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/24de2aeea1ec0d7b4b77beffad0252a40b377b97).
+
 - Recovery rejects saved notification plans with unsupported versions or duplicate recipient IDs. Four shared macOS WebKit tests passed on Weddy and WeLite, including delivery after the saved plan is corrected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/12852d3a23f54a3c2bd6067f384fef358119429b). [Shared tests](https://github.com/wekan/weddy/commit/91147568d7e84fc331c4997be212190e4cfec8b1).
 
 - Two shared macOS WebKit tests verify that recovery rejects saved notification plans with a mismatched activity hash or dispatch user, even when the plan checksum is valid. Both apps leave the intent pending and deliver exactly once after the plan is corrected. [Shared tests](https://github.com/wekan/weddy/commit/56f2be78989efe667de4eee617caf8486b5180b9).

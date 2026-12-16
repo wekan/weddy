@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Reimporting an open public GitHub issue updates the linked card title and description when the local values still match the last import. Shared WebKit tests with simulated issues verified that a local title survives a remote description change and competing edits to one field stop the entire card update. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/df8d32129a71f54c7d96771dae44422dc8ab9c2f). [Tests](https://github.com/wekan/weddy/commit/e0c071bee916415558aab74a6a28761f1a412570).
+
 - Board admins can import all open issues in a public GitHub preview. If an import stops, the popup shows the issue number and the remaining count. Retrying starts with the first unconfirmed issue. The shared WebKit test simulated a lost response after saving a card and verified that retrying kept a local edit and created no duplicate. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f7e639a993b0706417b56f29d7814e73e87f9f4a). [Tests](https://github.com/wekan/weddy/commit/e3688f95ccdc7518541c3c64cd621610b921946f).
 
 - Board admins can import an open issue from a saved, enabled public GitHub preview. The new card stores the issue number, repository identity and original title and description. Shared WebKit tests with simulated issues verified that a repeat import preserves local edits and stale previews are rejected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/788b5ed7e69ec3cbb4b3e35bc2be31ad0cbc901f). [Tests](https://github.com/wekan/weddy/commit/e705af6ea2e846d215130fe089df2ae76a52bfd3).

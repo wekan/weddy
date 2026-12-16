@@ -1476,3 +1476,36 @@ test('List Sync popup keeps repository tokens private and scoped across revision
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup removes only the outgoing credential on save and disconnect', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const revision = () => db.findOne('lists', { _id: list }).syncRevision;
+  const credential = id => db.find('listSyncCredentials', { _id: id });
+  const call = async config => (await page.request.post('/_methods/setListSyncSource', { data: [list, config] })).json();
+  const source = { type: 'github', projectKey: 'example/project', token: 'synthetic-only' };
+  try {
+    expect(await call(source)).toEqual({ result: { ok: true } });
+    const first = revision();
+    const staged = db.uid('staged');
+    db.insertOne('listSyncCredentials', { ...credential(first)[0], _id: staged, configurationId: staged });
+    expect(await call({ ...source, token: null, filterId: '4' })).toEqual({ result: { ok: true } });
+    const second = revision();
+    expect(credential(first)).toHaveLength(0);
+    expect(credential(second)[0].token).toBe(source.token);
+    const stale = await page.evaluate(async ({ boardId, list, first }) => (await fetch('/b/' + boardId + '/lists/stop-sync', {
+      method: 'POST', body: new URLSearchParams({ list, revision: first }),
+    })).status, { boardId: board.boardId, list, first });
+    expect(stale).toBe(409);
+    expect(credential(second)).toHaveLength(1);
+    expect(await call(null)).toEqual({ result: { cleared: true } });
+    expect(credential(second)).toHaveLength(0);
+    expect(credential(staged)).toHaveLength(1);
+    expect(await call(source)).toEqual({ result: { ok: true } });
+    const third = revision();
+    db.updateOne('listSyncCredentials', { _id: third }, { $set: { incarnation: 'different-life' } });
+    expect(await call(null)).toEqual({ result: { cleared: true } });
+    expect(credential(third)).toHaveLength(1);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

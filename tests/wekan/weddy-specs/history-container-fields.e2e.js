@@ -66,6 +66,11 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
         const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': '' });
         expect(cleared?.previousContent.value).toBe(firstValue);
         if (entityType === 'list') {
+          const repeated = await updateWithRevision(page.request, `/api/boards/${boardId}/${path}/${entityId}`, user.token, { color: '' });
+          expect(repeated.status()).toBe(200);
+          expect(db.find('changeHistory', { ...scope, 'newContent.value': '' }).map(row => row._id)).toEqual([cleared._id]);
+        }
+        if (entityType === 'list') {
           for (const [method, key, value] of [['undoLast', 'undone', firstValue], ['redoLast', 'redone', '']]) {
             const replay = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
             expect(replay.status()).toBe(200);

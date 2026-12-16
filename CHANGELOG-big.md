@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 35 shared board-view cases passed without retries on macOS WebKit in both apps, including Throughput Histogram menu placement and reopening a saved histogram from the board URL. [Shared suite](https://github.com/wekan/weddy/blob/30d92f4aea07ac219f26d45333b48b1f1db2ee8c/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).
+
 - Throughput Histogram shows card completions in Monday-start UTC weeks and exports to PDF and Excel. The shared macOS WebKit test verified the Sunday-to-Monday boundary in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b6c025c2ad8ec3fec745de22f11aa7f093e60eee). [Shared test](https://github.com/wekan/weddy/commit/bdd646026bddf4d01acc7211a3fa0ca615238886).
 
 - Shared macOS WebKit tests verified that Dashboard appears under Overview, respects menu visibility, and reopens from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/f3597e664a37037f02cfde37c595d5f34f90be2b).

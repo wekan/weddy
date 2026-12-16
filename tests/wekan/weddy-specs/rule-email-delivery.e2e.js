@@ -53,7 +53,7 @@ test('Rules deliver expanded mail to an explicit address', { tag: '@shared-smtp'
   }
 });
 
-test('Rules email can include card checklists and comments', { tag: '@shared-smtp' }, async ({ request, user, board }) => {
+test('Rules email can include card checklists and comments', { tag: '@shared-smtp' }, async ({ request, user, user2, board }) => {
   const queueOnly = Boolean(process.env.WELITE_TEST_RESULTS) && !process.env.WEDDY_RECEIPT_URL;
   const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
   const boardId = board.boardId;
@@ -85,6 +85,14 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     members: [user.id], assignees: [user.id], requesters: [user.id], assigners: [user.id],
     cardNumber: 42, dueComplete: true, spentTime: 2.5, lastMoveReason: 'Ready for review',
   } });
+  db.addBoardMember({ boardId, userId: user2.id, isAdmin: false });
+  const publicField = db.uid('publicField');
+  const privateField = db.uid('privateField');
+  db.insertOne('customFields', { _id: publicField, boardIds: [boardId], name: 'Release channel', type: 'text' });
+  db.insertOne('customFields', { _id: privateField, boardIds: [boardId], name: 'Internal code', type: 'text', adminOnly: true });
+  db.updateOne('cards', { _id: card._id }, { $set: { customFields: [
+    { _id: publicField, value: 'Stable' }, { _id: privateField, value: 'Private field value' },
+  ] } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
     userId: user.id, text: 'Previous discussion', createdAt: new Date() });
@@ -101,7 +109,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send discussion', enabled: true });
   try {
     const response = await request.post('/api/boards/' + boardId + '/cards/' + card._id + '/comments', {
-      headers: { Authorization: 'Bearer ' + user.token }, data: { comment: 'Ready to deploy' },
+      headers: { Authorization: 'Bearer ' + user2.token }, data: { comment: 'Ready to deploy' },
     });
     expect(response.status(), await response.text()).toBe(200);
     if (process.env.WELITE_START_RECEIPT_WORKER) execFileSync(process.env.WELITE_START_RECEIPT_WORKER);
@@ -120,6 +128,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     for (const detail of ['Card number: 42', 'Due complete: true', 'Spent time (hours): 2.5', 'Last move reason: Ready for review']) {
       expect(text()).toContain(detail);
     }
+    expect(text()).toContain('Release channel: Stable');
+    expect(text()).not.toContain('Private field value');
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');
     expect(text()).toMatch(/Reactions: (?:👍|=F0=9F=91=8D) 2/);

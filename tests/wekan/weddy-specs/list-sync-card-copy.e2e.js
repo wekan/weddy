@@ -807,3 +807,46 @@ test('List Sync popup imports an open GitHub issue once and preserves local edit
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup resumes a public GitHub batch after a lost response', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    json: [1, 2, 3, 4].map(number => ({ number, title: 'Issue ' + number, state: number === 4 ? 'closed' : 'open' })),
+  }));
+  const requests = [];
+  await page.route('**/lists/github-issue', async route => {
+    requests.push(new URLSearchParams(route.request().postData()).get('number'));
+    if (requests.length === 2) {
+      await route.fetch();
+      await route.abort();
+    } else await route.continue();
+  });
+  const cards = () => db.find('cards', { listId: list }).filter(card => card.syncSourceType === 'github');
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await open();
+    await form.locator('.js-github-preview').click();
+    const bulk = form.locator('.js-import-github-all');
+    await expect(bulk).toHaveValue(/\(3\)$/);
+    await bulk.click();
+    await expect(form.locator('[role=alert]')).toContainText('#2');
+    expect(cards()).toHaveLength(2);
+    const second = cards().find(card => card.syncExternalId === '2');
+    db.updateOne('cards', { _id: second._id }, { $set: { title: 'Edited locally' } });
+    await expect(bulk).toHaveValue(/\(2\)$/);
+    await Promise.all([page.waitForEvent('load'), bulk.click()]);
+    expect(requests).toEqual(['1', '2', '2', '3']);
+    expect(cards().map(card => card.syncExternalId).sort()).toEqual(['1', '2', '3']);
+    expect(db.findOne('cards', { _id: second._id }).title).toBe('Edited locally');
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

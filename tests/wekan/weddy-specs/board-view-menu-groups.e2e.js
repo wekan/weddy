@@ -1339,7 +1339,6 @@ test('Size vs Cycle Time reads Planning Poker and selected numerical estimates',
 });
 
 test('Blocker Analysis displays completed and open dependency episodes', async ({ boardPage: page, board }) => {
-  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5', 'WeLite still needs Blocker Analysis episode replay');
   const { boardId } = board;
   const blocker = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const blocked = db.findOne('cards', { boardId, title: 'Beta Card' });

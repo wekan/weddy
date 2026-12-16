@@ -146,8 +146,7 @@ test('WeLite retries a saved tray plan without duplicating its notification', as
   }
 });
 
-test('WeLite retries a tray plan only when all recipients still allow delivery', async ({ page, adminUser, user2 }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery retries a tray plan only when all recipients still allow delivery', async ({ page, adminUser, user2 }) => {
   const id = db.uid('tray-opt-out');
   const intentId = seed(id);
   const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
@@ -157,9 +156,10 @@ test('WeLite retries a tray plan only when all recipients still allow delivery',
   try {
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
     const panel = await openReport(page, adminUser, id);
-    const retry = panel.locator('.js-welite-activity-retry');
+    const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
     await retry.click();
-    await expect(panel.getByRole('alert')).toBeVisible();
+    expect(await (await response).text()).toContain('activity-recovery-denied');
     expect(notifications(adminUser.id)).not.toContainEqual({ activity: id, read: null });
     expect(notifications(user2.id)).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');

@@ -371,3 +371,31 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     db.deleteOne('swimlanes', { _id: laneId });
   }
 });
+
+test('Lists view can be the board default and respects visibility settings', async ({ boardPage: page, board, user }) => {
+  db.updateOne('users', { _id: user.id }, { $unset: { 'profile.boardViews': '', 'profile.boardView': '' } });
+  const boardUrl = `/b/${board.boardId}/${board.slug}`;
+  const settingsUrl = `/api/boards/${board.boardId}/boardViewSettings`;
+  const auth = { Authorization: `Bearer ${user.token}` };
+  const save = async data => {
+    const current = await page.request.get(settingsUrl, { headers: auth });
+    expect(current.status()).toBe(200);
+    return page.request.put(settingsUrl, { headers: { ...auth, 'If-Match': current.headers().etag }, data });
+  };
+  const header = page.locator('.js-swimlane-header').first();
+  const saved = await save({ defaultPrivateBoardView: 'board-view-lists' });
+  expect(saved.status()).toBe(200);
+  await page.goto(boardUrl);
+  await expect(page.locator('.js-list:not(.js-list-composer)').first()).toBeVisible();
+  await expect(header).toBeHidden();
+
+  const hidden = { boardViewSettings: { 'board-view-lists': { showOnPrivate: false } } };
+  expect((await save(hidden)).status()).toBe(400);
+  const updated = await save({ ...hidden, defaultPrivateBoardView: 'board-view-swimlanes' });
+  expect(updated.status()).toBe(200);
+  await page.goto(boardUrl + '?view=lists');
+  await expect(header).toBeVisible();
+  await page.locator('.js-toggle-board-view').first().click();
+  await expect(page.locator('.js-pop-over .js-open-swimlanes-view')).toBeVisible();
+  await expect(page.locator('.js-pop-over .js-open-lists-view')).toHaveCount(0);
+});

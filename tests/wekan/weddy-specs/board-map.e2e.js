@@ -84,6 +84,13 @@ test('a board admin can upload and remove the Map image', async ({ boardPage: pa
   };
   await open();
   const upload = page.locator('.js-map-upload-input');
+  const mapImage = () => db.findOne('boards', { _id: board.boardId }).mapImageAttachmentId;
+  await upload.setInputFiles({
+    name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('This is not an image'),
+  });
+  await expect(page.locator('.js-map-status')).toContainText('Unsupported map image');
+  expect(mapImage()).toBeFalsy();
+
   await upload.setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png });
   const image = page.locator('.map-view-image');
   await expect.poll(() => image.evaluate(el => el.naturalWidth)).toBe(400);

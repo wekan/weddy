@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Recovery keeps an activity pending when saving its delivery plan fails. If another writer already saved a plan, recovery uses that plan and checks current recipient eligibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/68df73696720f5ba6438d70e7930a145b6f23abf).
+
 - The macOS WebKit recovery suite completed with 32 passed, 12 skipped. Recovery fixtures now publish activities with their intended plan state before the background worker can pick them up. [Shared tests](https://github.com/wekan/weddy/commit/184669a1332e48d2bd09266d31d58326c25b9e73).
 
 - Recovery rechecks board, list and card watches before delivering a saved plan. Shared macOS WebKit tests verified that a board mute blocks delivery and that adding an explicit list or card watch allows the pending plan to complete on Weddy and WeLite. [Card watch test](https://github.com/wekan/weddy/commit/03c48afd909320954272848d52bc63ba9d4aed9a). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0313fedda9c0df24f6110b2a38660e09cb846101). [Shared tests](https://github.com/wekan/weddy/commit/fcf7afc81066f3708b85c4279cba42dfa739fb29).

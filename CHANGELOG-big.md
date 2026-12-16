@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Epic Progress sorts parent cards by title when completion percentages tie. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bdffc0b81e38f3888c8aa62c0568bb57ca8a795f). [Shared test](https://github.com/wekan/weddy/commit/c80757fb3edc2796c2c2b33d48b9e4cac0274e62).
+
 - Distribution orders labels by name when open card counts tie. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/80d9f80b3e95d45c44f715346092117f3d6189d6). [Shared test](https://github.com/wekan/weddy/commit/5e4a9fc761b2a84d905533f1df5a3403bec2cff6).
 
 - The shared macOS WebKit test verified the unlabeled group and open-card percentages for empty legacy label IDs. [Shared test](https://github.com/wekan/weddy/commit/5d7304ce65b024ab86ddc4e2c502e6fd3e8094cb).

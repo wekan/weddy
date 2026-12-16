@@ -4974,6 +4974,32 @@ test('Plane: an export .zip imports through the page with its states, projects, 
   } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
 });
 
+test('Plane cycles map to sprints only when unambiguous and selected', async ({ loggedInPage: page }) => {
+  const boardIds = [];
+  try {
+    for (const includeScrum of [true, false]) {
+      await navigateInApp(page, '/import/plane');
+      await page.locator('#import-textarea').fill(JSON.stringify([
+        planeIssue({ name: 'One cycle', identifier: 'WEB-1', cycles: ['Sprint 7', 'Sprint 7'] }),
+        planeIssue({ name: 'Multiple cycles', identifier: 'WEB-2', cycles: ['Sprint 7', 'Sprint 8'] }),
+      ]));
+      if (!includeScrum) await page.locator('[data-field="scrum"] input[type="checkbox"]').uncheck();
+      await page.locator('.js-import-without-mapping').click();
+      await waitForImportedBoard(page);
+      const boardId = page.url().match(/\/b\/([^/]+)/)[1];
+      boardIds.push(boardId);
+      const sprints = db.find('scrumSprints', { boardId });
+      expect(sprints.map(row => row.name)).toEqual(includeScrum ? ['Sprint 7'] : []);
+      const first = db.findOne('cards', { boardId, title: 'One cycle' });
+      const second = db.findOne('cards', { boardId, title: 'Multiple cycles' });
+      const cycleField = db.findOne('customFields', { boardIds: boardId, name: 'Cycle' });
+      expect(first.scrum?.sprintId ?? '').toBe(sprints[0]?._id ?? '');
+      expect(second.scrum?.sprintId ?? '').toBe('');
+      expect(second.customFields.find(field => field._id === cycleField._id).value).toBe('Sprint 7, Sprint 8');
+    }
+  } finally { db.cleanup({ boardIds }); }
+});
+
 test('Plane: a pasted JSON export imports, and broken text or a zip without export files is refused', async ({ loggedInPage: page }) => {
   let boardId;
   try {

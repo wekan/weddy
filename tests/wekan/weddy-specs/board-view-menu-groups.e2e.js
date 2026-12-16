@@ -933,3 +933,15 @@ test('Disabling exports hides the board report download menu and refuses direct 
       : { $set: { disableAllExport: settings.disableAllExport } });
   }
 });
+
+test('Time Excel report uses the signed-in reader language', async ({ request, board, user }) => {
+  const { unzipSync, strFromU8 } = require('fflate');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.language': 'fi' } });
+  const response = await request.get(`/api/boards/${board.boardId}/charts/time/exportExcel`, {
+    headers: { Authorization: 'Bearer ' + user.token },
+  });
+  expect(response.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await response.body()));
+  const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
+  expect(sheet).toMatch(/(?:>| - )Aika</);
+});

@@ -93,39 +93,38 @@ for (const preference of ['activity mute', 'board tray override', 'member tray o
   }
 });
 
-test('renaming a board, list or swimlane notifies its board watcher once', async ({ boardPage: page, board, user, user2, request }) => {
-  db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
-    watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],
-  } });
+for (const mode of ['HTML5', 'REST']) {
+  test(mode + ' board, list and swimlane renames notify the board watcher once', async ({ boardPage: page, board, user, user2, request }) => {
+    db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {
+      watchers: [{ userId: user2.id, level: 'watching' }, { userId: user.id, level: 'watching' }],
+    } });
 
-  const base = '/api/boards/' + board.boardId;
-  for (const [route, kind, ref] of [
-    [base + '/title', 'changedBoardTitle', {}],
-    [base + '/lists/' + board.listIds[0], 'changedListTitle', { listId: board.listIds[0] }],
-    [base + '/swimlanes/' + board.swimlaneId, 'changedSwimlaneTitle', { swimlaneId: board.swimlaneId }],
-  ]) {
-    const resource = kind === 'changedBoardTitle' ? base : route;
-    const data = { title: 'New ' + kind };
+    const base = '/api/boards/' + board.boardId;
+    const formBase = '/b/' + board.boardId;
     const headers = { Authorization: `Bearer ${user.token}` };
-    expect((await putWithRevision(request, route, { headers, data }, resource)).status()).toBe(200);
-    expect((await putWithRevision(request, route, { headers, data }, resource)).status()).toBe(200);
-    const rows = db.find('activities', { boardId: board.boardId, activityType: kind, ...ref });
-    expect(rows).toHaveLength(1);
-    const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
-      .filter(note => note.activity === rows[0]._id).length;
-    await expect.poll(() => count(user2.id)).toBe(1);
-    expect(count(user.id)).toBe(0);
-  }
-
-  const status = await page.evaluate(async ({ boardId, laneId }) => {
-    const response = await fetch('/b/' + encodeURIComponent(boardId) + '/swimlanes/title', {
-      method: 'POST', body: new URLSearchParams({ lane: laneId, title: 'Renamed from HTML5' }),
-    });
-    return response.status;
-  }, { boardId: board.boardId, laneId: board.swimlaneId });
-  expect(status).toBe(200);
-  expect(db.find('activities', { boardId: board.boardId, activityType: 'changedSwimlaneTitle', swimlaneId: board.swimlaneId })).toHaveLength(2);
-});
+    for (const [path, formPath, formFields, kind, ref] of [
+      ['/title', '/title', {}, 'changedBoardTitle', {}],
+      ['/lists/' + board.listIds[0], '/lists/title', { list: board.listIds[0] }, 'changedListTitle', { listId: board.listIds[0] }],
+      ['/swimlanes/' + board.swimlaneId, '/swimlanes/title', { lane: board.swimlaneId }, 'changedSwimlaneTitle', { swimlaneId: board.swimlaneId }],
+    ]) {
+      const route = base + path;
+      const resource = kind === 'changedBoardTitle' ? base : route;
+      const title = 'New ' + kind;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const response = mode === 'REST'
+          ? await putWithRevision(request, route, { headers, data: { title } }, resource)
+          : await page.request.post(formBase + formPath, { form: { ...formFields, title } });
+        expect(response.status()).toBe(200);
+      }
+      const rows = db.find('activities', { boardId: board.boardId, activityType: kind, ...ref });
+      expect(rows).toHaveLength(1);
+      const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+        .filter(note => note.activity === rows[0]._id).length;
+      await expect.poll(() => count(user2.id)).toBe(1);
+      expect(count(user.id)).toBe(0);
+    }
+  });
+}
 
 test('list archiving and archive restores notify board watchers', async ({ boardPage: page, board, user, user2, request }) => {
   db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true } }, $set: {

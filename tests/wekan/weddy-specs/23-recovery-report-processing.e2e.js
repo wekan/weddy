@@ -15,17 +15,17 @@ const { planId } = require('../server/lib/activityNotificationPlan');
 
 // A pending notification with its plan, for a disabled recipient, so automatic
 // recovery does not deliver it during the test (as WeKan's spec seeds it).
-function seed(id, recipientId, fields = {}, recipients) {
+function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null) {
   const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date(), ...fields };
   const activityHash = sha256(canonical(activity));
   const intentId = sha256(canonical(['activity-notification-intent', id]));
   db.insertOne('activities', activity);
-  const plan = { version: 1, activityId: id, activityHash, dispatchUserId: null,
+  const plan = { version: 1, activityId: id, activityHash, dispatchUserId,
     recipients: recipients ?? (recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
       language: 'en', subject: 'S', html: 'H' } }] : []) };
-  db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
+  if (recipients !== null) db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
   db.insertOne('activityNotificationIntents', { _id: intentId, activityHash, version: 1, state: 'pending',
-    activity, writerId: 'test-writer', dispatchUserId: null });
+    activity, writerId: 'test-writer', dispatchUserId });
   return intentId;
 }
 
@@ -531,8 +531,7 @@ for (const withMention of [false, true]) test(`recovery rebuilds an unplanned as
   }
 });
 
-test('WeLite retains the dispatch user selected by a board mention', async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+test('recovery retains the dispatch user selected by a board mention', async ({ page, adminUser, user, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   db.updateOne('boards', { _id: board.boardId }, {
     $set: { watchers: [{ userId: user.id, level: 'watching' }] },
@@ -549,15 +548,13 @@ test('WeLite retains the dispatch user selected by a board mention', async ({ pa
     db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id, userId: user.id, text });
     const intentId = seed(id, null, {
       boardId: board.boardId, cardId: card._id, commentId, userId: user.id, activityType: 'addComment',
-    });
-    db.updateOne('activityNotificationIntents', { _id: intentId }, { $set: { dispatchUserId: user.id } });
-    db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+    }, null, user.id);
     try {
       const panel = await openReport(page, adminUser, id);
-      await panel.locator('.js-welite-activity-retry').click();
-      await expect(panel.locator('tbody tr')).toHaveCount(0);
+      await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
+      await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
       const notifications = db.findOne('users', { _id: user.id }).profile?.notifications ?? [];
-      expect(notifications.some(entry => entry.activity === id)).toBe(expected);
+      expect(notifications.some(entry => entry.activity === id), text).toBe(expected);
     } finally {
       db.deleteMany('card_comments', { _id: commentId });
       cleanup(id, intentId);

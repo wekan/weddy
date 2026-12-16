@@ -81,6 +81,11 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.insertOne('attachments', { _id: gridAttachment, name: 'grid-release.txt', type: 'text/plain', size: gridBytes.length,
     uploadedAt: new Date('2026-03-04T05:06:07.123Z'),
     meta: { boardId, cardId: card._id, userId: user.id }, versions: { original: { storage: 'gridfs', meta: { gridFsFileId: gridId.toHexString() } } } });
+  const objectAttachment = db.uid('objectMailAttachment');
+  if (process.env.WELITE_RULE_OBJECT_FIXTURE) {
+    db.insertOne('attachments', { _id: objectAttachment, name: 'object-release.txt', type: 'text/plain', size: 12,
+      meta: { boardId, cardId: card._id }, versions: { original: { storage: 's3', path: 'release.txt' } } });
+  }
   db.updateOne('cards', { _id: card._id }, { $set: { coverId: gridAttachment } });
   db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0,
     resetInterval: 'weekly', lastResetAt: new Date('2026-01-02T03:04:05.000Z'),
@@ -188,6 +193,11 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(text).toContain('Previous discussion');
     expect(text()).toContain('File: release.txt');
+    if (process.env.WELITE_RULE_OBJECT_FIXTURE) {
+      expect(text()).toContain('File: object-release.txt');
+      expect(db.findOne('ruleEmailJobs', { to: recipient }).attachments).toContainEqual(
+        { filename: 'object-release.txt', contenttype: 'text/plain', base64: Buffer.from('object bytes').toString('base64') });
+    }
     expect(text()).toContain('File: grid-release.txt');
     const gridManifest = text().split('File: grid-release.txt')[1].split('File: ')[0];
     expect(gridManifest).toContain('Cover: true');
@@ -279,6 +289,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(body()).not.toContain(gridBytes.toString('base64'));
     if (queueOnly) expect(queued()).not.toHaveProperty('attachments');
   } finally {
+    db.deleteOne('attachments', { _id: objectAttachment });
     db.deleteOne('attachments', { _id: gridAttachment });
     db.deleteOne('attachments.chunks', { files_id: gridId });
     db.deleteOne('attachments.files', { _id: gridId });

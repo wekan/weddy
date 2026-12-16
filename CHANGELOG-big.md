@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit coverage verified first-day Burnup and Burndown workbook values when an imported completion predates the report. [Shared test](https://github.com/wekan/weddy/commit/31565bb7a7a619904fe713e5a88a85914f559ad3).
+
 - The shared Distribution test verifies that archived cards without end dates count as completed. Verified in macOS WebKit in both apps. [Shared test](https://github.com/wekan/weddy/commit/d512f8cb2b4dd0b0acff61c9d167afc65cbe1986).
 
 - All 29 shared board-view cases passed without retries on macOS WebKit in Weddy and WeLite. The suite covers menu grouping, audience defaults and visibility, report persistence, calculations, downloads, and Workload Excel anonymization. [Shared suite](https://github.com/wekan/weddy/blob/d1c7d212/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit round trips confirm that importing cards from WeKan JSON or ZIP leaves unscheduled checklists without a reset interval or timestamp. [Shared test](https://github.com/wekan/weddy/commit/1a5c0508b491d41f16aa0b415c56ebd3f125ae03).
+
 - Importing a card from a WeKan JSON or ZIP export keeps its checklist reset interval and starts the reset clock at import time. Both shared macOS WebKit round trips passed in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d0c8f07b0821c17d78ecf3d4da69b306c912a9fc). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4b3df589215df0fd420f496a49680824e50f54e3).
 
 - Shared macOS WebKit tests verify that redoing a checklist deletion rejects independent changes to the reset interval or last reset timestamp and leaves the checklist and its items intact. [Shared test](https://github.com/wekan/weddy/commit/ab71b580df74bcd5252f873b746b3bb957f731bb).

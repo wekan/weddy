@@ -173,6 +173,13 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     await replayDate(null, first);
     await setDate(second, '2027-02-03T06:00:00.987-05:00');
     await replayDate(first, second);
+    const combined = await updateWithRevision(page.request, url, user.token, {
+      title: 'Date review', [field]: '2027-03-04T10:00:00.456Z',
+    });
+    expect(combined.status()).toBe(200);
+    expect(readDate()).toBe('2027-03-04T10:00:00.456Z');
+    expect(db.findOne('cards', { _id: cardId }).title).toBe('Date review');
+    await setDate(second);
     await setDate(null);
     await replayDate(second, null);
     await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
@@ -189,6 +196,7 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     await page.locator(`.js-history-row[data-id="${dated._id}"] .js-history-select`).check();
     await page.locator('.js-history-restore').click();
     await expect.poll(readDate).toBe(first);
+    expect(db.findOne('cards', { _id: cardId }).title).toBe('Date review');
     await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: dated._id }))
       .toMatchObject({ changeType: 'restored', newContent: dated.newContent });
   });

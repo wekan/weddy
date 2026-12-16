@@ -944,4 +944,5 @@ test('Time Excel report uses the signed-in reader language', async ({ request, b
   const files = unzipSync(new Uint8Array(await response.body()));
   const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
   expect(sheet).toMatch(/(?:>| - )Aika</);
+  expect(strFromU8(files['xl/workbook.xml'])).toContain('name="Aika"');
 });

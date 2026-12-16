@@ -51,6 +51,15 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await expect.poll(() => db.findOne(collection, { _id: entityId })[field]).toBe(firstValue);
       await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: first._id }))
         .toMatchObject({ changeType: 'restored', newContent: { field, value: firstValue } });
+      if (entityType === 'list' && field === 'color') {
+        const url = `/api/boards/${boardId}/${path}/${entityId}`;
+        const invalid = await updateWithRevision(page.request, url, user.token, { color: false });
+        expect(invalid.status()).toBe(400);
+        expect(db.findOne(collection, { _id: entityId }).color).toBe(firstValue);
+        const renamed = await updateWithRevision(page.request, url, user.token, { color: null, title: 'Color unchanged' });
+        expect(renamed.status()).toBe(200);
+        expect(db.findOne(collection, { _id: entityId }).color).toBe(firstValue);
+      }
       if (field === 'color' || field === 'description') {
         const response = await updateWithRevision(page.request, `/api/boards/${boardId}/${path}/${entityId}`, user.token, { [field]: '' });
         expect(response.status()).toBe(200);

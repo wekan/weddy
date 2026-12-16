@@ -67,6 +67,11 @@ test('Personal card details width persists for one member and can be reset', asy
     await member.setViewportSize({ width: 390, height: 800 });
     await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(374);
     await expect(card).toHaveAttribute('data-user-width', '696');
+    await member.setViewportSize({ width: 280, height: 800 });
+    await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(264);
+    await handle.press('ArrowLeft');
+    await expect(card).toHaveAttribute('data-user-width', '696');
+    expect(db.findOne('users', { _id: board.owner.id }).profile.cardDetailsWidth).toBe(696);
     await member.setViewportSize({ width: 1200, height: 900 });
     await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(696);
     db.addBoardMember({ boardId: board.boardId, userId: user2.id });

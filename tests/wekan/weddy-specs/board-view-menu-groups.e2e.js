@@ -331,3 +331,43 @@ test('REST applies a combined board view settings update atomically', async ({ b
   expect(invalid.status()).toBe(400);
   expect(await (await page.request.get(url, { headers: auth })).json()).toEqual(settings);
 });
+
+test('Lists view includes cards from multiple swimlanes and persists', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const listId = db.uid('lists-view-list');
+  const laneId = db.uid('lists-view-lane');
+  const cardId = db.uid('lists-view-card');
+  const boardUrl = new URL(page.url());
+  const title = 'Card in a second swimlane';
+  const stamp = new Date();
+  try {
+    db.insertOne('swimlanes', {
+      _id: laneId, boardId, title: 'Second swimlane', sort: 2, archived: false, createdAt: stamp,
+    });
+    db.insertOne('lists', {
+      _id: listId, boardId, swimlaneId: laneId, title: 'Second lane list', sort: 10,
+      archived: false, createdAt: stamp,
+    });
+    db.insertOne('cards', {
+      _id: cardId, boardId, listId, swimlaneId: laneId, title, userId: user.id,
+      sort: 50, archived: false, createdAt: stamp, modifiedAt: stamp, dateLastActivity: stamp,
+    });
+    await page.reload();
+    await expect(page.locator(`#swimlane-${laneId}`).getByText(title, { exact: true })).toBeVisible();
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator('.js-pop-over .js-open-lists-view').click();
+    await page.waitForURL(/\?view=lists$/, { waitUntil: 'load' });
+    const columns = page.locator('.list-group.js-lists .js-list:not(.js-list-composer)');
+    await expect(columns).toHaveCount(board.listIds.length + 1);
+    await expect(page.locator(`#js-list-${listId}`).getByText(title, { exact: true })).toBeVisible();
+    boardUrl.search = '';
+    await page.goto(boardUrl.href);
+    await expect(columns).toHaveCount(board.listIds.length + 1);
+    await expect(page.locator(`#js-list-${listId}`).getByText(title, { exact: true })).toBeVisible();
+    await expect(page.locator(`#swimlane-${laneId}`)).toHaveCount(0);
+  } finally {
+    db.deleteOne('cards', { _id: cardId });
+    db.deleteOne('lists', { _id: listId });
+    db.deleteOne('swimlanes', { _id: laneId });
+  }
+});

@@ -506,4 +506,19 @@ test('Distribution groups open and completed cards by label', async ({ boardPage
   const unlabeled = report.locator('tbody tr').filter({ has: page.getByText('-', { exact: true }) });
   await expect(unlabeled.locator('td').nth(1)).toHaveText('1');
   await expect.poll(async () => Number(await planning.locator('td').nth(3).textContent())).toBe(50);
+  await report.locator('.js-export-chart').click();
+  for (const [label, extension, mediaType, signature] of [
+    ['Excel', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'PK'],
+    ['PDF', 'pdf', 'application/pdf', '%PDF'],
+  ]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: label, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/distribution/export' + label);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain(mediaType);
+    expect(response.headers()['content-disposition']).toMatch(/^attachment; filename="[^"]*distribution/);
+    expect(response.headers()['content-disposition'].endsWith('.' + extension + '"')).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
 });

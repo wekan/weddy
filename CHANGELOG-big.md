@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board admins can choose Stop syncing for a list with a saved configuration revision. This removes its source and detaches the credential while keeping its cards. Shared WebKit tests verified that a stale popup or a user who lost admin rights cannot disconnect the source. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/87bbfb33fc00ed84740186e95a030dac14c4d93a). [Tests](https://github.com/wekan/weddy/commit/b57290cd89c96592d69e71a59d42c67a71d9f93b).
+
 - Open Sync in a list menu to see the saved source, project key and whether sync is enabled. The read-only popup identifies unsynced lists. A shared WebKit test checked both states, escaped project names and verified that the token stays out of the page. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2794e830b26571bb12a3358cb46bd4bcf77c7809). [Test](https://github.com/wekan/weddy/commit/16b6e17bdce112909dc9b026fa440f7099cef46c).
 
 - The shared macOS WebKit test verified that retrospective lists receive distinct List Sync identities. [Test](https://github.com/wekan/weddy/commit/ad1bfa9533bf60dd30b1989e820db61d0a0b032a). Subtask queues also receive an identity that stays the same when another subtask is added. [Change and Go test](https://github.com/wekan/caddy-wekan-plugin/commit/9d0082d7a3fe7445b7876a0b19ee8b8d85723d84).

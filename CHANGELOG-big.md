@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board admins can import all open issues in a public GitHub preview. If an import stops, the popup shows the issue number and the remaining count. Retrying starts with the first unconfirmed issue. The shared WebKit test simulated a lost response after saving a card and verified that retrying kept a local edit and created no duplicate. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f7e639a993b0706417b56f29d7814e73e87f9f4a). [Tests](https://github.com/wekan/weddy/commit/e3688f95ccdc7518541c3c64cd621610b921946f).
+
 - Board admins can import an open issue from a saved, enabled public GitHub preview. The new card stores the issue number, repository identity and original title and description. Shared WebKit tests with simulated issues verified that a repeat import preserves local edits and stale previews are rejected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/788b5ed7e69ec3cbb4b3e35bc2be31ad0cbc901f). [Tests](https://github.com/wekan/weddy/commit/e705af6ea2e846d215130fe089df2ae76a52bfd3).
 
 - Preview in List Sync reads public GitHub issues without sending cookies or the board URL. It excludes pull requests, checks milestone membership and rejects incomplete results after ten full pages. Shared WebKit tests used simulated GitHub responses. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e9d4dec87ace5cc8b645dc6e11518d4f808f2279). [Tests](https://github.com/wekan/weddy/commit/3dd3beaef1bf5818192f6c82373961ab8fcdf7b9).

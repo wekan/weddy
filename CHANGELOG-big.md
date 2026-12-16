@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum History shows the previous and new sprint capacity and estimate unit. The shared regression verifies changing 0 points to 12.5 hours and reversing the edit. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2f0b62eff8f98fa0c482cb63432b36145b1412de). [Shared test](https://github.com/wekan/weddy/commit/16990e1518e1bca1628112dbf96ec3b11f31f00c).
+
 - Scrum History shows planned sprint and release dates and the release timestamp. The shared regression verifies setting sprint dates, undoing the edit and displaying the release timestamp. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/46d85eee291c3e0a192ca289c8e1f33daeec213e). [Shared test](https://github.com/wekan/weddy/commit/4bc023a2df09e4a7832cb4f25b7087d0862eb7e5).
 
 - Scrum History shows the previous and new event times after rescheduling using the existing History date format. The shared regression verifies rescheduling and undo. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5a5aaf3c0ad9e42e913cc13663e8bbc04a3252ca). [Shared test](https://github.com/wekan/weddy/commit/964960d1a3d67f39eb90c324bfb71fca04b0cdca).

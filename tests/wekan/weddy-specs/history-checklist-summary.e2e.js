@@ -1262,6 +1262,17 @@ test('card details saves and clears the checklist reset interval', async ({ page
     const history = { boardId, entityId: checklistId, group: 'checklists', 'newContent.field': 'resetInterval' };
     expect(db.countDocuments('changeHistory', history)).toBe(4);
     await replayHistoryEdit(page, boardId, () => db.findOne('checklists', checklist).resetInterval, 'monthly', 'none');
+    const undo = await page.request.post('/_methods/changeHistory.undoLast', { data: [boardId] });
+    expect(await undo.json()).toMatchObject({ result: { undone: true } });
+    db.updateOne('checklists', checklist, { $set: { resetInterval: 'daily' } });
+    const conflictedRedo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    const outcome = await conflictedRedo.json();
+    if (outcome.error) expect(outcome.error).toBe('history-conflict');
+    else expect(outcome.result.redone).toBe(false);
+    expect(db.findOne('checklists', checklist).resetInterval).toBe('daily');
+    db.updateOne('checklists', checklist, { $set: { resetInterval: 'monthly' } });
+    const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+    expect(await redo.json()).toMatchObject({ result: { redone: true } });
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const changed = db.findOne('changeHistory', { ...history, 'newContent.value': 'weekly' });
     const row = page.locator(`.js-history-row[data-id="${changed._id}"]`);

@@ -729,7 +729,7 @@ for (const watchingCard of [false, true]) test(`recovery handles muted assignmen
   }
 });
 
-test('recovery refuses a saved assigned-only plan after card deletion', async ({ page, adminUser, user, board }) => {
+test('recovery retries a saved assigned-only plan after card access is restored', async ({ page, adminUser, user, board }) => {
   const id = db.uid('deleted-assigned-card');
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   db.updateOne('boards', { _id: board.boardId, 'members.userId': user.id }, {
@@ -740,13 +740,21 @@ test('recovery refuses a saved assigned-only plan after card deletion', async ({
   });
   const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id },
     [{ userId: user.id, tray: true }]);
+  const saved = db.findOne('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
     const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
-    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
+    const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
+    await retry.click();
     expect(await (await response).text()).toContain('activity-recovery-denied');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toEqual(saved);
+    db.updateOne('cards', { _id: card._id }, { $unset: { deletedAt: 1 } });
+    await retry.click();
+    await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
+    expect(db.findOne('users', { _id: user.id }).profile.notifications.filter(row => row.activity === id))
+      .toEqual([{ activity: id, read: null }]);
   } finally {
     cleanup(id, intentId);
   }

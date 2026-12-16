@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Lists and Swimlanes use the same deterministic order when list positions tie. The shared macOS WebKit test passed in both apps. [Shared test](https://github.com/wekan/weddy/commit/81e39db20a8fabcbb5f6f1f5ee1b205ad5c8d7fe). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a3edb30aad20e6aee68fea97eda02ed5f74859ad).
+
 - Shared macOS WebKit tests verify that switching to Lists and back keeps shared-list cards in their original swimlanes without duplicating them. [Shared test](https://github.com/wekan/weddy/commit/f4527329a357cb22e756ffb38d09eb0ee0e6c1dc).
 
 - Lists view no longer exposes swimlane controls or applies a swimlane height. The upstream #6659 and #6660 test passed in macOS WebKit on both apps and now runs in both default suites. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9859ca841827496805085aa1abf49f24628a7ca4).

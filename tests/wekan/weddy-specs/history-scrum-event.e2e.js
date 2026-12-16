@@ -133,13 +133,13 @@ test('Scrum History displays event type, schedule and timebox changes', async ({
     const summaries = page.locator('.history-content');
     await expect(summaries.filter({ hasText: 'Customer demo — Sprint Review → Customer demo — Sprint Planning' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 0 → 25' })).toHaveCount(1);
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 0 → 1' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 0 → 1 — Added: 1' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 12:00 → 2026-09-30 13:15' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Customer demo — Sprint Planning → Customer demo — Sprint Review' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 25 → 0' })).toHaveCount(1);
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 0' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 0 — Removed: 1' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 13:15 → 2026-09-30 12:00' })).toHaveCount(1);
     const restored = db.findOne('scrumEvents', { _id: event._id });
     const first = await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [card._id] }, restored.revision);

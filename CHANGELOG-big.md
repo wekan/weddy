@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Trello JSON and ZIP exports include sprint names and ordered release names in card notes when Scrum is selected. Four WebKit tests passed on Weddy and WeLite, covering field selection and omission of cancelled releases. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/595d2e6b147778feae5a5fcb268cca671a4c2420). [Tests](https://github.com/wekan/weddy/commit/f10c26022523c8c5e108021661c7f4c18f2d91dd).
+
 - GitHub, Gitea and Forgejo issue JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Six selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/dc09d986e61044da545162b0a5d4ad58516ccd5a). [Tests](https://github.com/wekan/weddy/commit/da102c5a2f28feb74f07571cfe7b05a8cc8c0aea).
 
 - Vikunja ZIP preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d977f6f7d1f578e35d1d921803d92d894db94a33). [Tests](https://github.com/wekan/weddy/commit/7a2a043e82e5b1899c44a5c1da731f4cd78e0a84).

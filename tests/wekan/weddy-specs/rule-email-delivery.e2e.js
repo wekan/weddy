@@ -83,6 +83,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Release Coordinator' } });
   db.updateOne('cards', { _id: card._id }, { $set: {
     members: [user.id], assignees: [user.id], requesters: [user.id], assigners: [user.id],
+    cardNumber: 42, dueComplete: true, spentTime: 2.5, lastMoveReason: 'Ready for review',
   } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
@@ -116,6 +117,9 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       expect(text()).toContain(role + ': Release Coordinator');
     }
     expect(text()).toContain('Due: 2026-01-03T03:04:05.000Z');
+    for (const detail of ['Card number: 42', 'Due complete: true', 'Spent time (hours): 2.5', 'Last move reason: Ready for review']) {
+      expect(text()).toContain(detail);
+    }
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');
     expect(text()).toMatch(/Reactions: (?:👍|=F0=9F=91=8D) 2/);

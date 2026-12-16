@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Rules email card details include the Scrum issue type, acceptance criteria, and backlog rank when the board enables each field. The shared macOS WebKit SMTP test on both apps verified that the linked card’s local issue type and backlog rank appear and that hidden acceptance criteria are omitted. [Shared test](https://github.com/wekan/weddy/commit/a5b3577c8607294142b58199308cf2ec0136600a).
+
 - The shared macOS WebKit SMTP test verified that Rules email shows visible sprint and release names for the linked card on its own board. Duplicate release references appear once, and hidden past sprints and foreign-board release names are omitted. [Shared test](https://github.com/wekan/weddy/commit/1b2bc9572d5789579b4bc32e726c8d38fa024459).
 
 - The linked-card local details section in Rules email includes the Flowtime and Pomodoro users’ display names. The shared macOS WebKit test captured both fields through local SMTP on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a8e67147b19de22a08754c96bd5ca594e8799166).

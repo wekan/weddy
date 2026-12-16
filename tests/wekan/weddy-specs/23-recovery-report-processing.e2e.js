@@ -240,14 +240,14 @@ for (const field of ['activityHash', 'dispatchUserId', 'version', 'recipients'])
   }
 });
 
-test('WeLite retries a saved email plan and queues one compatible job', async ({ page, adminUser, user2 }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery retries a saved email plan and queues one compatible job', async ({ page, adminUser, user2 }) => {
   const id = db.uid('email-activity');
-  const intentId = seed(id, user2.id);
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: false, email: {
+    userId: user2.id, eventId: id, boardId: null, cardId: null,
+    language: 'en', subject: 'S', html: 'H', deliverAt: Date.now() + 600000,
+  } }]);
   try {
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     const jobs = db.find('notificationEmailJobs', { eventId: id });
     expect(jobs).toHaveLength(1);
     expect(jobs[0]).toMatchObject({

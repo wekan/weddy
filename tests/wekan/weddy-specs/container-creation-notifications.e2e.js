@@ -32,15 +32,17 @@ test('creating a list or swimlane notifies a board watcher', async ({ boardPage:
   }
 });
 
-for (const preference of ['activity mute', 'board tray override', 'member tray override', 'site tray default', 'assigned-only membership']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
+for (const preference of ['activity mute', 'board tray override', 'member tray override', 'site tray default', 'assigned-only membership', 'instance notification disable']) test('new list notifications respect ' + preference, async ({ boardPage: page, board, user2 }) => {
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
   });
-  const settings = preference === 'site tray default' ? db.findOne('settings', {}) : null;
+  const disabled = preference === 'instance notification disable';
+  const setting = disabled ? 'disableNotifications' : 'notifyDefaultTray';
+  const settings = disabled || preference === 'site tray default' ? db.findOne('settings', {}) : null;
   try {
     if (settings) {
-      db.updateOne('settings', { _id: settings._id }, { $set: { notifyDefaultTray: false } });
+      db.updateOne('settings', { _id: settings._id }, { $set: { [setting]: disabled } });
     } else if (preference === 'activity mute') {
       db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyMutedActivities': ['created'] } });
     } else if (preference === 'board tray override') {
@@ -66,7 +68,7 @@ for (const preference of ['activity mute', 'board tray override', 'member tray o
     expect(notes().some(note => note.activity === created._id)).toBe(false);
 
     if (settings) {
-      db.updateOne('settings', { _id: settings._id }, { $set: { notifyDefaultTray: true } });
+      db.updateOne('settings', { _id: settings._id }, { $set: { [setting]: !disabled } });
     } else if (preference === 'activity mute') {
       db.updateOne('users', { _id: user2.id }, { $unset: { 'profile.notifyMutedActivities': 1 } });
     } else if (preference === 'assigned-only membership') {
@@ -85,8 +87,8 @@ for (const preference of ['activity mute', 'board tray override', 'member tray o
     const delivered = db.findOne('activities', { boardId: board.boardId, activityType: 'createList', listId: second._id });
     await expect.poll(() => notes().filter(note => note.activity === delivered._id)).toHaveLength(1);
   } finally {
-    if (settings) db.updateOne('settings', { _id: settings._id }, settings.notifyDefaultTray === undefined
-      ? { $unset: { notifyDefaultTray: 1 } } : { $set: { notifyDefaultTray: settings.notifyDefaultTray } });
+    if (settings) db.updateOne('settings', { _id: settings._id }, settings[setting] === undefined
+      ? { $unset: { [setting]: 1 } } : { $set: { [setting]: settings[setting] } });
   }
 });
 

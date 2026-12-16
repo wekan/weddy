@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Activity Heatmap remembers the selected board view. Shared macOS WebKit tests verified the hourly counts, the exclusion of older events, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a0d68f6461b3f19725ca26bd86b612e5813f8f37). [Shared test](https://github.com/wekan/weddy/commit/5c402f86bd3804f44f7c8e30d5ca8a1bb28bd19b).
+
 - Epic Progress remembers the selected board view. Shared macOS WebKit tests verified the subtask counts, percentage, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1eecf068126d2da1f5f0e6fc0036080bfeb93ae9). [Shared test](https://github.com/wekan/weddy/commit/41f8d80b4cd133391fbe9c28f0240980f32a702d).
 
 - Average Age remembers the selected board view. Shared macOS WebKit tests verified a fractional average, the weekly snapshot boundary, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a9056c3c14376684ef8831fd8725e5ba12e50720). [Shared test](https://github.com/wekan/weddy/commit/4ed29a7dc90e9d533f019905381ff87d3a6a38b6).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit regression verifies that recovery delivers to an assigned-only watcher for a live assigned card and excludes that watcher for unassigned or deleted cards on Weddy and WeLite. Other eligible watchers still receive the notification. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6946b39f6de3a2fe913fccb7e8606c85b73a9c4c). [Shared test](https://github.com/wekan/weddy/commit/617dfbaaa9122c998b658a3f093b7885c6b4cf0d).
+
 - Recovery respects assigned-only membership when rebuilding a notification plan. The shared macOS WebKit regression verified delivery for an assigned card and ordinary delivery to other watchers for board-wide activities on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3f2fc610cc380221bd892530e153e1ee7e6f1091). [Shared test](https://github.com/wekan/weddy/commit/a2238108880928345dc5c282c61aec38681cb6c8).
 
 - Recovery can rebuild a plan and deliver to eligible board watchers when another watcher has a disabled account. The shared regression passed on Weddy and WeLite in macOS WebKit. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a801079135c931a74278a36b233d05a949fda3bd). [Shared test](https://github.com/wekan/weddy/commit/cca9aa011f758667c16642c2f26c25edee1f2b35).

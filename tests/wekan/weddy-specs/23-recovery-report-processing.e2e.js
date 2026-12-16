@@ -15,14 +15,14 @@ const { planId } = require('../server/lib/activityNotificationPlan');
 
 // A pending notification with its plan, for a disabled recipient, so automatic
 // recovery does not deliver it during the test (as WeKan's spec seeds it).
-function seed(id, recipientId, fields = {}) {
+function seed(id, recipientId, fields = {}, recipients) {
   const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date(), ...fields };
   const activityHash = sha256(canonical(activity));
   const intentId = sha256(canonical(['activity-notification-intent', id]));
   db.insertOne('activities', activity);
   const plan = { version: 1, activityId: id, activityHash, dispatchUserId: null,
-    recipients: recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
-      language: 'en', subject: 'S', html: 'H' } }] : [] };
+    recipients: recipients ?? (recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
+      language: 'en', subject: 'S', html: 'H' } }] : []) };
   db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
   db.insertOne('activityNotificationIntents', { _id: intentId, activityHash, version: 1, state: 'pending',
     activity, writerId: 'test-writer', dispatchUserId: null });
@@ -145,16 +145,17 @@ test('recovery retries a saved tray plan without duplicating its notification', 
   }
 });
 
-test('Weddy keeps a failed tray write retryable', async ({ page, adminUser, user2 }) => {
+test('Weddy retries a failed tray write without repeating an earlier delivery', async ({ page, adminUser, user2 }) => {
   test.skip(Boolean(process.env.WELITE_TEST_RESULTS), 'Exercises Weddy’s MongoDB write error handling');
   const id = db.uid('tray-write-failure');
-  const intentId = seed(id);
+  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': 'invalid array' } });
+  const recipients = [{ userId: adminUser.id, tray: true }, { userId: user2.id, tray: true }];
+  const intentId = seed(id, null, {}, recipients);
   const selector = { _id: planId(id) };
   const { plan } = db.findOne('activityNotificationPlans', selector);
-  plan.recipients = [{ userId: user2.id, tray: true }];
-  db.updateOne('activityNotificationPlans', selector, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  const deliveries = userId => (db.findOne('users', { _id: userId }).profile?.notifications ?? [])
+    .filter(row => row.activity === id);
   try {
-    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': 'invalid array' } });
     const panel = await openReport(page, adminUser, id);
     const retry = panel.locator('.js-retry-activity-notification');
     const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
@@ -162,10 +163,13 @@ test('Weddy keeps a failed tray write retryable', async ({ page, adminUser, user
     expect(await (await response).text()).toContain('activity-recovery-failed');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('activityNotificationPlans', selector).plan).toEqual(plan);
+    expect(deliveries(adminUser.id)).toEqual([{ activity: id, read: null }]);
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': [] } });
     await retry.click();
     await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
-    expect(db.findOne('users', { _id: user2.id }).profile.notifications).toEqual([{ activity: id, read: null }]);
+    for (const userId of [adminUser.id, user2.id]) {
+      expect(deliveries(userId)).toEqual([{ activity: id, read: null }]);
+    }
   } finally {
     cleanup(id, intentId);
   }

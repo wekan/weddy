@@ -352,6 +352,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       lastMoveReason: 'Link moved for planning', labelIds: [localLabel._id], cardNumber: 81,
       customFields: [{ _id: localField, value: 'Quarterly planning' }],
       stickers: [{ name: 'Link badge', icon: 'star', position: 'top-right' }],
+      color: 'green', locationName: 'Main office', locationAddress: '7 Harbor Road', locationLatitude: 60, locationLongitude: 25,
       locations: [{ name: 'Planning room', latitude: 0, longitude: 24.5 }],
       requesters: [user.id], assigners: [user2.id],
       parentId: localParent._id, cardDependencies: [{ cardId: targetCard._id, type: 'blocks' }],
@@ -386,6 +387,10 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Link handover: Review at the planning meeting');
     expect(localDetails).toContain('Sticker: Link badge, star, top-right');
     expect(localDetails).toContain('Location: Planning room, 0, 24.5');
+    expect(localDetails).toContain('Color: green');
+    expect(localDetails).toContain('Location: Main office');
+    expect(localDetails).toContain('Address: 7 Harbor Road');
+    expect(localDetails).toMatch(/Latitude: 60(?:\.0)?\b/);
     expect(localDetails).toContain('Requesters: Board Owner');
     expect(localDetails).toContain('Assigners: Inactive Board Member');
     expect(localDetails).toContain('Parent: Beta Card');

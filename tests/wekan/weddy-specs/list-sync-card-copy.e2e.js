@@ -1634,3 +1634,62 @@ test('List Sync popup imports authenticated preview results only for the credent
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup reviews missing cards separately after an unfiltered complete snapshot', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  const missing = form.locator('.js-archive-missing-issue');
+  const issues = [{ number: 31, title: 'Review', state: 'open' }, { number: 32, title: 'Keep', state: 'open' }];
+  let next = [];
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    json: route.request().url().endsWith('/milestones/5') ? { number: 5 } :
+      new URL(route.request().url()).searchParams.get('page') === '2' ? next : issues,
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function preview() {
+    await form.locator('.js-github-preview').click();
+    await expect(form.locator('.js-github-preview')).toBeEnabled();
+  }
+  const read = number => db.findOne('cards', { listId: list, syncExternalId: number });
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await form.locator('[name=archiveCards]').check();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await open();
+    await preview();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-all').click()]);
+    next = [issues.shift()];
+    await open();
+    await preview();
+    await expect(missing).toHaveCount(0);
+    next = [];
+    await preview();
+    await expect(missing).toHaveValue(/#31 · Review/);
+    await expect(form.locator('.js-import-github-all')).toHaveCount(0);
+    db.updateOne('cards', { _id: read('31')._id }, { $set: { title: 'Edited' } });
+    await missing.click();
+    await expect(form.locator('[role=alert]')).toBeVisible();
+    expect(read('31').archived).not.toBe(true);
+    await preview();
+    await expect(missing).toHaveValue(/#31 · Edited/);
+    await Promise.all([page.waitForEvent('load'), missing.click()]);
+    expect(read('31').archived).toBe(true);
+    expect(read('32').archived).not.toBe(true);
+    await open();
+    await form.locator('[name=filterId]').fill('5');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    issues.length = 0;
+    await open();
+    await preview();
+    await expect(missing).toHaveCount(0);
+    await expect(form.locator('[role=alert]')).toBeHidden();
+    expect(read('32').archived).not.toBe(true);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

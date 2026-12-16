@@ -969,3 +969,34 @@ test('Time Excel report uses the signed-in reader language', async ({ request, b
   expect(sheet).toMatch(/(?:>| - )Aika</);
   expect(strFromU8(files['xl/workbook.xml'])).toContain('name="Aika"');
 });
+
+test('Dashboard summarizes cards by assignee, label, and list and exports the counts', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const label = { _id: db.uid('dashboard-label'), name: 'Dashboard project', color: 'green' };
+  db.updateOne('boards', { _id: boardId }, { $set: { labels: [label] } });
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Dashboard owner' } });
+  db.updateOne('lists', { _id: board.listIds[0] }, { $set: { title: 'Dashboard inbox' } });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { listId: board.listIds[0], assignees: [user.id], labelIds: [label._id] },
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-dashboard-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Dashboard');
+  for (const name of ['Assignees', 'Labels', 'Lists', 'Dashboard owner', 'Dashboard project', 'Dashboard inbox']) {
+    await expect(report.getByRole('cell', { name, exact: true })).toBeVisible();
+  }
+  for (const name of ['Dashboard owner', 'Dashboard project']) {
+    const row = report.locator('tbody tr').filter({ hasText: name });
+    await expect(row.locator('td').last()).toHaveText('1 (33.3%)');
+  }
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/dashboard/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

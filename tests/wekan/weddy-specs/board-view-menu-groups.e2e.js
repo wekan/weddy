@@ -1127,3 +1127,31 @@ test('Control Chart reports the rolling mean and population deviation', async ({
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Flow Efficiency compares logged and elapsed hours and caps the percentage', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  for (const [title, spentTime] of [['Alpha Card', 6], ['Beta Card', 30]]) {
+    db.updateOne('cards', { boardId, title }, { $set: {
+      startAt: new Date('2026-03-01T00:00:00Z'),
+      endAt: new Date('2026-03-02T00:00:00Z'),
+      spentTime,
+    } });
+  }
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-flow-efficiency-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Flow Efficiency');
+  for (const [name, values] of [['Alpha Card', ['25', '6', '24']], ['Beta Card', ['100', '30', '30']]]) {
+    await expect(report.locator('tbody tr').filter({ hasText: name }).locator('td')).toHaveText([name, ...values]);
+  }
+  await expect(report.locator('.weekly-flow-bars li').filter({ hasText: 'Alpha Card' })).toContainText('25%');
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/flowEfficiency/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

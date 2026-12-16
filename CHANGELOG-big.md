@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verified that Lead Time, Cycle Time, Control, and Flow Efficiency appear under Kanban flow and reopen from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/d4338164e04b6a94814b320d5ce2ff442bf7fb0a).
+
 - The shared macOS WebKit test verified large fractional Flow Efficiency hours in the board view and as numeric Excel cells in both apps. [Shared test](https://github.com/wekan/weddy/commit/fd68059e370c6ebf0bd5d3c8705cafcd938f83f6).
 
 - Flow Efficiency compares logged and elapsed hours on completed cards, caps the percentage at 100%, and exports to PDF and Excel. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b68503cb63b7a8bf1c60e2fa64bee302bd6bc255). [Shared test](https://github.com/wekan/weddy/commit/b612fa36da65d09db4a9395ed1863c23c5c565eb).

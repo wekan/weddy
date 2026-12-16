@@ -1463,10 +1463,11 @@ test('Monte Carlo shows forecast probabilities and daily throughput', async ({ b
   db.updateOne('cards', { boardId, title: 'Beta Card' }, { $set: { createdAt, endAt: createdAt } });
   const date = offset => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
   const targetDate = date(7);
-  const url = new URL(page.url());
   const options = { targetCount: '4', targetDate, historyDays: '7' };
-  for (const [key, value] of Object.entries(options)) url.searchParams.set(key, value);
-  await page.goto(url.href);
+  const form = report.locator('.js-chart-forecast-form');
+  for (const [key, value] of Object.entries(options)) await form.locator(`[name="${key}"]`).fill(value);
+  await form.getByRole('button', { name: 'Apply', exact: true }).click();
+  for (const [key, value] of Object.entries(options)) await expect(form.locator(`[name="${key}"]`)).toHaveValue(value);
   for (const [index, probability] of ['50%', '70%', '85%', '95%'].entries()) {
     await expect(report.locator('table').first().locator('tbody tr').nth(index).locator('td'))
       .toHaveText([probability, '4', '4', date(4), targetDate, '7', '2']);

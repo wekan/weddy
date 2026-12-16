@@ -850,3 +850,52 @@ test('List Sync popup resumes a public GitHub batch after a lost response', asyn
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup merges GitHub edits and rejects competing changes atomically', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  const issue = { number: 73, title: 'Initial', body: 'Original', state: 'open' };
+  const footer = '\n\nSource: #73 https://github.com/example/project/issues/73';
+  const read = () => db.findOne('cards', { listId: list, syncExternalId: '73' });
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function apply() {
+    await open();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+  }
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await apply();
+    const id = read()._id;
+    issue.title = 'Revised';
+    await apply();
+    expect(read()).toMatchObject({ _id: id, title: 'Revised', syncLastSource: { title: 'Revised' } });
+    db.updateOne('cards', { _id: id }, { $set: { title: 'Local' } });
+    issue.body = 'Updated';
+    await apply();
+    const merged = read();
+    expect(merged).toMatchObject({ _id: id, title: 'Local', description: 'Updated' + footer,
+      syncLastSource: { title: 'Revised', description: 'Updated' + footer } });
+    issue.title = 'Competing';
+    issue.body = 'Must not apply';
+    await open();
+    await form.locator('.js-github-preview').click();
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/lists/github-issue')),
+      form.locator('.js-import-github-issue').click(),
+    ]);
+    expect(response.status()).toBe(409);
+    await expect(form.locator('[role=alert]')).toBeVisible();
+    expect(read()).toEqual(merged);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

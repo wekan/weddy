@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Monte Carlo board view displays forecasts and the daily throughput used to calculate them. It offers PDF and Excel downloads. The macOS WebKit test passed for both downloads and the report data. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/86fbe52f64784d75b22290068c05d35ce96840db). [Test](https://github.com/wekan/weddy/commit/b431a90a50d887655ce5934e6b24111a594ca2d6).
+
 - The shared macOS WebKit test verified that a dependency without a recorded start appears as an open episode with unknown duration and contributes zero to known blocked card-days. [Shared test](https://github.com/wekan/weddy/commit/8cfcb5619eb3836c9b7f9af7df9cd975f3529728).
 
 - The shared macOS WebKit test verified that completing a blocking card ends its episode and reopening it starts a new one. [Shared test](https://github.com/wekan/weddy/commit/473958bf47aecf78e24885c3d02a6143d6c48e36). Blocker Analysis now decodes the completion timestamps stored by History. [Fix](https://github.com/wekan/caddy-wekan-plugin/commit/3bc8ee7de48aff4ce2768d511d308a15267348c3).

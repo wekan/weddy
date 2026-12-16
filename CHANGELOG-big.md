@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Control Chart shows cycle time with a rolling mean and population standard deviation over up to five completed cards, with PDF and Excel downloads. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1cd9ce17df4b373aa7c59bbde2e9b04458b1495e). [Shared test](https://github.com/wekan/weddy/commit/7e33434c0362474b927bd6580b280401bbb10280).
+
 - Lead Time and Cycle Time show completed cards and their durations in days, with PDF and Excel downloads. The shared macOS WebKit test verified the creation and start date calculations in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b2f41c1c907ba42a0be163cb19333d519284c83c). [Shared test](https://github.com/wekan/weddy/commit/ca8ca11bb3dfa69ec13bb40de3f0128d277a3180).
 
 - All 35 shared board-view cases passed without retries on macOS WebKit in both apps, including Throughput Histogram menu placement and reopening a saved histogram from the board URL. [Shared suite](https://github.com/wekan/weddy/blob/30d92f4aea07ac219f26d45333b48b1f1db2ee8c/tests/wekan/weddy-specs/board-view-menu-groups.e2e.js).

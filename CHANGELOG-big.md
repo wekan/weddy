@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test inspected the Workload Excel workbook and verified that enabling export anonymization replaces both known names and unresolved assignee IDs with distinct aliases. [Shared test](https://github.com/wekan/weddy/commit/be10a9673a029ebb533349d760400bac54ec4349).
+
 - Workload remembers the selected board view. Shared macOS WebKit tests verified assignment fallback, exclusion of completed cards, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5e3c620642b1bd59575e1e947f97e043cc1f70ee). [Shared test](https://github.com/wekan/weddy/commit/ea9d0c2c6732ac75f52e2aa4ddc10ec6553fb208).
 
 - Time in List remembers the selected board view. Shared macOS WebKit tests verified the time on both sides of a card move, the interpolated percentile, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8a8fc141c762073d23973346de558426926589c3). [Shared test](https://github.com/wekan/weddy/commit/36bb3cd23f6600c2f8e1171d7e1d014585354ddd).

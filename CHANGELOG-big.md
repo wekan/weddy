@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Monte Carlo Forecasts keeps the form available when forecast options are invalid. The shared macOS WebKit test verified that readers can correct a past target date and then download the recalculated report. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0178dc061fb6a3751685b9d1f5483116330d1ebe). [Shared test](https://github.com/wekan/weddy/commit/fddff3efd3290c02bd7533b7c59f34f903924d70).
+
 - Monte Carlo Forecasts lets readers set the target count, target date, and history window from the board. The shared macOS WebKit test verified the updated forecast and that both downloads use the submitted options. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fb8b7d9da871fe29de442987639930d8ba2ab7d9). [Shared test](https://github.com/wekan/weddy/commit/98c3115823ec43044ce8eb4a467f8c5d5689a269).
 
 - The shared macOS WebKit test verified exact Monte Carlo forecasts for one completion per day and that PDF and Excel downloads carry the target count, target date, and history window. [Test](https://github.com/wekan/weddy/commit/8e1f549a2dc548b06522d57e697f8e25d2dd7211). [Download fix](https://github.com/wekan/caddy-wekan-plugin/commit/6f0c1bb94c939341776ef0d846914219bbfabe1d).

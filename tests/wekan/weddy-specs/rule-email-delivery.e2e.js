@@ -337,6 +337,9 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(mail()).not.toContain('For voters:');
     expect(mail()).toContain('Poker 5 votes: 1');
     expect(mail()).toContain('Poker 5 voters: Board Owner');
+    const [cardDiscussion, boardDiscussion] = mail().split('Linked board discussion:');
+    expect(cardDiscussion).toContain('Trigger linked board mail');
+    expect(boardDiscussion).toContain('Schedule the linked release');
     expect(mail()).toContain('Linked board discussion:');
     expect(mail()).toContain('Card: Release goal');
     expect(mail()).toContain('Schedule the linked release');

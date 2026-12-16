@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Size vs. Cycle Time report lets readers switch between Planning Poker and numeric custom fields from the board. The shared macOS WebKit test verified field selection, updated estimates, and Excel and PDF downloads in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0659ee3ca79237f36fa62b373f131d2f42159882). [Shared test](https://github.com/wekan/weddy/commit/ec0b0509dc6a69be03f75fefc92fc2abd158fbd1).
+
 - Size vs. Cycle Time compares completed-card durations with Planning Poker estimates or a numeric custom field selected through the board URL. PDF and Excel downloads carry the selected field. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/55b4e7f4ef0e15614fd4a0e8f0dff12d0e975506). [Shared test](https://github.com/wekan/weddy/commit/bd65b63e4851a040b8c4253cd315bcf7c3c682c3).
 
 - Shared macOS WebKit tests verified that Aging WIP and Process Behavior appear under Kanban flow and reopen from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/272e0519fc1435e42297bf25f8570780d7e2536b).

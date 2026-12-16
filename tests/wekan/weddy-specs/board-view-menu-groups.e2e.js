@@ -531,7 +531,8 @@ test('Weekly flow reports count created and resolved cards and export the result
   const previous = new Date(monday);
   previous.setUTCDate(previous.getUTCDate() - 7);
   db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
-    $set: { createdAt: previous, endAt: monday, dueAt: new Date(monday.getTime() - 12 * 60 * 60 * 1000) },
+    $set: { createdAt: new Date(previous.getTime() + 12 * 60 * 60 * 1000),
+      endAt: new Date(monday.getTime() + 12 * 60 * 60 * 1000), dueAt: monday },
   });
   db.updateOne('cards', { boardId, title: 'Beta Card' }, {
     $set: { createdAt: previous, endAt: monday },
@@ -540,6 +541,7 @@ test('Weekly flow reports count created and resolved cards and export the result
   for (const [slug, chart, title, ...values] of [
     ['created-resolved', 'createdResolved', 'Created vs. Resolved', 0, 2, 0],
     ['due-date-performance', 'dueDatePerformance', 'Due Date Performance', 0, 1, 1, 0.5],
+    ['average-age', 'averageAge', 'Average Age', 1, 6.5],
     ['throughput-run', 'throughputRun', 'Throughput Run Chart', 2, 0],
     ['net-flow', 'netFlow', 'Net Flow', 0, 2, 2],
   ]) {
@@ -547,7 +549,7 @@ test('Weekly flow reports count created and resolved cards and export the result
     await page.locator('.js-pop-over .js-open-' + slug + '-view').click();
     const report = page.locator('.weekly-flow-view');
     await expect(report.locator('h2')).toHaveText(title);
-    const date = monday.toISOString().slice(0, 10);
+    const date = (slug === 'average-age' ? previous : monday).toISOString().slice(0, 10);
     const cells = report.locator('tbody tr').filter({ hasText: date }).locator('td');
     await expect(cells.first()).toHaveText(date);
     await expect.poll(async () => (await cells.allTextContents()).slice(1).map(Number)).toEqual(values);

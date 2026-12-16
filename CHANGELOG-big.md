@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color input labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/854b88005d284ffa2038443ed11a48e4159e6c35).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color undo and redo labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/a8ea9fae5f9212a0703c04bf7a326c8d17b120f3).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines list color clearing labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/1139967a83814c81a2e50a8740b892d0d34a7797).

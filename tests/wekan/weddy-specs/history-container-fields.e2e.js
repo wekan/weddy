@@ -56,6 +56,14 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
         expect(response.status()).toBe(200);
         const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': '' });
         expect(cleared?.previousContent.value).toBe(firstValue);
+        if (entityType === 'list') {
+          for (const [method, key, value] of [['undoLast', 'undone', firstValue], ['redoLast', 'redone', '']]) {
+            const replay = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+            expect(replay.status()).toBe(200);
+            expect(await replay.json()).toMatchObject({ result: { [key]: true } });
+            await expect.poll(() => db.findOne(collection, { _id: entityId })[field] ?? '').toBe(value);
+          }
+        }
         await page.reload();
         await expect(row(cleared._id).locator('.history-content')).toHaveText(`${firstValue} → —`);
         await row(first._id).locator('.js-history-select').check();

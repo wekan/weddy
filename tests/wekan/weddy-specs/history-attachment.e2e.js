@@ -108,9 +108,23 @@ test('Card History restores a removed attachment and its original bytes', async 
       .toContainText(`${name} → revised-notes.txt`);
     const revisedName = 'revised-notes.txt';
     const revisedURL = `/cdn/storage/attachments/${id}/original/${revisedName}`;
+    const assertRenameConflict = async (method, result, expectedName) => {
+      db.updateOne('attachments', { _id: id }, { $set: { name: renamed } });
+      const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+      const outcome = await response.json();
+      if (outcome.error) expect(outcome.error).toBe('history-conflict');
+      else expect(outcome.result[result]).toBe(false);
+      expect(db.findOne('attachments', { _id: id }).name).toBe(renamed);
+      const file = await page.request.get(`/cdn/storage/attachments/${id}/original/${renamed}`);
+      expect(file.status()).toBe(200);
+      expect(await file.body()).toEqual(bytes);
+      db.updateOne('attachments', { _id: id }, { $set: { name: expectedName } });
+    };
+    await assertRenameConflict('undoLast', 'undone', revisedName);
     expect(await replay('undoLast')).toMatchObject({ undone: true });
     expect(db.findOne('attachments', { _id: id })).toMatchObject({ name });
     expect(await (await page.request.get(fileURL)).body()).toEqual(bytes);
+    await assertRenameConflict('redoLast', 'redone', name);
     expect(await replay('redoLast')).toMatchObject({ redone: true });
     expect(db.findOne('attachments', { _id: id })).toMatchObject({ name: revisedName });
     expect(await (await page.request.get(revisedURL)).body()).toEqual(bytes);

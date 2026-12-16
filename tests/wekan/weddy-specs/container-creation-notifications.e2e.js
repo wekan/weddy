@@ -1166,3 +1166,28 @@ test('bulk members retain a user listed for both addition and removal', async ({
     }
   }
 });
+
+test('live card edits notify assigned-only watchers for assigned cards', async ({ boardPage: page, board, user2 }) => {
+  db.updateOne('boards', { _id: board.boardId }, {
+    $push: { members: { userId: user2.id, isActive: true, isReadAssignedOnly: true } },
+    $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
+  });
+  const [unassigned, assigned] = board.listIds.slice(0, 2).map(listId =>
+    db.findOne('cards', { boardId: board.boardId, listId }));
+  db.updateOne('cards', { _id: assigned._id }, { $set: { assignees: [user2.id] } });
+  const notes = () => db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
+
+  for (const [card, expectedCount] of [[unassigned, 0], [assigned, 1]]) {
+    const url = '/b/' + board.boardId + '/cards/' + card._id + '/title';
+    const status = await page.evaluate(async url =>
+      (await fetch(url, { method: 'POST', body: new URLSearchParams({ title: 'Edited title' }) })).status, url);
+    expect(status).toBe(200);
+    const activity = db.findOne('activities', { boardId: board.boardId, cardId: card._id, activityType: 'a-changedTitle' });
+    expect(activity).toBeTruthy();
+    if (expectedCount === 1) {
+      await expect.poll(() => notes().filter(note => note.activity === activity._id)).toHaveLength(1);
+    } else {
+      expect(notes().filter(note => note.activity === activity._id)).toHaveLength(0);
+    }
+  }
+});

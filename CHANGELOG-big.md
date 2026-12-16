@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Enable Comments in public repository List Sync to import issue discussions with author names and dates. Repeated imports update edited comments by tracker ID and preserve local discussion. GitLab internal, confidential and system notes are skipped. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fd40249a3f388adf0807c4c8bd76f89fcce50435). [Tests](https://github.com/wekan/weddy/commit/bb473d320b0c179440e4f31a3e836d56572b0c26).
+
 - Enable Labels in List Sync to preview repository labels and add them to linked cards. Imports reuse board labels by name and remove only assignments made by sync when the tracker supplies an updated list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b83e694ed5ab7f843e8022cf7273961d54fbf5e9). [Tests](https://github.com/wekan/weddy/commit/861c8be7972d6e2d742dc760e8498360817d5266).
 
 - List Sync can show open and closed issues in the preview and save their status on linked cards without archiving them. Enable Status separately from Archive cards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3bfbaf0a7684a84187180590ea1b1ff3b1dfe616). [Tests](https://github.com/wekan/weddy/commit/5fba04c51bd0e43c71e889007925b16fd14bb3ff).

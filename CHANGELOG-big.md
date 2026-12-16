@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit test verified large fractional Flow Efficiency hours in the board view and as numeric Excel cells in both apps. [Shared test](https://github.com/wekan/weddy/commit/fd68059e370c6ebf0bd5d3c8705cafcd938f83f6).
+
 - Flow Efficiency compares logged and elapsed hours on completed cards, caps the percentage at 100%, and exports to PDF and Excel. The shared macOS WebKit test passed in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b68503cb63b7a8bf1c60e2fa64bee302bd6bc255). [Shared test](https://github.com/wekan/weddy/commit/b612fa36da65d09db4a9395ed1863c23c5c565eb).
 
 - The shared macOS WebKit test verified that Control Chart drops the oldest sample when the sixth card completes and reports the rolling mean and population standard deviation for the five remaining samples. [Shared test](https://github.com/wekan/weddy/commit/0acb2d7a1cd00ee45164fbc162e3e2a49cae8c91).

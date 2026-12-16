@@ -1236,3 +1236,36 @@ test('Card History records copied checklists and items on the destination card',
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('card details saves and clears the checklist reset interval', async ({ page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('checklist-item');
+  const checklist = { _id: checklistId };
+  try {
+    db.insertOne('checklists', { ...checklist, boardId, cardId, title: 'Scheduled review', sort: 0 });
+    db.insertOne('checklistItems', {
+      _id: itemId, boardId, cardId, checklistId, title: 'Finished review', sort: 0, isFinished: true,
+    });
+    await loginWithToken(page, user.id, user.token);
+    await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+    const controls = page.locator('.js-checklist-reset-interval');
+    await expect(controls.locator('[value="none"]')).toHaveAttribute('aria-pressed', 'true');
+    for (const interval of ['daily', 'weekly', 'monthly', 'none']) {
+      const button = controls.locator(`[value="${interval}"]`);
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      expect(db.findOne('checklists', checklist).resetInterval).toBe(interval);
+      expect(db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(true);
+    }
+    const invalid = await page.request.post(`/b/${boardId}/cards/${cardId}/checklists/${checklistId}/reset-interval`, {
+      form: { resetInterval: 'yearly' },
+    });
+    expect(invalid.status()).toBe(400);
+    expect(db.findOne('checklists', checklist).resetInterval).toBe('none');
+  } finally {
+    db.deleteOne('checklistItems', { _id: itemId });
+    db.deleteOne('checklists', checklist);
+  }
+});

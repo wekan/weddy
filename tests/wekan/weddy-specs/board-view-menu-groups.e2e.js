@@ -1060,3 +1060,36 @@ test('Throughput Histogram puts Sunday and Monday completions in separate weeks'
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Lead Time and Cycle Time use their respective start dates and export the durations', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: {
+      createdAt: new Date('2026-03-01T00:00:00Z'),
+      startAt: new Date('2026-03-03T00:00:00Z'),
+      endAt: new Date('2026-03-04T12:00:00Z'),
+    },
+  });
+  await page.reload();
+  for (const [view, title, chart, days] of [
+    ['lead-time', 'Lead Time', 'leadTime', 3.5], ['cycle-time', 'Cycle Time', 'cycleTime', 1.5],
+  ]) {
+    await page.locator('.js-toggle-board-view').first().click();
+    await page.locator(`.js-pop-over .js-open-${view}-view`).click();
+    const report = page.locator('.weekly-flow-view');
+    await expect(report.locator('h2')).toHaveText(title);
+    const cells = report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td');
+    await expect(cells).toHaveText(['Alpha Card', '2026-03-04T12:00:00.000Z', '3.5', '1.5']);
+    await expect(report.locator('.weekly-flow-bars li').filter({ hasText: 'Alpha Card' }).locator('meter'))
+      .toHaveAttribute('value', String(days));
+    await report.locator('.js-export-chart').click();
+    for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+      const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+      expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/' + chart + '/export' + format);
+      const response = await page.request.get(href);
+      expect(response.ok()).toBe(true);
+      expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+    }
+    await page.keyboard.press('Escape');
+  }
+});

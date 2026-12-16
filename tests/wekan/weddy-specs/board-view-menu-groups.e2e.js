@@ -667,3 +667,36 @@ test('Dependency Map shows open chains and completed targets and exports them', 
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Release Burndown counts release cards once and exports the forecast', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const release = db.uid('burndown-release');
+  const empty = db.uid('empty-release');
+  const now = new Date();
+  db.insertOne('scrumReleases', { _id: release, boardId, name: 'Next release', state: 'planned' });
+  db.insertOne('scrumReleases', { _id: empty, boardId, name: 'Empty release', state: 'planned' });
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { endAt: now, scrum: { releaseId: release, releaseIds: [release] } },
+  });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, {
+    $set: { scrum: { releaseIds: [release] } },
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-release-burndown-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Release Burndown');
+  const rows = report.locator('tbody tr');
+  const finish = new Date(now.getTime() + 28 * 86400000).toISOString().slice(0, 10);
+  await expect(rows.nth(0).locator('td')).toHaveText(['Empty release', '0', '0', '0', '']);
+  await expect(rows.nth(1).locator('td')).toHaveText(['Next release', '2', '1', '1', finish]);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/releaseBurndown/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Workload remembers the selected board view. Shared macOS WebKit tests verified assignment fallback, exclusion of completed cards, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5e3c620642b1bd59575e1e947f97e043cc1f70ee). [Shared test](https://github.com/wekan/weddy/commit/ea9d0c2c6732ac75f52e2aa4ddc10ec6553fb208).
+
 - Time in List remembers the selected board view. Shared macOS WebKit tests verified the time on both sides of a card move, the interpolated percentile, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8a8fc141c762073d23973346de558426926589c3). [Shared test](https://github.com/wekan/weddy/commit/36bb3cd23f6600c2f8e1171d7e1d014585354ddd).
 
 - Release Burndown remembers the selected board view. Shared macOS WebKit tests verified that each card counts once per release, the finish forecast, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9dc8d37f14407afe1c2dcf7c6ea254652255b82e). [Shared test](https://github.com/wekan/weddy/commit/02eac90d2cc732a84b919e4b341bdc6c6c9c14cb).

@@ -365,6 +365,13 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await expect(columns).toHaveCount(board.listIds.length + 1);
     await expect(page.locator(`#js-list-${listId}`).getByText(title, { exact: true })).toBeVisible();
     await expect(page.locator(`#swimlane-${laneId}`)).toHaveCount(0);
+    await page.locator(`#js-list-${listId}`).getByText(title, { exact: true }).click();
+    await expect(page.locator('.js-card-details')).toBeVisible();
+    await expect(page.locator(`#swimlane-${laneId}`)).toHaveCount(0);
+    await page.locator('.js-close-card-details').click();
+    await expect(page.locator('.js-card-details')).toHaveCount(0);
+    await expect(columns).toHaveCount(board.listIds.length + 1);
+    await expect(page.locator(`#swimlane-${laneId}`)).toHaveCount(0);
   } finally {
     db.deleteOne('cards', { _id: cardId });
     db.deleteOne('lists', { _id: listId });

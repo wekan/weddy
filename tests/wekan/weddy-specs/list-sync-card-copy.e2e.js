@@ -633,3 +633,57 @@ test('List Sync popup rechecks board admin rights before disconnecting', async (
   expect(result).toBe(403);
   expect(db.findOne('lists', { _id: list }).syncSource.type).toBe('jira');
 });
+
+test('List Sync popup saves public GitHub repositories with a versioned owner', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const read = () => db.findOne('lists', { _id: list });
+  const form = page.locator('.js-github-sync');
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(form).toBeVisible();
+  }
+  await open();
+  const project = form.locator('[name=project]');
+  await project.fill('invalid/..');
+  await form.locator('button').click();
+  await expect(form.locator('[role=alert]')).toBeVisible();
+  expect(read().syncSource).toBeUndefined();
+  try {
+    let previous;
+    for (const repo of ['Example/Project', 'Example/Another']) {
+      if (previous) {
+        await open();
+        await expect(project).toHaveValue('example/project');
+        await form.locator('[name=enabled]').uncheck();
+      }
+      await project.fill(repo);
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      const saved = read();
+      expect(saved.syncSource).toMatchObject({ type: 'github', url: 'https://api.github.com',
+        projectKey: repo.toLowerCase(), enabled: !previous, fields: ['title', 'description'] });
+      expect(saved.syncRevision).toBeTruthy();
+      expect(saved.syncCredentialIncarnation).toBeTruthy();
+      if (previous) {
+        expect(saved.syncRevision).not.toBe(previous.syncRevision);
+        expect(saved.syncCredentialIncarnation).toBe(previous.syncCredentialIncarnation);
+      }
+      const credential = db.findOne('listSyncCredentials', { _id: saved.syncRevision });
+      expect(credential).toMatchObject({ configurationId: saved.syncRevision, listId: list,
+        runAsUserId: user.id, incarnation: saved.syncCredentialIncarnation, generation: 0,
+        sourceKey: JSON.stringify(['github', 'https://api.github.com', repo.toLowerCase()]) });
+      expect(credential).not.toHaveProperty('token');
+      previous = saved;
+    }
+    const stale = await page.evaluate(async ({ boardId, list }) => {
+      const response = await fetch('/b/' + boardId + '/lists/github-sync', {
+        method: 'POST', body: new URLSearchParams({ list, revision: '', project: 'old/target', enabled: 'true' }),
+      });
+      return response.status;
+    }, { boardId: board.boardId, list });
+    expect(stale).toBe(409);
+    expect(read().syncRevision).toBe(previous.syncRevision);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

@@ -316,19 +316,16 @@ test('recovered activity email reaches local SMTP', { tag: '@shared-smtp' }, asy
   }
 });
 
-test('WeLite retries an activity without a board or saved plan', async ({ page, adminUser }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery retries an activity without a board or saved plan', async ({ page, adminUser }) => {
   const id = db.uid('unplanned-activity');
-  const intentId = seed(id);
-  const original = db.findOne('activityNotificationPlans', { _id: planId(id) });
-  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  const intentId = seed(id, null, {}, null);
+  const { activityHash } = db.findOne('activityNotificationIntents', { _id: intentId });
+  const checksum = sha256(canonical({ version: 1, activityId: id, activityHash, dispatchUserId: null, recipients: [] }));
   try {
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toMatchObject({
-      checksum: original.checksum, compactReceiptVersion: 1,
+      checksum, compactReceiptVersion: 1,
     });
   } finally {
     cleanup(id, intentId);

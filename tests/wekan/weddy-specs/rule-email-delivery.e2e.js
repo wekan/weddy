@@ -115,6 +115,18 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     flowInterruptions: 2, pomodoroPhase: 'work', pomodoroCount: 3, pomodoroWorkMinutes: 25,
     flowUserId: user.id, pomodoroUserId: user.id,
   } });
+  const sprintId = db.uid('mailSprint');
+  const pastId = db.uid('mailPastSprint');
+  const releaseId = db.uid('mailRelease');
+  const foreignReleaseId = db.uid('foreignMailRelease');
+  db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Local delivery sprint', state: 'active' });
+  db.insertOne('scrumSprints', { _id: pastId, boardId, name: 'Local past sprint', state: 'closed' });
+  db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Local delivery release' });
+  db.insertOne('scrumReleases', { _id: foreignReleaseId, boardId: privateBoard.boardId, name: 'Foreign release name' });
+  db.updateOne('boards', { _id: boardId }, { $set: { 'scrum.visibility': { cardSprint: true, cardRelease: true, cardPastSprints: false } } });
+  db.updateOne('cards', { _id: wrapper._id }, { $set: {
+    scrum: { sprintId, pastSprintIds: [pastId], releaseId, releaseIds: [releaseId, foreignReleaseId] },
+  } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
     userId: user.id, text: 'Previous discussion', createdAt: new Date() });
@@ -142,6 +154,10 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(text()).toContain('Card: Alpha Card');
     const localDetails = text().split('Linked card local details:')[1];
     expect(localDetails).toContain('Last move reason: Wrapper moved separately');
+    expect(localDetails).toContain('Scrum sprint: Local delivery sprint');
+    expect(localDetails.match(/Local delivery release/g)).toHaveLength(1);
+    expect(localDetails).not.toContain('Local past sprint');
+    expect(localDetails).not.toContain('Foreign release name');
     for (const detail of ['Recurrence: weekly', 'Flowtime started: 2026-01-05T03:04:05.321Z', 'Flowtime interruptions: 2',
       'Pomodoro phase: work', 'Pomodoro completed intervals: 3', 'Pomodoro work interval (minutes): 25',
       'Flowtime user: Release Coordinator', 'Pomodoro user: Release Coordinator']) {

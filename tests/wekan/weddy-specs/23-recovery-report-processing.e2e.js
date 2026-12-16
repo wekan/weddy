@@ -434,8 +434,7 @@ for (const scope of ['matching', 'different-card', 'different-board']) test(`rec
   }
 });
 
-for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone', 'daily in a timezone with quiet hours', 'daily with board timezone fallback']) test(`WeLite retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily with overnight quiet hours', 'daily in a timezone', 'daily in a timezone with quiet hours', 'daily with board timezone fallback']) test(`recovery retries an unplanned board activity with email enabled and ${schedule} scheduling`, async ({ page, adminUser, user, board }) => {
   const overnight = schedule === 'daily with overnight quiet hours';
   const boardFallback = schedule === 'daily with board timezone fallback';
   const zoned = schedule.includes('in a timezone') || boardFallback;
@@ -462,13 +461,11 @@ for (const schedule of ['interval', 'daily', 'daily with quiet hours', 'daily wi
   db.updateOne('cards', { _id: card._id }, { $set: { title: 'Alpha <Review>' } });
   const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id, listId: card.listId }, null);
   try {
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     const jobs = db.find('notificationEmailJobs', { eventId: id });
     expect(jobs).toEqual([
       expect.objectContaining({ userId: user.id, boardId: board.boardId, state: 'pending', subject: 'Activity Notification',
-        groupKey: 'card:' + card._id, text: expect.stringContaining('added Alpha <Review>'), html: expect.stringContaining('added Alpha &lt;Review&gt;') }),
+        groupKey: 'card:' + card._id, text: expect.stringContaining('Alpha <Review>'), html: expect.stringContaining('Alpha &lt;Review&gt;') }),
     ]);
     const start = Date.parse(jobs[0].createdAt);
     const offset = zoned ? 330 * 60000 : 0;

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync accepts a public GitHub milestone as a separate number or as `owner/repo/number`. The shared WebKit test verified that changing or clearing the milestone keeps the repository identity and conflicting numbers are rejected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9477c04cdf4a92f152c0a74f486eed61668b1787). [Tests](https://github.com/wekan/weddy/commit/791aa2a8cb9a1d1debf769a2c8618036ae5b23ce).
+
 - Board admins can configure a public GitHub repository in the List Sync popup, change the repository and save its enabled state. The shared WebKit test verified the saved owner, token-free configuration, invalid input and stale saves. This configures the source only. Fetching issues remains pending. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/03710eb9f08ba6abb11cadc34d4a3b0aade3c6a9). [Tests](https://github.com/wekan/weddy/commit/f9d441581f07d8d31ea5d485372f28297bff7a36).
 
 - Board admins can choose Stop syncing for a list with a saved configuration revision. This removes its source and detaches the credential while keeping its cards. Shared WebKit tests verified that a stale popup or a user who lost admin rights cannot disconnect the source. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/87bbfb33fc00ed84740186e95a030dac14c4d93a). [Tests](https://github.com/wekan/weddy/commit/b57290cd89c96592d69e71a59d42c67a71d9f93b).

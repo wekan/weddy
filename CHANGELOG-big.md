@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Seven shared macOS WebKit tests verify that rebuilt board email plans preserve card grouping, interval and daily schedules, timezone fallback, and quiet hours on Weddy and WeLite. Weddy also passed the saved-plan check that excludes previous-list watchers from another board. [Cross-board test](https://github.com/wekan/weddy/commit/67840036). [Scheduling tests](https://github.com/wekan/weddy/commit/36dadb25536304b6cb1da065268322043d74992e).
+
 - Recovery can deliver a saved move notification to a watcher of the previous list when that list belongs to the activity board. Three shared watch-scope tests passed in macOS WebKit on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2092dd7a2659b4ab20c41cf605f35c8451b9fca7). [Shared tests](https://github.com/wekan/weddy/commit/8cd721c036d599ce9d2188e6438e4f04200b61a4).
 
 - The shared macOS WebKit regression verifies that bulk activity recovery completes eligible plans, skips paused plans, and reports the number still pending on Weddy and WeLite. The test also checks the count displayed in Weddy’s recovery report. [Display test](https://github.com/wekan/weddy/commit/82cba04c8e2d870d16395f92bd2cee1c809d77ff). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4eca927d6eef1588e65c629dd061c83b6540580f). [Shared test](https://github.com/wekan/weddy/commit/16715c189040c61b9506775e937f639a6e65a8bf).

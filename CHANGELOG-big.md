@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum History shows when a sprint was started, closed or cancelled. Shared macOS WebKit tests on both apps verify those timestamps and their removal after undoing a close or cancellation. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3a03b7dec54326ae7777604052f83701dfe9bd10). [Shared test](https://github.com/wekan/weddy/commit/b8f06bf432c0d1621699abd82ab17a2d5d6a550b).
+
 - Shared macOS WebKit coverage verifies that Scrum History shows both event types when a named event changes from Sprint Review to Sprint Planning and shows the reverse transition after undo. [Shared test](https://github.com/wekan/weddy/commit/386d32c36404825aed363427df33902baaff0ce2).
 
 - Scrum History shows the previous and new sprint capacity and estimate unit. The shared regression verifies changing 0 points to 12.5 hours and reversing the edit. All six shared Scrum History cases passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2f0b62eff8f98fa0c482cb63432b36145b1412de). [Shared test](https://github.com/wekan/weddy/commit/16990e1518e1bca1628112dbf96ec3b11f31f00c).

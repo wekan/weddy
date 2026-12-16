@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Two shared macOS WebKit tests verify that recovery rejects saved notification plans with a mismatched activity hash or dispatch user, even when the plan checksum is valid. Both apps leave the intent pending and deliver exactly once after the plan is corrected. [Shared tests](https://github.com/wekan/weddy/commit/56f2be78989efe667de4eee617caf8486b5180b9).
+
 - Recovery verifies that a saved delivery plan matches the activity snapshot and dispatch user before delivery. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8b3f39a7deff065acacb9d052b93eb49ef8af4f3).
 
 - Recovery keeps an activity pending when saving its delivery plan fails. If another writer already saved a plan, recovery uses that plan and checks current recipient eligibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/68df73696720f5ba6438d70e7930a145b6f23abf).

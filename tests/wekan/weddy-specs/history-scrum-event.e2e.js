@@ -237,3 +237,50 @@ test('Scrum History labels card metadata changes and their undo', async ({ page,
     }
   }
 });
+
+test('Scrum History labels list workflow categories and swimlane planning changes', async ({ page, user, board }) => {
+  const { boardId, listIds: [list] } = board;
+  const lane = db.findOne('swimlanes', { boardId })._id;
+  await loginWithToken(page, user.id, user.token);
+  await openBoard(page, boardId, board.slug);
+  const call = (method, ...args) =>
+    page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
+  try {
+    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Planning sprint' }, null);
+    const release = await call('scrum.saveRelease', boardId, null, { name: 'Planning release' }, null);
+    let revision = 0;
+    for (const category of ['backlog', 'todo', 'doing', 'done']) {
+      const updated = await call('scrum.updateList', boardId, list, { category }, revision);
+      revision = updated.scrumRevision;
+    }
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    for (const change of ['Backlog → To do', 'To do → In progress', 'In progress → Done']) {
+      await expect(summaries.filter({ hasText: 'Scrum workflow category: ' + change })).toHaveCount(1);
+    }
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Scrum workflow category: Done → In progress' })).toHaveCount(1);
+    const initial = await call('scrum.updateSwimlane', boardId, lane, {
+      purpose: 'Review <input>', sprintId: sprint._id, releaseId: release._id,
+    }, 0);
+    await call('scrum.updateSwimlane', boardId, lane, {
+      purpose: 'Ship', sprintId: null, releaseId: null,
+    }, initial.scrumRevision);
+    await page.reload();
+    const edited = summaries.filter({ hasText: 'Scrum swimlane purpose: Review <input> → Ship' });
+    await expect(edited).toContainText('Sprint: ' + sprint._id + ' → —');
+    await expect(edited).toContainText('Release: ' + release._id + ' → —');
+    await expect(edited.locator('input')).toHaveCount(0);
+    await expect(edited).not.toContainText('"purpose"');
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    const undone = summaries.filter({ hasText: 'Scrum swimlane purpose: Ship → Review <input>' });
+    await expect(undone).toContainText('Sprint: — → ' + sprint._id);
+    await expect(undone).toContainText('Release: — → ' + release._id);
+  } finally {
+    for (const collection of ['scrumReleases', 'scrumSprints', 'scrumHistoryCompletions']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

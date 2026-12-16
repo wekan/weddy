@@ -347,10 +347,13 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       title: 'Link handover', text: 'Review at the planning meeting', createdAt: new Date() });
     const localField = db.uid('linkedBoardLocalField');
     db.insertOne('customFields', { _id: localField, boardIds: [boardId], name: 'Link context', type: 'text' });
+    const localTemplate = db.uid('linkedBoardLocalTemplate');
+    db.insertOne('customFields', { _id: localTemplate, boardIds: [boardId], name: 'Link reference', type: 'stringtemplate',
+      settings: { stringtemplateFormat: '%{card.title}/%{value|urlencode}' } });
     db.updateOne('cards', { _id: card._id }, { $set: {
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
       lastMoveReason: 'Link moved for planning', labelIds: [localLabel._id], cardNumber: 81,
-      customFields: [{ _id: localField, value: 'Quarterly planning' }],
+      customFields: [{ _id: localField, value: 'Quarterly planning' }, { _id: localTemplate, value: ['Q 1'] }],
       stickers: [{ name: 'Link badge', icon: 'star', position: 'top-right' }],
       color: 'green', locationName: 'Main office', locationAddress: '7 Harbor Road', locationLatitude: 60, locationLongitude: 25,
       locations: [{ name: 'Planning room', latitude: 0, longitude: 24.5 }],
@@ -384,6 +387,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Labels: Local planning');
     expect(localDetails).toContain('Card number: 81');
     expect(localDetails).toContain('Link context: Quarterly planning');
+    expect(localDetails.replace(/=\r?\n/g, '')).toContain('Link reference: Linked release board/Q%201');
     expect(localDetails).toContain('Link handover: Review at the planning meeting');
     expect(localDetails).toContain('Sticker: Link badge, star, top-right');
     expect(localDetails).toContain('Location: Planning room, 0, 24.5');

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Throughput Run Chart remembers the selected board view. Shared macOS WebKit tests verified the counts, median and downloads in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6d36a2145cf747e7059b9e6176309d7caee11cd5). [Shared test](https://github.com/wekan/weddy/commit/cf0bdb5e1cf376afcc444777c97f1204b51f90c5).
+
 - Created vs. Resolved and Net Flow remember the selected board view. The shared macOS WebKit tests verified weekly counts and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/40e47a0503f5302f936da4dbc5386773737015d9). [Shared test](https://github.com/wekan/weddy/commit/7b9630d31dfb7ff909e9cb9901a2b0d2eb8914e1).
 
 - The shared macOS WebKit test verified PDF and Excel downloads from the Distribution board view in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6d70ffa389dc772fe4df72432bff305ea146a9c8).

@@ -342,12 +342,14 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       cardId: targetCard._id, userId: user.id, text: 'Schedule the linked release', createdAt: new Date() });
     const localLabel = { _id: db.uid('linkedBoardLabel'), name: 'Local planning', color: 'green' };
     db.updateOne('boards', { _id: boardId }, { $push: { labels: localLabel } });
+    const localParent = db.findOne('cards', { boardId, title: 'Beta Card' });
     const localField = db.uid('linkedBoardLocalField');
     db.insertOne('customFields', { _id: localField, boardIds: [boardId], name: 'Link context', type: 'text' });
     db.updateOne('cards', { _id: card._id }, { $set: {
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
       lastMoveReason: 'Link moved for planning', labelIds: [localLabel._id], cardNumber: 81,
       customFields: [{ _id: localField, value: 'Quarterly planning' }],
+      parentId: localParent._id, cardDependencies: [{ cardId: targetCard._id, type: 'blocks' }],
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
     db.insertOne('actions', { _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
@@ -376,6 +378,8 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(localDetails).toContain('Labels: Local planning');
     expect(localDetails).toContain('Card number: 81');
     expect(localDetails).toContain('Link context: Quarterly planning');
+    expect(localDetails).toContain('Parent: Beta Card');
+    expect(localDetails).toContain('blocks: Release goal');
     expect(localDetails).toContain('Created by: Board Owner');
     const [cardDiscussion, boardDiscussion] = mail().split('Linked board discussion:');
     expect(cardDiscussion).toContain('Trigger linked board mail');

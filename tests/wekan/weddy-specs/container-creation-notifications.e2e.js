@@ -818,19 +818,22 @@ for (const crossBoard of [false, true]) {
         expect(etag).toBeTruthy();
         updates.push({ cardId: card._id, fields, revision: JSON.parse(etag) });
       }
-      const rejected = { ...updates[0], revision: '1' === updates[0].revision ? '2' : '1' };
+      const rejected = { ...updates[0], revision: updates[0].revision === '1' ? '2' : '1' };
       const route = '/api/boards/' + board.boardId + '/cards/bulk';
-      const conflict = await request.put(route, { headers, data: { cards: [rejected] } });
-      expect(conflict.status()).toBe(200);
-      expect(await conflict.json()).toMatchObject({
-        results: [{ cardId: rejected.cardId, status: 412, updated: false }],
+      const mixed = await request.put(route, { headers, data: { cards: [rejected, updates[1]] } });
+      expect(mixed.status()).toBe(200);
+      expect(await mixed.json()).toMatchObject({
+        results: [
+          { cardId: rejected.cardId, status: 412, updated: false },
+          { cardId: updates[1].cardId, status: 200, updated: true },
+        ],
       });
       expect(db.find('activities', { cardId: rejected.cardId, activityType: 'moveCard' })).toHaveLength(0);
 
-      const response = await request.put(route, { headers, data: { cards: updates } });
+      const response = await request.put(route, { headers, data: { cards: [updates[0]] } });
       expect(response.status(), await response.text()).toBe(200);
       expect(await response.json()).toMatchObject({
-        results: moving.map(card => ({ cardId: card._id, status: 200, updated: true })),
+        results: [{ cardId: updates[0].cardId, status: 200, updated: true }],
       });
       for (const card of moving) {
         expect(db.findOne('cards', { _id: card._id })).toMatchObject({ boardId: target.boardId, listId });

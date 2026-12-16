@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit regression verifies that retrying a saved tray plan delivers missing notifications without duplicating existing ones on Weddy and WeLite. Weddy also preserves the pending intent and saved plan when a tray write fails, then completes delivery after the record is repaired. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e140d64ba3dbd08640631c648cb53523d1ea916f). [Tests](https://github.com/wekan/weddy/commit/9b5611962066f82f1104298982b5f494ca37cbaa).
+
 - Recovery validates the saved tray plan before sending any notifications. The shared macOS WebKit regression verified that one recipient opting out leaves the plan pending without partial delivery. After opting back in, each recipient receives one notification on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/37ce1723509aad65d93776c1a04d7f74c86d73c8). [Shared test](https://github.com/wekan/weddy/commit/f79f5b7ec2f7530df6b02d0e826c70ba21c19f22).
 
 - Recovery leaves an activity pending while the instance has disabled activities or notifications. Four shared macOS WebKit tests passed on Weddy and WeLite. They verified that recovery preserves saved plans and resumes delivery after re-enabling either setting. [Saved-plan tests](https://github.com/wekan/weddy/commit/9e9dcd89e4dd36b141117235ab4a26de3ebf8a31). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cbfe0383ca3e36bbf1ca7c7ea84da75c3e65f8e6). [Shared tests](https://github.com/wekan/weddy/commit/edcad09e51e1b52f84761a36587a6839bf330e8e).

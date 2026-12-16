@@ -36,6 +36,11 @@ test('Admin Appearance sets and clears the card details default width', async ({
     await handle.press('ArrowLeft');
     await expect(card).toHaveAttribute('data-user-width', '696');
     await expect.poll(() => db.findOne('users', { 'profile.cardDetailsWidth': 696 })).toBeTruthy();
+    await member.setViewportSize({ width: 390, height: 800 });
+    await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(374);
+    await expect(card).toHaveAttribute('data-user-width', '696');
+    await member.setViewportSize({ width: 1200, height: 900 });
+    await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(696);
     await card.locator('.js-reset-card-details-width').click();
     await expect(card).toHaveAttribute('data-user-width', '');
     await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(780);

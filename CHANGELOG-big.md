@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board administrators can create and edit public GitHub, GitLab.com, Codeberg and Gitea.com sources through `setListSyncSource`. The method and popup share versioned saves for milestone filters, enabled status, member matching and release mapping. Unsupported settings are rejected before saving. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9c294b9f564954c978add5818b8af9b5ed6e1fc8). [Tests](https://github.com/wekan/weddy/commit/9ba8fe012145e715798393daa8116ff0ad67f79d).
+
 - Board administrators can disconnect a versioned List Sync source with `setListSyncSource(listId, null)`. This invalidates the credential pointer and preserves the cards. Repeating the call leaves the disconnected revision unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/da6ef4191cbd7bcbcf567414c3d02a16c60788a5). [Tests](https://github.com/wekan/weddy/commit/3935e40f56f79949251596e213020e8312fafc38).
 
 - List Sync supports public Codeberg and Gitea.com repositories. A shared WebKit test with simulated responses verified filtering by milestone ID even when titles match, exclusion of pull requests, assignee email matching, issue links and Scrum release provenance. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4705e248513c134f2c7668d2b01e2b23dffb71a3). [Tests](https://github.com/wekan/weddy/commit/ded0cc15e2892b93b004be58a31438961837e63f).

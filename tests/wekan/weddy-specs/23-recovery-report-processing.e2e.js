@@ -285,12 +285,9 @@ test('recovery rebuilds plans for watchers within their assigned-card scope', as
     watchers: { userId: user2.id, level: 'watching' },
   } });
   db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifyOverrideTray': false } });
-  const intentId = seed(id, null, { boardId: board.boardId });
-  db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+  const intentId = seed(id, null, { boardId: board.boardId }, null);
   try {
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
     expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
@@ -310,12 +307,9 @@ test('recovery rebuilds plans for watchers within their assigned-card scope', as
     ]) {
       if (deletionChange) db.updateOne('cards', { _id: cardId }, deletionChange);
       const scopedId = db.uid('assigned-only-activity');
-      const scopedIntent = seed(scopedId, null, { boardId: board.boardId, ...(cardId ? { cardId } : {}) });
-      db.deleteMany('activityNotificationPlans', { _id: planId(scopedId) });
+      const scopedIntent = seed(scopedId, null, { boardId: board.boardId, ...(cardId ? { cardId } : {}) }, null);
       try {
-        const scopedPanel = await openReport(page, adminUser, scopedId);
-        await scopedPanel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
-        await expect(scopedPanel.locator('tbody tr')).toHaveCount(0);
+        await retryOrWaitForCompletion(page, adminUser, scopedIntent);
         expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: scopedId, read: null });
         const scopedNotifications = db.findOne('users', { _id: user2.id }).profile?.notifications ?? [];
         expect(scopedNotifications.filter(row => row.activity === scopedId)).toHaveLength(expectedDeliveries);
@@ -694,12 +688,9 @@ test('an inactive member mention suppresses board-watch delivery during recovery
     db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id,
       userId: adminUser.id, text: `@"${name}"` });
     const intentId = seed(id, null, { boardId: board.boardId, cardId: card._id,
-      commentId, activityType: 'addComment' });
-    db.deleteMany('activityNotificationPlans', { _id: planId(id) });
+      commentId, activityType: 'addComment' }, null);
     try {
-      const panel = await openReport(page, adminUser, id);
-      await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
-      await expect(panel.locator('tbody tr')).toHaveCount(0);
+      await retryOrWaitForCompletion(page, adminUser, intentId);
       for (const recipient of [user, user2, adminUser]) {
         const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
         expect(notifications.some(entry => entry.activity === id)).toBe(expected && recipient === user);
@@ -781,11 +772,12 @@ for (const watchingCard of [false, true]) test(`recovery handles muted assignmen
   }
 });
 
-test('recovery rechecks board and list watches on a saved plan', async ({ page, adminUser, user, board }) => {
+for (const scope of ['list', 'card']) test('recovery rechecks board and ' + scope + ' watches on a saved plan', async ({ page, adminUser, user, board }) => {
   const id = db.uid('saved-watch-change');
   const listId = board.listIds[0];
+  const card = db.findOne('cards', { boardId: board.boardId, listId });
   db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'muted' }] } });
-  const intentId = seed(id, null, { boardId: board.boardId, listId }, [{ userId: user.id, tray: true }]);
+  const intentId = seed(id, null, { boardId: board.boardId, listId, cardId: card._id }, [{ userId: user.id, tray: true }]);
   try {
     const panel = await openReport(page, adminUser, id);
     const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
@@ -794,7 +786,8 @@ test('recovery rechecks board and list watches on a saved plan', async ({ page, 
     expect(await (await response).text()).toContain('activity-recovery-denied');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
-    db.updateOne('lists', { _id: listId }, { $set: { watchers: [user.id] } });
+    db.updateOne(scope === 'list' ? 'lists' : 'cards', { _id: scope === 'list' ? listId : card._id },
+      { $set: { watchers: [user.id] } });
     await retry.click();
     await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
     expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });

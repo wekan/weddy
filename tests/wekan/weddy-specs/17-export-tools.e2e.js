@@ -525,6 +525,11 @@ test('Linear CSV import can omit Scrum while keeping issues', async ({ loggedInP
     boardId = new URL(page.url()).pathname.split('/')[2];
     const card = db.findOne('cards', { boardId, title: 'Linear issue' });
     expect(card).toBeTruthy();
+    const importedList = db.findOne('lists', { boardId, _id: card.listId });
+    expect(importedList.syncCredentialIncarnation).toEqual(expect.any(String));
+    expect(importedList.syncCredentialIncarnation).toBeTruthy();
+    expect(importedList).not.toHaveProperty('syncSource');
+    expect(importedList).not.toHaveProperty('syncRevision');
     expect(card.scrum?.sprintId).toBeUndefined();
     expect(card.scrum?.releaseId).toBeUndefined();
     expect(db.find('scrumSprints', { boardId })).toHaveLength(0);

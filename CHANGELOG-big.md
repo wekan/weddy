@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared macOS WebKit tests verify that History retains and restores the reset interval, exact last reset timestamp, and items of checklists deleted through REST, the collection method, and a rule button. [Shared test](https://github.com/wekan/weddy/commit/7b746b187b9f735c3334e3f1b92de858ad1ac12f).
+
 - Checklist copies and History redo preserve the reset interval and last reset timestamp. The shared macOS WebKit test passed in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f8ecce9fcfabd94f0fa06c00b056c93426082e5f). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3262a3c694adb404226d072bce713f61021758b5).
 
 - The shared macOS WebKit regression verifies that restoring an older checklist move leaves the checklist and its items on their newer card and adds no History row. [Shared test](https://github.com/wekan/weddy/commit/69c71b53f1cee9dfac8c81125bbc57154a1a0a8e).

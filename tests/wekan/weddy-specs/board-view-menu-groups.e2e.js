@@ -973,11 +973,12 @@ test('Time Excel report uses the signed-in reader language', async ({ request, b
 test('Dashboard summarizes cards by assignee, label, and list and exports the counts', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const label = { _id: db.uid('dashboard-label'), name: 'Dashboard project', color: 'green' };
-  db.updateOne('boards', { _id: boardId }, { $set: { labels: [label] } });
+  const audit = { _id: db.uid('dashboard-audit-label'), name: 'Dashboard audit', color: 'blue' };
+  db.updateOne('boards', { _id: boardId }, { $set: { labels: [label, audit] } });
   db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Dashboard owner' } });
   db.updateOne('lists', { _id: board.listIds[0] }, { $set: { title: 'Dashboard inbox' } });
   db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
-    $set: { listId: board.listIds[0], assignees: [user.id], labelIds: [label._id] },
+    $set: { listId: board.listIds[0], assignees: [user.id], labelIds: [label._id, audit._id] },
   });
   await page.reload();
   await page.locator('.js-toggle-board-view').first().click();
@@ -991,6 +992,8 @@ test('Dashboard summarizes cards by assignee, label, and list and exports the co
     const row = report.locator('tbody tr').filter({ hasText: name });
     await expect(row.locator('td').last()).toHaveText('1 (33.3%)');
   }
+  await expect(report.locator('tbody td:first-child').filter({ hasText: /^Dashboard (audit|project)$/ }))
+    .toHaveText(['Dashboard audit', 'Dashboard project']);
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');

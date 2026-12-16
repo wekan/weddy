@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Epic Progress remembers the selected board view. Shared macOS WebKit tests verified the subtask counts, percentage, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1eecf068126d2da1f5f0e6fc0036080bfeb93ae9). [Shared test](https://github.com/wekan/weddy/commit/41f8d80b4cd133391fbe9c28f0240980f32a702d).
+
 - Average Age remembers the selected board view. Shared macOS WebKit tests verified a fractional average, the weekly snapshot boundary, and both download formats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a9056c3c14376684ef8831fd8725e5ba12e50720). [Shared test](https://github.com/wekan/weddy/commit/4ed29a7dc90e9d533f019905381ff87d3a6a38b6).
 
 - Due Date Performance remembers the selected board view. Shared macOS WebKit tests verified the weekly row for late and undated completions and both download formats in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1a33946798dbaa344122704ca4a7ea56833be467). [Shared test](https://github.com/wekan/weddy/commit/d34999e98460e97d68c331f78600fa179e3591f3).

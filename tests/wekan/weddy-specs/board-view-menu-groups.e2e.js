@@ -1168,3 +1168,43 @@ test('Flow Efficiency compares logged and elapsed hours and caps the percentage'
     }
   }
 });
+
+test('WIP Run replays moves, archives and restores against the middle-list limit', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const first = new Date();
+  first.setUTCHours(0, 0, 0, 0);
+  first.setUTCDate(first.getUTCDate() - 5);
+  const eventDate = day => new Date(first.getTime() + day * 86400000);
+  const middle = db.uid('wip-middle');
+  db.updateOne('lists', { _id: board.listIds[0] }, { $set: { sort: 0 } });
+  db.updateOne('lists', { _id: board.listIds[1] }, { $set: { sort: 2 } });
+  db.insertOne('lists', { _id: middle, boardId, swimlaneId: card.swimlaneId, title: 'WIP Middle',
+    sort: 1, archived: false, wipLimit: { enabled: true, value: 3 } });
+  db.updateOne('cards', { _id: card._id }, { $set: { createdAt: first, listId: middle } });
+  for (const [day, activityType, listId] of [
+    [0, 'createCard', board.listIds[0]], [1, 'moveCard', middle],
+    [2, 'archivedCard', middle], [3, 'restoredCard', middle],
+  ]) {
+    db.insertOne('activities', {
+      _id: db.uid('wip-event'), boardId, cardId: card._id, listId, activityType, createdAt: eventDate(day),
+    });
+  }
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-wip-run-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('WIP Run');
+  for (const [day, count] of [[0, 0], [1, 1], [2, 0], [3, 1]]) {
+    const date = eventDate(day).toISOString().slice(0, 10);
+    await expect(report.locator('tbody tr').filter({ hasText: date }).locator('td')).toHaveText([date, String(count), '3']);
+  }
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/wipRun/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

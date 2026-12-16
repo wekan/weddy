@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Admin Appearance keeps the selected comment hint language after saving or clearing its text. Both shared comment hint tests passed in macOS WebKit on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f5078db7c5816dcab81ad5d8998e912ebca1525a). [Shared tests](https://github.com/wekan/weddy/commit/46a8179fd4993f41d9930401384c604dfc2fdb89).
+
 - Site administrators can save and clear localized comment editor hints in Admin Appearance. Both shared WebKit tests passed on Weddy and WeLite, including authorization and plain-text rendering. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5349a79501a9c29119453ec922a9d14aa83272db). [Shared tests](https://github.com/wekan/weddy/commit/9fdd8caa3b296d84fba22502af1c312cb383cad6).
 
 - Card comment editors display configured hints as plain text in the viewer’s language and associate the hint with the comment field. The shared regression passed in macOS WebKit on both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f4288b41a21fcdfdbd86f00c9c987d89b7bc4ab3). [Shared test](https://github.com/wekan/weddy/commit/a537660ec9a480772040d8fd7a4e91e7609a0bd4).

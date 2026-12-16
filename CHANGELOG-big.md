@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Rules email discussion option includes checklist titles, item completion, and comment text with author names. The shared macOS WebKit test captured the message through local SMTP on Weddy and through the shared worker on WeLite. It verified that the comment author’s email address is omitted. [Shared test](https://github.com/wekan/weddy/commit/680df7a136a839086296324654127df57aa3bf22).
+
 - The shared macOS WebKit test verified delivery from a WeLite Rules action through the Weddy worker to a local SMTP sink. The direct address, card creator and active board member each received one message with expanded card text. The test queues mail before starting the worker against the shared store. [Shared test](https://github.com/wekan/weddy/commit/0ba554da461facb281cd7397e6a44511db66a377).
 
 - The shared macOS WebKit Rules email test checks captured SMTP recipients for a direct address, the card creator and an active board member. It verifies that repeated addresses are deduplicated and a username outside the board is excluded. [Shared test](https://github.com/wekan/weddy/commit/bd3f570141a31c89d62bd779e4f1da2ab5b73d83).

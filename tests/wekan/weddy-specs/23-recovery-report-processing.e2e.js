@@ -275,9 +275,17 @@ for (const field of ['eventId', 'boardId', 'cardId']) test('recovery rejects sav
   }
 });
 
-test('recovery retries a saved email plan and queues one compatible job', async ({ page, adminUser, user2 }) => {
+for (const existing of [false, true]) test('recovery preserves the email outbox with an existing job: ' + existing, async ({ page, adminUser, user2 }) => {
   const id = db.uid('email-activity');
   const deliverAt = Date.now() + 600000;
+  const jobId = sha256(JSON.stringify([user2.id, id]));
+  const nextAttemptAt = existing ? deliverAt + 600000 : deliverAt;
+  const attempts = existing ? 2 : 0;
+  if (existing) db.insertOne('notificationEmailJobs', {
+    _id: jobId, userId: user2.id, eventId: id, boardId: null, cardId: null,
+    state: 'pending', attempts, cycleAttempts: attempts, language: 'en', subject: 'Existing subject', html: 'Existing body',
+    createdAt: new Date(), nextAttemptAt: new Date(nextAttemptAt),
+  });
   const intentId = seed(id, null, {}, [{ userId: user2.id, tray: false, email: {
     userId: user2.id, eventId: id, boardId: null, cardId: null,
     language: 'en', subject: 'S', html: 'H', deliverAt,
@@ -287,10 +295,10 @@ test('recovery retries a saved email plan and queues one compatible job', async 
     const jobs = db.find('notificationEmailJobs', { eventId: id });
     expect(jobs).toHaveLength(1);
     expect(jobs[0]).toMatchObject({
-      _id: sha256(JSON.stringify([user2.id, id])), userId: user2.id,
-      state: 'pending', attempts: 0, subject: 'S', html: 'H',
+      _id: jobId, userId: user2.id,
+      state: 'pending', attempts, subject: existing ? 'Existing subject' : 'S', html: existing ? 'Existing body' : 'H',
     });
-    expect(Date.parse(jobs[0].nextAttemptAt)).toBe(deliverAt);
+    expect(Date.parse(jobs[0].nextAttemptAt)).toBe(nextAttemptAt);
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
   } finally {
     db.deleteMany('notificationEmailJobs', { eventId: id });

@@ -700,3 +700,44 @@ test('Release Burndown counts release cards once and exports the forecast', asyn
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Time in List uses recorded moves to calculate dwell percentiles and exports them', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const alpha = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId, title: 'Beta Card' });
+  const origin = board.listIds[0];
+  const destination = board.listIds[1];
+  db.updateOne('lists', { _id: origin }, { $set: { title: 'Report origin' } });
+  db.updateOne('lists', { _id: destination }, { $set: { title: 'Report destination' } });
+  db.updateOne('cards', { _id: alpha._id }, {
+    $set: { listId: destination, createdAt: new Date('2026-03-01T00:00:00Z'), endAt: new Date('2026-03-07T00:00:00Z') },
+  });
+  db.updateOne('cards', { _id: beta._id }, {
+    $set: { listId: origin, createdAt: new Date('2026-03-01T00:00:00Z'), endAt: new Date('2026-03-05T00:00:00Z') },
+  });
+  db.insertOne('changeHistory', {
+    _id: db.uid('report-list-move'), boardId, userId: user.id, cardId: alpha._id,
+    entityType: 'card', entityId: alpha._id, group: 'position', changeType: 'moved',
+    createdAt: new Date('2026-03-03T00:00:00Z'),
+    previousContent: { listId: origin }, newContent: { listId: destination },
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-time-in-list-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Time in List');
+  for (const [label, expected] of [['Report origin', [2, 3, 3.7]], ['Report destination', [1, 4, 4]]]) {
+    const cells = report.locator('tbody tr').filter({ hasText: label }).locator('td');
+    await expect(cells.first()).toHaveText(label);
+    await expect.poll(async () => (await cells.allTextContents()).slice(1).map(Number)).toEqual(expected);
+  }
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/timeInList/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

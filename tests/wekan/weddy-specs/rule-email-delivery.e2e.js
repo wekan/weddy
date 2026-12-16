@@ -109,6 +109,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     { _id: checkboxField, value: false }, { _id: dateField, value: new Date('2026-01-04T03:04:05.321Z') },
     { _id: templateField, value: ['A B', '', 'C&D'] },
   ] } });
+  const wrapper = db.findOne('cards', { boardId, title: 'Gamma Card' });
+  db.updateOne('cards', { _id: wrapper._id }, { $set: { type: 'cardType-linkedCard', linkedId: card._id } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
     userId: user.id, text: 'Previous discussion', createdAt: new Date() });
@@ -117,14 +119,14 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       { reactionCodepoint: '&#128077;', userIds: [user.id, outsider.id, user.id] },
       { reactionCodepoint: '&#1;', userIds: [user.id] },
     ] });
-  db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment' });
+  db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
   db.insertOne('actions', {
     _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
     emailSubject: 'Discussion for {card}', emailMsg: 'A new comment has been added.', includeChecklistsAndComments: true, includeCardDetails: true,
   });
   db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send discussion', enabled: true });
   try {
-    const response = await request.post('/api/boards/' + boardId + '/cards/' + card._id + '/comments', {
+    const response = await request.post('/api/boards/' + boardId + '/cards/' + wrapper._id + '/comments', {
       headers: { Authorization: 'Bearer ' + user2.token }, data: { comment: 'Ready to deploy' },
     });
     expect(response.status(), await response.text()).toBe(200);
@@ -132,7 +134,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     const text = () => queueOnly
       ? db.findOne('ruleEmailJobs', { to: recipient })?.text
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
-    await expect.poll(text).toContain('Ready to deploy');
+    await expect.poll(text).toContain('Previous discussion');
+    expect(text()).toContain('Card: Alpha Card');
     for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Converted subtask: Beta Card', 'Comments:', 'Author:']) {
       expect(text()).toContain(fragment);
     }

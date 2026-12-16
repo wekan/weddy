@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board administrators can disconnect a versioned List Sync source with `setListSyncSource(listId, null)`. This invalidates the credential pointer and preserves the cards. Repeating the call leaves the disconnected revision unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/da6ef4191cbd7bcbcf567414c3d02a16c60788a5). [Tests](https://github.com/wekan/weddy/commit/3935e40f56f79949251596e213020e8312fafc38).
+
 - List Sync supports public Codeberg and Gitea.com repositories. A shared WebKit test with simulated responses verified filtering by milestone ID even when titles match, exclusion of pull requests, assignee email matching, issue links and Scrum release provenance. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4705e248513c134f2c7668d2b01e2b23dffb71a3). [Tests](https://github.com/wekan/weddy/commit/ded0cc15e2892b93b004be58a31438961837e63f).
 
 - List Sync supports public GitLab.com projects by nested path or numeric ID and optional milestone ID. A shared WebKit test with simulated responses verified project-relative issue numbers, exclusion of confidential issues, public assignee email matching and Scrum release provenance. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0927468854223947a49611f53cb725055c7e61c0). [Tests](https://github.com/wekan/weddy/commit/f74a732dade19ecd12a88819d60a3678c63877eb).

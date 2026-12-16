@@ -197,3 +197,43 @@ test('Scrum History displays sprint start and close timestamps', async ({ page, 
     }
   }
 });
+
+test('Scrum History labels card metadata changes and their undo', async ({ page, user, board }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  await loginWithToken(page, user.id, user.token);
+  await openBoard(page, boardId, board.slug);
+  const call = (method, ...args) =>
+    page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
+  try {
+    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Metadata sprint' }, null);
+    const release = await call('scrum.saveRelease', boardId, null, { name: 'Metadata release' }, null);
+    const initial = await call('scrum.updateCard', boardId, card._id, {
+      issueType: 'Story', acceptanceCriteria: 'Check <input>', backlogRank: 0,
+      sprintId: sprint._id, releaseId: release._id,
+    }, 0);
+    await call('scrum.updateCard', boardId, card._id, {
+      issueType: 'Task', acceptanceCriteria: '', backlogRank: 2.5, sprintId: null, releaseIds: [],
+    }, initial.scrumRevision);
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    const edited = summaries.filter({ hasText: 'Work item type: Story → Task' });
+    await expect(edited).toHaveCount(1);
+    await expect(edited).toContainText('Acceptance criteria: Check <input> → —');
+    await expect(edited).toContainText('Backlog rank: 0 → 2.5');
+    await expect(edited).toContainText('Sprint: ' + sprint._id + ' → —');
+    await expect(edited).toContainText('Past sprints: — → ' + sprint._id);
+    await expect(edited).toContainText('Release: ' + release._id + ' → —');
+    await expect(edited.locator('input')).toHaveCount(0);
+    await expect(edited).not.toContainText('"issueType"');
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    const undone = summaries.filter({ hasText: 'Work item type: Task → Story' });
+    await expect(undone).toContainText('Backlog rank: 2.5 → 0');
+    await expect(undone).toContainText('Acceptance criteria: — → Check <input>');
+  } finally {
+    for (const collection of ['scrumReleases', 'scrumSprints', 'scrumHistoryCompletions']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

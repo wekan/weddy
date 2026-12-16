@@ -27,6 +27,9 @@ function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, r
   if (mismatchedField === 'recipients') plan.recipients = [...recipients, ...recipients];
   if (mismatchedField === 'activityHash') plan.activityHash = sha256('different activity');
   if (mismatchedField === 'dispatchUserId') plan.dispatchUserId = recipients[0].userId;
+  if (['eventId', 'boardId', 'cardId'].includes(mismatchedField)) {
+    plan.recipients[0].email[mismatchedField] = 'unrelated-item';
+  }
   if (recipients !== null) db.insertOne('activityNotificationPlans', { _id: planId(id), checksum: sha256(canonical(plan)), plan });
   db.insertOne('activityNotificationIntents', { _id: intentId, activityHash, version: 1, state: 'pending',
     activity, writerId: 'test-writer', dispatchUserId, ...(removedCardRecipients && { removedCardRecipients }) });
@@ -236,6 +239,35 @@ for (const field of ['activityHash', 'dispatchUserId', 'version', 'recipients'])
     expect(db.findOne('users', { _id: user2.id }).profile.notifications.filter(row => row.activity === id))
       .toEqual([{ activity: id, read: null }]);
   } finally {
+    cleanup(id, intentId);
+  }
+});
+
+for (const field of ['eventId', 'boardId', 'cardId']) test('recovery rejects saved email scope mismatch for ' + field, async ({ page, adminUser, user2 }) => {
+  const id = db.uid('wrong-email-scope');
+  const email = {
+    userId: user2.id, eventId: id, boardId: null, cardId: null,
+    language: 'en', subject: 'S', html: 'H', deliverAt: Date.now() + 600000,
+  };
+  const recipients = [{ userId: user2.id, tray: false, email }];
+  const intentId = seed(id, null, {}, [{ ...recipients[0], email: { ...email } }], null, undefined, field);
+  const selector = { _id: planId(id) };
+  try {
+    await loginWithToken(page, adminUser.id, adminUser.token);
+    await navigateInApp(page, '/admin/problems/recovery');
+    const error = await page.evaluate(id => Meteor.callAsync('retryActivityNotification', { intentId: id })
+      .then(() => null, result => result.error || result.message), intentId);
+    expect(error).toContain('activity-recovery-failed');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.find('notificationEmailJobs', { userId: user2.id })).toHaveLength(0);
+    const plan = { ...db.findOne('activityNotificationPlans', selector).plan, recipients };
+    db.updateOne('activityNotificationPlans', selector, { $set: { plan, checksum: sha256(canonical(plan)) } });
+    await retryOrWaitForCompletion(page, adminUser, intentId);
+    const jobs = db.find('notificationEmailJobs', { userId: user2.id });
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].eventId).toBe(id);
+  } finally {
+    db.deleteMany('notificationEmailJobs', { userId: user2.id });
     cleanup(id, intentId);
   }
 });

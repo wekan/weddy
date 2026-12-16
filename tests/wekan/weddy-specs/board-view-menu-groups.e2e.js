@@ -464,3 +464,24 @@ test('Lists view can be the board default and respects visibility settings', asy
   await expect(page.locator('.js-pop-over .js-open-swimlanes-view')).toBeVisible();
   await expect(page.locator('.js-pop-over .js-open-lists-view')).toHaveCount(0);
 });
+
+test('Lists and Swimlanes use the same order when list positions tie', async ({ boardPage: page, board }) => {
+  const title = 'Tie position list';
+  const id = 'a' + db.uid('tie-list');
+  const current = db.findOne('lists', { _id: board.listIds[0] });
+  try {
+    db.insertOne('lists', { ...current, _id: id, title });
+    const expected = [id, current._id].sort();
+    const columns = page.locator('.list-group.js-lists .js-list:not(.js-list-composer)');
+    for (const [view, other] of [['lists', 'swimlanes'], ['swimlanes', 'lists']]) {
+      await page.goto(`/b/${board.boardId}/${board.slug}?view=${other}`);
+      await page.locator('.js-toggle-board-view').first().click();
+      await page.locator(`.js-pop-over .js-open-${view}-view`).click();
+      await expect(page).toHaveURL(new RegExp(`view=${view}$`));
+      await expect.poll(() => columns.evaluateAll((nodes, ids) => nodes.map(node => node.dataset.list)
+        .filter(listId => ids.includes(listId)), expected)).toEqual(expected);
+    }
+  } finally {
+    db.deleteOne('lists', { _id: id });
+  }
+});

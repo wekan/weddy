@@ -154,6 +154,19 @@ test('Scrum History displays event type, schedule and timebox changes', async ({
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Follow-up cards: 2 → 1 — Added: 1 — Removed: 2' })).toHaveCount(1);
+    const creationRow = page.locator('.js-history-row').filter({
+      has: summaries.filter({ hasText: /Timebox \(minutes\): 0 — Follow-up cards: 0(?!\s*→)/ }),
+    });
+    const creationRowId = await creationRow.getAttribute('data-id');
+    await creationRow.locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('scrumEvents', { _id: event._id })).toMatchObject({
+      kind: 'review', timeboxMinutes: 0,
+    });
+    const restoredEvent = db.findOne('scrumEvents', { _id: event._id });
+    expect(restoredEvent.followUpCardIds ?? []).toEqual([]);
+    expect(new Date(restoredEvent.startsAt).toISOString()).toBe('2026-09-30T12:00:00.000Z');
+    await expect.poll(() => db.find('changeHistory', { boardId, restoredFromId: creationRowId }).length).toBe(1);
   } finally {
     for (const collection of ['scrumEvents', 'scrumSprints', 'scrumHistoryCompletions']) {
       db.deleteMany(collection, { boardId });

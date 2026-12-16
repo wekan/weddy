@@ -1210,3 +1210,33 @@ for (const [provider, origin] of [['forgejo', 'https://codeberg.org'], ['gitea',
     }
   });
 }
+
+test('List Sync popup and setListSyncSource share a revision-safe disconnect', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const read = () => db.findOne('lists', { _id: list });
+  const call = async (...args) => (await page.request.post('/_methods/setListSyncSource', { data: [list, ...args] })).json();
+  const source = { type: 'github', projectKey: 'owner/project' };
+  const save = () => db.updateOne('lists', { _id: list }, {
+    $set: { syncSource: source, syncRevision: 'version-one' },
+  });
+  const cards = () => db.find('cards', { listId: list }).map(card => card._id).sort();
+  const before = cards();
+  save();
+  expect(await call()).toMatchObject({ error: 'Match.Error' });
+  expect(await call(false)).toMatchObject({ error: 'Match.Error' });
+  expect(read().syncSource).toEqual(source);
+  expect(await call(null)).toEqual({ result: { cleared: true } });
+  expect(read().syncSource).toBeUndefined();
+  const revision = read().syncRevision;
+  expect(revision).toBeTruthy();
+  expect(revision).not.toBe('version-one');
+  expect(await call(null)).toEqual({ result: { cleared: true } });
+  expect(read().syncRevision).toBe(revision);
+  expect(cards()).toEqual(before);
+  save();
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    members: [{ userId: user.id, isActive: true, isAdmin: false }],
+  } });
+  expect(await call(null)).toMatchObject({ error: 'not-authorized' });
+  expect(read().syncSource).toEqual(source);
+});

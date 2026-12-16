@@ -761,3 +761,49 @@ test('List Sync popup previews public issues across pages and rejects unrelated 
   await expect(rows).toHaveCount(0);
   expect(db.findOne('lists', { _id: list }).syncSource).toBeUndefined();
 });
+
+test('List Sync popup imports an open GitHub issue once and preserves local edits', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    json: [{ number: 42, title: 'Review', body: 'Details', state: 'open' },
+      { number: 41, title: 'Resolved', state: 'closed' }],
+  }));
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/project');
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    for (const title of ['Review', 'Edited locally']) {
+      await open();
+      await form.locator('.js-github-preview').click();
+      const add = form.locator('.js-import-github-issue');
+      await expect(add).toHaveCount(1);
+      await Promise.all([page.waitForEvent('load'), add.click()]);
+      const cards = db.find('cards', { listId: list, syncExternalId: '42' });
+      expect(cards).toHaveLength(1);
+      const description = 'Details\n\nSource: #42 https://github.com/example/project/issues/42';
+      expect(cards[0]).toMatchObject({ title, description, syncSourceType: 'github',
+        syncSourceKey: JSON.stringify(['github', 'https://api.github.com', 'example/project']),
+        syncLastSource: { title: 'Review', description } });
+      db.updateOne('cards', { _id: cards[0]._id }, { $set: { title: 'Edited locally' } });
+    }
+    await open();
+    await form.locator('.js-github-preview').click();
+    const add = form.locator('.js-import-github-issue');
+    await expect(add).toBeVisible();
+    db.updateOne('lists', { _id: list }, { $set: { syncRevision: 'changed-since-preview' } });
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/lists/github-issue')), add.click(),
+    ]);
+    expect(response.status()).toBe(409);
+    await expect(form.locator('[role=alert]')).toBeVisible();
+    expect(db.find('cards', { listId: list, syncExternalId: '42' })).toHaveLength(1);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

@@ -78,3 +78,36 @@ test('Admin Appearance can save and clear comment editor hints', async ({ boardP
     await context.close();
   }
 });
+
+test('Admin Appearance edits comment hints with JavaScript disabled', async ({ browser, adminUser, baseURL }) => {
+  const saved = db.findOne('settings', {});
+  const loginContext = await browser.newContext({ baseURL });
+  let context;
+  try {
+    db.updateOne('settings', { _id: saved._id }, { $set: { commentEditorHints: {
+      default: 'Default hint', fi: 'Suomenkielinen ohje',
+    } } });
+    const login = await loginContext.newPage();
+    await loginWithToken(login, adminUser.id, adminUser.token);
+    context = await browser.newContext({ baseURL, javaScriptEnabled: false, storageState: await loginContext.storageState() });
+    const page = await context.newPage();
+    await page.goto('/admin/settings/appearance');
+    const picker = page.locator('.comment-hint-language-picker');
+    await picker.locator('select').selectOption('fi');
+    await picker.locator('button').click();
+    const form = page.locator('.js-comment-editor-hint-form');
+    await expect(form.locator('input')).toHaveValue('Suomenkielinen ohje');
+    await form.locator('input').fill('Päivitetty ohje');
+    await form.locator('button').click();
+    await expect(form.locator('input')).toHaveValue('Päivitetty ohje');
+    expect(db.findOne('settings', { _id: saved._id }).commentEditorHints).toEqual({
+      default: 'Default hint', fi: 'Päivitetty ohje',
+    });
+  } finally {
+    db.updateOne('settings', { _id: saved._id }, saved.commentEditorHints
+      ? { $set: { commentEditorHints: saved.commentEditorHints } }
+      : { $unset: { commentEditorHints: '' } });
+    await context?.close();
+    await loginContext.close();
+  }
+});

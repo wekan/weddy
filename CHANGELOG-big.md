@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync supports public Codeberg and Gitea.com repositories. A shared WebKit test with simulated responses verified filtering by milestone ID even when titles match, exclusion of pull requests, assignee email matching, issue links and Scrum release provenance. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4705e248513c134f2c7668d2b01e2b23dffb71a3). [Tests](https://github.com/wekan/weddy/commit/ded0cc15e2892b93b004be58a31438961837e63f).
+
 - List Sync supports public GitLab.com projects by nested path or numeric ID and optional milestone ID. A shared WebKit test with simulated responses verified project-relative issue numbers, exclusion of confidential issues, public assignee email matching and Scrum release provenance. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0927468854223947a49611f53cb725055c7e61c0). [Tests](https://github.com/wekan/weddy/commit/f74a732dade19ecd12a88819d60a3678c63877eb).
 
 - The optional Members setting matches public GitHub assignee emails to unique verified addresses of active board members. Shared WebKit tests with simulated profiles verified that missing addresses preserve assignments, ambiguous matches are skipped and removing an assignee keeps local members. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3a3b0127e680d002858614a8ba018138c6be1918). [Tests](https://github.com/wekan/weddy/commit/710121d6e9aa04affb00cb7f6e31b0e32a0c51af).

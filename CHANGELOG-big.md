@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The macOS WebKit regression verifies that Weddy suppresses new-list tray notifications while the board’s tray override is off and resumes delivery when it is on. [Shared test](https://github.com/wekan/weddy/commit/90fc0c27).
+
 - The shared macOS WebKit regression verifies that a board watcher can mute new list tray notifications and receive them again after clearing the mute on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/09f05f733d0468f3e2ac75c2c88d37f3e1e97a2b).
 
 - Two shared macOS WebKit tests verify that recovery refuses pending intents with an unsupported version or missing writer ID. Both apps deliver exactly once after the test corrects the intent metadata. [Shared tests](https://github.com/wekan/weddy/commit/ff8a0a38c5637492aa271b72fc1827928dd6d854).

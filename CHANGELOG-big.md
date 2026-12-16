@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync can map GitLab iterations to Scrum sprints alongside milestone releases. Select Sprint in the GitLab popup or include sprint in the fields passed to setListSyncSource. Moving a card retains past sprint IDs. Closed or missing iterations leave the assignment alone, and an unchanged iteration preserves local edits. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/68e53fc27a6ad6e43c9f26f77de43e45d6fdcd38). [Tests](https://github.com/wekan/weddy/commit/0637985cd92d50206850a2d158e036b5e2c00f37).
+
 - List Sync can import issue titles while keeping descriptions local. Clear Description in the repository popup or omit description from the fields selected in setListSyncSource. New cards start with an empty description and repeat imports preserve local notes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ff8d5e0018c2e611e265ad83b1e16737ca9b370d). [Tests](https://github.com/wekan/weddy/commit/13d42b412877109cccb8acdafa0e7261ba4a98ad).
 
 - History compares both versions of an edited rule, including its title, ordered triggers and actions, and enabled state. Identical summaries appear once. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0264a5bb096c6e245c7dd6a9b6346082a3722cb8). [Tests](https://github.com/wekan/weddy/commit/0d237799a5901bfe4f181746d5ea6f7c8277dc20).

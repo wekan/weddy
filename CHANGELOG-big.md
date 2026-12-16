@@ -73,6 +73,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History shows translated Scrum workflow categories for lists and changes to swimlane purpose, sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2d724f9fc5811da6a4af7e24f53e2578ba5b50d9). [Tests](https://github.com/wekan/weddy/commit/b7cf20e4664863953afd3d63bc5be8d5d607f48c).
+- List Sync now uses WeKan translations for setup, preview and conflict controls. [Translations](https://github.com/wekan/caddy-wekan-plugin/commit/38769d24fcd04efc3ae104191924e0723801f175).
+
 - History shows changes to Scrum card fields with translated labels and before-and-after values. Rows include work item type, acceptance criteria, backlog rank and the recorded sprint, past sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a8ba5ed5e4c83eaff0a66a947055585e7a420f45). [Tests](https://github.com/wekan/weddy/commit/fb5e869222c82d4226ab30c56d0edd72df531520).
 
 - String Template fields preserve the last matching branch when a lazy optional capture contains nested literal alternatives. Tests cover 1,200 required repetitions, empty input before a delimiter and a missing suffix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/042aa0ebb548e6f89686f1241401a16ab2570260). [Tests](https://github.com/wekan/weddy/commit/cfca8ec6dbb575e4c3374336acd66d03649bc823).

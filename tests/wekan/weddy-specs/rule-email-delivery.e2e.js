@@ -342,6 +342,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
       cardId: targetCard._id, userId: user.id, text: 'Schedule the linked release', createdAt: new Date() });
     db.updateOne('cards', { _id: card._id }, { $set: {
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
+      lastMoveReason: 'Link moved for planning',
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
     db.insertOne('actions', { _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
@@ -365,6 +366,8 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(mail()).not.toContain('For voters:');
     expect(mail()).toContain('Poker 5 votes: 1');
     expect(mail()).toContain('Poker 5 voters: Board Owner');
+    const localDetails = mail().split('Linked card local details:')[1];
+    expect(localDetails).toContain('Last move reason: Link moved for planning');
     const [cardDiscussion, boardDiscussion] = mail().split('Linked board discussion:');
     expect(cardDiscussion).toContain('Trigger linked board mail');
     expect(boardDiscussion).toContain('Schedule the linked release');

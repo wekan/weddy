@@ -19,7 +19,8 @@ function seed(id, recipientId, fields = {}, recipients, dispatchUserId = null, r
   const activity = { _id: id, activityType: 'createCard', createdAt: new Date(), modifiedAt: new Date(), ...fields };
   const activityHash = sha256(canonical(activity));
   const intentId = sha256(canonical(['activity-notification-intent', id]));
-  if (mismatchedField !== 'missingActivity') db.insertOne('activities', activity);
+  if (mismatchedField !== 'missingActivity') db.insertOne('activities',
+    mismatchedField === 'changedActivity' ? { ...activity, activityType: 'archivedCard' } : activity);
   const plan = { version: 1, activityId: id, activityHash, dispatchUserId,
     recipients: recipients ?? (recipientId ? [{ userId: recipientId, tray: false, email: { userId: recipientId, eventId: id, boardId: null, cardId: null,
       language: 'en', subject: 'S', html: 'H' } }] : []) };
@@ -222,16 +223,18 @@ for (const preference of ['tray opt-out', 'card creation mute']) test('recovery 
   }
 });
 
-test('recovery leaves a missing source activity absent', async ({ page, adminUser, user2 }) => {
+for (const source of ['missing', 'changed']) test('recovery rejects a ' + source + ' source activity', async ({ page, adminUser, user2 }) => {
   const id = db.uid('missing-source-activity');
-  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, 'missingActivity');
+  const intentId = seed(id, null, {}, [{ userId: user2.id, tray: true }], null, undefined, source + 'Activity');
   try {
     await loginWithToken(page, adminUser.id, adminUser.token);
     await navigateInApp(page, '/admin/problems/recovery');
     const error = await page.evaluate(id => Meteor.callAsync('retryActivityNotification', { intentId: id })
       .then(() => null, result => result.error || result.message), intentId);
     expect(error).toContain('activity-recovery-source-unavailable');
-    expect(db.findOne('activities', { _id: id })).toBeFalsy();
+    const activity = db.findOne('activities', { _id: id });
+    if (source === 'missing') expect(activity).toBeFalsy();
+    else expect(activity.activityType).toBe('archivedCard');
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
     expect(db.findOne('users', { _id: user2.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) }).plan.activityId).toBe(id);

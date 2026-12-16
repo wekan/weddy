@@ -338,6 +338,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
   const laneId = db.uid('lists-view-lane');
   const cardId = db.uid('lists-view-card');
   const numberId = db.uid('lists-view-number');
+  const dateId = db.uid('lists-view-date');
   const sharedCardId = db.uid('lists-view-shared-card');
   const boardUrl = new URL(page.url());
   const title = 'Card in a second swimlane';
@@ -364,9 +365,16 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
       _id: numberId, boardIds: [boardId], name: 'Points', type: 'number', settings: {},
       showOnCard: true, showSumAtTopOfList: true, createdAt: stamp, modifiedAt: stamp,
     });
+    db.insertOne('customFields', {
+      _id: dateId, boardIds: [boardId], name: 'Review date', type: 'date', settings: {},
+      showOnCard: true, showSumAtTopOfList: true, createdAt: stamp, modifiedAt: stamp,
+    });
     const firstCard = db.findOne('cards', { boardId, title: 'Alpha Card' });
-    for (const [id, value] of [[firstCard._id, 3], [sharedCardId, 5]]) {
-      db.updateOne('cards', { _id: id }, { $set: { customFields: [{ _id: numberId, value }] } });
+    const dates = ['2026-03-04T12:00:00.000Z', '2026-03-22T12:00:00.000Z'];
+    for (const [id, value, date] of [[firstCard._id, 3, dates[0]], [sharedCardId, 5, dates[1]]]) {
+      db.updateOne('cards', { _id: id }, { $set: {
+        customFields: [{ _id: numberId, value }, { _id: dateId, value: date }],
+      } });
     }
     db.updateOne('users', { _id: user.id }, { $set: { 'profile.showCardsCountAt': 0 } });
     await page.reload();
@@ -381,7 +389,11 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await expect(sharedColumn.getByText('Alpha Card', { exact: true })).toBeVisible();
     await expect(sharedColumn.getByText('Shared list card in second swimlane', { exact: true })).toBeVisible();
     await expect(sharedColumn.locator('.cardCount').filter({ visible: true })).toHaveText('2 Cards');
-    await expect(sharedColumn.locator('.list-sum-badge').filter({ visible: true })).toHaveText('∑ 8');
+    await expect(sharedColumn.locator('.list-sum-badge').filter({ hasText: '∑' })).toHaveText('∑ 8');
+    const range = sharedColumn.locator('.list-sum-badge time');
+    await expect(range).toHaveCount(2);
+    const displayedDates = await range.evaluateAll(times => times.map(time => time.dateTime.slice(0, 10)));
+    expect(displayedDates).toEqual(dates.map(date => date.slice(0, 10)));
     await expect(page.locator(`#js-list-${listId}`).getByText(title, { exact: true })).toBeVisible();
     boardUrl.search = '';
     await page.goto(boardUrl.href);
@@ -404,7 +416,7 @@ test('Lists view includes cards from multiple swimlanes and persists', async ({ 
     await expect.poll(() => db.findOne('cards', { boardId, title: newTitle }))
       .toMatchObject({ listId, swimlaneId: laneId });
   } finally {
-    db.deleteOne('customFields', { _id: numberId });
+    db.deleteMany('customFields', { _id: { $in: [numberId, dateId] } });
     db.deleteOne('cards', { _id: sharedCardId });
     db.deleteMany('cards', { boardId, listId });
     db.deleteOne('lists', { _id: listId });

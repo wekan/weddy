@@ -2467,6 +2467,45 @@ for (const format of ['trello', 'trellozip']) test(format + ' exports ordered Sc
   } finally { db.deleteMany('scrumReleases', { _id: { $in: [first, second, cancelled] } }); }
 });
 
+for (const format of ['trello', 'trellozip']) test(format + ' restores Scrum assignments on import', async ({ boardPage: page, board }) => {
+  const importedIds = [];
+  try {
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    const sprint = db.uid('workbook-sprint');
+    const first = db.uid('workbook-release');
+    const second = db.uid('workbook-release');
+    db.insertOne('scrumSprints', { _id: sprint, boardId: board.boardId, name: 'Sprint One', state: 'planned' });
+    for (const [id, name] of [[first, 'First'], [second, 'Second']]) {
+      db.insertOne('scrumReleases', { _id: id, boardId: board.boardId, name, state: 'planned' });
+    }
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      description: 'Sprint: ordinary notes\nRelease: ordinary notes', scrum: { sprintId: sprint, releaseId: first, releaseIds: [first, second] },
+    } });
+    const response = await page.request.get('/api/boards/' + board.boardId + '/export/' + format);
+    expect(response.status()).toBe(200);
+    const buffer = await response.body();
+    {
+      await navigateInApp(page, '/import/trello');
+      if (format === 'trellozip') {
+        await page.locator('.js-import-zip-file').setInputFiles({ name: 'board.zip', mimeType: 'application/zip', buffer });
+      } else {
+        await page.locator('#import-textarea').fill(buffer.toString());
+      }
+      await page.locator('.js-import-without-mapping').click();
+      await waitForImportedBoard(page);
+      const boardId = page.url().match(/\/b\/([^/]+)/)[1];
+      importedIds.push(boardId);
+      const restored = db.findOne('cards', { boardId, title: 'Alpha Card' });
+      expect(restored.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
+      const sprints = db.find('scrumSprints', { boardId });
+      const releases = db.find('scrumReleases', { boardId });
+      expect(sprints.map(row => row.name)).toEqual(['Sprint One']);
+      expect(restored.scrum.sprintId).toBe(sprints[0]._id);
+      expect(restored.scrum.releaseIds).toEqual(['First', 'Second'].map(name => releases.find(row => row.name === name)._id));
+    }
+  } finally { db.cleanup({ boardIds: importedIds }); }
+});
+
 test('Markdown import restores marked planning and preserves ordinary notes', async ({ loggedInPage: page }) => {
   let boardId, roundTripId;
   try {

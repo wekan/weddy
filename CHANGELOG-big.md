@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Microsoft Lists CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/14bf062931d22d774de335efb87e1dbaed53e3f6). [Tests](https://github.com/wekan/weddy/commit/a3a3d2c9fca96283968b52263760ae6fea0c6c52).
+
 - Workbook imports recognize Scrum markers with CRLF line endings and preserve the line breaks between ordinary notes. All five shared macOS WebKit round-trip tests passed on Weddy and WeLite. [Test](https://github.com/wekan/weddy/commit/691a89f6). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f1a7f64d).
 
 - monday.com, Teamwork.com, Businessmap, Microsoft Planner and Wrike workbook imports restore sprint assignments and ordered release assignments while preserving ordinary card notes. The import form can omit Scrum. All five shared macOS WebKit round-trip tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/afbab68c6ad1ac321676bb5343b3581a9c6c557a). [Tests](https://github.com/wekan/weddy/commit/b26e72dacd9a4ef8b68b16396dd4f7962000dedf).

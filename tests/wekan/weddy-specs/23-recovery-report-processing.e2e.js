@@ -533,6 +533,8 @@ for (const withMention of [false, true]) test(`recovery rebuilds an unplanned as
 
 test('recovery retains the dispatch user selected by a board mention', async ({ page, adminUser, user, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+  const assignedCard = db.findOne('cards', { boardId: board.boardId, listId: board.listIds[1] });
+  db.updateOne('cards', { _id: assignedCard._id }, { $set: { assignees: [user.id] } });
   db.updateOne('boards', { _id: board.boardId }, {
     $set: { watchers: [{ userId: user.id, level: 'watching' }] },
   });
@@ -541,6 +543,9 @@ test('recovery retains the dispatch user selected by a board mention', async ({ 
     ['@"board_members!"', false],
     ['@"board_members"', true],
     ['@board_members', true],
+    ['@board_assignees', true],
+    ['@card_assignees', false],
+    ['mail@board_members', false],
     ['@""@board_members', true],
   ]) {
     const id = db.uid('dispatch-mention');
@@ -550,8 +555,13 @@ test('recovery retains the dispatch user selected by a board mention', async ({ 
       boardId: board.boardId, cardId: card._id, commentId, userId: user.id, activityType: 'addComment',
     }, null, user.id);
     try {
-      const panel = await openReport(page, adminUser, id);
-      await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
+      await loginWithToken(page, adminUser.id, adminUser.token);
+      await navigateInApp(page, '/admin/problems/recovery');
+      await page.evaluate(id => Meteor.callAsync('retryActivityNotification', { intentId: id }), intentId)
+        .catch(async error => {
+          if (!String(error).includes('activity-recovery-busy')) throw error;
+          // Weddy's background worker may already be retrying this intent.
+        });
       await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
       const notifications = db.findOne('users', { _id: user.id }).profile?.notifications ?? [];
       expect(notifications.some(entry => entry.activity === id), text).toBe(expected);

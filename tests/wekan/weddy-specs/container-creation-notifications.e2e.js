@@ -791,6 +791,53 @@ for (const mode of ['HTML5', 'REST']) {
   });
 }
 
+for (const crossBoard of [false, true]) {
+  const scope = crossBoard ? 'across boards' : 'within a board';
+  test('REST bulk card moves ' + scope + ' notify once per card', async ({ board, user, user2, request }) => {
+    const target = crossBoard
+      ? db.seedBoard({ ownerId: user.id, title: 'Bulk REST move destination', listCount: 1 })
+      : board;
+    const listId = crossBoard ? target.listIds[0] : board.listIds[1];
+    try {
+      const cards = db.find('cards', { boardId: board.boardId, listId: board.listIds[0] });
+      const second = { _id: db.uid('bulkMoveCard'), boardId: board.boardId, listId: board.listIds[0],
+        swimlaneId: board.swimlaneId, title: 'Second bulk move card', sort: 9, archived: false };
+      db.insertOne('cards', second);
+      const moving = [cards[0], second];
+      db.updateOne('boards', { _id: target.boardId }, { $push: { members: { userId: user2.id, isActive: true } } });
+      db.updateOne('lists', { _id: listId }, { $set: { watchers: [user2.id, user.id] } });
+      const headers = { Authorization: 'Bearer ' + user.token };
+      const fields = crossBoard
+        ? { newBoardId: target.boardId, newListId: listId, newSwimlaneId: target.swimlaneId }
+        : { listId };
+      const updates = [];
+      for (const card of moving) {
+        const response = await request.get('/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id, { headers });
+        expect(response.status()).toBe(200);
+        const etag = response.headers().etag;
+        expect(etag).toBeTruthy();
+        updates.push({ cardId: card._id, fields, revision: JSON.parse(etag) });
+      }
+      const response = await request.put('/api/boards/' + board.boardId + '/cards/bulk', { headers, data: { cards: updates } });
+      expect(response.status(), await response.text()).toBe(200);
+      expect(await response.json()).toMatchObject({
+        results: moving.map(card => ({ cardId: card._id, status: 200, updated: true })),
+      });
+      for (const card of moving) {
+        expect(db.findOne('cards', { _id: card._id })).toMatchObject({ boardId: target.boardId, listId });
+        const rows = db.find('activities', { boardId: target.boardId, cardId: card._id, activityType: 'moveCard' });
+        expect(rows).toHaveLength(1);
+        const count = id => (db.findOne('users', { _id: id }).profile.notifications || [])
+          .filter(note => note.activity === rows[0]._id).length;
+        await expect.poll(() => count(user2.id)).toBe(1);
+        expect(count(user.id)).toBe(0);
+      }
+    } finally {
+      if (crossBoard) db.cleanup({ boardIds: [target.boardId] });
+    }
+  });
+}
+
 for (const scope of ['card', 'list']) {
   test('deleted card notifications for a ' + scope + ' watcher retain its title without a card link', async ({ boardPage: page, board, user, user2, request }) => {
     const { loginWithToken } = require('../tests/playwright/helpers/auth');

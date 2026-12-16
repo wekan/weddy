@@ -1329,3 +1329,60 @@ test('List Sync popup can update linked cards while skipping new issues', async 
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup archives closed issues only when enabled and protects active subcards', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  const archive = form.locator('[name=archiveCards]');
+  const issue = { number: 31, title: 'Linked', state: 'open' };
+  const child = db.findOne('cards', { listId: list });
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function save(button) {
+    await Promise.all([page.waitForEvent('load'), button.click()]);
+  }
+  try {
+    await open();
+    await expect(archive).not.toBeChecked();
+    await form.locator('[name=project]').fill('example/project');
+    await save(form.locator('button'));
+    await open();
+    const preview = form.locator('.js-github-preview');
+    const action = form.locator('.js-import-github-issue');
+    await preview.click();
+    await save(action);
+    const read = () => db.findOne('cards', { listId: list, syncExternalId: '31' });
+    issue.state = 'closed';
+    await open();
+    await preview.click();
+    await expect(form.locator('.js-github-results p')).toHaveText('#31 Linked');
+    await expect(action).toHaveCount(0);
+    await archive.check();
+    await save(form.locator('button'));
+    await open();
+    await expect(archive).toBeChecked();
+    await preview.click();
+    await expect(action).toHaveValue(/Archive #31$/);
+    db.updateOne('cards', { _id: child._id }, { $set: { parentId: read()._id } });
+    await action.click();
+    await expect(form.locator('[role=alert]')).toBeVisible();
+    expect(read().archived).not.toBe(true);
+    db.updateOne('cards', { _id: child._id }, { $unset: { parentId: '' } });
+    await save(action);
+    expect(read().archived).toBe(true);
+    const stamp = read().archivedAt;
+    expect(stamp).toBeTruthy();
+    await open();
+    await preview.click();
+    await save(action);
+    expect(read().archivedAt).toEqual(stamp);
+    expect(db.find('activities', { cardId: read()._id, activityType: 'archivedCard' })).toHaveLength(1);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

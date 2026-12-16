@@ -95,6 +95,10 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   } });
   db.insertOne('cards', { _id: db.uid('mailSubtask'), boardId, listId: card.listId,
     swimlaneId: card.swimlaneId, title: 'Release signoff', parentIds: [card._id] });
+  db.insertOne('card_text_notes', { _id: db.uid('mailNote'), boardId, cardId: card._id,
+    title: 'Release notes', text: 'Confirm rollout window', createdAt: new Date() });
+  db.insertOne('card_text_notes', { _id: db.uid('removedMailNote'), boardId, cardId: card._id,
+    title: 'Removed note', text: 'Discard old rollout window', createdAt: new Date(), deletedAt: new Date() });
   db.addBoardMember({ boardId, userId: user2.id, isAdmin: false });
   const publicField = db.uid('publicField');
   const privateField = db.uid('privateField');
@@ -185,6 +189,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(sourceDetails).toContain('Pomodoro completed intervals: 3');
     expect(sourceDetails.match(/Parent: Beta Card/g)).toHaveLength(1);
     expect(sourceDetails).toContain('Subtask: Release signoff');
+    expect(sourceDetails).toContain('Release notes: Confirm rollout window');
+    expect(sourceDetails).not.toContain('Discard old rollout window');
     expect(sourceDetails).toContain('blocks / Gantt finish-to-finish: Beta Card');
     expect(sourceDetails).not.toContain('related-to: Private converted subtask');
     expect(sourceDetails).not.toContain('Parent: Private converted subtask');

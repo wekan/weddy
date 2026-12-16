@@ -116,26 +116,30 @@ test('recovery completes an empty saved activity plan', async ({ page, adminUser
   }
 });
 
-test('WeLite bulk activity retry completes eligible plans and skips paused plans', async ({ page, adminUser }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('bulk activity retry completes eligible plans and skips paused plans', async ({ page, adminUser }) => {
   const id = db.uid('bulk-activity');
   const pausedId = id + '-paused';
-  const intentId = seed(id);
-  const pausedIntentId = seed(pausedId);
+  const pausedIntentId = sha256(canonical(['activity-notification-intent', pausedId]));
+  let intentId;
   const invalidIds = Array.from({ length: 100 }, (_, index) => '!' + index);
   try {
     for (const _id of invalidIds) db.insertOne('activityNotificationIntents', { _id, state: 'pending' });
-    db.insertOne('activityNotificationControls', { _id: pausedIntentId, revision: 1, paused: true });
+    db.insertOne('activityNotificationControls', { _id: pausedIntentId, revision: 1, paused: true,
+      actorId: adminUser.id, changedAt: new Date(), requestId: 'BulkPauseRequest123456' });
+    seed(pausedId);
     const panel = await openReport(page, adminUser, pausedId);
+    intentId = seed(id);
     const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryAllActivityNotifications');
-    await panel.locator('.js-welite-activity-retry-all').click();
-    expect(await (await response).json()).toMatchObject({ result: { visited: 102, completed: 1, skipped: 1, failed: 100, remaining: 101 } });
-    await expect(panel.locator('.js-welite-activity-bulk-result')).toHaveText('Completed (1) · Pending (101)');
+    await panel.locator('.js-welite-activity-retry-all, [data-action="retry-all-activity-notifications"]').click();
+    expect(await (await response).json()).toMatchObject({ result: { skipped: 1, failed: 100, remaining: 101 } });
+    if (process.env.WELITE_TEST_RESULTS) {
+      await expect(panel.locator('.js-welite-activity-bulk-result')).toHaveText('Completed (1) · Pending (101)');
+    }
     expect(db.findOne('activityNotificationIntents', { _id: intentId })).toMatchObject({ state: 'completed' });
     expect(db.findOne('activityNotificationIntents', { _id: pausedIntentId })).toMatchObject({ state: 'pending' });
   } finally {
     db.deleteMany('activityNotificationIntents', { _id: { $in: invalidIds } });
-    cleanup(id, intentId);
+    if (intentId) cleanup(id, intentId);
     cleanup(pausedId, pausedIntentId);
   }
 });

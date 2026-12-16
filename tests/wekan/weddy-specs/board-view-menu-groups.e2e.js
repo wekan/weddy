@@ -628,3 +628,42 @@ test('Activity Heatmap groups recent events by UTC weekday and hour and exports 
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Dependency Map shows open chains and completed targets and exports them', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const alpha = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const beta = db.findOne('cards', { boardId, title: 'Beta Card' });
+  const middleId = db.uid('dependency-middle');
+  db.insertOne('cards', {
+    _id: middleId, boardId, listId: beta.listId, swimlaneId: beta.swimlaneId,
+    title: 'Middle dependency', archived: false, sort: 30,
+  });
+  db.updateOne('cards', { _id: alpha._id }, {
+    $set: { endAt: new Date('2026-03-01T12:00:00Z') },
+  });
+  for (const [source, target] of [[beta._id, middleId], [middleId, alpha._id]]) {
+    const response = await page.request.post('/api/boards/' + boardId + '/cards/' + source + '/dependencies', {
+      headers: { Authorization: 'Bearer '+user.token },
+      data: { cardId: target, type: 'blocks' },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-dependency-map-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Dependency Map');
+  const rows = report.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).locator('td')).toHaveText(['Beta Card', 'blocks', 'Middle dependency', 'Open', '1']);
+  await expect(rows.nth(1).locator('td')).toHaveText(['Middle dependency', 'blocks', 'Alpha Card', 'Done', '0']);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/dependencyMap/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

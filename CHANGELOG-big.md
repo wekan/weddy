@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card details retain the saved personal width when resize controls are used on screens too narrow for the minimum width. The shared macOS WebKit regression passed on both apps at a 280-pixel viewport. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/55d9845a791cd3691c673aa0b2f76636932e0a5b). [Shared test](https://github.com/wekan/weddy/commit/f2e01b2ea3c6d9692f42943bba65540fcc5f4ea1).
+
 - A shared macOS WebKit regression verifies that the right arrow widens card details and the left arrow narrows them in the Arabic interface. The personal width is saved on both Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/31863dd90b21ee1407f9b17206008f816f9039d5).
 
 - A shared macOS WebKit regression verifies that a member’s saved card details width leaves another member on the site default, even on the same board. The administrator and personal width tests passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a07b13eae23ed9545f3b9316f2f54991f9343287).

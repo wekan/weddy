@@ -538,16 +538,22 @@ test('recovery retains the dispatch user selected by a board mention', async ({ 
   db.updateOne('boards', { _id: board.boardId }, {
     $set: { watchers: [{ userId: user.id, level: 'watching' }] },
   });
-  for (const [text, expected] of [
+  for (const [text, expected, otherBoardAssignment] of [
     ['ordinary comment', false],
     ['@"board_members!"', false],
     ['@"board_members"', true],
     ['@board_members', true],
     ['@board_assignees', true],
+    ['@board_assignees', false, true],
     ['@card_assignees', false],
     ['mail@board_members', false],
     ['@""@board_members', true],
   ]) {
+    const otherBoard = otherBoardAssignment && db.seedBoard({ ownerId: user.id, cardTitlesPerList: [['Assigned elsewhere']] });
+    if (otherBoard) {
+      db.updateOne('cards', { _id: assignedCard._id }, { $set: { assignees: [] } });
+      db.updateOne('cards', { boardId: otherBoard.boardId }, { $set: { assignees: [user.id] } });
+    }
     const id = db.uid('dispatch-mention');
     const commentId = db.uid('dispatch-comment');
     db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id, userId: user.id, text });
@@ -568,6 +574,10 @@ test('recovery retains the dispatch user selected by a board mention', async ({ 
     } finally {
       db.deleteMany('card_comments', { _id: commentId });
       cleanup(id, intentId);
+      if (otherBoard) {
+        db.cleanup({ boardIds: [otherBoard.boardId] });
+        db.updateOne('cards', { _id: assignedCard._id }, { $set: { assignees: [user.id] } });
+      }
     }
   }
 });

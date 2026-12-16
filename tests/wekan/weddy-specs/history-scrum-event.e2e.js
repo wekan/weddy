@@ -33,3 +33,23 @@ for (const name of ['', 'Customer demo', 'Sprint Review']) {
     }
   });
 }
+
+test('Scrum History displays sprint and release status labels', async ({ page, user, board }) => {
+  const boardId = board.boardId;
+  await loginWithToken(page, user.id, user.token);
+  await openBoard(page, boardId, board.slug);
+  const call = (method, ...args) =>
+    page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
+  try {
+    await call('scrum.saveSprint', boardId, null, { name: 'Iteration One' }, null);
+    await call('scrum.saveRelease', boardId, null, { name: 'Version One', state: 'released' }, null);
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    await expect(summaries.filter({ hasText: 'Iteration One — Planned' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Version One — Released' })).toHaveCount(1);
+  } finally {
+    for (const collection of ['scrumReleases', 'scrumSprints']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});

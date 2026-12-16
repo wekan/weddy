@@ -31,7 +31,7 @@ test('board view menus group available views and keep headings inert', async ({ 
   for (const view of ['burndown', 'burnup', 'created-resolved', 'net-flow', 'throughput-run', 'due-date-performance', 'average-age', 'time-in-list']) {
     expect(groups.get('js-open-' + view + '-view')).toBe('Kanban flow');
   }
-  for (const view of ['workload', 'distribution', 'dependency-map', 'activity-heatmap']) {
+  for (const view of ['dashboard', 'workload', 'distribution', 'dependency-map', 'activity-heatmap']) {
     expect(groups.get('js-open-' + view + '-view')).toBe('Overview');
   }
   const url = page.url();
@@ -58,7 +58,7 @@ test('board view menus honor saved ordering within each group', async ({ boardPa
 
 test('board view menus hide saved entries and omit empty groups', async ({ boardPage: page, board }) => {
   const hidden = Object.fromEntries(['product-backlog', 'sprints', 'sprint-report', 'velocity',
-    'release-burndown', 'epic-progress', 'time', 'workload', 'distribution', 'dependency-map', 'activity-heatmap'].map(view =>
+    'release-burndown', 'epic-progress', 'time', 'dashboard', 'workload', 'distribution', 'dependency-map', 'activity-heatmap'].map(view =>
     ['board-view-' + view, { showOnPrivate: false, showOnPublic: true }]));
   db.updateOne('boards', { _id: board.boardId }, { $set: { boardViewSettings: hidden } });
   await page.reload();
@@ -533,7 +533,7 @@ test('report selection persists per board and opens from a bare board link', asy
   const url = `/b/${board.boardId}/${board.slug}`;
   for (const [view, title] of [
     ['distribution', 'Distribution'], ['time-in-list', 'Time in List'],
-    ['burnup', 'Burnup'], ['burndown', 'Burndown'],
+    ['burnup', 'Burnup'], ['burndown', 'Burndown'], ['dashboard', 'Dashboard'],
   ]) {
     await page.locator('.js-toggle-board-view').first().click();
     await page.locator(`.js-pop-over .js-open-${view}-view`).click();

@@ -895,6 +895,26 @@ test('List Sync popup merges GitHub edits and rejects competing changes atomical
     expect(response.status()).toBe(409);
     await expect(form.locator('[role=alert]')).toBeVisible();
     expect(read()).toEqual(merged);
+    const conflict = form.locator('.js-github-conflict');
+    await expect(conflict).toContainText('Competing');
+    await conflict.locator('[name=titleChoice][value=source]').check();
+    db.updateOne('cards', { _id: id }, { $set: { title: 'Newer', description: 'Local body' } });
+    const [stale] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/lists/github-issue')),
+      conflict.locator('[type=button]').click(),
+    ]);
+    expect(stale.status()).toBe(409);
+    expect(read().title).toBe('Newer');
+    await form.locator('.js-import-github-issue').click();
+    await expect(conflict).toContainText('Newer');
+    await conflict.locator('[name=titleChoice][value=local]').check();
+    await expect(conflict.locator('[type=button]')).toBeDisabled();
+    await conflict.locator('[name=descriptionChoice][value=source]').check();
+    await Promise.all([page.waitForEvent('load'), conflict.locator('[type=button]').click()]);
+    expect(read()).toMatchObject({ title: 'Newer', description: 'Must not apply' + footer,
+      syncLastSource: { title: 'Competing', description: 'Must not apply' + footer } });
+    await apply();
+    expect(read().title).toBe('Newer');
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

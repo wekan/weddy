@@ -451,8 +451,7 @@ test('recovery notifies eligible previous swimlane watchers', async ({ page, adm
   }
 });
 
-test('WeLite retries a board activity without following card watchers across boards', async ({ page, adminUser, user, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery ignores card watchers across boards', async ({ page, adminUser, user, board }) => {
   const id = db.uid('cross-board-card-history');
   const foreignBoard = db.seedBoard({ ownerId: user.id, cardTitlesPerList: [["Foreign card"]] });
   const foreign = db.findOne('cards', { boardId: foreignBoard.boardId });
@@ -461,10 +460,10 @@ test('WeLite retries a board activity without following card watchers across boa
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
-    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+    await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
   } finally {
     db.cleanup({ boardIds: [foreignBoard.boardId] });
     cleanup(id, intentId);

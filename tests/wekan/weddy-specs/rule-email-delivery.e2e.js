@@ -77,6 +77,9 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     _id: db.uid('hiddenDiscussionItem'), boardId, cardId: card._id, checklistId,
     title: 'Hidden link', sort: 1, linkedCardId: hidden._id,
   });
+  const label = { _id: db.uid('mailLabel'), name: 'Release label', color: 'green' };
+  db.updateOne('boards', { _id: boardId }, { $push: { labels: label } });
+  db.updateOne('cards', { _id: card._id }, { $set: { labelIds: [label._id], dueAt: new Date('2026-01-03T03:04:05.000Z') } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
     userId: user.id, text: 'Previous discussion', createdAt: new Date() });
@@ -88,7 +91,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment' });
   db.insertOne('actions', {
     _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
-    emailSubject: 'Discussion for {card}', emailMsg: 'A new comment has been added.', includeChecklistsAndComments: true,
+    emailSubject: 'Discussion for {card}', emailMsg: 'A new comment has been added.', includeChecklistsAndComments: true, includeCardDetails: true,
   });
   db.insertOne('rules', { _id: ruleId, boardId, triggerId, actionId, title: 'Send discussion', enabled: true });
   try {
@@ -104,6 +107,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Converted subtask: Beta Card', 'Comments:', 'Author:']) {
       expect(text()).toContain(fragment);
     }
+    expect(text()).toContain('Labels: Release label');
+    expect(text()).toContain('Due: 2026-01-03T03:04:05.000Z');
     expect(text()).not.toContain(user.email);
     expect(text()).not.toContain('Private converted subtask');
     expect(text()).toMatch(/Reactions: (?:👍|=F0=9F=91=8D) 2/);

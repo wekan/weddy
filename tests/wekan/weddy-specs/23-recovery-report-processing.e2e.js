@@ -781,12 +781,35 @@ for (const watchingCard of [false, true]) test(`recovery handles muted assignmen
   }
 });
 
+test('recovery rechecks board and list watches on a saved plan', async ({ page, adminUser, user, board }) => {
+  const id = db.uid('saved-watch-change');
+  const listId = board.listIds[0];
+  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'muted' }] } });
+  const intentId = seed(id, null, { boardId: board.boardId, listId }, [{ userId: user.id, tray: true }]);
+  try {
+    const panel = await openReport(page, adminUser, id);
+    const retry = panel.locator('.js-welite-activity-retry, .js-retry-activity-notification');
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
+    await retry.click();
+    expect(await (await response).text()).toContain('activity-recovery-denied');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('users', { _id: user.id }).profile?.notifications ?? []).not.toContainEqual({ activity: id, read: null });
+    db.updateOne('lists', { _id: listId }, { $set: { watchers: [user.id] } });
+    await retry.click();
+    await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
+    expect(db.findOne('users', { _id: user.id }).profile.notifications).toContainEqual({ activity: id, read: null });
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
 test('recovery retries a saved assigned-only plan after card access is restored', async ({ page, adminUser, user, board }) => {
   const id = db.uid('deleted-assigned-card');
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   db.updateOne('boards', { _id: board.boardId, 'members.userId': user.id }, {
     $set: { 'members.$.isReadAssignedOnly': true },
   });
+  db.updateOne('boards', { _id: board.boardId }, { $set: { watchers: [{ userId: user.id, level: 'watching' }] } });
   db.updateOne('cards', { _id: card._id }, {
     $set: { deletedAt: new Date(), assignees: [user.id] },
   });

@@ -560,3 +560,26 @@ test('Retrospective lists receive distinct List Sync identities', async ({ board
     db.cleanup({ boardIds: [boardId] });
   }
 });
+
+test('List Sync popup shows only the selected list’s public settings', async ({ boardPage: page, board }) => {
+  const [first, second] = board.listIds;
+  const projectKey = 'Demo <b> & "quotes"';
+  for (const enabled of [false, true]) {
+    db.updateOne('lists', { _id: first }, { $set: {
+      syncSource: { type: 'jira', projectKey, enabled, token: 'private-sync-value' },
+    } });
+    await page.reload();
+    expect(await page.content()).not.toContain('private-sync-value');
+    await page.locator('#js-list-' + first + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-list-sync-type')).toHaveText('jira');
+    await expect(page.locator('.js-list-sync-project-key')).toHaveText(projectKey);
+    await expect(page.locator('.js-list-sync-enabled')).toBeChecked({ checked: enabled });
+    await expect(page.locator('.js-list-sync-none')).toBeHidden();
+  }
+  await page.reload();
+  await page.locator('#js-list-' + second + ' .js-open-list-menu').click();
+  await page.locator('.js-pop-over .js-list-sync').click();
+  await expect(page.locator('.js-list-sync-none')).toBeVisible();
+  await expect(page.locator('.js-list-sync-summary')).toBeHidden();
+});

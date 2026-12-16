@@ -42,11 +42,15 @@ test('Scrum History displays sprint and release status labels', async ({ page, u
     page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
   try {
     await call('scrum.saveSprint', boardId, null, { name: 'Iteration One' }, null);
-    await call('scrum.saveRelease', boardId, null, { name: 'Version One', state: 'released' }, null);
+    const release = await call('scrum.saveRelease', boardId, null, { name: 'Version One' }, null);
+    await call('scrum.saveRelease', boardId, release._id, { state: 'released' }, release.revision);
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
     await expect(summaries.filter({ hasText: 'Iteration One — Planned' })).toHaveCount(1);
-    await expect(summaries.filter({ hasText: 'Version One — Released' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Version One — Planned → Released' })).toHaveCount(1);
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Version One — Released → Planned' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumReleases', 'scrumSprints']) {
       db.deleteMany(collection, { boardId });

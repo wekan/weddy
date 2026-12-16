@@ -151,6 +151,11 @@ for (const format of ['json', 'zip']) {
       _id: db.uid('comment'), boardId: board.boardId, cardId: source._id, userId: user.id,
       text: 'Keep this comment only on the source card', createdAt: new Date(), modifiedAt: new Date(),
     });
+    const oldReset = new Date('2026-01-01T00:00:00.000Z');
+    db.insertOne('checklists', {
+      _id: db.uid('checklist'), boardId: board.boardId, cardId: source._id, title: 'Weekly review',
+      sort: 0, resetInterval: 'weekly', lastResetAt: oldReset, createdAt: oldReset, modifiedAt: oldReset,
+    });
     const route = format === 'zip' ? 'exportZip' : 'export';
     const response = await page.request.get(`/api/boards/${board.boardId}/${route}?cardId=${encodeURIComponent(source._id)}`, {
       headers: { Authorization: `Bearer ${user.token}` },
@@ -171,6 +176,7 @@ for (const format of ['json', 'zip']) {
     const comments = page.locator('.js-pop-over .js-export-field-toggle[data-field="comments"]');
     await comments.click();
     await expect(comments).toHaveAttribute('aria-checked', 'false');
+    const importStarted = Date.now();
     await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
       name: `card.${format}`, mimeType: `application/${format}`, buffer: await response.body(),
     });
@@ -179,6 +185,10 @@ for (const format of ['json', 'zip']) {
     expect(ordered).toHaveLength(before.length + 1);
     const imported = ordered[ordered.findIndex(card => card._id === target._id) + 1];
     expect(imported.title).toBe(source.title);
+    const checklist = db.findOne('checklists', { cardId: imported._id, title: 'Weekly review' });
+    expect(checklist).toMatchObject({ resetInterval: 'weekly' });
+    expect(Date.parse(checklist.lastResetAt)).toBeGreaterThanOrEqual(importStarted - 1000);
+    expect(Date.parse(checklist.lastResetAt)).toBeLessThanOrEqual(Date.now());
     expect(before.some(card => card._id === imported._id)).toBe(false);
     expect(db.find('card_comments', { cardId: source._id })).toHaveLength(1);
     expect(db.find('card_comments', { cardId: imported._id })).toHaveLength(0);

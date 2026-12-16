@@ -4934,7 +4934,7 @@ function planeExportZip() {
   // The second project as CSV: prettified headers, lists as JSON text.
   const keys = Object.keys(planeIssue({}));
   const header = keys.map(key => key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())).join(',');
-  const row = planeIssue({ project_name: 'Plane Mobile', project_identifier: 'MOB', identifier: 'MOB-1', sequence_id: 1, name: 'Mobile issue' });
+  const row = planeIssue({ project_name: 'Plane Mobile', project_identifier: 'MOB', identifier: 'MOB-1', sequence_id: 1, name: 'Mobile issue', cycles: ['Sprint 7'] });
   const csv = `${header}\r\n${keys.map(key => {
     const value = row[key];
     const text = Array.isArray(value) ? JSON.stringify(value) : value === null ? '' : value === false ? 'False' : String(value);
@@ -4956,11 +4956,17 @@ test('Plane: an export .zip imports through the page with its states, projects, 
     expect(cards.map(card => card.title).sort()).toEqual([expected.title, 'Child issue', 'Mobile issue'].sort());
     const open = cards.find(card => card.title === expected.title);
     const child = cards.find(card => card.title === 'Child issue');
+    const mobile = cards.find(card => card.title === 'Mobile issue');
+    const sprints = db.find('scrumSprints', { boardId });
+    expect(sprints.map(sprint => sprint.name)).toEqual(['Sprint 7']);
+    expect(open.scrum?.sprintId).toBe(sprints[0]._id);
+    expect(mobile.scrum?.sprintId).toBe(sprints[0]._id);
+    expect(child.scrum?.sprintId ?? '').toBe('');
     const lists = db.find('lists', { boardId });
     expect(lists.find(list => list._id === open.listId).title).toBe('In Progress');
     expect(lists.find(list => list._id === child.listId).title).toBe('Done');
     const swimlanes = db.find('swimlanes', { boardId });
-    expect(swimlanes.find(lane => lane._id === cards.find(card => card.title === 'Mobile issue').swimlaneId).title).toBe('Plane Mobile');
+    expect(swimlanes.find(lane => lane._id === mobile.swimlaneId).title).toBe('Plane Mobile');
     expect(child.parentId).toBe(open._id);
     expect(open.description).toBe('Links:\n- [Spec](https://example.com/spec)');
     expect(new Date(open.dueAt).toISOString().slice(0, 10)).toBe('2026-09-30');

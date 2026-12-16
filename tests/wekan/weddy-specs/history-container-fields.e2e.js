@@ -221,6 +221,12 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     await page.locator('.js-history-restore').click();
     await expect.poll(() => db.findOne('cards', { _id: cardId }).title).toBe('Date review');
     expect(readDate()).toBe(first);
+    await page.locator(`.js-history-row[data-id="${cleared._id}"] .js-history-select`).check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(readDate).toBe(second);
+    expect(db.findOne('cards', { _id: cardId }).title).toBe('Date review');
+    await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: cleared._id }))
+      .toMatchObject({ changeType: 'restored' });
   });
 }
 

@@ -126,8 +126,7 @@ test('WeLite bulk activity retry completes eligible plans and skips paused plans
   }
 });
 
-test('WeLite retries a saved tray plan without duplicating its notification', async ({ page, adminUser, user2 }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery retries a saved tray plan without duplicating its notification', async ({ page, adminUser, user2 }) => {
   const id = db.uid('tray-activity');
   const intentId = seed(id);
   const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
@@ -136,11 +135,37 @@ test('WeLite retries a saved tray plan without duplicating its notification', as
   try {
     db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': [{ activity: id, read: null }] } });
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
     expect(db.findOne('users', { _id: user2.id }).profile.notifications.filter(row => row.activity === id)).toHaveLength(1);
     expect(db.findOne('users', { _id: adminUser.id }).profile.notifications).toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
+  } finally {
+    cleanup(id, intentId);
+  }
+});
+
+test('Weddy keeps a failed tray write retryable', async ({ page, adminUser, user2 }) => {
+  test.skip(Boolean(process.env.WELITE_TEST_RESULTS), 'Exercises Weddy’s MongoDB write error handling');
+  const id = db.uid('tray-write-failure');
+  const intentId = seed(id);
+  const selector = { _id: planId(id) };
+  const { plan } = db.findOne('activityNotificationPlans', selector);
+  plan.recipients = [{ userId: user2.id, tray: true }];
+  db.updateOne('activityNotificationPlans', selector, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  try {
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': 'invalid array' } });
+    const panel = await openReport(page, adminUser, id);
+    const retry = panel.locator('.js-retry-activity-notification');
+    const response = page.waitForResponse(res => new URL(res.url()).pathname === '/_methods/retryActivityNotification');
+    await retry.click();
+    expect(await (await response).text()).toContain('activity-recovery-failed');
+    expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('pending');
+    expect(db.findOne('activityNotificationPlans', selector).plan).toEqual(plan);
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': [] } });
+    await retry.click();
+    await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
+    expect(db.findOne('users', { _id: user2.id }).profile.notifications).toEqual([{ activity: id, read: null }]);
   } finally {
     cleanup(id, intentId);
   }

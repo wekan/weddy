@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The upstream Lists view test verifies that saved list order survives reloads. It passed in macOS WebKit on both apps and runs in both default suites. [Test selection](https://github.com/wekan/weddy/commit/b2bb5b26428d07dd9aeb0cca8001a53f1efde3c4).
+
 - The shared macOS WebKit test passed in both apps for the earliest and latest custom field dates in one list spanning two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/096ee53c7e236f141cd84cc4771b647b93257054).
 
 - Lists view calculates numeric totals and date ranges across swimlanes. A shared macOS WebKit test passed on both apps for a numeric total across two swimlanes. [Shared test](https://github.com/wekan/weddy/commit/d34fb2d5e11fc9bc829eb3d2a41ef8ef069fea2c). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a6ca0fec85c71afb81d746bd5276c9a1590a5f54).

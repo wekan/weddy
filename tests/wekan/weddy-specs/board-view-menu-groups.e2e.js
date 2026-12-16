@@ -1256,6 +1256,19 @@ test('Aging WIP keeps missing ages unknown and flags stays above the historical 
     .toHaveText(['Alpha Card', 'Aging stage', '10', '5', '5', 'Outside limit']);
   await expect(report.locator('tbody tr').filter({ hasText: 'Beta Card' }).locator('td'))
     .toHaveText(['Beta Card', 'Aging stage', 'Unknown', '5', '5', '']);
+  db.insertOne('changeHistory', {
+    _id: db.uid('aging-position'), boardId, entityType: 'card', entityId: card._id,
+    group: 'position', changeType: 'moved', createdAt: day(2),
+    previousContent: { listId }, newContent: { listId: otherListId },
+  });
+  db.insertOne('changeHistory', {
+    _id: db.uid('aging-position'), boardId, entityType: 'card', entityId: card._id,
+    group: 'position', changeType: 'moved', createdAt: day(1),
+    previousContent: { listId: otherListId }, newContent: { listId },
+  });
+  await page.reload();
+  await expect(report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td'))
+    .toHaveText(['Alpha Card', 'Aging stage', '1', '8', '6', '']);
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');

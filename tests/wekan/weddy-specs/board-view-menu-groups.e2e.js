@@ -873,3 +873,31 @@ test('Workload Excel anonymizes known and unresolved people when enabled', { tag
       : { $set: { anonymizeExportUsers: original } });
   }
 });
+
+test('Burnup and Burndown exports carry earlier completions into the first report day', async ({ request, board, user }) => {
+  const { unzipSync, strFromU8 } = require('fflate');
+  const { boardId } = board;
+  const first = new Date();
+  first.setUTCHours(0, 0, 0, 0);
+  first.setUTCDate(first.getUTCDate() - 3);
+  const earlier = new Date(first.getTime() - 86400000);
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { createdAt: first, endAt: earlier },
+  });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, { $set: { createdAt: first } });
+  for (const [chart, firstNumber, secondNumber] of [['burnup', 2, 1], ['burndown', 1, 2]]) {
+    const response = await request.get('/api/boards/' + boardId + '/charts/' + chart + '/exportExcel', {
+      headers: { Authorization: 'Bearer ' + user.token },
+    });
+    expect(response.status()).toBe(200);
+    const files = unzipSync(new Uint8Array(await response.body()));
+    const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
+    const date = first.toISOString().slice(0, 10);
+    const firstData = [...sheet.matchAll(/<row\b[^>]*>(.*?)<\/row>/gs)]
+      .map(([, row]) => row).find(row => row.includes(date));
+    expect(firstData).toBeDefined();
+    const cells = [...firstData.matchAll(/<c\b[^>]*>(.*?)<\/c>/gs)];
+    const values = cells.slice(1).map(([, cell]) => Number(cell.match(/<(v|t)\b[^>]*>([^<]+)<\/\1>/)?.[2]));
+    expect(values, firstData).toEqual([firstNumber, secondNumber]);
+  }
+});

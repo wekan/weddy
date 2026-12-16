@@ -59,3 +59,43 @@ test('Ctrl+Z on the board undoes a list deleted, and History lists it', async ({
   await expect(page.locator('.js-history-row')).toHaveCount(4);
   await expect(page.locator('.history-table')).toContainText('Restored');
 });
+
+test('History compares compound rules in order and keeps creation and removal single-sided', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const entityId = db.uid('rule');
+  const before = {
+    rule: { _id: entityId, boardId, title: 'Review <input>' },
+    trigger: { desc: 'Card added' }, extraTriggers: [{ activityType: 'cardMoved' }],
+    action: { desc: 'Assign' }, extraActions: [{ actionType: 'notify' }, { desc: 'Label' }],
+  };
+  const after = {
+    rule: { ...before.rule, title: 'Ship', enabled: false },
+    trigger: { desc: 'Card moved' }, action: { desc: 'Archive' },
+  };
+  const oldText = 'Review <input> — Card added — cardMoved — Assign — notify — Label — Enabled';
+  const newText = 'Ship — Card moved — Archive — Disabled';
+  const cases = [
+    ['added', { rule: null }, before, oldText],
+    ['edited', before, after, oldText + ' → ' + newText],
+    ['edited', after, before, newText + ' → ' + oldText],
+    ['edited', before, { ...before, action: { desc: 'Assign', value: 'private-data' } }, oldText],
+    ['removed', after, { rule: null }, 'Ship — Card moved — Archive — Removed'],
+  ];
+  const ids = cases.map(() => db.uid('rule-history'));
+  try {
+    cases.forEach(([changeType, previousContent, newContent], index) => {
+      db.insertOne('changeHistory', {
+        _id: ids[index], boardId, entityType: 'rule', entityId, group: 'rules',
+        changeType, previousContent, newContent, userId: user.id, createdAt: new Date(),
+      });
+    });
+    await page.goto('/b/' + boardId + '/history');
+    for (const [index, id] of ids.entries()) {
+      const content = page.locator(`.js-history-row[data-id="${id}"] .history-content`);
+      await expect(content).toHaveText(cases[index][3]);
+      await expect(content.locator('input')).toHaveCount(0);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { _id: { $in: ids } });
+  }
+});

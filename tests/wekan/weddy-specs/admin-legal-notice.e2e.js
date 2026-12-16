@@ -32,13 +32,17 @@ test('Admin Appearance configures the authentication legal notice link', async (
         }
       }
       if (visible) {
-        const failed = await signIn.request.post('/sign-up', {
-          form: { username: '', email: '', password: '', password2: '', confirm: '' },
-        });
-        expect([400, 403]).toContain(failed.status());
-        await signIn.setContent(await failed.text());
-        await expect(signIn.locator('#at-signup-form')).toBeVisible();
-        await expect(signIn.locator('#legalNoticeAtLink')).toHaveAttribute('href', value);
+        for (const [path, formId, fields] of [
+          ['/sign-up', '#at-signup-form', { username: '', email: '', password: '', password2: '', confirm: '' }],
+          ['/sign-in', '#at-pwd-form', { username: 'no-such-legal-notice-test-user', password: 'invalid-password' }],
+        ]) {
+          await signIn.goto(path);
+          const failed = await signIn.request.post(path, { form: fields });
+          expect([400, 401, 403]).toContain(failed.status());
+          await signIn.setContent(await failed.text());
+          await expect(signIn.locator(formId)).toBeVisible();
+          await expect(signIn.locator('#legalNoticeAtLink')).toHaveAttribute('href', value);
+        }
       }
     }
   } finally {

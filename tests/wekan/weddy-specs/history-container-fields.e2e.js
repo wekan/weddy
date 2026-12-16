@@ -161,6 +161,10 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     expect(originalRows).toHaveLength(1);
     await setDate(first, '2027-01-02T05:00:00.123-05:00');
     expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(originalRows);
+    const invalid = await updateWithRevision(page.request, url, user.token, { [field]: 'not-a-date' });
+    expect(invalid.status()).toBe(400);
+    expect(readDate()).toBe(first);
+    expect(db.find('changeHistory', scope).map(row => row._id).sort()).toEqual(originalRows);
     await replayDate(null, first);
     await setDate(second, '2027-02-03T06:00:00.987-05:00');
     await replayDate(first, second);

@@ -632,8 +632,9 @@ test('History undoes and redoes whole checklist removal without overwriting newe
   const otherChecklistId = db.uid('checklist');
   const firstItemId = db.uid('checklist-item');
   const secondItemId = db.uid('checklist-item');
+  const originalReset = { resetInterval: 'weekly', lastResetAt: new Date('2026-09-10T12:00:00.123Z') };
   try {
-    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Original checklist', sort: 0 });
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Original checklist', sort: 0, ...originalReset });
     db.insertOne('checklists', { _id: otherChecklistId, boardId, cardId, title: 'Other checklist', sort: 1 });
     for (const [sort, _id, title] of [[0, firstItemId, 'First item'], [1, secondItemId, 'Second item']]) {
       db.insertOne('checklistItems', { _id, boardId, cardId, checklistId, title, sort, modifiedAt: new Date() });
@@ -667,6 +668,20 @@ test('History undoes and redoes whole checklist removal without overwriting newe
     expect(db.findOne('checklistItems', { _id: firstItemId })).toMatchObject({ title: 'First item' });
     expect(db.findOne('checklistItems', { _id: secondItemId })).toMatchObject({ title: 'Edited item' });
     db.updateOne('checklistItems', { _id: secondItemId }, { $set: { title: 'Second item' } });
+    for (const change of [
+      { resetInterval: 'monthly' },
+      { lastResetAt: new Date('2026-09-11T12:00:00.456Z') },
+    ]) {
+      db.updateOne('checklists', { _id: checklistId }, { $set: change });
+      const staleRedo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+      expect(await staleRedo.json()).toMatchObject({ result: { redone: false } });
+      const expected = Object.fromEntries(Object.entries({ ...originalReset, ...change }).map(([field, value]) =>
+        [field, value instanceof Date ? value.toISOString() : value]));
+      expect(db.findOne('checklists', { _id: checklistId })).toMatchObject(expected);
+      expect(db.findOne('checklistItems', { _id: firstItemId })).toMatchObject({ checklistId });
+      expect(db.findOne('checklistItems', { _id: secondItemId })).toMatchObject({ checklistId });
+      db.updateOne('checklists', { _id: checklistId }, { $set: originalReset });
+    }
     const redo = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
     expect(await redo.json()).toMatchObject({ result: { redone: true } });
     expect(db.findOne('checklists', { _id: checklistId })).toBeNull();

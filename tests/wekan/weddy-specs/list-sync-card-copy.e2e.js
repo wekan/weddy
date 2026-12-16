@@ -1280,3 +1280,52 @@ test('List Sync popup edits setListSyncSource public repository settings', async
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup can update linked cards while skipping new issues', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const form = page.locator('.js-github-sync');
+  const create = form.locator('[name=createCards]');
+  const config = { type: 'github', projectKey: 'example/project' };
+  const issues = [{ number: 31, title: 'Original', state: 'open' }];
+  await page.route('https://api.github.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: issues,
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function save(button) {
+    await Promise.all([page.waitForEvent('load'), button.click()]);
+  }
+  try {
+    await open();
+    await expect(create).toBeChecked();
+    await form.locator('[name=project]').fill(config.projectKey);
+    await save(form.locator('button'));
+    await open();
+    await form.locator('.js-github-preview').click();
+    await save(form.locator('.js-import-github-issue'));
+    const card = db.findOne('cards', { listId: list, syncExternalId: '31' });
+    issues[0].title = 'Revised';
+    issues.unshift({ number: 32, title: 'New issue', state: 'open' });
+    const result = await page.request.post('/_methods/setListSyncSource', { data: [list, { ...config, createCards: false }] });
+    expect(await result.json()).toEqual({ result: { ok: true } });
+    await page.reload();
+    await open();
+    await expect(create).not.toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await save(form.locator('.js-import-github-all'));
+    expect(db.find('cards', { listId: list, syncExternalId: '32' })).toHaveLength(0);
+    expect(db.findOne('cards', { _id: card._id }).title).toBe('Revised');
+    await open();
+    await create.check();
+    await save(form.locator('button'));
+    expect(db.findOne('lists', { _id: list }).syncSource.createCards).toBe(true);
+    await open();
+    await form.locator('.js-github-preview').click();
+    await save(form.locator('.js-import-github-all'));
+    expect(db.find('cards', { listId: list, syncExternalId: '32' })).toHaveLength(1);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

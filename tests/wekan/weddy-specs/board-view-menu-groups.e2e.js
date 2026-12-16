@@ -551,6 +551,12 @@ test('Distribution groups open and completed cards by label', async ({ boardPage
   db.updateOne('cards', { boardId, title: 'Beta Card' }, {
     $set: { labelIds: [labelId], endAt: new Date('2026-03-01T12:00:00Z') },
   });
+  const beta = db.findOne('cards', { boardId, title: 'Beta Card' });
+  db.insertOne('cards', {
+    _id: db.uid('distribution-archived'), boardId, listId: beta.listId, swimlaneId: beta.swimlaneId,
+    title: 'Archived without end date', labelIds: [labelId], archived: true,
+    archivedAt: new Date('2026-03-02T12:00:00Z'), sort: 30,
+  });
   await page.reload();
   await page.locator('.js-toggle-board-view').first().click();
   await page.locator('.js-pop-over .js-open-distribution-view').click();
@@ -558,7 +564,7 @@ test('Distribution groups open and completed cards by label', async ({ boardPage
   await expect(report.locator('h2')).toHaveText('Distribution');
   const planning = report.locator('tbody tr').filter({ hasText: 'Planning' });
   await expect(planning.locator('td').nth(1)).toHaveText('1');
-  await expect(planning.locator('td').nth(2)).toHaveText('1');
+  await expect(planning.locator('td').nth(2)).toHaveText('2');
   const unlabeled = report.locator('tbody tr').filter({ has: page.getByText('-', { exact: true }) });
   await expect(unlabeled.locator('td').nth(1)).toHaveText('1');
   await expect.poll(async () => Number(await planning.locator('td').nth(3).textContent())).toBe(50);

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified the linked board’s due date, spent time and overtime flag. [Shared test](https://github.com/wekan/weddy/commit/0d9817ea6bf201b1e3503f005d26c53b6b6142f7).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email includes a readable linked-board card’s title and comment when discussion is enabled. [Shared test](https://github.com/wekan/weddy/commit/ea085cc8aa9083adbaf6b873b7bd440376901042).
 
 - Rules email for a linked board lists active members by display name in the details. The shared macOS WebKit SMTP test on Weddy and WeLite captured the active member in both people fields and confirmed that the inactive member was omitted. [Shared test](https://github.com/wekan/weddy/commit/a81c3cf49a96c44e9851f58502718475a76bdb25).

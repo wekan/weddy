@@ -340,9 +340,11 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     const targetCard = db.findOne('cards', { boardId: target.boardId });
     db.insertOne('card_comments', { _id: db.uid('boardDiscussion'), boardId: target.boardId,
       cardId: targetCard._id, userId: user.id, text: 'Schedule the linked release', createdAt: new Date() });
+    const localLabel = { _id: db.uid('linkedBoardLabel'), name: 'Local planning', color: 'green' };
+    db.updateOne('boards', { _id: boardId }, { $push: { labels: localLabel } });
     db.updateOne('cards', { _id: card._id }, { $set: {
       type: 'cardType-linkedBoard', linkedId: target.boardId, title: 'Stale wrapper title', description: 'Stale wrapper notes',
-      lastMoveReason: 'Link moved for planning',
+      lastMoveReason: 'Link moved for planning', labelIds: [localLabel._id],
     } });
     db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment', cardTitle: '*' });
     db.insertOne('actions', { _id: actionId, boardId, actionType: 'sendEmail', emailTo: recipient,
@@ -368,6 +370,7 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     expect(mail()).toContain('Poker 5 voters: Board Owner');
     const localDetails = mail().split('Linked card local details:')[1];
     expect(localDetails).toContain('Last move reason: Link moved for planning');
+    expect(localDetails).toContain('Labels: Local planning');
     const [cardDiscussion, boardDiscussion] = mail().split('Linked board discussion:');
     expect(cardDiscussion).toContain('Trigger linked board mail');
     expect(boardDiscussion).toContain('Schedule the linked release');

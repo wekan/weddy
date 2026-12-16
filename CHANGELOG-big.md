@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Tasks.org JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f3872c7b4a3602b4ceac72f9f6594fa2bbcea596). [Tests](https://github.com/wekan/weddy/commit/e0b792428983dbbfd15ad0341f272ce20670fae1).
+
 - Super Productivity JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/df5c6c677ba754ede657ba1829a5f0199404cbca). [Tests](https://github.com/wekan/weddy/commit/a86e29ed8ac281e4ad010899331243123340a34d).
 
 - Zenkit JSON preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b23c8eb577080a765e4395fcc7b7998c04aad2f9). [Tests](https://github.com/wekan/weddy/commit/74b7b88ee0ecf1afba89512b115e4af631cdb7f8).

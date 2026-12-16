@@ -58,7 +58,7 @@ test('board view menus honor saved ordering within each group', async ({ boardPa
 
 test('board view menus hide saved entries and omit empty groups', async ({ boardPage: page, board }) => {
   const hidden = Object.fromEntries(['product-backlog', 'sprints', 'sprint-report', 'velocity',
-    'release-burndown', 'epic-progress', 'time'].map(view =>
+    'release-burndown', 'epic-progress', 'time', 'workload', 'distribution', 'dependency-map', 'activity-heatmap'].map(view =>
     ['board-view-' + view, { showOnPrivate: false, showOnPublic: true }]));
   db.updateOne('boards', { _id: board.boardId }, { $set: { boardViewSettings: hidden } });
   await page.reload();
@@ -67,6 +67,9 @@ test('board view menus hide saved entries and omit empty groups', async ({ board
   await expect(menu.locator('.js-open-cal-view')).toBeVisible();
   await expect(menu.locator('.js-open-time-view, .js-open-sprints-view')).toHaveCount(0);
   await expect(menu.locator('.board-view-group-heading', { hasText: /^Scrum$/ })).toHaveCount(0);
+  await expect(menu.locator('.js-open-workload-view, .js-open-distribution-view, .js-open-dependency-map-view, .js-open-activity-heatmap-view')).toHaveCount(0);
+  await expect(menu.locator('.board-view-group-heading', { hasText: /^Overview$/ })).toHaveCount(0);
+  await expect(menu.locator('.board-view-group-heading', { hasText: /^Kanban flow$/ })).toBeVisible();
 });
 
 test('public board view menus distinguish visitors from members', async ({ boardPage: member, browser, board, baseURL }) => {
@@ -75,6 +78,8 @@ test('public board view menus distinguish visitors from members', async ({ board
     boardViewSettings: {
       'board-view-time': { showOnPrivate: true, showOnPublic: false },
       'board-view-cal': { showOnPrivate: false, showOnPublic: true },
+      'board-view-workload': { showOnPrivate: true, showOnPublic: false },
+      'board-view-distribution': { showOnPrivate: false, showOnPublic: true },
     },
   } });
   const visitor = await browser.newPage({ baseURL });
@@ -86,6 +91,9 @@ test('public board view menus distinguish visitors from members', async ({ board
       const menu = page.locator('.js-pop-over .pop-over-list');
       await expect(menu.locator(`.js-open-${visible}-view`)).toBeVisible();
       await expect(menu.locator(`.js-open-${hidden}-view`)).toHaveCount(0);
+      const [visibleReport, hiddenReport] = page === member ? ['workload', 'distribution'] : ['distribution', 'workload'];
+      await expect(menu.locator(`.js-open-${visibleReport}-view`)).toBeVisible();
+      await expect(menu.locator(`.js-open-${hiddenReport}-view`)).toHaveCount(0);
     }
   } finally {
     await visitor.close();

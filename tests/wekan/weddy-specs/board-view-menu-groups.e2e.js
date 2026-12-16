@@ -821,7 +821,7 @@ test('Time in List uses recorded moves to calculate dwell percentiles and export
   }
 });
 
-test('Workload counts open cards by person and list and exports the results', async ({ boardPage: page, board, user }) => {
+test('Workload counts open cards by person and list and exports the results', async ({ boardPage: page, board, user, user2 }) => {
   const { boardId } = board;
   db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Workload Reporter' } });
   db.updateOne('lists', { _id: board.listIds[0] }, { $set: { title: 'Workload first' } });
@@ -836,6 +836,13 @@ test('Workload counts open cards by person and list and exports the results', as
     _id: db.uid('workload-completed'), boardId, listId: board.listIds[0], swimlaneId: board.swimlaneId,
     title: 'Completed workload card', assignees: [user.id], endAt: new Date(), archived: false, sort: 30,
   });
+  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.fullname': 'Another Reporter' } });
+  for (const listId of board.listIds.slice(0, 2)) {
+    db.insertOne('cards', {
+      _id: db.uid('tied-workload'), boardId, listId, swimlaneId: board.swimlaneId,
+      title: 'Tied workload card', assignees: [user2.id], archived: false, sort: 31,
+    });
+  }
   await page.reload();
   await page.locator('.js-toggle-board-view').first().click();
   await page.locator('.js-pop-over .js-open-workload-view').click();
@@ -846,6 +853,7 @@ test('Workload counts open cards by person and list and exports the results', as
   const cells = report.locator('tbody tr').filter({ hasText: 'Workload Reporter' }).locator('td');
   await expect(cells.first()).toHaveText('Workload Reporter');
   await expect.poll(async () => (await cells.allTextContents()).slice(1, 4).map(Number)).toEqual([2, 1, 1]);
+  await expect(report.locator('tbody tr td:first-child').filter({ hasText: /Reporter$/ })).toHaveText(['Another Reporter', 'Workload Reporter']);
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });

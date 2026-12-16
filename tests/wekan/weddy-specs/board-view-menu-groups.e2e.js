@@ -849,7 +849,7 @@ test('Workload Excel anonymizes known and unresolved people when enabled', { tag
   const original = settings.anonymizeExportUsers;
   const fullName = 'Workload Export Identity';
   const unresolved = db.uid('unresolved-person');
-  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': fullName } });
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': fullName, 'profile.language': 'fi' } });
   db.updateOne('cards', { boardId: board.boardId, title: 'Alpha Card' }, {
     $set: { assignees: [user.id, unresolved] },
   });
@@ -869,7 +869,7 @@ test('Workload Excel anonymizes known and unresolved people when enabled', { tag
     const privateWorkbook = await workbook(true);
     expect(privateWorkbook).not.toContain(fullName);
     expect(privateWorkbook).not.toContain(unresolved);
-    expect(new Set(privateWorkbook.match(/\buser\d+\b/g)).size).toBe(2);
+    expect(new Set(privateWorkbook.match(/käyttäjä\d+/g)).size).toBe(2);
   } finally {
     db.updateOne('settings', { _id: settings._id }, original === undefined
       ? { $unset: { anonymizeExportUsers: '' } }

@@ -588,7 +588,7 @@ test('an inactive member mention suppresses board-watch delivery during recovery
   }
 });
 
-test('WeLite applies the big event pattern to eligible tracking members', async ({ page, adminUser, user, user2, board }) => {
+test('recovery applies the big event pattern to eligible tracking members', async ({ page, adminUser, user, user2, board }) => {
   test.skip(process.env.BIGEVENTS_PATTERN !== '^moveCard$', 'Requires the moveCard event pattern');
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
@@ -600,7 +600,7 @@ test('WeLite applies the big event pattern to eligible tracking members', async 
     db.deleteMany('activityNotificationPlans', { _id: planId(id) });
     try {
       const panel = await openReport(page, adminUser, id);
-      await panel.locator('.js-welite-activity-retry').click();
+      await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
       await expect(panel.locator('tbody tr')).toHaveCount(0);
       for (const recipient of [user, user2]) {
         const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];
@@ -612,8 +612,7 @@ test('WeLite applies the big event pattern to eligible tracking members', async 
   }
 });
 
-test('WeLite honors the exact assignment opt-out when rebuilding a plan', async ({ page, adminUser, user2, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires WeLite');
+test('recovery honors the exact assignment opt-out', async ({ page, adminUser, user2, board }) => {
   const id = db.uid('assignment-opt-out');
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true } },
@@ -625,9 +624,9 @@ test('WeLite honors the exact assignment opt-out when rebuilding a plan', async 
   db.deleteMany('activityNotificationPlans', { _id: planId(id) });
   try {
     const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
+    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
     await expect(panel.locator('tbody tr')).toHaveCount(0);
-    const notifications = db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
+    const notifications = db.findOne('users', { _id: user2.id }).profile?.notifications ?? [];
     const delivered = notifications.some(entry => entry.activity === id);
     expect(delivered).toBe(process.env.NOTIFY_ON_ASSIGN !== 'false');
   } finally {

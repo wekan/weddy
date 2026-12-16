@@ -223,6 +223,9 @@ test('a listless multi-swimlane import creates a fallback list per occupied swim
   });
   const notices = () => db.findOne('users', { _id: user2.id }).profile.notifications || [];
   const before = notices();
+  const importActivities = () => db.find('activities', { boardId: board.boardId, activityType: 'importBoard' })
+    .map(activity => activity._id).sort();
+  const beforeActivities = importActivities();
   await page.locator('.js-open-swimlane-menu').first().click();
   await page.locator('.js-pop-over .js-import-swimlane').click();
   await page.locator('.js-pop-over .js-scope-import-file').setInputFiles({
@@ -248,5 +251,6 @@ test('a listless multi-swimlane import creates a fallback list per occupied swim
     }
   }
   expect(identities.size).toBe(2);
+  expect(importActivities()).toEqual(beforeActivities);
   expect(notices()).toEqual(before);
 });

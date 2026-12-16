@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email shows multiple source card locations, retaining a zero coordinate and omitting missing address and coordinate fields. [Shared test](https://github.com/wekan/weddy/commit/dba58bfeff6d77da1cc836fc336b25c1fb8d8a0c).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email includes the source card sticker’s name, icon, highlight setting and position. [Shared test](https://github.com/wekan/weddy/commit/b1e8472d196cfdbbdb3c00be5ad53cc63dd5320e).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email shows the source card’s public voter name and omits the tally and voter names while planning poker is open. [Shared test](https://github.com/wekan/weddy/commit/cd94ea3705a2ede771c7f1c22f0d493f6750fb82).

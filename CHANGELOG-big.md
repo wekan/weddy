@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Admin Appearance can save and clear the authentication legal notice URL with JavaScript disabled. The shared regression passed in macOS WebKit on both apps and verifies the resulting link on sign-in and registration. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/209d1e63154f52e4d8a31d79962ac23ed3fa8f91). [Shared test](https://github.com/wekan/weddy/commit/917e2d9b4995d804aa9a110318d0f59268239095).
+
 - The shared macOS WebKit regression verifies changing Support visibility from public to signed-in only to disabled with JavaScript off. Both Support save tests passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/46ea58765832eb7702a817f1adceda5c6d314717).
 
 - Administrators can save the Support page title, content and visibility in Appearance with JavaScript disabled. Both shared macOS WebKit save tests passed on Weddy and WeLite, including rejection of a regular member’s form submission. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/71ed17b530115c11f6623e74f4fff95d3efd14d4). [Shared test](https://github.com/wekan/weddy/commit/df72dc309911e6ad782a300ffac72c77ff618930).

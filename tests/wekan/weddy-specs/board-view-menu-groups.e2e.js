@@ -595,3 +595,36 @@ test('Epic Progress counts completed and open subtasks and exports the results',
     expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
   }
 });
+
+test('Activity Heatmap groups recent events by UTC weekday and hour and exports them', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const monday = new Date();
+  monday.setUTCHours(3, 0, 0, 0);
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7 - 7);
+  const oldMonday = new Date(monday);
+  oldMonday.setUTCDate(oldMonday.getUTCDate() - 371);
+  for (const createdAt of [monday, monday, oldMonday]) {
+    db.insertOne('activities', {
+      _id: db.uid('heatmap-event'), boardId, createdAt, activityType: 'createCard',
+    });
+  }
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-activity-heatmap-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Activity Heatmap');
+  await expect(report.locator('tbody tr')).toHaveCount(7);
+  await expect(report.locator('thead th').nth(4)).toHaveText('03');
+  const mondayCells = report.locator('tbody tr').filter({ hasText: 'Monday' }).locator('td');
+  await expect(mondayCells).toHaveCount(25);
+  await expect(mondayCells.nth(4)).toHaveText('2');
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/activityHeatmap/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

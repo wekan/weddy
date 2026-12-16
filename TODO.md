@@ -16,8 +16,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
-  Extend shared History coverage beyond the Scrum summaries and other rows
-  recorded in the changelog.
+  Extend shared History coverage beyond the row types documented in the changelog.
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation beyond optional literal branches, and ranges that still exceed the expansion budget
   after bounding nested optional sequences by input length.

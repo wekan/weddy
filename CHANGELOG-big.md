@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History compares both versions of an edited rule, including its title, ordered triggers and actions, and enabled state. Identical summaries appear once. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0264a5bb096c6e245c7dd6a9b6346082a3722cb8). [Tests](https://github.com/wekan/weddy/commit/0d237799a5901bfe4f181746d5ea6f7c8277dc20).
+
 - History shows Scrum board settings with translated labels and before-and-after values, including working days, team IDs, meeting options and field visibility. Unchanged settings are omitted from edits. Undo shows the reverse changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/690f82c3e3a786b99159dc0262779a8cf71b8414). [Tests](https://github.com/wekan/weddy/commit/2b4835bc31e8eb2d5e05583d2829f7db48166815).
 
 - History shows translated Scrum workflow categories for lists and changes to swimlane purpose, sprint and release IDs. Undo shows the reverse changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2d724f9fc5811da6a4af7e24f53e2578ba5b50d9). [Tests](https://github.com/wekan/weddy/commit/b7cf20e4664863953afd3d63bc5be8d5d607f48c).

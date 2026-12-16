@@ -97,11 +97,13 @@ test('Scrum History displays the sprint cancellation reason', async ({ page, use
     await call('scrum.cancelSprint', boardId, sprint._id, sprint.revision, 'Waiting on approval');
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
+    await expect(summaries.filter({ hasText: /Cancelled: — → \d{4}-\d{2}-\d{2} \d{2}:\d{2}/ })).toHaveCount(1);
     await expect(summaries.filter({
       hasText: 'Deferred sprint — Planned → Cancelled — Cancellation reason: — → Waiting on approval',
     })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
+    await expect(summaries.filter({ hasText: /Cancelled: \d{4}-\d{2}-\d{2} \d{2}:\d{2} → —/ })).toHaveCount(1);
     await expect(summaries.filter({
       hasText: 'Deferred sprint — Cancelled → Planned — Cancellation reason: Waiting on approval → —',
     })).toHaveCount(1);
@@ -136,6 +138,30 @@ test('Scrum History displays event type, schedule and timebox changes', async ({
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 13:15 → 2026-09-30 12:00' })).toHaveCount(1);
   } finally {
     for (const collection of ['scrumEvents', 'scrumSprints', 'scrumHistoryCompletions']) {
+      db.deleteMany(collection, { boardId });
+    }
+  }
+});
+
+test('Scrum History displays sprint start and close timestamps', async ({ page, user, board }) => {
+  const boardId = board.boardId;
+  await loginWithToken(page, user.id, user.token);
+  await openBoard(page, boardId, board.slug);
+  const call = (method, ...args) =>
+    page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
+  try {
+    const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Timed sprint', plannedStart: '2026-09-01', plannedEnd: '2026-09-30' }, null);
+    const active = await call('scrum.startSprint', boardId, sprint._id, sprint.revision);
+    await call('scrum.closeSprint', boardId, sprint._id, active.revision, null);
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    await expect(summaries.filter({ hasText: /Active: — → \d{4}-\d{2}-\d{2} \d{2}:\d{2}/ })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: /Closed: — → \d{4}-\d{2}-\d{2} \d{2}:\d{2}/ })).toHaveCount(1);
+    expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
+    await page.reload();
+    await expect(summaries.filter({ hasText: /Closed: \d{4}-\d{2}-\d{2} \d{2}:\d{2} → —/ })).toHaveCount(1);
+  } finally {
+    for (const collection of ['scrumSprints', 'scrumHistoryCompletions']) {
       db.deleteMany(collection, { boardId });
     }
   }

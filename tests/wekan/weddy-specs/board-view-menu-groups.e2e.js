@@ -28,7 +28,7 @@ test('board view menus group available views and keep headings inert', async ({ 
   for (const view of ['release-burndown', 'epic-progress']) {
     expect(groups.get('js-open-' + view + '-view')).toBe('Scrum');
   }
-  for (const view of ['burndown', 'burnup', 'created-resolved', 'net-flow', 'throughput-run', 'throughput-histogram', 'due-date-performance', 'average-age', 'time-in-list', 'lead-time', 'cycle-time', 'control-chart', 'flow-efficiency', 'wip-run', 'cumulative-flow']) {
+  for (const view of ['burndown', 'burnup', 'created-resolved', 'net-flow', 'throughput-run', 'throughput-histogram', 'due-date-performance', 'average-age', 'time-in-list', 'lead-time', 'cycle-time', 'control-chart', 'flow-efficiency', 'wip-run', 'cumulative-flow', 'aging-wip', 'process-behavior']) {
     expect(groups.get('js-open-' + view + '-view')).toBe('Kanban flow');
   }
   for (const view of ['dashboard', 'workload', 'distribution', 'dependency-map', 'activity-heatmap']) {
@@ -538,6 +538,7 @@ test('report selection persists per board and opens from a bare board link', asy
     ['lead-time', 'Lead Time'], ['cycle-time', 'Cycle Time'],
     ['control-chart', 'Control'], ['flow-efficiency', 'Flow Efficiency'],
     ['wip-run', 'WIP Run'], ['cumulative-flow', 'Cumulative Flow'],
+    ['aging-wip', 'Aging WIP'], ['process-behavior', 'Process Behavior (XmR)'],
   ]) {
     await page.locator('.js-toggle-board-view').first().click();
     await page.locator(`.js-pop-over .js-open-${view}-view`).click();

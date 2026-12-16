@@ -859,6 +859,7 @@ test('Workload Excel anonymizes known and unresolved people when enabled', { tag
     const response = await request.get(url);
     expect(response.status()).toBe(200);
     const entries = unzipSync(new Uint8Array(await response.body()));
+    expect(strFromU8(entries['xl/workbook.xml'])).toContain('name="Työkuorma"');
     return Object.entries(entries).filter(([name]) => name.endsWith('.xml'))
       .map(([, bytes]) => strFromU8(bytes)).join('\n');
   }

@@ -63,6 +63,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const ruleId = db.uid('discussionRule');
   const checklistId = db.uid('discussionChecklist');
   const recipient = 'rule-discussion@example.invalid';
+  const noFilesRecipient = 'rule-discussion-no-files@example.invalid';
   const fileData = Buffer.from('Release checklist attachment').toString('base64');
   const upload = await request.post('/api/attachment/upload', {
     headers: { Authorization: 'Bearer ' + user.token },
@@ -262,6 +263,21 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(text()).not.toContain('Private converted subtask');
     expect(text()).toMatch(/Reactions: (?:👍|=F0=9F=91=8D) 2/);
     expect(text()).not.toContain(outsider.username);
+    db.updateOne('actions', { _id: actionId }, { $set: { includeAttachments: false, emailTo: noFilesRecipient } });
+    const withoutFiles = await request.post('/api/boards/' + boardId + '/cards/' + wrapper._id + '/comments', {
+      headers: { Authorization: 'Bearer ' + user2.token }, data: { comment: 'Send without attachments' },
+    });
+    expect(withoutFiles.status(), await withoutFiles.text()).toBe(200);
+    const queued = () => db.findOne('ruleEmailJobs', { to: noFilesRecipient });
+    const body = () => queueOnly ? queued()?.text
+      : sink.messages.find(message => message.recipients.includes(noFilesRecipient))?.data;
+    await expect.poll(body).toContain('Previous discussion');
+    expect(body()).not.toContain('Attachments:');
+    expect(body()).not.toContain('release.txt');
+    expect(body()).not.toContain('multipart/mixed');
+    expect(body()).not.toContain(fileData);
+    expect(body()).not.toContain(gridBytes.toString('base64'));
+    if (queueOnly) expect(queued()).not.toHaveProperty('attachments');
   } finally {
     db.deleteOne('attachments', { _id: gridAttachment });
     db.deleteOne('attachments.chunks', { files_id: gridId });
@@ -269,7 +285,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     db.deleteMany('rules', { _id: ruleId });
     db.deleteMany('actions', { _id: actionId });
     db.deleteMany('triggers', { _id: triggerId });
-    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: recipient });
+    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: { $in: [recipient, noFilesRecipient] } });
     db.cleanup({ boardIds: [privateBoard.boardId], userIds: [outsider.id] });
     if (sink) await sink.close();
   }

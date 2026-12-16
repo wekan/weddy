@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History shows localized before and after labels for checklist reset interval changes and supports undo, redo and restore. The shared macOS WebKit regression passed on both apps for labels, undo and redo. [Shared test](https://github.com/wekan/weddy/commit/aa43f3491c063ffc2c1f4a41a65bf21d0d614a9b). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b74589bf4c97daa35da0b392c90a2fa5ed4de266).
+
 - Automatic checklist resets uncheck due items and record the reset time. Daily, weekly and monthly schedules are checked hourly. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/90cfc85e8053fd4ce01a3c474020251680e2c7f5).
 
 - Card details can save daily, weekly, monthly or disabled checklist reset settings. Shared macOS WebKit tests passed in both apps for changing and clearing the setting, retaining checked items, and rejecting unsupported intervals. [Shared test](https://github.com/wekan/weddy/commit/10884faeff5f9109e9fd082d6c38d5162a227c33). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/03405f9b321e4cfc2b641143c5bf394b2bf7f235).

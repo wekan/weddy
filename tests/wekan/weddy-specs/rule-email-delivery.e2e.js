@@ -113,6 +113,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.updateOne('cards', { _id: wrapper._id }, { $set: { type: 'cardType-linkedCard', linkedId: card._id, lastMoveReason: 'Wrapper moved separately',
     recurrenceInterval: 'weekly', flowStartAt: new Date('2026-01-05T03:04:05.321Z'),
     flowInterruptions: 2, pomodoroPhase: 'work', pomodoroCount: 3, pomodoroWorkMinutes: 25,
+    flowUserId: user.id, pomodoroUserId: user.id,
   } });
   const reactedComment = db.uid('reactedComment');
   db.insertOne('card_comments', { _id: reactedComment, boardId, cardId: card._id,
@@ -142,7 +143,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     const localDetails = text().split('Linked card local details:')[1];
     expect(localDetails).toContain('Last move reason: Wrapper moved separately');
     for (const detail of ['Recurrence: weekly', 'Flowtime started: 2026-01-05T03:04:05.321Z', 'Flowtime interruptions: 2',
-      'Pomodoro phase: work', 'Pomodoro completed intervals: 3', 'Pomodoro work interval (minutes): 25']) {
+      'Pomodoro phase: work', 'Pomodoro completed intervals: 3', 'Pomodoro work interval (minutes): 25',
+      'Flowtime user: Release Coordinator', 'Pomodoro user: Release Coordinator']) {
       expect(localDetails).toContain(detail);
     }
     expect(localDetails).not.toContain('Last move reason: Ready for review');

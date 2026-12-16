@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Recovery verifies that each saved email job refers to the activity and its board and card before delivery. The macOS WebKit outbox and local SMTP tests passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8487c1f8d5166ccb9bcca104da5e6d01c4da011a).
+
 - A macOS WebKit regression verifies that Weddy sends one recovered activity email to a local SMTP sink and removes the message body from the sent outbox record. [Test](https://github.com/wekan/weddy/commit/4d55be98034f74fcc3ea79822317b0ad4fc89574).
 
 - The shared macOS WebKit regression verifies that recovering a saved email plan queues one compatible outbox job at exactly the planned delivery time and completes the intent on Weddy and WeLite. [Schedule test](https://github.com/wekan/weddy/commit/b53dd9b7571c1a04739a95117c0d574abad804fd). [Shared test](https://github.com/wekan/weddy/commit/24de2aeea1ec0d7b4b77beffad0252a40b377b97).

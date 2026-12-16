@@ -2484,13 +2484,14 @@ for (const format of ['trello', 'trellozip']) test(format + ' restores Scrum ass
     const response = await page.request.get('/api/boards/' + board.boardId + '/export/' + format);
     expect(response.status()).toBe(200);
     const buffer = await response.body();
-    {
+    for (const includeScrum of [true, false]) {
       await navigateInApp(page, '/import/trello');
       if (format === 'trellozip') {
         await page.locator('.js-import-zip-file').setInputFiles({ name: 'board.zip', mimeType: 'application/zip', buffer });
       } else {
         await page.locator('#import-textarea').fill(buffer.toString());
       }
+      if (!includeScrum) await page.locator('[data-field="scrum"] input[type="checkbox"]').uncheck();
       await page.locator('.js-import-without-mapping').click();
       await waitForImportedBoard(page);
       const boardId = page.url().match(/\/b\/([^/]+)/)[1];
@@ -2499,6 +2500,13 @@ for (const format of ['trello', 'trellozip']) test(format + ' restores Scrum ass
       expect(restored.description).toBe('Sprint: ordinary notes\nRelease: ordinary notes');
       const sprints = db.find('scrumSprints', { boardId });
       const releases = db.find('scrumReleases', { boardId });
+      if (!includeScrum) {
+        expect(sprints).toEqual([]);
+        expect(releases).toEqual([]);
+        expect(restored.scrum?.sprintId).toBeFalsy();
+        expect(restored.scrum?.releaseIds ?? []).toEqual([]);
+        continue;
+      }
       expect(sprints.map(row => row.name)).toEqual(['Sprint One']);
       expect(restored.scrum.sprintId).toBe(sprints[0]._id);
       expect(restored.scrum.releaseIds).toEqual(['First', 'Second'].map(name => releases.find(row => row.name === name)._id));

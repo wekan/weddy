@@ -37,6 +37,7 @@ test('Admin Appearance can save and clear comment editor hints', async ({ boardP
   const saved = db.findOne('settings', {});
   const context = await browser.newContext();
   try {
+    db.updateOne('settings', { _id: saved._id }, { $set: { commentEditorHints: { default: 'Fallback hint' } } });
     const page = await context.newPage();
     await loginWithToken(page, adminUser.id, adminUser.token);
     await page.goto('/admin/settings/appearance');
@@ -47,11 +48,25 @@ test('Admin Appearance can save and clear comment editor hints', async ({ boardP
     await expect.poll(() => db.findOne('settings', { _id: saved._id }).commentEditorHints?.fi).toBe('Käytä Markdownia');
     await expect(form.locator('select')).toHaveValue('fi');
     await expect(form.locator('input')).toHaveValue('Käytä Markdownia');
+    for (const [language, hint] of [
+      ['unknown-locale', 'Invalid locale'],
+      ['fi', 'First line\nSecond line'],
+      ['fi', '😀'.repeat(151)],
+    ]) {
+      const rejected = await page.request.post('/admin/settings/comment-editor-hint', {
+        form: { language, hint },
+      });
+      expect(rejected.status()).toBe(400);
+    }
+    expect(db.findOne('settings', { _id: saved._id }).commentEditorHints).toEqual({
+      default: 'Fallback hint', fi: 'Käytä Markdownia',
+    });
     await form.locator('input').fill('');
     await form.locator('button').click();
     await expect.poll(() => db.findOne('settings', { _id: saved._id }).commentEditorHints?.fi).toBeUndefined();
     await expect(form.locator('select')).toHaveValue('fi');
     await expect(form.locator('input')).toHaveValue('');
+    expect(db.findOne('settings', { _id: saved._id }).commentEditorHints).toEqual({ default: 'Fallback hint' });
     const denied = await member.request.post('/admin/settings/comment-editor-hint', {
       form: { language: 'fi', hint: 'unauthorized' },
     });

@@ -565,3 +565,33 @@ test('Weekly flow reports count created and resolved cards and export the result
     await page.keyboard.press('Escape');
   }
 });
+
+test('Epic Progress counts completed and open subtasks and exports the results', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const parent = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const child = db.findOne('cards', { boardId, title: 'Beta Card' });
+  db.updateOne('cards', { _id: child._id }, {
+    $set: { parentId: parent._id, endAt: new Date('2026-03-01T12:00:00Z') },
+  });
+  db.insertOne('cards', {
+    _id: db.uid('open-subtask'), boardId, listId: child.listId, swimlaneId: child.swimlaneId,
+    title: 'Open subtask', parentId: parent._id, archived: false, sort: 30,
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-epic-progress-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Epic Progress');
+  const cells = report.locator('tbody tr').filter({ hasText: 'Alpha Card' }).locator('td');
+  await expect(cells.first()).toHaveText('Alpha Card');
+  await expect.poll(async () => (await cells.allTextContents()).slice(1).map(Number)).toEqual([2, 1, 1, 50]);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });
+    const href = await link.getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/epicProgress/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

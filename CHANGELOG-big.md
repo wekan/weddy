@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Notion CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/62a4e7f24c2d9aefcb655ee3126244997e6759b4). [Tests](https://github.com/wekan/weddy/commit/3264f25e5205830d9ab4b9847ee1ce85f819881c).
+
 - TickTick CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Three selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8699ab77cc9e383c128268031609f808b836a71c). [Tests](https://github.com/wekan/weddy/commit/dbef9c28eeac147223a8a671e89e9b4cdda22ae0).
 
 - ClickUp CSV preserves sprint assignments, release order, and ordinary card notes through export and reimport. The import form can omit Scrum. Both selected WebKit tests passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/12fbf278237fea3aff93a1a49df317ec5bb1e4d5). [Tests](https://github.com/wekan/weddy/commit/69712091a031bb9b70280500cac295b4cff18cbf).

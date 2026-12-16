@@ -537,8 +537,9 @@ test('Weekly flow reports count created and resolved cards and export the result
     $set: { createdAt: previous, endAt: monday },
   });
   await page.reload();
-  for (const [slug, chart, title, arrivals, departures, last] of [
+  for (const [slug, chart, title, ...values] of [
     ['created-resolved', 'createdResolved', 'Created vs. Resolved', 0, 2, 0],
+    ['throughput-run', 'throughputRun', 'Throughput Run Chart', 2, 0],
     ['net-flow', 'netFlow', 'Net Flow', 0, 2, 2],
   ]) {
     await page.locator('.js-toggle-board-view').first().click();
@@ -546,9 +547,9 @@ test('Weekly flow reports count created and resolved cards and export the result
     const report = page.locator('.weekly-flow-view');
     await expect(report.locator('h2')).toHaveText(title);
     const date = monday.toISOString().slice(0, 10);
-    await expect(report.locator('tbody tr').filter({ hasText: date }).locator('td')).toHaveText([
-      date, String(arrivals), String(departures), String(last),
-    ]);
+    const cells = report.locator('tbody tr').filter({ hasText: date }).locator('td');
+    await expect(cells.first()).toHaveText(date);
+    await expect.poll(async () => (await cells.allTextContents()).slice(1).map(Number)).toEqual(values);
     await report.locator('.js-export-chart').click();
     for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
       const link = page.locator('.js-pop-over').getByRole('link', { name: format, exact: true });

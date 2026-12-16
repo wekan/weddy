@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test delivered through Weddy SMTP and inspected in the WeLite queue verified that Rules email combines requester and assigner labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/375b90228227aeb2cdbd11f914020f11322056c1).
+
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines GridFS attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/c6265ee7707ce08e3a3259e29dd49d6638102826).
 
 - The shared macOS WebKit SMTP test on Weddy and WeLite verified that Rules email combines filesystem attachment labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/8a53bf60afe6c00bb74785d2d4e1e5ff80c890fc).

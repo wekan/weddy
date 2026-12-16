@@ -1446,7 +1446,6 @@ test('Blocker Analysis displays completed and open dependency episodes', async (
 });
 
 test('Monte Carlo shows forecast probabilities and daily throughput', async ({ boardPage: page, board }) => {
-  test.skip(process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5', 'WeLite needs Monte Carlo forecast and export support');
   const { boardId } = board;
   const yesterday = new Date(Date.now() - 86400000);
   const createdAt = new Date(yesterday.getTime() - 86400000);

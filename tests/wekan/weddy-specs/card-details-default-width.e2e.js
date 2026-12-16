@@ -74,6 +74,22 @@ test('Personal card details width persists for one member and can be reset', asy
     expect(db.findOne('users', { _id: board.owner.id }).profile.cardDetailsWidth).toBe(696);
     await member.setViewportSize({ width: 1200, height: 900 });
     await expect.poll(() => card.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(696);
+    await handle.evaluate(element => element.addEventListener('pointerdown', event => {
+      element.dataset.resizePointer = String(event.pointerId);
+    }, { once: true }));
+    const cancelBox = await handle.boundingBox();
+    const x = cancelBox.x + cancelBox.width / 2;
+    const y = cancelBox.y + cancelBox.height / 2;
+    await member.mouse.move(x, y);
+    await member.mouse.down();
+    await member.mouse.move(x + 40, y, { steps: 4 });
+    await expect(card).toHaveAttribute('data-user-width', '656');
+    await handle.evaluate(element => element.dispatchEvent(new PointerEvent('pointercancel', {
+      pointerId: Number(element.dataset.resizePointer), bubbles: true,
+    })));
+    await member.mouse.up();
+    await expect(card).toHaveAttribute('data-user-width', '696');
+    expect(db.findOne('users', { _id: board.owner.id }).profile.cardDetailsWidth).toBe(696);
     db.addBoardMember({ boardId: board.boardId, userId: user2.id });
     const other = await context.newPage();
     await other.setViewportSize({ width: 1200, height: 900 });

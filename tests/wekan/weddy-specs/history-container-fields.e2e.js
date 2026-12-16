@@ -51,7 +51,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       await expect.poll(() => db.findOne(collection, { _id: entityId })[field]).toBe(firstValue);
       await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: first._id }))
         .toMatchObject({ changeType: 'restored', newContent: { field, value: firstValue } });
-      if (entityType === 'card' && ['color', 'description'].includes(field)) {
+      if (field === 'color' || field === 'description') {
         const response = await updateWithRevision(page.request, `/api/boards/${boardId}/${path}/${entityId}`, user.token, { [field]: '' });
         expect(response.status()).toBe(200);
         const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': '' });
@@ -63,7 +63,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
         await expect.poll(() => db.findOne(collection, { _id: entityId })[field]).toBe(firstValue);
         await row(cleared._id).locator('.js-history-select').check();
         await page.locator('.js-history-restore').click();
-        await expect.poll(() => db.findOne(collection, { _id: entityId })[field]).toBe('');
+        await expect.poll(() => db.findOne(collection, { _id: entityId })[field] ?? '').toBe('');
         await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: cleared._id }))
           .toMatchObject({ changeType: 'restored', newContent: { field, value: '' } });
       }

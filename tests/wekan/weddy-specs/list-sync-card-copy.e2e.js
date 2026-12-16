@@ -543,3 +543,20 @@ test('Moving a swimlane detaches its copy of a board-wide list from List Sync', 
     db.cleanup({ boardIds: [destination.boardId] });
   }
 });
+
+test('Retrospective lists receive distinct List Sync identities', async ({ boardPage: page, board }) => {
+  const response = await page.request.post(`/b/${board.boardId}/retrospective`, { maxRedirects: 0 });
+  expect(response.status()).toBe(303);
+  const boardId = new URL(response.headers().location, page.url()).pathname.split('/')[2];
+  expect(boardId).toBeTruthy();
+  expect(boardId).not.toBe(board.boardId);
+  try {
+    const lists = db.find('lists', { boardId });
+    expect(lists).toHaveLength(4);
+    const identities = lists.map(list => list.syncCredentialIncarnation);
+    for (const identity of identities) expect(identity).toMatch(/^.+$/);
+    expect(new Set(identities).size).toBe(4);
+  } finally {
+    db.cleanup({ boardIds: [boardId] });
+  }
+});

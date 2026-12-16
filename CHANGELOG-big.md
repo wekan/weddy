@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linked-board custom field labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/6f624bea34f77dab2fc498f4bc47ff5d6c6832a3).
+
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card number and creator labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/389889ab91d189699fb6d3c7157bb14b1b0a83d2).
 
 - The shared macOS WebKit SMTP test verified through Weddy SMTP and in the WeLite queue that Rules email combines linking card label labels for the same readable card and omits the private dependency title. [Shared test](https://github.com/wekan/weddy/commit/210574646b34797d9734bc6774dacfb983786105).

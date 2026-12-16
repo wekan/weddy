@@ -66,8 +66,16 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.insertOne('checklists', { _id: checklistId, boardId, cardId: card._id, title: 'Release checklist', sort: 0,
     resetInterval: 'weekly', lastResetAt: new Date('2026-01-02T03:04:05.000Z'),
   });
+  const visible = db.findOne('cards', { boardId, title: 'Beta Card' });
+  const outsider = db.seedUser();
+  const privateBoard = db.seedBoard({ ownerId: outsider.id, title: 'Private subtask source', cardTitlesPerList: [['Private converted subtask']] });
+  const hidden = db.findOne('cards', { boardId: privateBoard.boardId });
   db.insertOne('checklistItems', {
-    _id: db.uid('discussionItem'), boardId, cardId: card._id, checklistId, title: 'Verify release', isFinished: true, sort: 0,
+    _id: db.uid('discussionItem'), boardId, cardId: card._id, checklistId, title: 'Verify release', isFinished: true, sort: 0, linkedCardId: visible._id,
+  });
+  db.insertOne('checklistItems', {
+    _id: db.uid('hiddenDiscussionItem'), boardId, cardId: card._id, checklistId,
+    title: 'Hidden link', sort: 1, linkedCardId: hidden._id,
   });
   db.insertOne('triggers', { _id: triggerId, boardId, activityType: 'addComment' });
   db.insertOne('actions', {
@@ -85,15 +93,17 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
       ? db.findOne('ruleEmailJobs', { to: recipient })?.text
       : sink.messages.find(message => message.recipients.includes(recipient))?.data;
     await expect.poll(text).toContain('Ready to deploy');
-    for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Comments:', 'Author:']) {
+    for (const fragment of ['Checklists:', 'Release checklist', 'Reset interval: weekly', 'Last reset: 2026-01-02T03:04:05.000Z', '[x] Verify release', 'Converted subtask: Beta Card', 'Comments:', 'Author:']) {
       expect(text()).toContain(fragment);
     }
     expect(text()).not.toContain(user.email);
+    expect(text()).not.toContain('Private converted subtask');
   } finally {
     db.deleteMany('rules', { _id: ruleId });
     db.deleteMany('actions', { _id: actionId });
     db.deleteMany('triggers', { _id: triggerId });
     if (queueOnly) db.deleteMany('ruleEmailJobs', { to: recipient });
+    db.cleanup({ boardIds: [privateBoard.boardId], userIds: [outsider.id] });
     if (sink) await sink.close();
   }
 });

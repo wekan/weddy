@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Lists created through REST receive distinct List Sync credential identities. All 12 shared macOS WebKit tests for list creation, copying and import passed. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e66f3f544ba654d3d81df72f1eeec94de2be551). [Shared test](https://github.com/wekan/weddy/commit/57764ae168b10faf48ea54a725216f29a8689326).
+
 - Monte Carlo Forecasts explains when there are too few finished cards to forecast. The shared macOS WebKit test verified that days with zero completions remain visible. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/791aa13b29a794fac621bdc3033df03f9599e070). [Shared test](https://github.com/wekan/weddy/commit/ae2d819e1dfe99081f9429f013c999ce29ac15f8).
 
 - Monte Carlo Forecasts keeps the form available when forecast options are invalid. The shared macOS WebKit test verified that readers can correct a past target date and then download the recalculated report. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0178dc061fb6a3751685b9d1f5483116330d1ebe). [Shared test](https://github.com/wekan/weddy/commit/fddff3efd3290c02bd7533b7c59f34f903924d70).

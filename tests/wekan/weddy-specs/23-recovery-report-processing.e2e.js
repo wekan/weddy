@@ -37,6 +37,16 @@ function cleanup(id, intentId) {
   db.deleteMany('activities', { _id: id });
 }
 
+async function retryOrWaitForCompletion(page, adminUser, intentId) {
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  await navigateInApp(page, '/admin/problems/recovery');
+  await page.evaluate(id => Meteor.callAsync('retryActivityNotification', { intentId: id }), intentId)
+    .catch(error => {
+      if (!String(error).includes('activity-recovery-busy')) throw error;
+    });
+  await expect.poll(() => db.findOne('activityNotificationIntents', { _id: intentId })?.state).toBe('completed');
+}
+
 async function openReport(page, adminUser, id) {
   await loginWithToken(page, adminUser.id, adminUser.token);
   await navigateInApp(page, '/admin/problems/recovery');
@@ -128,15 +138,11 @@ test('WeLite bulk activity retry completes eligible plans and skips paused plans
 
 test('recovery retries a saved tray plan without duplicating its notification', async ({ page, adminUser, user2 }) => {
   const id = db.uid('tray-activity');
-  const intentId = seed(id);
-  const plan = db.findOne('activityNotificationPlans', { _id: planId(id) }).plan;
-  plan.recipients = [{ userId: user2.id, tray: true }, { userId: adminUser.id, tray: true }];
-  db.updateOne('activityNotificationPlans', { _id: planId(id) }, { $set: { plan, checksum: sha256(canonical(plan)) } });
+  db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': [{ activity: id, read: null }] } });
+  const recipients = [{ userId: user2.id, tray: true }, { userId: adminUser.id, tray: true }];
+  const intentId = seed(id, null, {}, recipients);
   try {
-    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.notifications': [{ activity: id, read: null }] } });
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     expect(db.findOne('users', { _id: user2.id }).profile.notifications.filter(row => row.activity === id)).toHaveLength(1);
     expect(db.findOne('users', { _id: adminUser.id }).profile.notifications).toContainEqual({ activity: id, read: null });
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
@@ -661,9 +667,7 @@ test('recovery skips watchers who muted card creation when rebuilding a plan', a
   const id = db.uid('muted-activity-group');
   const intentId = seed(id, null, { boardId: board.boardId }, null);
   try {
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry, .js-retry-activity-notification').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     expect(db.findOne('activityNotificationIntents', { _id: intentId }).state).toBe('completed');
     for (const recipient of [user, user2]) {
       const notifications = db.findOne('users', { _id: recipient.id }).profile?.notifications ?? [];

@@ -531,18 +531,21 @@ for (const withMention of [false, true]) test(`recovery rebuilds an unplanned as
   }
 });
 
-test('recovery retains the dispatch user selected by a board mention', async ({ page, adminUser, user, board }) => {
+test('recovery retains the dispatch user selected by a board mention', async ({ page, adminUser, user, user2, board }) => {
   const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
   const assignedCard = db.findOne('cards', { boardId: board.boardId, listId: board.listIds[1] });
   db.updateOne('cards', { _id: assignedCard._id }, { $set: { assignees: [user.id] } });
+  db.updateOne('lists', { _id: card.listId }, { $set: { watchers: [user.id] } });
   db.updateOne('boards', { _id: board.boardId }, {
-    $set: { watchers: [{ userId: user.id, level: 'watching' }] },
+    $push: { members: { userId: user2.id, isActive: true } },
+    $set: { watchers: [user, user2].map(member => ({ userId: member.id, level: 'watching' })) },
   });
   for (const [text, expected, otherBoardAssignment] of [
     ['ordinary comment', false],
     ['@"board_members!"', false],
     ['@"board_members"', true],
     ['@board_members', true],
+    ['@' + user2.username, true],
     ['@board_assignees', true],
     ['@board_assignees', false, true],
     ['@card_assignees', false],
@@ -558,7 +561,8 @@ test('recovery retains the dispatch user selected by a board mention', async ({ 
     const commentId = db.uid('dispatch-comment');
     db.insertOne('card_comments', { _id: commentId, boardId: board.boardId, cardId: card._id, userId: user.id, text });
     const intentId = seed(id, null, {
-      boardId: board.boardId, cardId: card._id, commentId, userId: user.id, activityType: 'addComment',
+      boardId: board.boardId, listId: text === '@' + user2.username ? card.listId : '',
+      cardId: card._id, commentId, userId: user.id, activityType: 'addComment',
     }, null, user.id);
     try {
       await loginWithToken(page, adminUser.id, adminUser.token);

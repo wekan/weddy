@@ -125,16 +125,26 @@ test('a board admin can upload and remove the Map image', async ({ boardPage: pa
 test('Map follows the board visibility setting', async ({ boardPage: page, board, user }) => {
   const selector = '.js-pop-over .js-open-map-view';
   const base = '/b/' + board.boardId + '/' + board.slug;
-  db.updateOne('boards', { _id: board.boardId }, {
-    $set: { 'boardViewSettings.board-view-map.showOnPrivate': false },
-  });
+  const settings = `/api/boards/${board.boardId}/boardViewSettings`;
+  const auth = { Authorization: `Bearer ${user.token}` };
+  const save = async data => {
+    const current = await page.request.get(settings, { headers: auth });
+    expect(current.status()).toBe(200);
+    expect((await current.json()).keys).toContain('board-view-map');
+    const response = await page.request.put(settings, {
+      headers: { ...auth, 'If-Match': current.headers().etag }, data,
+    });
+    expect(response.status()).toBe(200);
+  };
+  await save({ boardViewSettings: { 'board-view-map': { showOnPrivate: false } } });
   await page.goto(base + '?view=map');
   await expect(page.locator('.js-map-view')).toHaveCount(0);
   await page.locator('.js-toggle-board-view').first().click();
   await expect(page.locator(selector)).toHaveCount(0);
 
-  db.updateOne('boards', { _id: board.boardId }, {
-    $set: { 'boardViewSettings.board-view-map.showOnPrivate': true, defaultPrivateBoardView: 'board-view-map' },
+  await save({
+    boardViewSettings: { 'board-view-map': { showOnPrivate: true } },
+    defaultPrivateBoardView: 'board-view-map',
   });
   db.updateOne('users', { _id: user.id }, { $unset: { 'profile.boardView': '', 'profile.boardViews': '' } });
   await page.goto(base);

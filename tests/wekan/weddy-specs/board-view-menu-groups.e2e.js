@@ -1397,6 +1397,34 @@ test('Blocker Analysis displays completed and open dependency episodes', async (
     'Alpha Card', 'Beta Card', nextList.title, movedAt.toISOString(), 'Open episodes', '0.5',
   ]);
 
+  const completedAt = new Date(start.getTime() + 64800000);
+  const reopenedAt = new Date(start.getTime() + 75600000);
+  const completed = { field: 'endAt', value: completedAt.getTime(), isDate: true };
+  const open = { field: 'endAt', value: null };
+  const recordCompletion = (createdAt, previousContent, newContent) => db.insertOne('changeHistory', {
+    _id: db.uid('blocker-completion'), boardId, entityType: 'card', entityId: blocker._id,
+    group: 'dates', changeType: 'edited', createdAt, previousContent, newContent,
+  });
+
+  db.updateOne('cards', { _id: blocker._id }, { $set: { endAt: completedAt } });
+  recordCompletion(completedAt, open, completed);
+  await page.reload();
+  await expect(summary.locator('td')).toHaveText([
+    'Alpha Card', '3', '0', '2.75', '0', 'Beta Card', list.title + ', ' + nextList.title,
+  ]);
+  await expect(episodes.last().locator('td')).toHaveText([
+    'Alpha Card', 'Beta Card', nextList.title, movedAt.toISOString(), completedAt.toISOString(), '0.25',
+  ]);
+
+  db.updateOne('cards', { _id: blocker._id }, { $unset: { endAt: '' } });
+  recordCompletion(reopenedAt, completed, open);
+  await page.reload();
+  await expect(summary.locator('td').nth(1)).toHaveText('4');
+  await expect(summary.locator('td').nth(2)).toHaveText('1');
+  await expect(episodes.last().locator('td')).toHaveText([
+    'Alpha Card', 'Beta Card', nextList.title, reopenedAt.toISOString(), 'Open episodes', /^0\.1[23]$/,
+  ]);
+
   await report.locator('.js-export-chart').click();
   for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
     const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');

@@ -86,6 +86,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     cardNumber: 42, dueComplete: true, spentTime: 2.5, lastMoveReason: 'Ready for review',
     listEnteredAt: new Date('2026-01-03T03:04:05.000Z'), flowInterruptions: 2, pomodoroCount: 3,
     parentId: visible._id, parentIds: [visible._id, hidden._id],
+    cardDependencies: [{ cardId: visible._id, type: 'blocks' }, hidden._id],
+    targetId_gantt: [visible._id], linkType_gantt: [2],
     locations: [{ name: 'Release office', address: '7 Harbor Road', latitude: 0, longitude: 24.5 }, { name: 'Warehouse' }],
     stickers: [{ name: 'Release badge', icon: 'star', highlight: false, position: 'top-right' }],
     vote: { question: 'Approve source card?', public: true, positive: [user.id] },
@@ -183,6 +185,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(sourceDetails).toContain('Pomodoro completed intervals: 3');
     expect(sourceDetails.match(/Parent: Beta Card/g)).toHaveLength(1);
     expect(sourceDetails).toContain('Subtask: Release signoff');
+    expect(sourceDetails).toContain('blocks / Gantt finish-to-finish: Beta Card');
+    expect(sourceDetails).not.toContain('related-to: Private converted subtask');
     expect(sourceDetails).not.toContain('Parent: Private converted subtask');
     expect(sourceDetails).toContain('Location: Release office, 7 Harbor Road, 0, 24.5');
     expect(sourceDetails).toContain('Location: Warehouse');

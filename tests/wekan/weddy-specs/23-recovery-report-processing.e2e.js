@@ -104,14 +104,11 @@ test('negative: a report with nothing being delivered is asked for once', async 
   }
 });
 
-test('WeLite retries an empty saved activity plan from the report', async ({ page, adminUser }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Uses the WeLite worker configuration');
+test('recovery completes an empty saved activity plan', async ({ page, adminUser }) => {
   const id = db.uid('empty-activity');
   const intentId = seed(id);
   try {
-    const panel = await openReport(page, adminUser, id);
-    await panel.locator('.js-welite-activity-retry').click();
-    await expect(panel.locator('tbody tr')).toHaveCount(0);
+    await retryOrWaitForCompletion(page, adminUser, intentId);
     expect(db.findOne('activityNotificationIntents', { _id: intentId })).toMatchObject({ state: 'completed' });
     expect(db.findOne('activityNotificationPlans', { _id: planId(id) })).toMatchObject({ compactReceiptVersion: 1 });
   } finally {

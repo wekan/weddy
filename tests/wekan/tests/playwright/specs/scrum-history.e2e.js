@@ -163,6 +163,23 @@ test('planning record creation can be undone and redone without deleting referen
   expect(db.findOne('scrumHistoryPending',{_id:board.boardId})).toBe(null);
  }finally{clean(board.boardId);}
 });
+test('Scrum History names a release removed by undo', async ({ page, user, board }) => {
+  const boardId = board.boardId;
+  try {
+    await loginWithToken(page, user.id, user.token);
+    await openBoard(page, boardId, board.slug);
+    const release = await call(page, 'scrum.saveRelease', boardId, null, { name: 'Release for review' }, null);
+    expect((await call(page, 'changeHistory.undoLast', boardId)).undone).toBe(true);
+    expect(db.findOne('scrumReleases', { _id: release._id })).toBe(null);
+    await page.goto('/b/' + boardId + '/history');
+    await expect(page.locator('.history-content').getByText('Release for review — Removed', { exact: true })).toBeVisible();
+    expect((await call(page, 'changeHistory.redoLast', boardId)).redone).toBe(true);
+    expect(db.findOne('scrumReleases', { _id: release._id })).toMatchObject({ name: 'Release for review' });
+    await page.reload();
+    await expect(page.locator('.history-content').getByText('Release for review — Removed', { exact: true })).toBeVisible();
+  } finally { clean(boardId); }
+});
+
 function dates(value){
  if(typeof value==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value))return new Date(value);
  if(Array.isArray(value))return value.map(dates);

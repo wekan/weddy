@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Importing a card from a WeKan JSON or ZIP export keeps its checklist reset interval and starts the reset clock at import time. Both shared macOS WebKit round trips passed in Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/d0c8f07b0821c17d78ecf3d4da69b306c912a9fc). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4b3df589215df0fd420f496a49680824e50f54e3).
+
 - Shared macOS WebKit tests verify that redoing a checklist deletion rejects independent changes to the reset interval or last reset timestamp and leaves the checklist and its items intact. [Shared test](https://github.com/wekan/weddy/commit/ab71b580df74bcd5252f873b746b3bb957f731bb).
 
 - Shared macOS WebKit tests verify that History retains and restores the reset interval, exact last reset timestamp, and items of checklists deleted through REST, the collection method, and a rule button. [Shared test](https://github.com/wekan/weddy/commit/7b746b187b9f735c3334e3f1b92de858ad1ac12f).

@@ -1445,6 +1445,18 @@ test('Blocker Analysis displays completed and open dependency episodes', async (
   }
 });
 
+test('Monte Carlo explains missing throughput and keeps zero days visible', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const yesterday = new Date(Date.now() - 86400000);
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, { $set: { createdAt: yesterday } });
+  await page.goto(`/b/${boardId}/${board.slug}?view=monte-carlo`);
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.getByRole('status')).toHaveText('Not enough finished cards to forecast');
+  await expect(report.locator('table').first().locator('tbody tr')).toHaveCount(0);
+  await expect(report.locator('table').nth(1).locator('tbody tr').last().locator('td'))
+    .toHaveText([yesterday.toISOString().slice(0, 10), '0']);
+});
+
 test('Monte Carlo shows forecast probabilities and daily throughput', async ({ boardPage: page, board }) => {
   const { boardId } = board;
   const yesterday = new Date(Date.now() - 86400000);

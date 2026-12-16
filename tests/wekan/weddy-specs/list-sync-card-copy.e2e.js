@@ -1541,3 +1541,35 @@ test('List Sync maintenance removes abandoned and orphaned versions while retain
     for (const id of [current, old, gone, original]) db.deleteMany('listSyncCredentials', { _id: id });
   }
 });
+
+test('List Sync popup previews saved repository pages without browser credentials', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const token = 'synthetic-only-token';
+  try {
+    const saved = await page.request.post('/_methods/setListSyncSource', { data: [list, {
+      type: 'github', projectKey: 'example/project', token,
+    }] });
+    expect(saved.ok()).toBe(true);
+    const revision = db.findOne('lists', { _id: list }).syncRevision;
+    db.updateOne('listSyncCredentials', { _id: revision }, { $set: { runAsUserId: 'different-user' } });
+    for (const data of [[list, revision, 1], [list, 'stale', 1], [list, revision, 11]]) {
+      const denied = await page.request.post('/_methods/repositoryIssuePage', { data });
+      expect(denied.status()).toBe(400);
+      expect(await denied.text()).not.toContain(token);
+    }
+    const calls = [];
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      calls.push(route.request().postDataJSON());
+      return route.fulfill({ json: { result: [{ number: 42, title: '<Private>' }, { number: 43, title: 'PR', pull_request: {} }] } });
+    });
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await page.locator('.js-private-preview').click();
+    await expect(page.locator('.js-private-results p')).toHaveText(['#42 <Private>']);
+    expect(calls).toEqual([[list, revision, 1]]);
+    expect(await page.content()).not.toContain(token);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

@@ -1947,3 +1947,69 @@ test('List Sync popup maps GitLab iterations to sprints alongside milestones', a
     for (const collection of ['scrumSprints', 'scrumReleases']) db.deleteMany(collection, { boardId });
   }
 });
+
+test('List Sync popup maps GitLab estimates and reviews competing numeric changes', async ({ boardPage: page, board, user }) => {
+  const { boardId, listIds: [list] } = board;
+  const form = page.locator('.js-github-sync');
+  const issue = { iid: 42, state: 'opened', confidential: false, title: 'Estimate', weight: 0 };
+  await page.route('https://gitlab.com/**', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue],
+  }));
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function sync(choice) {
+    await open();
+    await form.locator('.js-github-preview').click();
+    const button = form.locator('.js-import-github-issue');
+    if (choice) {
+      await button.click();
+      await form.locator('[name=estimateChoice][value=' + choice + ']').check();
+    }
+    await Promise.all([page.waitForEvent('load'), (choice ? form.locator('.js-github-conflict input[type=button]') : button).click()]);
+    return db.findOne('cards', { listId: list, syncExternalId: '42' });
+  }
+  const field = await page.request.post('/api/boards/' + boardId + '/custom-fields', {
+    headers: { Authorization: 'Bearer ' + user.token }, data: { name: 'Points', type: 'number' },
+  });
+  const { _id: id } = await field.json();
+  expect(id).toBeTruthy();
+  const config = { type: 'gitlab', projectKey: 'example/team', fields: ['title', 'description', 'estimate'],
+    estimateSourceField: 'time_estimate', estimateCustomFieldId: id };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', { data: [list, { ...config, ...patch }] })).json();
+  try {
+    for (const patch of [{ type: 'github' }, { estimateCustomFieldId: 'missing' }, { estimateSourceField: 'other' }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    await page.reload();
+    await open();
+    await form.locator('[name=provider]').selectOption('gitlab');
+    await form.locator('[name=project]').fill(config.projectKey);
+    await form.locator('[name=estimateSourceField]').selectOption('weight');
+    await form.locator('[name=estimateCustomFieldId]').selectOption(id);
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    const first = await sync();
+    expect(first.customFields).toEqual([{ _id: id, value: 0 }]);
+    const other = { _id: 'unrelated', value: 'keep' };
+    db.updateOne('cards', { _id: first._id }, { $set: { customFields: [other, { _id: id, value: 5 }] } });
+    expect((await sync()).customFields[1].value).toBe(5);
+    issue.weight = 7;
+    expect((await sync('local')).customFields[1].value).toBe(5);
+    issue.weight = 8;
+    expect((await sync('source')).customFields[1].value).toBe(8);
+    delete issue.weight;
+    expect((await sync()).customFields[1].value).toBe(8);
+    issue.weight = null;
+    expect((await sync()).customFields).toEqual([other]);
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.reload();
+    issue.time_stats = { time_estimate: 5401 };
+    const hours = await sync('source');
+    expect(hours.customFields).toEqual([other, { _id: id, value: 1.5 }]);
+    expect(hours.syncLastSource.estimateMapping).toBe(JSON.stringify([id, 'gitlab:time_estimate', 'hours']));
+  } finally {
+    db.deleteMany('customFields', { _id: id });
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The Map entry in Board View displays saved markers at their percentage coordinates. Read-only members can open cards from markers. Both macOS WebKit tests passed on Weddy and WeLite using a seeded image reference. [Shared tests](https://github.com/wekan/weddy/commit/4b9557a262c57c11f68c38aeb61c676939d6181e). [Weddy Map view](https://github.com/wekan/caddy-wekan-plugin/commit/1eeb86027419e6e77e4488a52d6242897b3f5be3).
+
 - The shared macOS WebKit test passed on Weddy and WeLite. Board View Settings opens within the viewport, supports dragging by the title and resizing by keyboard or pointer, and stays within the viewport when dragged past its edge. [Shared test](https://github.com/wekan/weddy/blob/5b2ba6d5f4a604f7b540fe566c11da37a79d3bb4/tests/wekan/weddy-specs/board-view-settings-popup.e2e.js).
 
 - Importing a scoped export into occupied swimlanes leaves the board watcher’s tray unchanged. The shared macOS WebKit test passed on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8e4fba6c98abc32012bdb1ffe34a1fc933261bf5). The test also checks that the import creates no whole-board activity. [Activity assertion](https://github.com/wekan/weddy/commit/54db24e755c46003933552d935c66fb740ae8d28).

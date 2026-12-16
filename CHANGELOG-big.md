@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared macOS WebKit regression verifies that a member’s tray setting overrides the board setting for new-list notifications in both directions on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8206d0c962d6906d5e2a73ebee2e7092b4efa77c).
+
 - The macOS WebKit regression verifies that Weddy suppresses new-list tray notifications while the board’s tray override is off and resumes delivery when it is on. [Shared test](https://github.com/wekan/weddy/commit/90fc0c27).
 
 - The shared macOS WebKit regression verifies that a board watcher can mute new list tray notifications and receive them again after clearing the mute on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/09f05f733d0468f3e2ac75c2c88d37f3e1e97a2b).

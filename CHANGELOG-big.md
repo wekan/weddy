@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync can import issue titles while keeping descriptions local. Clear Description in the repository popup or omit description from the fields selected in setListSyncSource. New cards start with an empty description and repeat imports preserve local notes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ff8d5e0018c2e611e265ad83b1e16737ca9b370d). [Tests](https://github.com/wekan/weddy/commit/13d42b412877109cccb8acdafa0e7261ba4a98ad).
+
 - History compares both versions of an edited rule, including its title, ordered triggers and actions, and enabled state. Identical summaries appear once. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0264a5bb096c6e245c7dd6a9b6346082a3722cb8). [Tests](https://github.com/wekan/weddy/commit/0d237799a5901bfe4f181746d5ea6f7c8277dc20).
 
 - History shows Scrum board settings with translated labels and before-and-after values, including working days, team IDs, meeting options and field visibility. Unchanged settings are omitted from edits. Undo shows the reverse changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/690f82c3e3a786b99159dc0262779a8cf71b8414). [Tests](https://github.com/wekan/weddy/commit/2b4835bc31e8eb2d5e05583d2829f7db48166815).

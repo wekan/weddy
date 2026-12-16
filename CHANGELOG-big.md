@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Workbook imports recognize Scrum markers with CRLF line endings and preserve the line breaks between ordinary notes. All five shared macOS WebKit round-trip tests passed on Weddy and WeLite. [Test](https://github.com/wekan/weddy/commit/691a89f6). [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f1a7f64d).
+
 - monday.com, Teamwork.com, Businessmap, Microsoft Planner and Wrike workbook imports restore sprint assignments and ordered release assignments while preserving ordinary card notes. The import form can omit Scrum. All five shared macOS WebKit round-trip tests passed on each app. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/afbab68c6ad1ac321676bb5343b3581a9c6c557a). [Tests](https://github.com/wekan/weddy/commit/b26e72dacd9a4ef8b68b16396dd4f7962000dedf).
 
 - monday.com, Teamwork.com, Businessmap, Microsoft Planner and Wrike workbook exports include sprint names and ordered release names in card descriptions when Scrum is selected. Ten macOS WebKit tests passed on each app and verified independent field selection and omission of cancelled releases. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9dadb940ac9e2e5b3926f3966db2a5efb482adf1). [Tests](https://github.com/wekan/weddy/commit/cc2584598b17e381b4e6f50e6cbc2476420c0a9d).

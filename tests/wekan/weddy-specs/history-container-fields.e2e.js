@@ -226,7 +226,11 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     await expect.poll(readDate).toBe(second);
     expect(db.findOne('cards', { _id: cardId }).title).toBe('Date review');
     await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: cleared._id }))
-      .toMatchObject({ changeType: 'restored' });
+      .toMatchObject({
+        changeType: 'restored',
+        previousContent: { field, value: Date.parse(first), isDate: true },
+        newContent: { field, value: Date.parse(second), isDate: true },
+      });
   });
 }
 

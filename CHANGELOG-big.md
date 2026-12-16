@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Notification recovery preserves ordinary delivery when an activity mentions an empty card-member or assignee group. The shared macOS WebKit regression passed on Weddy and WeLite. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7d3595997c997cd4aaa2ea93fb5e1f7b44a82de1). [Shared test](https://github.com/wekan/weddy/commit/75885d5716bf3700386415463ce00f3e0e821e0c).
+
 - Recovery preserves mention handling for inactive board members. The shared macOS WebKit regression verifies that such a mention suppresses ordinary board-watch delivery and that the inactive member receives nothing. An unknown name leaves ordinary board-watch delivery in place. [Shared test](https://github.com/wekan/weddy/commit/c28c0237708e17d033d5140f269bc3cff08c016d).
 
 - A shared macOS WebKit regression verifies that a regular member cannot open Admin Appearance or change the legal notice URL by submitting its form. Weddy and WeLite preserve the administrator’s saved link. [Shared test](https://github.com/wekan/weddy/commit/d311921b4e4e5a6ceb3b5a3e0d1154a7a680c873).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- WIP Run shows daily work in progress from board activity against the configured list limits, with PDF and Excel downloads. The shared macOS WebKit test verified moves, archives, and restores in both apps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c96dc21e4fbba61922be0fd9dcd225f0c5ba4074). [Shared test](https://github.com/wekan/weddy/commit/228e8b63b134fcb623d4720f7f7c67afab5c87d0).
+
 - Shared macOS WebKit tests verified that Lead Time, Cycle Time, Control, and Flow Efficiency appear under Kanban flow and reopen from the board URL after selection. [Shared test](https://github.com/wekan/weddy/commit/d4338164e04b6a94814b320d5ce2ff442bf7fb0a).
 
 - The shared macOS WebKit test verified large fractional Flow Efficiency hours in the board view and as numeric Excel cells in both apps. [Shared test](https://github.com/wekan/weddy/commit/fd68059e370c6ebf0bd5d3c8705cafcd938f83f6).

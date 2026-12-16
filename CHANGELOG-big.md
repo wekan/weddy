@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Admin Appearance can configure a legal notice URL for the sign-in page. The shared regression passed in macOS WebKit on both apps and verifies saving the link, hiding unsupported schemes, and clearing the setting. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/41a6b349275c370a5657aaa1e20447ac7eacaf9d). [Shared test](https://github.com/wekan/weddy/commit/e06f106cd0355649fdafbfeea5025831e1514172).
+
 - Card details round fractional personal widths and apply the supported bounds when reading existing preferences. All three shared width tests passed in macOS WebKit on both apps, including verifying that opening cards preserves the stored values. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1cdd90d158428f48b22927de3683ef2e4b2057bb). [Shared test](https://github.com/wekan/weddy/commit/c9164252ba3414468d1c073b10c76512271223f4).
 
 - A shared macOS WebKit regression verifies that cancelling a card details resize restores the previous visible width and preserves the saved preference on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e626e94438ef41573b70ed35f04b6c9b2634209c).

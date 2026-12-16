@@ -100,6 +100,32 @@ test('public board view menus distinguish visitors from members', async ({ board
   }
 });
 
+test('board report defaults follow the audience and hidden report links fall back', async ({ boardPage: member, browser, board, baseURL, user }) => {
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    permission: 'public',
+    defaultPrivateBoardView: 'board-view-workload',
+    defaultPublicBoardView: 'board-view-distribution',
+    boardViewSettings: {
+      'board-view-workload': { showOnPrivate: true, showOnPublic: false },
+      'board-view-distribution': { showOnPrivate: false, showOnPublic: true },
+    },
+  } });
+  db.updateOne('users', { _id: user.id }, { $unset: { 'profile.boardViews': '', 'profile.boardView': '' } });
+  const visitor = await browser.newPage({ baseURL });
+  const url = `/b/${board.boardId}/${board.slug}`;
+  try {
+    for (const [page, title, hidden] of [[member, 'Workload', 'distribution'], [visitor, 'Distribution', 'workload']]) {
+      await page.goto(url);
+      await expect(page.locator('.weekly-flow-view h2')).toHaveText(title);
+      await page.goto(`${url}?view=${hidden}`);
+      await expect(page.locator('.weekly-flow-view')).toHaveCount(0);
+      await expect(page.locator('.js-minicard').first()).toBeVisible();
+    }
+  } finally {
+    await visitor.close();
+  }
+});
+
 test('board links open the audience default and allow an explicit view', async ({ boardPage: member, browser, board, baseURL, user }) => {
   db.updateOne('boards', { _id: board.boardId }, { $set: {
     permission: 'public',

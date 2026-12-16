@@ -1167,7 +1167,7 @@ test('bulk members retain a user listed for both addition and removal', async ({
   }
 });
 
-test('live card edits notify assigned-only watchers for assigned cards', async ({ boardPage: page, board, user2 }) => {
+for (const mode of ['HTML5', 'REST']) test(mode + ' live card edits notify assigned-only watchers for assigned cards', async ({ boardPage: page, board, user, user2, request }) => {
   db.updateOne('boards', { _id: board.boardId }, {
     $push: { members: { userId: user2.id, isActive: true, isReadAssignedOnly: true } },
     $set: { watchers: [{ userId: user2.id, level: 'watching' }] },
@@ -1178,9 +1178,17 @@ test('live card edits notify assigned-only watchers for assigned cards', async (
   const notes = () => db.findOne('users', { _id: user2.id }).profile.notifications ?? [];
 
   for (const [card, expectedCount] of [[unassigned, 0], [assigned, 1]]) {
-    const url = '/b/' + board.boardId + '/cards/' + card._id + '/title';
-    const status = await page.evaluate(async url =>
-      (await fetch(url, { method: 'POST', body: new URLSearchParams({ title: 'Edited title' }) })).status, url);
+    let status;
+    if (mode === 'REST') {
+      const route = '/api/boards/' + board.boardId + '/lists/' + card.listId + '/cards/' + card._id;
+      status = (await putWithRevision(request, route, {
+        headers: { Authorization: 'Bearer ' + user.token }, data: { title: 'Edited title' },
+      })).status();
+    } else {
+      const url = '/b/' + board.boardId + '/cards/' + card._id + '/title';
+      status = await page.evaluate(async url =>
+        (await fetch(url, { method: 'POST', body: new URLSearchParams({ title: 'Edited title' }) })).status, url);
+    }
     expect(status).toBe(200);
     const activity = db.findOne('activities', { boardId: board.boardId, cardId: card._id, activityType: 'a-changedTitle' });
     expect(activity).toBeTruthy();

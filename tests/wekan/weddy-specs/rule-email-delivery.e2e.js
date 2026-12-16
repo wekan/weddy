@@ -64,6 +64,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   const checklistId = db.uid('discussionChecklist');
   const recipient = 'rule-discussion@example.invalid';
   const noFilesRecipient = 'rule-discussion-no-files@example.invalid';
+  const unavailableRecipient = 'rule-discussion-unavailable-file@example.invalid';
   const fileData = Buffer.from('Release checklist attachment').toString('base64');
   const upload = await request.post('/api/attachment/upload', {
     headers: { Authorization: 'Bearer ' + user.token },
@@ -291,6 +292,18 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     expect(body()).not.toContain(fileData);
     expect(body()).not.toContain(gridBytes.toString('base64'));
     if (queueOnly) expect(queued()).not.toHaveProperty('attachments');
+    if (queueOnly && objectAttachments.length) {
+      db.updateOne('attachments', { _id: objectAttachments[0].id }, {
+        $set: { 'versions.original.path': 'missing.txt' },
+      });
+      db.updateOne('actions', { _id: actionId }, { $set: { includeAttachments: true, emailTo: unavailableRecipient } });
+      const missing = await request.post('/api/boards/' + boardId + '/cards/' + wrapper._id + '/comments', {
+        headers: { Authorization: 'Bearer ' + user2.token }, data: { comment: 'Missing object attachment' },
+      });
+      expect(missing.status(), await missing.text()).toBe(200);
+      expect(db.findOne('card_comments', { cardId: wrapper._id, text: 'Missing object attachment' })).toBeTruthy();
+      expect(db.find('ruleEmailJobs', { to: unavailableRecipient })).toEqual([]);
+    }
   } finally {
     for (const { id } of objectAttachments) db.deleteOne('attachments', { _id: id });
     db.deleteOne('attachments', { _id: gridAttachment });
@@ -299,7 +312,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     db.deleteMany('rules', { _id: ruleId });
     db.deleteMany('actions', { _id: actionId });
     db.deleteMany('triggers', { _id: triggerId });
-    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: { $in: [recipient, noFilesRecipient] } });
+    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: { $in: [recipient, noFilesRecipient, unavailableRecipient] } });
     db.cleanup({ boardIds: [privateBoard.boardId], userIds: [outsider.id] });
     if (sink) await sink.close();
   }

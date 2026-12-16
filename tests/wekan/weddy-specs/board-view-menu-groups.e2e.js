@@ -1035,3 +1035,27 @@ test('Dashboard export anonymizes unresolved assignees without changing the boar
       : { $set: { anonymizeExportUsers: original } });
   }
 });
+
+test('Throughput Histogram puts Sunday and Monday completions in separate weeks', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  db.updateOne('cards', { boardId, title: 'Alpha Card' }, {
+    $set: { endAt: new Date('2026-03-01T23:59:59Z') },
+  });
+  db.updateOne('cards', { boardId, title: 'Beta Card' }, {
+    $set: { endAt: new Date('2026-03-02T00:00:00Z') },
+  });
+  await page.reload();
+  await page.locator('.js-toggle-board-view').first().click();
+  await page.locator('.js-pop-over .js-open-throughput-histogram-view').click();
+  const report = page.locator('.weekly-flow-view');
+  await expect(report.locator('h2')).toHaveText('Throughput Histogram');
+  await expect(report.locator('tbody td')).toHaveText(['2026-02-23', '1', '2026-03-02', '1']);
+  await report.locator('.js-export-chart').click();
+  for (const [format, signature] of [['Excel', 'PK'], ['PDF', '%PDF']]) {
+    const href = await page.locator('.js-pop-over').getByRole('link', { name: format, exact: true }).getAttribute('href');
+    expect(new URL(href, page.url()).pathname).toBe('/api/boards/' + boardId + '/charts/throughputHistogram/export' + format);
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
+});

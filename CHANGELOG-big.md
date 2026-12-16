@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Renaming a board, list or swimlane through HTML5 or REST sends one tray notification to the board watcher and excludes the author. Repeating the same title creates no duplicate. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/67f12eeb2f2636bf395b0b5c5d5cc968a585330e).
+
 - Creating lists and swimlanes through HTML5 or REST delivers one tray notification to the board watcher and excludes the author. Both paths passed the shared macOS WebKit tests on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/eb003147a66ed998689b8554563fb3bac62a6c45).
 
 - All 56 tests in the shared live notification suite passed on Weddy in macOS WebKit, including live tray preferences and assigned-only access.

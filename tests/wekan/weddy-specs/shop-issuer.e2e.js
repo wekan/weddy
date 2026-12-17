@@ -532,7 +532,7 @@ test('Shop order settings require a private list separate from sales', async ({ 
   expect((await post({})).status()).toBe(400);
 });
 
-test('Shop submission validates contact, quote and terms and creates one private card', async ({ boardPage: page, board }) => {
+test('Shop submission validates contact, quote and terms and creates one private card', { tag: '@shared-smtp' }, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -543,6 +543,11 @@ test('Shop submission validates contact, quote and terms and creates one private
     title: 'Order shirt', customFields: [{ _id: price, value }, { _id: stock, value: 4 }],
   } });
   const saved = () => db.find('cards', { boardId, listId: orders._id }).filter(c => c.title.startsWith('Order '));
+  const queueOnly = process.env.WELITE_TEST_RESULTS && !process.env.WEDDY_RECEIPT_URL;
+  const { smtpSink } = require('../tests/playwright/helpers/smtpSink');
+  const sink = queueOnly ? null : await smtpSink(Number(process.env.WEKAN_TEST_SMTP_PORT));
+  const recipient = 'shop-' + boardId.toLowerCase() + '@example.invalid';
+  const jobs = () => db.find('ruleEmailJobs', { to: recipient });
   try {
     for (const id of [price, stock]) db.insertOne('customFields', {
       _id: id, boardIds: [boardId], type: 'number', name: id, settings: {},
@@ -557,6 +562,9 @@ test('Shop submission validates contact, quote and terms and creates one private
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
     await settings.locator('[name=stockFieldId]').selectOption(stock);
     await settings.locator('[name=decrementStock]').uncheck();
+    await expect(settings.locator('[name=confirmationEmail]')).toBeChecked();
+    await settings.locator('[name=title]').fill('Market Shop');
+    await settings.locator('[name=cashDetails]').fill('Pay at pickup');
     await settings.locator('[name=termsUrl]').fill('https://example.org/terms');
     await settings.locator('[type=submit]').click();
     await page.goto(root + '?view=shop');
@@ -565,7 +573,7 @@ test('Shop submission validates contact, quote and terms and creates one private
     await page.locator('.shop-view a[href*="checkout=1"]').click();
     const form = page.locator('form[action$="/shop/order"]');
     await form.locator('[name=name]').fill('Buyer Example');
-    await form.locator('[name=email]').fill('buyer@example.org');
+    await form.locator('[name=email]').fill(recipient);
     await form.locator('[name=phone]').fill('1234567');
     await form.locator('[name=address]').fill('Street 5');
     await form.locator('[name=note]').fill('Wrap separately');
@@ -591,11 +599,18 @@ test('Shop submission validates contact, quote and terms and creates one private
     const product = db.find('cards', { _id: card._id })[0];
     expect(Number(product.customFields.find(f => f._id === stock).value)).toBe(4);
     const order = saved()[0];
-    for (const value of ['Buyer Example', 'buyer@example.org', 'Street 5', 'Wrap separately', 'Order shirt', '12.50 EUR']) {
+    for (const value of ['Buyer Example', recipient, 'Street 5', 'Wrap separately', 'Order shirt', '12.50 EUR']) {
       expect(order.description).toContain(value);
     }
     expect([201, 409]).toContain((await post({})).status());
     expect(saved()).toHaveLength(1);
+    if (process.env.WELITE_START_RECEIPT_WORKER) require('node:child_process').execFileSync(process.env.WELITE_START_RECEIPT_WORKER);
+    const messages = () => queueOnly ? jobs().map(job => job.subject + ' ' + job.text) :
+      sink.messages.filter(message => message.recipients.includes(recipient)).map(message => message.data);
+    await expect.poll(() => messages().length).toBe(1);
+    const [message] = messages();
+    for (const value of [order._id, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
+    expect(message).not.toContain('Wrap separately');
     await page.goto(root + '?view=shop&cart=1');
     await expect(page.locator('.shop-view')).toContainText('Your cart is empty.');
     await page.goto(root + '/shop/settings');
@@ -606,6 +621,8 @@ test('Shop submission validates contact, quote and terms and creates one private
     await expect(settings.locator('[name=ordersListId]')).toHaveValue('');
     expect((await publish()).status()).toBe(409);
   } finally {
+    if (sink) await sink.close();
+    if (queueOnly) db.deleteMany('ruleEmailJobs', { to: recipient });
     db.deleteMany('customFields', { _id: { $in: [price, stock] } });
   }
 });
@@ -640,7 +657,10 @@ test('Shop stock deductions commit with the private order across multiple produc
     await settings.locator('[name=stockFieldId]').selectOption(stock);
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
     await expect(settings.locator('[name=decrementStock]')).toBeChecked();
+    await settings.locator('[name=confirmationEmail]').uncheck();
     await settings.locator('[type=submit]').click();
+    await page.goto(root + '/shop/settings');
+    await expect(settings.locator('[name=confirmationEmail]')).not.toBeChecked();
     const shop = page.locator('.shop-view');
     for (const title of ['Stock shirt', 'Stock hat']) {
       await page.goto(root + '?view=shop');
@@ -683,6 +703,7 @@ test('Shop stock deductions commit with the private order across multiple produc
     expect(remaining(first)).toBe(1022.5);
     expect(remaining(second)).toBe(0);
     expect(saved()).toHaveLength(1);
+    expect(db.find('ruleEmailJobs', { _id: saved()[0]._id })).toHaveLength(0);
     expect((await post()).status()).toBe(409);
     expect(remaining(first)).toBe(1022.5);
     await page.goto(root + '?view=shop');

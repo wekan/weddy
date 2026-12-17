@@ -1343,3 +1343,55 @@ test('WeLite refreshes an open card when a checklist reset is stored', async ({ 
     db.deleteOne('checklists', { _id: checklistId });
   }
 });
+
+test('History distinguishes incomplete checklist and image references from removals', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const { username } = db.findOne('users', { _id: user.id });
+  const checklistId = db.uid('checklist');
+  const itemId = db.uid('item');
+  const imageId = db.uid('image');
+  const rows = [];
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Review', sort: 0 });
+    db.insertOne('checklistItems', { _id: itemId, boardId, cardId, checklistId, title: 'Check', sort: 0 });
+    db.insertOne('attachments', { _id: imageId, name: 'review.png', type: 'image/png', userId: user.id, meta: { boardId, cardId } });
+    for (const [entityType, entityId, field, value, label, empty = '—'] of [
+      ['checklistItem', itemId, 'assigneeId', user.id, username, 'Nobody'],
+      ['checklist', checklistId, 'checklistCard', cardId, 'Alpha Card'],
+      ['checklistItem', itemId, 'checklistPosition', { cardId, checklistId }, 'Review'],
+      ['card', cardId, 'coverId', imageId, 'review.png'],
+      ['board', boardId, 'backgroundImageURL', '/cdn/storage/attachments/' + imageId, 'review.png'],
+    ]) {
+      const known = { field, value };
+      for (const [changeType, previousContent, newContent, summary] of [
+        ['added', null, known, empty + ' → ' + label],
+        ['removed', known, null, label + ' → ' + empty],
+        ['edited', null, known, label],
+        ['edited', known, null, label],
+        ['edited', { field: 'other', value: user.id }, known, label],
+        ['edited', { field }, known, label],
+        ['edited', known, { field, value: null }, label + ' → ' + empty],
+      ]) {
+        const _id = db.uid('reference');
+        db.insertOne('changeHistory', {
+          _id, boardId, entityType, entityId, userId: user.id, changeType, previousContent, newContent,
+          ...(entityType === 'board' ? {} : { cardId }), createdAt: new Date(),
+          group: entityType.startsWith('checklist') ? 'checklists' : 'attachments',
+        });
+        rows.push({ _id, summary, field, changeType });
+      }
+      await page.goto(`/b/${boardId}/history`);
+      for (const { _id, summary, changeType } of rows) {
+        await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`), field + ' ' + changeType).toHaveText(summary);
+      }
+      db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+      rows.length = 0;
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+    db.deleteMany('attachments', { _id: imageId });
+    db.deleteMany('checklistItems', { _id: itemId });
+    db.deleteMany('checklists', { _id: checklistId });
+  }
+});

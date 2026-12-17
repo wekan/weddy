@@ -1626,7 +1626,7 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-for (const [source, format] of [['markdown', 'Markdown'], ['obsidian', 'Obsidian'], ['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
+for (const [source, format] of [['todotxt', 'todo.txt'], ['markdown', 'Markdown'], ['obsidian', 'Obsidian'], ['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
@@ -1640,7 +1640,15 @@ for (const [source, format] of [['markdown', 'Markdown'], ['obsidian', 'Obsidian
         const response = await page.request.get(path, { params: { fields } });
         expect(response.status()).toBe(200);
         const payload = await response.text();
-        if (['markdown', 'obsidian'].includes(source)) {
+        if (source === 'todotxt') {
+          if (fields !== 'people') {
+            expect(payload).not.toContain('wekan-assignee:');
+            continue;
+          }
+          const line = payload.split('\n').find(row => row.includes(card.title));
+          const people = [...line.matchAll(/ wekan-assignee:(\S+)/g)].map(match => decodeURIComponent(match[1]));
+          expect(people).toEqual([user2.username, user.username]);
+        } else if (['markdown', 'obsidian'].includes(source)) {
           const markers = [...payload.matchAll(/<!-- wekan:assignees (.+) -->/g)];
           if (fields !== 'people') {
             expect(markers).toHaveLength(0);
@@ -1733,7 +1741,12 @@ for (const [source, format] of [['markdown', 'Markdown'], ['obsidian', 'Obsidian
           { id: 'c', title: 'Unassigned', wekanAssignees: 'ignored' },
         ];
         const indent = source === 'obsidian' ? '    ' : '  ';
-        const input = ['markdown', 'obsidian'].includes(source) ? [
+        const todoPerson = 'wekan-assignee:' + person.replaceAll('_', '%5F');
+        const input = source === 'todotxt' ? [
+          'Review @office ' + todoPerson + ' ' + todoPerson,
+          'Publish ' + todoPerson,
+          'Unassigned @office +project',
+        ].join('\n') : ['markdown', 'obsidian'].includes(source) ? [
           source === 'obsidian' ? '---\nkanban-plugin: board\n---' : '# Board',
           '## Work', '- [ ] Review', indent + '<!-- wekan:assignees ' + JSON.stringify(names) + ' -->',
           '- [ ] Publish', indent + '<!-- wekan:assignees ' + JSON.stringify([person]) + ' -->',

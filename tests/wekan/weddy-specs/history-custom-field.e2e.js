@@ -79,6 +79,46 @@ test('Card History replays and restores a REST custom field edit', async ({ boar
   }
 });
 
+for (const changeType of ['added', 'removed']) {
+  test(`History replays custom fields ${changeType} with one snapshot`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId } = db.findOne('cards', { boardId });
+    const field = await page.request.post(`/api/boards/${boardId}/custom-fields`, {
+      headers: { Authorization: `Bearer ${user.token}` }, data: { name: 'Score', type: 'number' },
+    });
+    expect(field.status()).toBe(200);
+    const { _id: fieldId } = await field.json();
+    const known = { field: 'customFields', value: [{ _id: fieldId, value: 0 }] };
+    const added = changeType === 'added';
+    const _id = db.uid('history');
+    const selector = { _id: cardId };
+    const read = () => db.findOne('cards', selector).customFields ?? [];
+    try {
+      db.insertOne('changeHistory', {
+        _id, boardId, entityType: 'card', entityId: cardId, cardId, group: 'customFields',
+        changeType, userId: user.id, createdAt: new Date(), undone: false,
+        previousContent: added ? null : known, newContent: added ? known : null,
+      });
+      for (const [method, key, full] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
+        const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
+        const newer = [{ _id: fieldId, value: 42 }];
+        db.updateOne('cards', selector, { $set: { customFields: newer } });
+        const blocked = await replay();
+        if (blocked.error) expect(blocked.error).toBe('history-conflict');
+        else expect(blocked.result[key]).toBe(false);
+        expect(read()).toEqual(newer);
+        db.updateOne('cards', selector, full ? { $set: { customFields: known.value } }
+          : added ? { $set: { customFields: [] } } : { $unset: { customFields: '' } });
+        expect(await replay()).toMatchObject({ result: { [key]: true } });
+        expect(read()).toEqual(full ? [] : known.value);
+      }
+    } finally {
+      db.deleteMany('changeHistory', { boardId, _id });
+      db.deleteMany('customFields', { _id: fieldId });
+    }
+  });
+}
+
 test('History distinguishes incomplete custom field edits from clears and ignores reordered fields', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId });

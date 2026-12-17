@@ -1626,9 +1626,10 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-test('todo.txt round trips selected checklists and item completion', async ({ loggedInPage: page, board }) => {
+test('todo.txt round trips selected checklists and item completion', async ({ loggedInPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId, title } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const due = new Date('2032-05-06T14:15:16.000Z');
   const names = ['Review: 50%_行', 'Empty', 'Publish'];
   const checks = names.map((name, sort) => ({ _id: db.uid('check'), boardId, cardId, title: name, sort }));
   let imported;
@@ -1638,27 +1639,42 @@ test('todo.txt round trips selected checklists and item completion', async ({ lo
     db.insertMany('checklistItems', tasks.map(([caption, isFinished], sort) => ({
       _id: db.uid('item'), boardId, cardId, checklistId: checks[sort === 2 ? 2 : 0]._id,
       title: caption, isFinished, sort,
+      ...(sort === 1 ? { dueAt: due, assigneeId: user.id } : {}),
     })).reverse());
-    for (const fields of ['', 'description', 'checklists']) {
+    for (const fields of ['', 'dates,people', 'checklists', 'checklists,dates', 'checklists,people', 'checklists,dates,people']) {
       const response = await page.request.get(`/api/boards/${boardId}/export/todotxt`, { params: { fields } });
       expect(response.status()).toBe(200);
       const payload = await response.text();
-      if (fields !== 'checklists') {
+      expect(payload.includes('wekan-item-due:')).toBe(fields.includes('checklists') && fields.includes('dates'));
+      expect(payload.includes('wekan-item-assignee:')).toBe(fields.includes('checklists') && fields.includes('people'));
+      if (!fields.includes('checklists')) {
         expect(payload).not.toContain('wekan-checklist:');
         expect(payload).not.toContain('Publish now');
         continue;
       }
       const line = payload.split('\n').find(row => row.includes(title));
       expect(line.match(/ wekan-checklist:/g)).toHaveLength(3);
+      if (fields !== 'checklists,dates,people') continue;
+      expect(line).toContain('wekan-open:First%3A%20+tag');
       await navigateInApp(page, '/import/todotxt');
-      await page.locator('#import-textarea').fill(payload);
+      await page.locator('#import-textarea').fill(
+        payload.replace('wekan-open:First%3A%20+tag', '$& wekan-item-due:invalid'),
+      );
+      await page.locator('.js-import-members-mode[data-mode="map"]').click();
       await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      await page.locator('.mapping-item', { hasText: user.username }).locator('input[type="text"]').fill(user.username);
+      await page.locator('.map-members form input[type="submit"]').click();
       await waitForImportedBoard(page);
       imported = new URL(page.url()).pathname.split('/')[2];
       const result = db.findOne('cards', { boardId: imported, title });
       const bySort = (a, b) => a.sort - b.sort;
       const lists = db.find('checklists', { cardId: result._id }).sort(bySort);
       expect(lists.map(list => list.title)).toEqual(names);
+      const [open, completed] = db.find('checklistItems', { checklistId: lists[0]._id }).sort(bySort);
+      expect(open.assigneeId ?? '').toBe('');
+      expect(open.dueAt ?? null).toBeNull();
+      expect(completed.assigneeId).toBe(user.id);
+      expect(new Date(completed.dueAt).toISOString()).toBe(due.toISOString());
       const items = lists.map(list => db.find('checklistItems', { checklistId: list._id }).sort(bySort)
         .map(item => [item.title, item.isFinished]));
       expect(items).toEqual([tasks.slice(0, 2), [], tasks.slice(2)]);

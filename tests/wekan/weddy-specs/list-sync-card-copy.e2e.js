@@ -2200,14 +2200,15 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
   }
 });
 
-test('List Sync popup checks Asana section membership and pagination before importing tasks', async ({ boardPage: page, board }) => {
+test('List Sync popup checks Asana section membership and pagination before importing tasks', async ({ boardPage: page, board, user, user2 }) => {
   const [list] = board.listIds;
   const config = { type: 'asana', projectKey: '123/456', token: 'synthetic-asana-token',
-    fields: ['title', 'description', 'startDate', 'dueDate'] };
+    fields: ['title', 'description', 'startDate', 'dueDate', 'asanaPeople'] };
   const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
     data: [list, { ...config, ...patch }],
   })).json();
   const task = { gid: '12345678901234567890', name: 'Release notes', notes: 'Review', completed: false,
+    assignee: { email: ' Reviewer@Example.org ' },
     start_on: '2027-01-03', due_at: '2027-01-04T15:40:00.000Z',
     memberships: [{ project: { gid: '123' }, section: { gid: '456' } }] };
   const other = { ...task, gid: '789', name: 'Other', memberships: [{ project: { gid: '123' }, section: { gid: '457' } }] };
@@ -2223,7 +2224,7 @@ test('List Sync popup checks Asana section membership and pagination before impo
   }
   try {
     for (const patch of [{ token: null }, { archiveCards: true }, { projectKey: '123/456/7' },
-      { projectKey: 'abc' }, { fields: ['title', 'dueComplete'] }]) {
+      { projectKey: 'abc' }, { fields: ['title', 'repositoryPeople'] }, { fields: ['title', 'dueComplete'] }]) {
       expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
     }
     expect(await save({})).toEqual({ result: { ok: true } });
@@ -2242,10 +2243,12 @@ test('List Sync popup checks Asana section membership and pagination before impo
       await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
       expect(cards()).toHaveLength(0);
     }
+    db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true, isAdmin: false } } });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'reviewer@example.org', verified: true }] } });
     mode = '';
     for (const completed of [false, true]) {
       task.completed = completed;
-      if (completed) Object.assign(task, { due_at: null, due_on: null, start_on: null, name: 'Published' });
+      if (completed) Object.assign(task, { assignee: { name: 'Private' }, due_at: null, due_on: null, start_on: null, name: 'Published' });
       await open();
       await expect(output.locator('p')).toHaveCount(1);
       await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
@@ -2254,9 +2257,25 @@ test('List Sync popup checks Asana section membership and pagination before impo
       expect(card).toMatchObject({ title: task.name, description: 'Review', syncExternalId: task.gid,
         syncSourceKey: JSON.stringify(['asana', 'https://app.asana.com', '123/456']), syncIssueState: completed ? 'closed' : 'open' });
       expect(new Date(card.startAt).toISOString()).toBe('2027-01-03T00:00:00.000Z');
-      if (completed) expect(card.dueAt ?? null).toBeNull();
-      else expect(new Date(card.dueAt).toISOString()).toBe(task.due_at);
+      expect(card.asanaSyncedMemberIds).toEqual([user.id]);
+      if (completed) {
+        expect(card.dueAt ?? null).toBeNull();
+        expect(card.members).toEqual([user.id, user2.id]);
+      } else {
+        expect(new Date(card.dueAt).toISOString()).toBe(task.due_at);
+        expect(card.members).toEqual([user.id]);
+        db.updateOne('cards', { _id: card._id }, { $push: { members: user2.id } });
+      }
     }
+    task.assignee = null;
+    await open();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+    expect(cards()[0]).toMatchObject({ members: [user2.id], asanaSyncedMemberIds: [] });
+    task.assignee = { email: 'reviewer@example.org' };
+    db.updateOne('users', { _id: user2.id }, { $set: { emails: [{ address: task.assignee.email, verified: true }] } });
+    await open();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+    expect(cards()[0]).toMatchObject({ members: [user2.id], asanaSyncedMemberIds: [] });
     expect(await save({ projectKey: '123' })).toEqual({ result: { ok: true } });
     await open();
     await expect(output.locator('p')).toHaveCount(2);

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card History shows additions and removals of members, assignees, requesters, assigners, labels and dependencies even when only one snapshot was saved. Empty lists show an em dash. Incomplete edits show the known values alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8eba848502712474c15d86fe0410aec2ff71d751). [UI tests](https://github.com/wekan/weddy/commit/39368d9160a07bcacf46bf98cb4680ddab9497d5).
+
 - History shows the direction of additions and removals for yes/no settings, recurrence and reset intervals, checklist item order and spent time. An em dash marks an empty value. Zero and No remain visible, and incomplete edits show only the known value. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccb93d793260215cb3eb2190a175434d92cb60b0). [UI tests](https://github.com/wekan/weddy/commit/7fee725789a747e6fa0bba94aba04a161e7c448b).
 
 - Repeated String Template captures now support variable-length terms such as `a+` and `b{1,3}` inside nested alternatives. Greedy and lazy prefixes choose their length before later branches compete. Tests cover global resets, missing suffixes and the 1,200-iteration limit. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/093a82b6ceb203bb5f1c8576e02bc65cf1f3588f). [UI tests](https://github.com/wekan/weddy/commit/644af6dcedcec207c1ae20c0de0aff24274c6a49).

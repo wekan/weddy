@@ -1339,6 +1339,45 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+for (const mode of ['map', 'placeholder', 'me']) {
+  test(`TickTick CSV imports assignees in ${mode} mode`, async ({ loggedInPage: page, user }) => {
+    const person = db.uid('ticktick-person');
+    let boardId;
+    try {
+      await navigateInApp(page, '/import/ticktick');
+      await page.locator('#import-textarea').fill(
+        `Folder Name,List Name,Title,Assignee\nWork,Tasks,Review, ${person} \nWork,Tasks,Publish,${person}\nWork,Tasks,Unassigned,\n`,
+      );
+      await page.locator(`.js-import-members-mode[data-mode="${mode}"]`).click();
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      if (mode === 'map') {
+        const mapping = page.locator('.map-members');
+        await expect(mapping.locator('.mapping-item')).toHaveCount(1);
+        await mapping.locator('input[type="text"]').fill(user.username);
+        await mapping.locator('[type="submit"]').first().click();
+      }
+      await waitForImportedBoard(page);
+      boardId = new URL(page.url()).pathname.split('/')[2];
+      const accounts = db.find('users', { importUsernames: person });
+      expect(accounts).toHaveLength(mode === 'placeholder' ? 1 : 0);
+      if (mode === 'placeholder') {
+        expect(accounts[0].loginDisabled).toBe(true);
+        expect(db.findOne('boards', { _id: boardId }).members).toContainEqual(
+          expect.objectContaining({ userId: accounts[0]._id, isActive: false, isAdmin: false }));
+      }
+      const expected = mode === 'placeholder' ? accounts[0]._id : user.id;
+      for (const title of ['Review', 'Publish', 'Unassigned']) {
+        const card = db.findOne('cards', { boardId, title });
+        const people = [...new Set([...(card.members ?? []), ...(card.assignees ?? [])])];
+        expect(people).toEqual(title === 'Unassigned' ? [] : [expected]);
+      }
+    } finally {
+      if (boardId) db.cleanup({ boardIds: [boardId] });
+      db.deleteMany('users', { importUsernames: person });
+    }
+  });
+}
+
 for (const format of ['CSV', 'XLSX', 'ZIP']) {
   test(`Plane ${format} keeps release order through member mapping`, async ({ loggedInPage: page }) => {
     const person = db.uid('plane-person');

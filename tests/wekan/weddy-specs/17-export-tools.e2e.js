@@ -1626,7 +1626,7 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-for (const [source, format] of [['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
+for (const [source, format] of [['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
@@ -1640,14 +1640,18 @@ for (const [source, format] of [['kanri', 'Kanri'], ['nullboard', 'Nullboard'], 
         const response = await page.request.get(path, { params: { fields } });
         expect(response.status()).toBe(200);
         const payload = await response.text();
-        if (source === 'kanri' || source === 'nullboard') {
+        if (['tasksorg', 'superproductivity', 'kanri', 'nullboard'].includes(source)) {
           if (fields !== 'people') {
             expect(payload).not.toContain('wekanAssignees');
             expect(payload).not.toContain(user2.username);
             continue;
           }
           const data = JSON.parse(payload);
-          const row = source === 'kanri'
+          const row = source === 'tasksorg'
+            ? data.data.tasks.map(entry => entry.task).find(task => task.title === card.title)
+            : source === 'superproductivity'
+            ? Object.values(data.data.task.entities).find(task => task.title === card.title)
+            : source === 'kanri'
             ? data.columns.flatMap(column => column.cards).find(entry => entry.name === card.title)
             : data.lists.flatMap(list => list.notes).find(entry => entry.text.startsWith(card.title));
           expect(row.wekanAssignees).toEqual([user2.username, user.username]);
@@ -1716,7 +1720,28 @@ for (const [source, format] of [['kanri', 'Kanri'], ['nullboard', 'Nullboard'], 
         await navigateInApp(page, '/import/' + source);
         const attrs = `_wekanAssignee=" ${person} " _wekanAssignee2="${person}"`;
         const names = [` ${person} `, null, 42, person, ''];
-        const input = source === 'kanri' ? JSON.stringify({
+        const tasks = [
+          { id: 'a', title: 'Review', wekanAssignees: names },
+          { id: 'b', title: 'Publish', wekanAssignees: [person] },
+          { id: 'c', title: 'Unassigned', wekanAssignees: 'ignored' },
+        ];
+        const input = source === 'tasksorg' ? JSON.stringify({
+          version: 151300, timestamp: 1733100000000, data: {
+            tasks: tasks.map(task => ({
+              task: { ...task, remoteId: task.id },
+              caldavTasks: [{ calendar: 'work', remoteId: task.id, ...(task.id === 'c' ? { remoteParent: 'a' } : {}) }],
+            })),
+            caldavCalendars: [{ uuid: 'work', name: 'Work' }],
+          },
+        }) : source === 'superproductivity' ? JSON.stringify({
+          timestamp: 1733100000000, crossModelVersion: 4.5, data: {
+            project: { ids: ['p'], entities: { p: { id: 'p', title: 'Work', taskIds: ['a', 'b'] } } },
+            task: { ids: ['a', 'b', 'c'], entities: Object.fromEntries(tasks.map(task => [task.id, {
+              ...task, projectId: 'p', subTaskIds: task.id === 'a' ? ['c'] : [],
+              ...(task.id === 'c' ? { parentId: 'a' } : {}),
+            }])) },
+          },
+        }) : source === 'kanri' ? JSON.stringify({
           title: 'Board', columns: [{ title: 'Work', cards: [
             { name: 'Review', wekanAssignees: names }, { name: 'Publish', wekanAssignees: [person] },
             { name: 'Unassigned', wekanAssignees: 'ignored' },
@@ -1768,6 +1793,10 @@ for (const [source, format] of [['kanri', 'Kanri'], ['nullboard', 'Nullboard'], 
             expect.objectContaining({ userId: accounts[0]._id, isActive: false, isAdmin: false }));
         }
         const expected = mode === 'placeholder' ? accounts[0]._id : user.id;
+        if (source === 'tasksorg' || source === 'superproductivity') {
+          const parent = db.findOne('cards', { boardId, title: 'Review' });
+          expect(db.findOne('cards', { boardId, title: 'Unassigned' }).parentId).toBe(parent._id);
+        }
         if (source === 'leo') {
           const copies = db.find('cards', { boardId, title: 'Review' });
           expect(copies).toHaveLength(2);

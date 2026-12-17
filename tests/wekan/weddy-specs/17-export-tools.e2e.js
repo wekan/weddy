@@ -1339,6 +1339,44 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('Obsidian exports imported repeats only with dates and only for open cards', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/obsidian');
+    await page.locator('#import-textarea').fill([
+      '---', 'kanban-plugin: board', '---', '', '## Work', '',
+      '- [ ] Morning 🔁 every day #home',
+      '- [ ] Review @{2027-01-02} 🔁 every week',
+      '- [ ] Rent 🔁 every month',
+      '- [x] Finished 🔁 every day',
+      '- [ ] Rare 🔁 every other week',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const cards = db.find('cards', { boardId });
+    expect(cards.map(card => card.title).sort()).toEqual(['Finished', 'Morning', 'Rare', 'Rent', 'Review']);
+    for (const [title, interval] of [['Morning','daily'], ['Review','weekly'], ['Rent','monthly'], ['Finished'], ['Rare']]) {
+      const card = cards.find(entry => entry.title === title);
+      expect(card.recurrenceInterval || undefined, title).toBe(interval);
+      expect(Boolean(card.lastRecurrenceAt), title).toBe(Boolean(interval));
+    }
+    const url = '/api/boards/' + boardId + '/export/obsidian?fields=';
+    const dates = await page.request.get(url + 'dates');
+    expect(dates.status()).toBe(200);
+    const markdown = await dates.text();
+    expect(markdown).toContain('Morning 🔁 every day');
+    expect(markdown).toContain('Review @{2027-01-02} 🔁 every week');
+    expect(markdown).toContain('Rent 🔁 every month');
+    expect(markdown.match(/🔁/gu)).toHaveLength(3);
+    const labels = await page.request.get(url + 'labels');
+    expect(labels.status()).toBe(200);
+    const text = await labels.text();
+    expect(text).toContain('Morning #home');
+    expect(text).not.toContain('🔁');
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('Taskwarrior repeats only the latest open instance of each series', async ({ loggedInPage: page }) => {
   const cases = [
     ['Older', 'weekly', 'a', '20260101'],

@@ -48,6 +48,58 @@ for (const [pane, field, method, input] of [
   }
 });
 
+test('Login settings require a matching invitation when self-registration is closed', { tag: '@site-wide' }, async ({ page, adminUser, board, browser }) => {
+  const saved = db.findOne('settings', {});
+  const username = db.uid('invite').toLowerCase();
+  const email = username + '@example.invalid';
+  const code = db.uid('code');
+  const id = db.uid('inv');
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  const context = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  try {
+    await page.goto('/admin/settings/login');
+    const form = page.locator('.js-admin-registration');
+    const toggle = async enabled => {
+      await form.locator('input').setChecked(enabled);
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      await expect(form.locator('input')).toBeChecked({ checked: enabled });
+      expect(db.findOne('settings', { _id: saved._id }).disableRegistration).toBe(!enabled);
+    };
+    await toggle(false);
+    const visitor = await context.newPage();
+    await visitor.goto('/sign-up');
+    await expect(visitor.locator('[name=invitationcode]')).toBeVisible();
+    db.insertOne('invitation_codes', { _id: id, email, code, valid: true, boardsToBeInvited: [board.boardId] });
+    const password = 'Test-signup-345!';
+    const signup = extra => visitor.request.post('/sign-up', {
+      form: { username, email, password, password2: password, confirm: password, ...extra },
+      headers: { Origin: new URL(page.url()).origin }, maxRedirects: 0,
+    });
+    for (const bad of [{}, { invitationcode: 'wrongcode' }, { invitationcode: code, email: 'wrong@example.invalid' }]) {
+      expect((await signup(bad)).status()).toBe(403);
+      expect(db.find('users', { username })).toHaveLength(0);
+      expect(db.findOne('invitation_codes', { _id: id }).valid).toBe(true);
+    }
+    const result = await signup({ invitationcode: code });
+    expect([200, 302, 303]).toContain(result.status());
+    const account = db.findOne('users', { username });
+    expect(account.profile.invitedBoards).toContain(board.boardId);
+    expect(db.findOne('boards', { _id: board.boardId }).members).toContainEqual(
+      expect.objectContaining({ userId: account._id, isActive: true }));
+    expect(db.findOne('invitation_codes', { _id: id }).valid).toBe(false);
+    await toggle(true);
+    await context.clearCookies();
+    await visitor.goto('/sign-up');
+    await expect(visitor.locator('[name=invitationcode]')).toHaveCount(0);
+  } finally {
+    await context.close();
+    db.updateOne('settings', { _id: saved._id }, 'disableRegistration' in saved
+      ? { $set: { disableRegistration: saved.disableRegistration } } : { $unset: { disableRegistration: 1 } });
+    db.deleteMany('invitation_codes', { _id: id });
+    db.deleteMany('users', { username });
+  }
+});
+
 test('site admins can limit invitations to an email domain without changing features', { tag: '@site-wide' }, async ({ page, adminUser }) => {
   const saved = db.findOne('settings', {});
   const selector = { _id: saved._id };

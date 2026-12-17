@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Selecting checklists in todo.txt export keeps each card on one line. Import restores named and empty checklists, item order, multiline titles and completion states. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0f6632372549be7f4ef744f2a58c6e4c1bf1f30a). [UI tests](https://github.com/wekan/weddy/commit/686d878c4eef3daf3ddd95493b86225a89b6c12e).
+
 - Selecting descriptions in todo.txt export keeps multiline notes on a single task line. Import restores the description before any custom field notes. Default exports omit the description token. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/126fefd3e0a58934b3cae18af5b72d4525e11a9e). [UI tests](https://github.com/wekan/weddy/commit/7bc17fcf2d012f65403c1ebda7c05b950f359df9).
 
 - todo.txt exports selected custom fields as wekan-field metadata. Import places the names and values in card descriptions, preserving multiline text, zero and false. Single-letter Priority values use standard todo.txt syntax. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/153db950b14bc020f248f1cefed9c3068c4fa6ad). [UI tests](https://github.com/wekan/weddy/commit/dc683313df96287bfb03402d315a11572e09aa0b).

@@ -4,6 +4,47 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
+test('Email settings control member profile editing and reject non-admin writes', { tag: '@site-wide' }, async ({ page, adminUser, user, browser }) => {
+  const selector = { _id: 'accounts-allowEmailChange' };
+  const saved = db.findOne('accountSettings', selector);
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  const context = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  try {
+    const member = await context.newPage();
+    await loginWithToken(member, user.id, user.token);
+    expect((await member.goto('/admin/settings/email')).status()).toBe(404);
+    await member.goto('/');
+    const change = (client, value) => client.evaluate(async enabled => {
+      try {
+        await window.Meteor.callAsync('setAllowEmailChange', enabled);
+        return true;
+      } catch {
+        return false;
+      }
+    }, value);
+    await page.goto('/admin/settings/appearance');
+    await page.locator('a[href="/admin/settings/email"]').first().click();
+    const form = page.locator('.js-admin-email-change');
+    await expect(form).toBeVisible();
+    await expect(page.locator('#mailDomainNamevalue')).toBeVisible();
+    for (const enabled of [true, false]) {
+      await form.locator('input').setChecked(enabled);
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      await expect(form.locator('input')).toBeChecked({ checked: enabled });
+      expect(await change(member, !enabled)).toBe(false);
+      expect(await change(page, 'yes')).toBe(false);
+      expect(db.findOne('accountSettings', selector).booleanValue).toBe(enabled);
+      await member.reload();
+      expect(await member.evaluate(() => document.querySelector('template[data-pop="edit-profile"]')
+        .content.querySelector('.js-profile-email').readOnly)).toBe(!enabled);
+    }
+  } finally {
+    await context.close();
+    if (saved) db.updateOne('accountSettings', selector, { $set: { booleanValue: saved.booleanValue } });
+    else db.deleteMany('accountSettings', selector);
+  }
+});
+
 test('site admins can limit invitations to an email domain without changing features', { tag: '@site-wide' }, async ({ page, adminUser }) => {
   const saved = db.findOne('settings', {});
   const selector = { _id: saved._id };

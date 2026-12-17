@@ -612,6 +612,42 @@ test('Card History restores fractional spent time and zero from selected rows', 
   }
 });
 
+for (const entityType of ['card', 'list', 'swimlane']) {
+  test(`History replays a one-sided ${entityType} archive flag`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const collection = entityType + 's';
+    const { _id: entityId } = db.findOne(collection, { boardId });
+    const selector = { _id: entityId };
+    const snapshot = { field: 'archived', value: true };
+    for (const changeType of ['added', 'removed']) {
+      const added = changeType === 'added';
+      const _id = db.uid('archive-history');
+      db.insertOne('changeHistory', {
+        _id, boardId, entityId, entityType, ...(entityType === 'card' ? { cardId: entityId } : {}),
+        group: 'lifecycle', changeType, createdAt: new Date(), undone: false, userId: user.id,
+        previousContent: added ? null : snapshot, newContent: added ? snapshot : null,
+      });
+      try {
+        for (const [method, key, archived] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
+          const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
+          db.updateOne(collection, selector, { $set: { archived: !archived } });
+          const blocked = await replay();
+          if (blocked.error) expect(blocked.error).toBe('history-conflict');
+          else expect(blocked.result[key]).toBe(false);
+          expect(db.findOne(collection, selector).archived).toBe(!archived);
+          db.updateOne(collection, selector, archived ? { $set: { archived: true } } : { $unset: { archived: '' } });
+          expect(await replay()).toMatchObject({ result: { [key]: true } });
+          const current = db.findOne(collection, selector);
+          expect(current.archived).toBe(!archived);
+          expect(current.archivedAt != null).toBe(!archived);
+        }
+      } finally {
+        db.deleteMany('changeHistory', { boardId, _id });
+      }
+    }
+  });
+}
+
 for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlanes']]) {
   test(`History shows ${entityType} deletion timestamp transitions`, async ({ page, board, user }) => {
     const { boardId } = board;

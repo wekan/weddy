@@ -275,6 +275,16 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
     '^(?:(?<last>a{2}|a{3})??){1200}?!$', 'a'.repeat(2400) + '!', 'aaa', '$<last>', true, ''],
   ['wide lazy alternative with ambiguous finite optional slots',
     '^(?:(?<last>a{2}|a{3})??){0,1200}?!$', 'a'.repeat(2400) + '!', 'aa', '$<last>', true, ''],
+  ['wide lazy alternative with ambiguous finite leftmost overflow',
+    '(?:(?:(?<left>a{2})|(?<right>a{3}))??){1100,1200}?!$', 'a'.repeat(3602) + '!', 'aaFinal capture [/aaa]', '$<left>/$<right>', true, 'g'],
+  ['wide lazy alternative with ambiguous finite separate captures',
+    '^(?:(?:(?<left>a{2})|(?<right>a{3}))??){1100,1200}?!$', 'a'.repeat(2402) + '!', 'Final capture [/aaa]', '$<left>/$<right>', true, 'g'],
+  ['wide lazy alternative with ambiguous finite global reset',
+    '(?:(?:(?<left>a{2})|(?<right>a{3}))??){1100,1200}?!', 'a'.repeat(3601) + '!aa!!', 'aFinal capture [/aaa]Final capture [aa/]Final capture [/]', '$<left>/$<right>', true, 'g'],
+  ['wide lazy alternative with ambiguous finite missing suffix',
+    '(?:(?:(?<left>a{2})|(?<right>a{3}))??){1100,1200}?!', 'a'.repeat(2402) + '?', '', '$<left>/$<right>', false, 'g'],
+  ['wide lazy alternative with ambiguous finite multiline reset',
+    '^(?:(?:(?<left>a{2})|(?<right>a{3}))??){1100,1200}?!$', 'a'.repeat(2402) + '!\nxaa!\naa!', 'Final capture [/aaa]\nxaa!\nFinal capture [aa/]', '$1/$2', true, 'gm'],
   ['wide lazy alternative with ambiguous shorter branch first',
     '^(?:(?<last>a{2}|a{3})??){1200,}?!$', 'a'.repeat(2400) + '!', 'aa', '$<last>', true, ''],
   ['wide lazy alternative with ambiguous longer branch first',
@@ -333,10 +343,12 @@ for (const [mode, regex, value, captured, replacement = '$<last>', matches = tru
       await page.reload();
       const mini = page.locator(`.js-minicard[data-card-id="${card._id}"]`);
       const rendered = !matches ? value : flags.includes('g') ? captured : 'Final capture [' + captured + ']';
-      await expect(mini).toContainText(rendered);
+      // WeLite's Markdown viewer renders newlines as <br> elements.
+      const options = { useInnerText: rendered.includes('\n') };
+      await expect(mini).toContainText(rendered, options);
       await mini.locator('.minicard-title').click();
       await expect(page.locator('.js-card-details .card-details-item-customfield')
-        .filter({ hasText: 'Wide template' })).toContainText(rendered);
+        .filter({ hasText: 'Wide template' })).toContainText(rendered, options);
     } finally {
       db.deleteMany('customFields', { _id: id });
     }

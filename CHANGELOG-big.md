@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop settings now include issuer country, email, phone and website. Checkout reviews, receipts, private order cards and confirmation emails include the contact details. Changes invalidate earlier checkout quotes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccc246f9dce84825035b432a832f706812b12241). [Shared tests](https://github.com/wekan/weddy/commit/45a76e888f2ca241d18622140ef6c3e1b7137d05).
+
 - Shop settings now include the issuer business ID on checkout reviews, receipts, private order cards and confirmation emails. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6bfab06c2cca586e7a253bf9caf36ea7778a81b0). [Shared tests](https://github.com/wekan/weddy/commit/72ad56706a8fd656a3a308da64c209026405c159).
 
 - Board History shows label renames and uses translated colors for unnamed labels. When neither a name nor a color is available, the row shows the label ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2af46789763010eaf0b8d6151f3e1de31bb855e7). [Shared tests](https://github.com/wekan/weddy/commit/204c0ee2cc733ff0709892e554272ded137a76d5).

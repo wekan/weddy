@@ -1339,6 +1339,45 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('TickTick CSV keeps the board name and unmapped priority values', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const title = db.findOne('boards', { _id: boardId }).title;
+  const cards = db.find('cards', { boardId, archived: { $ne: true } });
+  const definitions = ['Folder', 'Priority', 'Batch'].map(name => ({
+    _id: db.uid('field'), name, type: 'text', boardIds: [boardId],
+  }));
+  try {
+    db.insertMany('customFields', definitions);
+    for (const [index, priority] of ['Urgent, "P0"', 'High'].entries()) {
+      const values = ['Office', priority, 'Blue'];
+      db.updateOne('cards', { _id: cards[index]._id }, { $set: {
+        description: 'Original notes',
+        customFields: definitions.map(({ _id }, i) => ({ _id, value: values[i] })),
+      } });
+    }
+    for (const fields of ['description,custom-fields', 'custom-fields', 'description']) {
+      const response = await request.get(`/api/boards/${boardId}/export/ticktick`, {
+        headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+      });
+      expect(response.status()).toBe(200);
+      const csv = await response.text();
+      const parsed = require('papaparse').parse(csv.slice(csv.indexOf('"Folder Name"')), { header: true, skipEmptyLines: true });
+      expect(parsed.errors).toEqual([]);
+      for (const row of parsed.data) expect(row['List Name']).toBe(title);
+      for (const index of [0, 1]) {
+        const row = parsed.data.find(entry => entry.Title === cards[index].title);
+        const selected = fields.includes('custom-fields');
+        expect(row['Folder Name']).toBe(selected ? 'Office' : '');
+        expect(row.Priority).toBe(selected && index === 1 ? '5' : '0');
+        const lines = fields.includes('description') ? ['Original notes'] : [];
+        if (selected && index === 0) lines.push('Priority: Urgent, "P0"');
+        if (selected) lines.push('Batch: Blue');
+        expect(row.Content.split('\n').sort()).toEqual(lines.sort());
+      }
+    }
+  } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
+});
+
 test('TickTick CSV round trips selected people without changing standard backups', async ({ boardPage: page, board, user, user2 }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- todo.txt exports parent links and typed dependencies independently using file-local numbers. Import restores links after task lines are reordered and skips missing targets, self-links and circular parent chains. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4372e8149419674ac57400fe1dc7386e1701e42a). [UI tests](https://github.com/wekan/weddy/commit/f9cb7f0e068581adde4fbd16c22a5cee5a92985f).
+
 - Selecting comments in todo.txt export preserves multiline comments and replies using card-local numbers. Select People to map authors on import and Dates to retain timestamps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/dbfe8c175712d22e690697358a0ba999a96dca81). [UI tests](https://github.com/wekan/weddy/commit/cc70707279cdbb36240417e92bcbc11ef103aa10).
 
 - todo.txt exports checklist item deadlines when Dates is selected and assignees when People is selected. Import maps the assignees to board members and skips malformed deadlines. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9372bfcdff8875ec3964b632fdf9cfa6ca710950). [UI tests](https://github.com/wekan/weddy/commit/ee9a5a44f7853b03105718c6baab028ecab23861).

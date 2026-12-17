@@ -106,7 +106,8 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   });
   const label = { _id: db.uid('mailLabel'), name: 'Release label', color: 'green' };
   db.updateOne('boards', { _id: boardId }, { $push: { labels: label } });
-  db.updateOne('cards', { _id: card._id }, { $set: { labelIds: [label._id], dueAt: new Date('2026-01-03T03:04:05.000Z') } });
+  db.updateOne('cards', { _id: card._id }, { $set: { flowUserId: 'missingFlowUser', pomodoroUserId: 'missingPomodoroUser',
+    labelIds: [label._id], dueAt: new Date('2026-01-03T03:04:05.000Z') } });
   db.updateOne('users', { _id: user.id }, { $set: { 'profile.fullname': 'Release Coordinator' } });
   db.updateOne('cards', { _id: card._id }, { $set: {
     members: [user.id], assignees: [user.id], requesters: [user.id], assigners: [user.id],
@@ -155,6 +156,7 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
   db.updateOne('cards', { _id: wrapper._id }, { $set: { type: 'cardType-linkedCard', linkedId: card._id, lastMoveReason: 'Wrapper moved separately',
     recurrenceInterval: 'weekly', flowStartAt: new Date('2026-01-05T03:04:05.321Z'),
     flowInterruptions: 2, pomodoroPhase: 'work', pomodoroCount: 3, pomodoroWorkMinutes: 25,
+    locationName: 'Stale wrapper location', requestedBy: 'Stale wrapper requester', cardNumber: 9898, labelIds: [label._id],
     flowUserId: user.id, pomodoroUserId: user.id,
   } });
   const sprintId = db.uid('mailSprint');
@@ -235,6 +237,12 @@ test('Rules email can include card checklists and comments', { tag: '@shared-smt
     }
     expect(localDetails).not.toContain('Last move reason: Ready for review');
     const sourceDetails = text().split('Linked card local details:')[0];
+    for (const stale of ['Stale wrapper location', 'Stale wrapper requester', 'Card number: 9898', 'Labels:']) {
+      expect(localDetails).not.toContain(stale);
+    }
+    expect(sourceDetails).toContain('Flowtime user: Unknown user');
+    expect(sourceDetails).toContain('Pomodoro user: Unknown user');
+    expect(sourceDetails).not.toMatch(/missingFlowUser|missingPomodoroUser/);
     expect(sourceDetails).toContain('Requested by: Release operations');
     expect(sourceDetails).toContain('Assigned by: Quality engineering');
     expect(sourceDetails).toContain('Entered list: 2026-01-03T03:04:05.000Z');

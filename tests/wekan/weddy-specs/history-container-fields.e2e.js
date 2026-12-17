@@ -95,6 +95,61 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
   });
 }
 
+test('Board History restores card, list and swimlane titles together only within scope', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId });
+  const targets = [
+    ['card', card._id, `lists/${card.listId}/cards`],
+    ['list', card.listId, 'lists'],
+    ['swimlane', db.findOne('swimlanes', { boardId })._id, 'swimlanes'],
+  ];
+  const sources = [];
+  const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
+  try {
+    for (const [entityType, entityId, path] of targets) {
+      const scope = { boardId, entityType, entityId, 'newContent.field': 'title' };
+      const earlier = `Earlier <${entityType}>`;
+      const later = `Current ${entityType}`;
+      for (const title of [earlier, later]) {
+        const response = await updateWithRevision(page.request,
+          `/api/boards/${boardId}/${path}/${entityId}`, user.token, { title });
+        expect(response.status()).toBe(200);
+      }
+      const source = db.findOne('changeHistory', { ...scope, 'newContent.value': earlier });
+      sources.push({ scope, earlier, later, id: source._id });
+    }
+
+    await page.goto(`/b/${boardId}/history?card=${card._id}`);
+    await row(sources[0].id).locator('.js-history-select').check();
+    const status = await page.locator('.js-history-restore-form').evaluate(async (form, ids) => {
+      const body = new URLSearchParams(new FormData(form));
+      for (const id of ids) body.append('id', id);
+      return (await fetch(form.action, { method: 'POST', body })).status;
+    }, sources.slice(1).map(source => source.id));
+    expect(status).toBe(403);
+    for (const { scope, later, id } of sources) {
+      expect(db.findOne(scope.entityType + 's', { _id: scope.entityId }).title).toBe(later);
+      expect(db.find('changeHistory', { ...scope, restoredFromId: id })).toHaveLength(0);
+    }
+
+    await page.goto(`/b/${boardId}/history`);
+    for (const { id } of sources) await row(id).locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    for (const { scope, earlier, later, id } of sources) {
+      await expect.poll(() => db.findOne(scope.entityType + 's', { _id: scope.entityId }).title).toBe(earlier);
+      const restored = db.find('changeHistory', { ...scope, restoredFromId: id });
+      expect(restored).toMatchObject([{
+        changeType: 'restored', restoredByUserId: user.id,
+        previousContent: { field: 'title', value: later },
+        newContent: { field: 'title', value: earlier },
+      }]);
+      await expect(row(restored[0]._id).locator('.history-content')).toHaveText(`${later} → ${earlier}`);
+    }
+  } finally {
+    for (const { scope } of sources) db.deleteMany('changeHistory', scope);
+  }
+});
+
 test('Card History restores selected fields together and records each displaced value', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId, listId } = db.findOne('cards', { boardId });

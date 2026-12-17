@@ -291,3 +291,68 @@ test('Shop catalog shows priced products, hides drafts and checks field visibili
     db.deleteMany('customFields', { _id: { $in: [price, stock, sku] } });
   }
 });
+
+test('Shop categories follow visible products and product images prefer the cover', async ({ boardPage: page, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const { solidPng } = require('../tests/playwright/helpers/images');
+  const { boardId, slug } = board;
+  const root = '/b/' + boardId + '/' + slug;
+  const cards = db.find('cards', { boardId });
+  const price = db.uid('price');
+  const labels = ['Food & Drink', 'Clothing', 'Drafts', 'Hidden category'].map(name => ({ _id: db.uid('label'), name, color: 'blue' }));
+  try {
+    db.updateOne('boards', { _id: boardId }, { $set: { labels } });
+    db.insertOne('customFields', { _id: price, boardIds: [boardId], type: 'number', name: 'Price', settings: {},
+      adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
+      showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date() });
+    for (const [i, card] of cards.entries()) {
+      db.updateOne('cards', { _id: card._id }, { $set: {
+        labelIds: i ? [labels[i]._id] : [labels[0]._id, labels[3]._id],
+        customFields: i < 2 ? [{ _id: price, value: 5 }] : [],
+      } });
+    }
+    await page.goto(root + '/' + cards[0]._id);
+    const gallery = page.locator('.board-wrapper > .js-card-details .card-attachmentGallery');
+    for (const width of [9, 17]) {
+      const buffer = await solidPng(page, width, 8, 'blue');
+      await gallery.locator('.js-add-attachment').click();
+      await page.locator('.js-pop-over input.js-attach-file').setInputFiles({ name: width + '.png', mimeType: 'image/png', buffer });
+      await expect(gallery.locator('.attachment-item').filter({ hasText: width + '.png' })).toBeVisible();
+    }
+    const cover = db.findOne('attachments', { 'meta.cardId': cards[0]._id, name: '17.png' });
+    db.updateOne('cards', { _id: cards[0]._id }, { $set: { coverId: cover._id } });
+    await page.goto(root + '/shop/settings');
+    const form = page.locator('form').filter({ has: page.locator('[name=priceFieldId]') });
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=priceFieldId]').selectOption(price);
+    for (const label of labels.slice(0, 3)) await form.locator(`[name=categoryLabelIds][value="${label._id}"]`).check();
+    await form.locator('[type=submit]').click();
+    await page.goto(root + '?view=shop');
+    const shop = page.locator('.shop-view');
+    await expect(shop.locator('.shop-product')).toHaveCount(2);
+    await expect(shop).not.toContainText('Drafts');
+    await expect(shop).not.toContainText('Hidden category');
+    await shop.getByRole('link', { name: 'Food & Drink' }).click();
+    await expect(shop.locator('.shop-product')).toHaveCount(1);
+    await expect(shop.locator('.shop-product')).toContainText(cards[0].title);
+    const image = shop.locator('.shop-product img');
+    await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(17);
+    await shop.locator('.shop-product h2 a').click();
+    await expect(page).toHaveURL(new RegExp('category=' + labels[0]._id));
+    await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(17);
+    db.updateOne('cards', { _id: cards[0]._id }, { $set: { coverId: '' } });
+    db.deleteMany('attachments', { _id: cover._id });
+    await page.reload();
+    await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(9);
+    await shop.getByRole('link', { name: 'Clothing' }).click();
+    await expect(shop.locator('.shop-product')).toContainText(cards[1].title);
+    await expect(image).toHaveCount(0);
+    await page.goto(root + '?view=shop&category=' + labels[3]._id);
+    await expect(shop.locator('.shop-product')).toHaveCount(2);
+    const bad = await page.request.post(root + '/shop/settings', { form: { currency: 'EUR', categoryLabelIds: 'foreign' } });
+    expect(bad.status()).toBe(400);
+  } finally {
+    db.deleteMany('attachments', { 'meta.cardId': cards[0]._id });
+    db.deleteMany('customFields', { _id: price });
+  }
+});

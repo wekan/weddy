@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All 18 attachment thumbnail tests and 10 attachment and link tests passed in WebKit. Coverage includes DXF and legacy Office previews, extension fallbacks for unreadable files, private thumbnail access and the board preview setting. [Test selection](https://github.com/wekan/weddy/commit/444dd43e7be040f9b1c630b253f1a3b5076f3568).
+
 - Run all ten WeKan attachments and links tests, including the original Meteor-Files HTML download check. [Change](https://github.com/wekan/weddy/commit/0bd99b66f99bec2d7538ce6a77442faee22a8f9e).
 
 - Select multiple files in the card attachment picker. Each file keeps its original name and receives a server upload timestamp. Verified with building.IFC, flange.nc and flange.tap. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/deacd480dcd72edeb8a1819ad3d4404976b986eb). [UI test selection](https://github.com/wekan/weddy/commit/77bca696e69bdd20a253f3143275d4a7c9480924).

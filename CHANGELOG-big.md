@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Undo and redo preserve newer checklist and item titles, item completion and checklist visibility settings, including visibility on minicards. A blocked change can be retried after the expected value returns. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/194bdda829271b7f7aa389bb221bbb52454bd691). [UI tests](https://github.com/wekan/weddy/commit/bd8823a8605b5428aa100852e31f4350ac9f616f).
+
 - Undo and redo preserve newer titles and colors on cards, lists and swimlanes, and newer card descriptions. Retry the same change once the expected value is back. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7e96e17eadb86f1fde247cd0427678cd9b2095bd). [UI tests](https://github.com/wekan/weddy/commit/36018430df95c02fd5dc7471fcb1dff6c13ae9e7).
 
 - Custom field undo and redo leave newer card values intact, including edits to another field on the card. Retry the same History change once the values match again. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/948c662e2d53c28310121a5c33b5a91d149007e9). [UI tests](https://github.com/wekan/weddy/commit/d6196c480120c96fd63845c4e8ebe131073c017f).

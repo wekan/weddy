@@ -2200,6 +2200,64 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
   }
 });
 
+test('List Sync popup imports paged Google Tasks with parents and deadlines', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'googletasks', projectKey: 'List_X', token: 'synthetic-google-token',
+    fields: ['title', 'description', 'dueDate', 'subtasks'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
+    data: [list, { ...config, ...patch }],
+  })).json();
+  const root = { id: 'Task_1', title: 'Review', status: 'needsAction', notes: 'Draft', due: '2027-01-03T00:00:00.000Z' };
+  const child = { id: 'Task-2', title: 'Check', status: 'needsAction', parent: root.id };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'googletasks' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  let mode;
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('Google Tasks');
+    expect(await page.content()).not.toContain(config.token);
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  try {
+    for (const patch of [{ projectKey: 'all' }, { projectKey: '../other' }, { token: '' },
+      { fields: ['title', 'startDate'] }, { fields: ['title', 'repositoryPeople'] }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [id, revision, kind, cursor] = route.request().postDataJSON();
+      expect([id, revision]).toEqual([list, db.findOne('lists', { _id: list }).syncRevision]);
+      const result = kind === 1 ? { id: mode === 'wrong' ? 'Other' : 'List_X', title: 'Work' }
+        : !cursor ? { items: [child, { id: 'removed', deleted: true }], nextPageToken: 'next&1' }
+        : { items: [mode === 'duplicate' ? child : root], nextPageToken: mode === 'repeat' ? 'next&1' : '' };
+      return route.fulfill({ json: { result } });
+    });
+    for (mode of ['wrong', 'duplicate', 'repeat']) {
+      await open();
+      await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+      expect(cards()).toHaveLength(0);
+    }
+    mode = '';
+    for (const completed of [false, true]) {
+      if (completed) Object.assign(root, { status: 'completed', notes: 'Published', due: null });
+      await open();
+      await expect(output.locator('p')).toHaveCount(2);
+      await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
+      expect(cards()).toHaveLength(2);
+      const parent = cards().find(row => row.syncExternalId === root.id);
+      expect(parent).toMatchObject({ title: root.title, description: root.notes, syncIssueState: completed ? 'closed' : 'open',
+        syncSourceKey: JSON.stringify(['googletasks', 'https://tasks.googleapis.com', 'List_X']) });
+      expect(cards().find(row => row.syncExternalId === child.id).parentId).toBe(parent._id);
+      if (completed) expect(parent.dueAt ?? null).toBeNull();
+      else expect(new Date(parent.dueAt).toISOString()).toBe(root.due);
+    }
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
 test('List Sync popup checks Asana section membership and pagination before importing tasks', async ({ boardPage: page, board, user, user2 }) => {
   const [list] = board.listIds;
   const config = { type: 'asana', projectKey: '123/456', token: 'synthetic-asana-token',

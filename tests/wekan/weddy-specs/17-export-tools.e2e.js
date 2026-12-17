@@ -1339,6 +1339,48 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('TickTick CSV preserves timed dates and ignores stale completion timestamps', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/ticktick');
+    await page.locator('#import-textarea').fill([
+      'Folder Name,List Name,Title,Status,Start Date,Due Date,Created Time,Completed Time,Is All Day,Timezone',
+      ',Tasks,Finished,1,2026-02-02T00:15:00+0530,2026-02-03T22:30:00-03:30,2026-01-31T12:30:00+0200,2026-02-03T23:15:00-0330,false,UTC',
+      ',Tasks,Open,0,2026-03-01T10:15:00+0000,2026-03-05T13:00:00+0000,2026-02-28T15:00:00+0000,2026-03-03T11:00:00+0000,true,UTC',
+      ',Tasks,Helsinki,0,2026-03-28T21:30:00+0000,2026-03-29T21:30:00+0000,,,true,Europe/Helsinki',
+      ',Tasks,Unknown,0,2026-04-01T22:30:00+0000,,,,true,Mars/Base',
+      ',Tasks,Invalid,1,bad,bad,bad,bad,false,UTC',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const byTitle = title => db.findOne('cards', { boardId, title });
+    const dates = card => ['startAt', 'dueAt', 'createdAt', 'endAt'].map(key =>
+      card[key] == null ? null : new Date(card[key]).toISOString());
+    expect(dates(byTitle('Finished'))).toEqual([
+      '2026-02-01T18:45:00.000Z', '2026-02-04T02:00:00.000Z',
+      '2026-01-31T10:30:00.000Z', '2026-02-04T02:45:00.000Z',
+    ]);
+    expect(dates(byTitle('Open'))).toEqual([
+      '2026-03-01T00:00:00.000Z', '2026-03-05T00:00:00.000Z', '2026-02-28T15:00:00.000Z', null,
+    ]);
+    expect(dates(byTitle('Helsinki')).slice(0, 2)).toEqual([
+      '2026-03-28T00:00:00.000Z', '2026-03-30T00:00:00.000Z',
+    ]);
+    expect(dates(byTitle('Unknown'))[0]).toBe('2026-04-01T00:00:00.000Z');
+    expect(dates(byTitle('Invalid'))).toEqual([null, null, expect.any(String), null]);
+    const response = await page.request.get(`/api/boards/${boardId}/export/ticktick?fields=dates`);
+    expect(response.status()).toBe(200);
+    const csv = await response.text();
+    const rows = require('papaparse').parse(csv.slice(csv.indexOf('"Folder Name"')), { header: true, skipEmptyLines: true }).data;
+    expect(rows.find(row => row.Title === 'Finished')).toMatchObject({
+      'Start Date': '2026-02-01T18:45:00+0000', 'Due Date': '2026-02-04T02:00:00+0000',
+      'Created Time': '2026-01-31T10:30:00+0000', 'Completed Time': '2026-02-04T02:45:00+0000', Status: '1',
+    });
+    expect(rows.find(row => row.Title === 'Open')).toMatchObject({ 'Is All Day': 'true', 'Completed Time': '', Status: '0' });
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('TickTick CSV keeps the board name and unmapped priority values', async ({ request, board, user }) => {
   const { boardId } = board;
   const title = db.findOne('boards', { _id: boardId }).title;

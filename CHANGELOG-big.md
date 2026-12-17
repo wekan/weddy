@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Site administrators can switch Budget and billing on or off under Settings → Features. A separate form controls domain invitations and the allowed email domain. Each form preserves the other settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8868aaf7cdd4b284f4660ca9835dba0e2e146fc1). [Shared tests](https://github.com/wekan/weddy/commit/20199e038c44e5558405b2007de44a9b93b7f5fa).
+
 - Shop issues numbered invoices for eligible owners and includes the number on the private card, receipt and confirmation. The invoice uses the board billing profile and order payment reference. Save older Shop settings once to record the owner. Invoiced orders require database transactions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d6ac3d044decadcddd69a4b95910619cc177e0d0). [Shared tests](https://github.com/wekan/weddy/commit/12e1534eb0fa8beef9e67febe6ec969bf109dab3).
 
 - Private Shop order cards retain invoice product lines with quantities and net amounts. VAT rounding leaves the remainder on the last line. Unit prices are included only when the line amount divides exactly by the quantity. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b9928fc176a37204b38a3ad57d595168eabcd638). [Shared tests](https://github.com/wekan/weddy/commit/a9870f33690c9b50c32cf63708f263518b3cc9c3).

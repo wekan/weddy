@@ -2418,3 +2418,72 @@ test('List Sync popup verifies Todoist scope and maps scheduled dates, deadlines
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup keeps Todoist task comments separate from project discussion', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const config = { type: 'todoistapi', projectKey: 'P1', token: 'synthetic-todoist-token', fields: ['title', 'comments'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', { data: [list, { ...config, ...patch }] })).json();
+  const task = { id: 'T1', project_id: 'P1', section_id: 'S1', content: 'Valve', note_count: 2 };
+  const note = { id: 'C1', content: 'Review', task_id: 'wrong', posted_at: '2027-01-03T02:00:00Z' };
+  const kickoff = { id: 'A2', content: 'Kickoff', project_id: 'P1' };
+  const output = page.locator('.js-pop-over .js-private-results');
+  let projectReads = 0, taskReads = 0;
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  async function apply(count) {
+    await open();
+    await expect(output.locator('p')).toHaveCount(count);
+    await Promise.all([page.waitForEvent('load'), output.locator(count === 1 ? '.js-import-github-issue' : '.js-import-github-all').click()]);
+  }
+  try {
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [, , kind, cursor] = route.request().postDataJSON();
+      if (kind === 5) projectReads++;
+      if (kind === 6) taskReads++;
+      const result = kind === 1 ? { id: 'P1', name: 'Pumps' }
+        : kind === 6 && cursor === 'T1:' ? { results: [{ ...note, id: 'C2', is_deleted: true }], next_cursor: 'more' }
+        : { results: kind === 2 ? [{ id: 'S1', project_id: 'P1' }] : kind === 3 ? [task]
+          : kind === 5 ? [kickoff] : cursor === 'T1:more' ? [note] : [], next_cursor: null };
+      return route.fulfill({ json: { result } });
+    });
+    await open();
+    await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+    expect(db.find('cards', { listId: list, syncSourceType: 'todoistapi' })).toHaveLength(0);
+    note.task_id = 'T1';
+    await apply(2);
+    const card = id => db.findOne('cards', { listId: list, syncExternalId: id });
+    const discussion = card('todoist-project:P1');
+    expect(discussion.title).toBe('Pumps');
+    const cardId = card('T1')._id;
+    const comments = id => db.find('card_comments', { cardId: id });
+    expect(comments(cardId)).toHaveLength(1);
+    const [original] = comments(cardId);
+    expect(original).toMatchObject({ syncCommentId: 'C1', text: 'Review' });
+    expect(new Date(original.createdAt).toISOString()).toBe('2027-01-03T02:00:00.000Z');
+    expect(comments(discussion._id)[0]).toMatchObject({ syncCommentId: 'A2', text: 'Kickoff' });
+    db.insertOne('card_comments', { _id: cardId, boardId: board.boardId, cardId, userId: user.id, text: 'Local note', createdAt: new Date() });
+    note.content = 'Revised';
+    kickoff.content = 'Updated';
+    await apply(2);
+    expect(comments(cardId).map(row => row.text).sort()).toEqual(['Local note', 'Revised']);
+    expect(db.findOne('card_comments', { _id: original._id }).text).toBe('Revised');
+    expect(comments(discussion._id)).toHaveLength(1);
+    expect(comments(discussion._id)[0].text).toBe('Updated');
+    expect(await save({ projectKey: 'P1/S1' })).toEqual({ result: { ok: true } });
+    await apply(1);
+    expect(projectReads).toBe(2);
+    expect(await save({ fields: ['title'] })).toEqual({ result: { ok: true } });
+    const reads = taskReads;
+    await apply(1);
+    expect(taskReads).toBe(reads);
+    expect(projectReads).toBe(2);
+    expect(card('todoist-project:P1').archived).toBeFalsy();
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

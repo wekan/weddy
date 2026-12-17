@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop supports VietQR for Vietnamese dong and FPS for Hong Kong dollars. Receipt codes include the total and the first 25 characters of the order ID. FPS accepts an ID, a Hong Kong mobile number or an email address. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/71ef60d2770e04f9ea96e10c6822e2cc678aca42). [Shared tests](https://github.com/wekan/weddy/commit/ef3339fb9ed9c8d15c8178a9202c1b0f5f4862ee).
+
 - Shop supports PromptPay for Thai baht and PayNow for Singapore dollars. Receipts show a QR code with the order amount. PayNow also includes the first 25 characters of the order ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/00790ae252fa7e046ef19201841842e8bc4c19c9). [Shared tests](https://github.com/wekan/weddy/commit/518298a273aba947033b746774e521530afb721c).
 
 - Shop accepts Swiss QR-IBANs and generates a 27-digit QRR reference from the order ID with a recursive modulo 10 check digit. The receipt, payment code, private card and confirmation email share the same reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/049697fde5810854044e1ae181d470c20f64c501). [Shared tests](https://github.com/wekan/weddy/commit/752aef83d00c07975849b0b0cc4b449703ab5b82).

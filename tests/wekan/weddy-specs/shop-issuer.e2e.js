@@ -168,11 +168,21 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await input('pixName').fill('Loja São João');
   await input('pixKey').fill('a@b.br');
   await input('pixCity').fill('São Paulo');
+  await input('promptpayTarget').fill('081-234-5678');
+  await input('paynowProxy').fill('91234567');
+  await input('paynowName').fill('Shop Pte Ltd');
+  await input('promptpayEnabled').uncheck();
+  await input('paynowEnabled').uncheck();
   await input('pixEnabled').uncheck();
   await input('upiEnabled').uncheck();
   await input('swishEnabled').uncheck();
   await input('paypalEnabled').uncheck();
   await save();
+  await expect(input('promptpayEnabled')).not.toBeChecked();
+  await expect(input('paynowEnabled')).not.toBeChecked();
+  await expect(input('promptpayTarget')).toHaveValue('081-234-5678');
+  await expect(input('paynowProxy')).toHaveValue('91234567');
+  await expect(input('paynowName')).toHaveValue('Shop Pte Ltd');
   await expect(input('pixEnabled')).not.toBeChecked();
   await expect(input('pixKey')).toHaveValue('a@b.br');
   await expect(input('pixCity')).toHaveValue('São Paulo');
@@ -189,6 +199,8 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   for (const invalid of [
     { paymentLink: 'http://pay.example.org' }, { paymentLink: 'https://user@pay.example.org' },
     { paymentLink: 'https://{number}.example.org' }, { paymentLink: 'https:///missing' },
+    { promptpayTarget: '12' }, { promptpayTarget: '0812345678x' },
+    { paynowProxy: '91234567', paynowName: '' }, { paynowProxy: 'abc', paynowName: 'Test' },
     { pixKey: 'a@b.br', pixName: 'Loja' },
     { pixKey: 'a'.repeat(78), pixName: 'Loja', pixCity: 'Rio' },
     { pixKey: 'a@b.br', pixName: 'Loja', pixCity: 'x'.repeat(16) },
@@ -210,13 +222,15 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await expect(input('paymentLink')).toHaveValue(link);
   await expect(input('paypalEnabled')).toBeChecked();
   await input('paymentLink').fill('');
-  for (const field of ['pixKey', 'pixName', 'pixCity']) await input(field).fill('');
+  for (const field of ['pixKey', 'pixName', 'pixCity', 'promptpayTarget', 'paynowProxy', 'paynowName']) await input(field).fill('');
   await input('upiVPA').fill('');
   await input('upiName').fill('');
   await input('paypalUser').fill('');
   await save();
   await expect(input('paymentLink')).toHaveValue('');
   await expect(input('paymentLinkLabel')).toHaveValue('');
+  await expect(input('promptpayTarget')).toHaveValue('');
+  await expect(input('paynowProxy')).toHaveValue('');
   await expect(input('pixKey')).toHaveValue('');
   await expect(input('upiVPA')).toHaveValue('');
   await expect(input('upiName')).toHaveValue('');
@@ -776,7 +790,7 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -807,6 +821,9 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR']) test('Shop stock ded
     await settings.locator('[name=currency]').fill(currency);
     for (const [field, value] of Object.entries(swissRecipient)) await settings.locator('[name=' + field + ']').fill(value);
     if (currency === 'CHF') await settings.locator('[name=referenceType]').selectOption('none');
+    await settings.locator('[name=promptpayTarget]').fill('081-234-5678');
+    await settings.locator('[name=paynowProxy]').fill('201234567a');
+    await settings.locator('[name=paynowName]').fill('Shop Pte Ltd');
     await settings.locator('[name=pixKey]').fill('a@b.br');
     await settings.locator('[name=pixName]').fill('Loja São João');
     await settings.locator('[name=pixCity]').fill('São Paulo');
@@ -862,7 +879,7 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR']) test('Shop stock ded
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    const label = { CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
+    const label = { THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
     if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
     const image = page.getByRole('img', { name: label, exact: true });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
@@ -874,11 +891,23 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR']) test('Shop stock ded
       payload = ['SPC', '0200', '1', swissRecipient.swissIBAN, 'S', 'Robert Schneider AG', 'Rue du Lac',
         '1268', '2501', 'Biel', 'CH', ...blank, '40.00', currency, ...blank,
         ref ? 'SCOR' : 'NON', ref, order._id, 'EPD'].join('\r\n');
-    } else if (currency === 'BRL') {
-      expect(order.description).toContain('a@b.br');
-      const tx = order._id.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '');
-      const body = '00020126280014br.gov.bcb.pix0106a@b.br520400005303986540540.005802BR' +
-        '5913Loja Sao Joao6009Sao Paulo62' + (tx.length + 4) + '05' + tx.length + tx + '6304';
+    } else if (currency === 'THB') {
+      expect(order.description).toContain('081-234-5678');
+      expect(order.description).not.toContain('201234567a');
+      payload = '00020101021229370016A000000677010111011300668123456785303764540540.005802TH6304FF6B';
+    } else if (currency === 'BRL' || currency === 'SGD') {
+      let body;
+      if (currency === 'SGD') {
+        expect(order.description).toContain('201234567a');
+        expect(order.description).not.toContain('081-234-5678');
+        body = '00020101021226370009SG.PAYNOW010120210201234567A03010520400005303702540540.005802SG' +
+          '5912Shop Pte Ltd6009Singapore62290125' + order._id.slice(0, 25) + '6304';
+      } else {
+        expect(order.description).toContain('a@b.br');
+        const tx = order._id.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '');
+        body = '00020126280014br.gov.bcb.pix0106a@b.br520400005303986540540.005802BR' +
+          '5913Loja Sao Joao6009Sao Paulo62' + (tx.length + 4) + '05' + tx.length + tx + '6304';
+      }
       let crc = 65535;
       for (const byte of Buffer.from(body)) {
         crc ^= byte << 8;

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop owners can set a Swish number and turn it on or off. SEK orders show the recipient and include a receipt QR code with the total and order ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f20c4e596e81681f943eb29f0e7403587bf5ff27). [Shared tests](https://github.com/wekan/weddy/commit/344ea5f09376bd916ed7398383aab92fe786b1b3).
+
 - Shop receipts show QR codes beside payment links and PayPal.Me links. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/021640470f0d370cc864e7d5a384d2c52ba38457). [Shared tests](https://github.com/wekan/weddy/commit/fd1241c40f4798f8c7c593094fd6d9b434c6a443).
 
 - Shared browser tests compare Shop payment references across the order, receipt and email. An optional macOS decoder checks the SEPA image against the order. [Shared tests](https://github.com/wekan/weddy/commit/4c7de63a1ff71e46dc39dfc35976a627c36663d6).

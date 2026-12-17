@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board duplication handles labels and custom fields independently. Copied cards retain selected labels and dropdown choices linked to new field definitions. [Change](https://github.com/wekan/weddy/commit/c0e989622b72036eba45b4c496fdf2cd133595c4).
+
 - Cards-only board copies remap parent cards and dependencies, preserve dependency styles and omit links outside the copied board. [Change](https://github.com/wekan/weddy/commit/16af36c17f928c56d38e8dbbdcc8622b8caa7d81).
 
 - Board copies preserve checklist completion and link replies to copied comments on the same card. Checklists and comments can be excluded independently. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/01a426f2063363075a2d4b5922b74c552a277d29). [Shared tests](https://github.com/wekan/weddy/commit/ea0ba1ff17156a8cbb2c92725f72437496db042f).

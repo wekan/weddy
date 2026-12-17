@@ -2,23 +2,31 @@
 const { test, expect } = require('../tests/playwright/fixtures');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
-test('Shop issuer fields survive a reload and reject invalid business IDs atomically', async ({ boardPage: page, board }) => {
+test('Shop issuer fields survive a reload and reject invalid issuer details atomically', async ({ boardPage: page, board }) => {
   const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
   await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
   await page.goto(url);
   const fields = {
+    billingIssuerCountry: 'FI', billingIssuerEmail: 'shop@example.org',
+    billingIssuerPhone: '+358 123', billingIssuerWebsite: 'https://example.org/?q=a&b=c',
     billingIssuerName: 'Test <Store>', billingIssuerBusinessID: 'BIZ-123',
     billingIssuerVATID: 'VAT-456', billingIssuerAddress: 'A & B\nSuite 4', billingFooter: 'Thank you',
   };
   await expect(page.getByLabel('Y-tunnus')).toBeVisible();
   for (const [name, value] of Object.entries(fields)) await page.locator('[name=' + name + ']').fill(value);
+  await page.locator('[name=billingIssuerCountry]').fill('fi');
   const form = page.locator('form').filter({ has: page.locator('[name=billingIssuerName]') });
   await form.locator('[type=submit]').click();
   await page.waitForLoadState('domcontentloaded');
   await page.goto(url);
   for (const [name, value] of Object.entries(fields)) await expect(page.locator('[name=' + name + ']')).toHaveValue(value);
-  for (const invalid of ['a\nb', 'x'.repeat(51)]) {
-    const res = await page.request.post(url, { form: { currency: 'EUR', billingIssuerBusinessID: invalid, billingIssuerName: 'Changed' } });
+  for (const invalid of [
+    { billingIssuerBusinessID: 'a\nb' }, { billingIssuerBusinessID: 'x'.repeat(51) },
+    { billingIssuerCountry: 'F1' }, { billingIssuerCountry: 'USA' },
+    { billingIssuerEmail: 'a\nb' }, { billingIssuerPhone: '1'.repeat(51) },
+    { billingIssuerWebsite: 'x'.repeat(201) },
+  ]) {
+    const res = await page.request.post(url, { form: { currency: 'EUR', ...invalid, billingIssuerName: 'Changed' } });
     expect(res.status()).toBe(400);
   }
   await page.reload();

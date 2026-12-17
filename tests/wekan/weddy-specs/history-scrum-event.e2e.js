@@ -285,23 +285,30 @@ test('Scrum History labels list workflow categories and swimlane planning change
   }
 });
 
-test('Scrum History shows changed board settings and reverses them on undo', async ({ page, user, board }) => {
+test('Scrum History shows changed board settings and reverses them on undo', async ({ page, user, user2, board }) => {
   const { boardId } = board;
+  const member = db.findOne('boards', { _id: boardId }).members.find(row => row.userId === user.id);
+  db.updateOne('boards', { _id: boardId }, { $push: { members: { ...member, userId: user2.id, isAdmin: false } } });
   await loginWithToken(page, user.id, user.token);
   await openBoard(page, boardId, board.slug);
   const call = (method, ...args) =>
     page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
   const first = await call('scrum.configure', boardId, {
     enabled: true, productGoal: 'Plan <input>', visibility: { cardSprint: true },
+    productOwnerId: user.id, scrumMasterId: user2.id, developerIds: [user.id],
     workingDays: [1, 2], standupMinutes: 2, completionPolicy: 'dueComplete',
   }, 0);
   await call('scrum.configure', boardId, {
     productGoal: 'Deliver', visibility: { cardSprint: false },
+    productOwnerId: user2.id, scrumMasterId: user.id, developerIds: [user2.id, user.id],
     workingDays: [3, 5], standupMinutes: 4, completionPolicy: 'doneLists',
   }, first.settingsRevision);
   await page.goto('/b/' + boardId + '/history');
   const summaries = page.locator('.history-content');
   const edited = summaries.filter({ hasText: 'Product Goal: Plan <input> → Deliver' });
+  await expect(edited).toContainText('Product Owner: ' + user.username + ' → ' + user2.username);
+  await expect(edited).toContainText('Scrum Master: ' + user2.username + ' → ' + user.username);
+  await expect(edited).toContainText('Developers: ' + user.username + ' → ' + user2.username + ', ' + user.username);
   await expect(edited).toContainText('Working days: 1, 2 → 3, 5');
   await expect(edited).toContainText('Minutes per person: 2 → 4');
   await expect(edited).toContainText('Visibility / Card / Sprint: Yes → No');
@@ -313,5 +320,10 @@ test('Scrum History shows changed board settings and reverses them on undo', asy
   await page.reload();
   const undone = summaries.filter({ hasText: 'Product Goal: Deliver → Plan <input>' });
   await expect(undone).toContainText('Visibility / Card / Sprint: No → Yes');
+  await expect(undone).toContainText('Product Owner: ' + user2.username + ' → ' + user.username);
+  db.updateOne('boards', { _id: boardId }, { $pull: { members: { userId: user2.id } } });
+  await page.reload();
+  await expect(undone).toContainText('Product Owner: ' + user2.id + ' → ' + user.username);
+  await expect(undone).not.toContainText(user2.username);
   await expect(undone).toContainText('Working days: 3, 5 → 1, 2');
 });

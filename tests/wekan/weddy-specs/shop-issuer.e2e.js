@@ -242,3 +242,52 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('referenceType')).toHaveValue('none');
   await expect(input('paypalUser')).toHaveValue('TestSeller');
 });
+
+test('Shop catalog shows priced products, hides drafts and checks field visibility again', async ({ boardPage: page, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const boardId = board.boardId;
+  const root = '/b/' + boardId + '/' + board.slug;
+  const cards = db.find('cards', { boardId });
+  const price = db.uid('price'), stock = db.uid('stock'), sku = db.uid('sku');
+  try {
+    for (const id of [price, stock, sku]) db.insertOne('customFields', {
+      _id: id, boardIds: [boardId], type: id === sku ? 'text' : 'number', name: id, settings: {},
+      adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
+      showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date(),
+    });
+    db.updateOne('cards', { _id: cards[0]._id }, { $set: { title: 'Catalog shirt', description: 'Soft **cotton**',
+      customFields: [{ _id: price, value: 12.5 }, { _id: stock, value: 0 }, { _id: sku, value: 'SHIRT-1' }] } });
+    const excluded = cards.find(card => card.listId !== cards[0].listId);
+    expect(excluded).toBeTruthy();
+    db.updateOne('cards', { _id: excluded._id }, { $set: { title: 'Not for sale', customFields: [{ _id: price, value: 1 }] } });
+    await page.goto(root + '/shop/settings');
+    const form = page.locator('form').filter({ has: page.locator('[name=priceFieldId]') });
+    await form.locator('[name=title]').fill('Corner store');
+    await form.locator('[name=intro]').fill('Our products');
+    await form.locator('[name=currency]').fill('kwd');
+    await form.locator('[name=enabled]').check();
+    await form.locator(`[name=saleListIds][value="${cards[0].listId}"]`).check();
+    for (const [field, id] of Object.entries({ price, stock, sku })) await form.locator('[name=' + field + 'FieldId]').selectOption(id);
+    await form.locator('[type=submit]').click();
+    await page.goto(root + '?view=shop');
+    const shop = page.locator('.shop-view');
+    await expect(shop).toContainText('Corner store');
+    await expect(shop).toContainText('Our products');
+    await expect(shop).not.toContainText('Not for sale');
+    await expect(shop.locator('.shop-product')).toHaveCount(1);
+    await expect(shop.locator('.shop-price')).toHaveText('12.500 KWD');
+    await expect(shop).toContainText('Sold out');
+    await shop.getByText('Catalog shirt').click();
+    await expect(shop).toContainText('SHIRT-1');
+    await expect(shop.locator('strong')).toHaveText('cotton');
+    db.updateOne('customFields', { _id: price }, { $set: { adminOnly: true } });
+    await page.reload();
+    await expect(shop).toBeVisible();
+    await expect(shop).not.toContainText('Catalog shirt');
+    await expect(shop.locator('.shop-price')).toHaveCount(0);
+    const res = await page.request.post(root + '/shop/settings', { form: { currency: 'EUR', priceFieldId: price } });
+    expect(res.status()).toBe(400);
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: [price, stock, sku] } });
+  }
+});

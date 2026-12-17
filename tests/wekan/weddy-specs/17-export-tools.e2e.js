@@ -1626,7 +1626,7 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-for (const [source, format] of [['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
+for (const [source, format] of [['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
@@ -1640,7 +1640,18 @@ for (const [source, format] of [['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'O
         const response = await page.request.get(path, { params: { fields } });
         expect(response.status()).toBe(200);
         const payload = await response.text();
-        if (source === 'opml' || source === 'leo') {
+        if (source === 'kanri' || source === 'nullboard') {
+          if (fields !== 'people') {
+            expect(payload).not.toContain('wekanAssignees');
+            expect(payload).not.toContain(user2.username);
+            continue;
+          }
+          const data = JSON.parse(payload);
+          const row = source === 'kanri'
+            ? data.columns.flatMap(column => column.cards).find(entry => entry.name === card.title)
+            : data.lists.flatMap(list => list.notes).find(entry => entry.text.startsWith(card.title));
+          expect(row.wekanAssignees).toEqual([user2.username, user.username]);
+        } else if (source === 'opml' || source === 'leo') {
           if (fields !== 'people') {
             expect(payload).not.toContain('_wekanAssignee');
             expect(payload).not.toContain(user2.username);
@@ -1704,7 +1715,18 @@ for (const [source, format] of [['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'O
       try {
         await navigateInApp(page, '/import/' + source);
         const attrs = `_wekanAssignee=" ${person} " _wekanAssignee2="${person}"`;
-        const input = source === 'opml' ? `<opml version="2.0"><body>
+        const names = [` ${person} `, null, 42, person, ''];
+        const input = source === 'kanri' ? JSON.stringify({
+          title: 'Board', columns: [{ title: 'Work', cards: [
+            { name: 'Review', wekanAssignees: names }, { name: 'Publish', wekanAssignees: [person] },
+            { name: 'Unassigned', wekanAssignees: 'ignored' },
+          ] }],
+        }) : source === 'nullboard' ? JSON.stringify({
+          title: 'Board', format: 20190412, id: 1, revision: 1, lists: [{ title: 'Work', notes: [
+            { text: 'Review', wekanAssignees: names }, { text: 'Publish', wekanAssignees: [person] },
+            { text: 'Unassigned', wekanAssignees: 'ignored' },
+          ] }],
+        }) : source === 'opml' ? `<opml version="2.0"><body>
           <outline text="Tasks" _wekanAssignee="ignored">
             <outline text="Review" ${attrs}><outline text="Step" _wekanAssignee="ignored"/></outline>
             <outline text="Publish" _wekanAssignee="${person}"/>
@@ -2709,3 +2731,40 @@ test('Asana round trip keeps a release on a board without cards', async ({ logge
     db.cleanup({ boardIds });
   }
 });
+
+for (const split of [false, true]) {
+  test(`Kanri maps different people across ${split ? 'split' : 'combined'} projects`, async ({ loggedInPage: page, user, user2 }) => {
+    const names = [db.uid('first-person'), db.uid('second-person')];
+    const titles = [db.uid('first-project'), db.uid('second-project')];
+    const boardIds = new Set();
+    try {
+      await navigateInApp(page, '/import/kanri');
+      await page.locator('#import-textarea').fill(JSON.stringify({
+        boards: titles.map((title, i) => ({
+          title, columns: [{ title: 'Todo', cards: [{ name: title, wekanAssignees: [names[i]] }] }],
+        })),
+      }));
+      if (split) await page.locator('.js-import-split-toggle').click();
+      await page.locator('.js-import-members-mode[data-mode="map"]').click();
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      const mapping = page.locator('.map-members');
+      await expect(mapping.locator('.mapping-item')).toHaveCount(2);
+      expect(db.find('cards', { title: { $in: titles } })).toHaveLength(0);
+      for (const [i, account] of [user, user2].entries()) {
+        await mapping.locator('.mapping-item', { hasText: names[i] }).locator('input[type="text"]').fill(account.username);
+      }
+      await mapping.locator('[type="submit"]').first().click();
+      await waitForImportedBoard(page);
+      for (const [i, account] of [user, user2].entries()) {
+        const card = db.findOne('cards', { title: titles[i] });
+        boardIds.add(card.boardId);
+        expect([...new Set([...(card.members ?? []), ...(card.assignees ?? [])])]).toEqual([account.id]);
+      }
+      expect(boardIds.size).toBe(split ? 2 : 1);
+    } finally {
+      for (const card of db.find('cards', { title: { $in: titles } })) boardIds.add(card.boardId);
+      db.cleanup({ boardIds: [...boardIds] });
+      db.deleteMany('users', { importUsernames: { $in: names } });
+    }
+  });
+}

@@ -1626,7 +1626,7 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-for (const [source, format] of [['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
+for (const [source, format] of [['markdown', 'Markdown'], ['obsidian', 'Obsidian'], ['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
@@ -1640,7 +1640,14 @@ for (const [source, format] of [['tasksorg', 'Tasks.org'], ['superproductivity',
         const response = await page.request.get(path, { params: { fields } });
         expect(response.status()).toBe(200);
         const payload = await response.text();
-        if (['tasksorg', 'superproductivity', 'kanri', 'nullboard'].includes(source)) {
+        if (['markdown', 'obsidian'].includes(source)) {
+          const markers = [...payload.matchAll(/<!-- wekan:assignees (.+) -->/g)];
+          if (fields !== 'people') {
+            expect(markers).toHaveLength(0);
+            continue;
+          }
+          expect(markers.map(match => JSON.parse(match[1]))).toContainEqual([user2.username, user.username]);
+        } else if (['tasksorg', 'superproductivity', 'kanri', 'nullboard'].includes(source)) {
           if (fields !== 'people') {
             expect(payload).not.toContain('wekanAssignees');
             expect(payload).not.toContain(user2.username);
@@ -1725,7 +1732,13 @@ for (const [source, format] of [['tasksorg', 'Tasks.org'], ['superproductivity',
           { id: 'b', title: 'Publish', wekanAssignees: [person] },
           { id: 'c', title: 'Unassigned', wekanAssignees: 'ignored' },
         ];
-        const input = source === 'tasksorg' ? JSON.stringify({
+        const indent = source === 'obsidian' ? '    ' : '  ';
+        const input = ['markdown', 'obsidian'].includes(source) ? [
+          source === 'obsidian' ? '---\nkanban-plugin: board\n---' : '# Board',
+          '## Work', '- [ ] Review', indent + '<!-- wekan:assignees ' + JSON.stringify(names) + ' -->',
+          '- [ ] Publish', indent + '<!-- wekan:assignees ' + JSON.stringify([person]) + ' -->',
+          '- [ ] Unassigned', indent + '<!-- wekan:assignees invalid -->',
+        ].join('\n') : source === 'tasksorg' ? JSON.stringify({
           version: 151300, timestamp: 1733100000000, data: {
             tasks: tasks.map(task => ({
               task: { ...task, remoteId: task.id },

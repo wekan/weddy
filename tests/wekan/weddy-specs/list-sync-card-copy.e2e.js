@@ -2307,6 +2307,7 @@ test('List Sync imports Microsoft Planner buckets and preserves task identity ac
 for (const [type, name, projectKey, fields] of [
   ['asana', 'Asana', '123/456', ['startDate', 'dueDate', 'subtasks', 'asanaPeople']],
   ['googlekeep', 'Google Keep', 'all', []],
+  ['mstodo', 'Microsoft To Do', 'Work_2=', ['startDate', 'dueDate', 'reminderDate', 'labels']],
   ['googletasks', 'Google Tasks', 'Work_2', ['dueDate', 'subtasks']],
   ['plannerapi', 'Microsoft Planner', 'Plan_X/B', ['startDate', 'dueDate', 'dueComplete', 'labels', 'plannerPeople']],
   ['ticktickapi', 'TickTick', 'Project_X/First', ['startDate', 'dueDate', 'dueComplete']],
@@ -2319,7 +2320,7 @@ for (const [type, name, projectKey, fields] of [
   await page.locator('.js-pop-over .js-list-sync').click();
   const pop = page.locator('.js-pop-over');
   const picker = pop.locator('.js-list-sync-type');
-  await picker.selectOption('mstodo');
+  await picker.selectOption(type === 'mstodo' ? 'googlekeep' : 'mstodo');
   await pop.locator('.js-list-sync-token').fill('other-provider');
   await picker.selectOption(type);
   await expect(pop.locator('.js-list-sync-token')).toHaveValue('');
@@ -2347,6 +2348,39 @@ for (const [type, name, projectKey, fields] of [
     expect(JSON.stringify(saved)).not.toContain(token);
     expect(db.findOne('listSyncCredentials', { _id: saved.syncRevision }).token).toBe(token);
     await expect(pop).toHaveCount(0);
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await pop.locator('.js-edit-task-sync').click();
+    await expect(pop.locator('.js-list-sync-token')).toHaveValue('');
+    await expect(pop.locator('.js-list-sync-project-key')).toHaveValue(projectKey);
+    await expect(pop.locator('.js-toggle-sync-field:checked')).toHaveCount(fields.length + 2);
+    await pop.locator('.js-task-sync-create').uncheck();
+    await pop.locator('.js-task-sync-enabled').uncheck();
+    await pop.locator('[data-field="description"]').uncheck();
+    await pop.locator('.js-list-sync-save').click();
+    await expect.poll(() => read().syncRevision).not.toBe(saved.syncRevision);
+    const edited = read();
+    expect(edited.syncSource).toMatchObject({ type, projectKey, enabled: false, createCards: false });
+    expect(edited.syncSource.fields.sort()).toEqual(['title', ...fields].sort());
+    expect(db.findOne('listSyncCredentials', { _id: edited.syncRevision }).token).toBe(token);
+    const stale = await page.request.post('/_methods/setListSyncSource', {
+      data: [list, { type, projectKey, fields: ['title'], token: 'stale', expectedRevision: saved.syncRevision }],
+    });
+    expect(await stale.json()).toMatchObject({ error: 'sync-config-changed' });
+    expect(read().syncRevision).toBe(edited.syncRevision);
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await pop.locator('.js-edit-task-sync').click();
+    await expect(pop.locator('.js-task-sync-create')).not.toBeChecked();
+    await expect(pop.locator('.js-task-sync-enabled')).not.toBeChecked();
+    await expect(pop.locator('[data-field="description"]')).not.toBeChecked();
+    await pop.locator('.js-list-sync-token').fill('rotated-token');
+    await pop.locator('.js-list-sync-save').click();
+    await expect.poll(() => read().syncRevision).not.toBe(edited.syncRevision);
+    expect(db.findOne('listSyncCredentials', { _id: read().syncRevision }).token).toBe('rotated-token');
+    expect(JSON.stringify(read())).not.toContain('rotated-token');
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

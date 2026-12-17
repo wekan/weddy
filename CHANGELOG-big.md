@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- TickTick CSV imports accept an optional Assignee column. Map names to existing users, create inactive placeholders or assign tasks to yourself. Blank cells leave tasks unassigned. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b49a390b4d273b1d71b5cc0ef64cdd66239945c). [Tests](https://github.com/wekan/weddy/commit/495569477db46a9e30a9556952e3070a2560143b).
+
 - Plane workbook imports prefer the Issues worksheet and fall back to the first sheet. Verified release order and Scrum selection through member mapping for Plane CSV, Excel and mixed ZIP uploads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c373e40860a2247d821db8bb24ff7f1931b76d6b). [Tests](https://github.com/wekan/weddy/commit/d317c6b65e0592d351e55b8184ba0ef7cc2645d1).
 
 - Plane imports accept an optional `releases` list of names or named objects on each issue. With Scrum selected, cards share planned releases by name and retain assignment order without duplicates. Modules remain a separate custom field. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/395690f2201096be62d707f8f347de82755d2ed4). [Tests](https://github.com/wekan/weddy/commit/06784d9496864b5b64dfe96d4b2437f112b973d4).

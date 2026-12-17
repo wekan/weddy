@@ -412,10 +412,15 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
   const cards = db.find('cards', { boardId }).slice(0, 3);
   expect(cards).toHaveLength(3);
   const sprintIds = cards.map(() => db.uid('taiga-sprint'));
+  const releases = cards.map(() => ({ id: db.uid('taiga-release'), name: 'Same' }));
+  const ordered = [releases[1], releases[0]];
   const starts = ['2026-10-01', '2026-11-01', '2026-12-01'];
   let importedId;
   try {
     for (const [index, card] of cards.entries()) {
+      db.insertOne('scrumReleases', {
+        _id: releases[index].id, boardId, name: 'Same', state: index === 2 ? 'cancelled' : 'planned',
+      });
       db.insertOne('scrumSprints', {
         _id: sprintIds[index], boardId, name: 'Release planning '.repeat(5).trim(),
         state: index === 2 ? 'closed' : 'planned',
@@ -423,7 +428,9 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
         plannedEnd: new Date(starts[index].slice(0, 8) + '15'),
         provenance: { system: 'taiga', recordId: 'original-planning' },
       });
-      db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId: sprintIds[index] } } });
+      db.updateOne('cards', { _id: card._id }, { $set: { scrum: {
+        sprintId: sprintIds[index], releaseId: releases[1].id, releaseIds: releases.map(r => r.id),
+      } } });
     }
     const response = await request.get('/api/boards/' + boardId + '/export/taiga?fields=scrum', {
       headers: { Authorization: 'Bearer ' + user.token },
@@ -438,6 +445,7 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
     expect(slugs.filter(slug => slug === 'original-planning')).toHaveLength(1);
     for (const [index, card] of cards.entries()) {
       const milestone = exported.milestones.find(entry => entry.estimated_start === starts[index]);
+      expect(exported.user_stories.find(story => story.subject === card.title).wekan_releases).toEqual(ordered);
       expect(milestone?.closed).toBe(index === 2);
       expect(exported.user_stories.find(story => story.subject === card.title).milestone).toBe(milestone.name);
     }
@@ -447,6 +455,9 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
     await page.locator('.js-import-without-mapping').click();
     const report = await waitForImportedBoard(page);
     importedId = page.url().match(/\/b\/([^/]+)/)[1];
+    const imported = db.find('scrumReleases', { boardId: importedId });
+    expect(imported).toHaveLength(2);
+    const ids = ordered.map(r => imported.find(item => item.provenance.recordId === r.id)._id);
     const importedSprints = db.find('scrumSprints', { boardId: importedId });
     expect(importedSprints).toHaveLength(2);
     expect(report.join(' ')).toContain('closed sprint');
@@ -462,19 +473,24 @@ test('Taiga round trip preserves planned sprints and reports closed milestones w
       expect(db.findOne('cards', { boardId: importedId, title: card.title }).scrum.sprintId).toBe(sprint._id);
     }
     const closedCard = db.findOne('cards', { boardId: importedId, title: cards[2].title });
+    expect(closedCard.scrum).toMatchObject({ releaseId: ids[0], releaseIds: ids });
     expect(closedCard.scrum?.sprintId).toBeUndefined();
     const reexport = await request.get('/api/boards/' + importedId + '/export/taiga?fields=scrum', {
       headers: { Authorization: 'Bearer ' + user.token },
     });
     expect(reexport.status()).toBe(200);
     const reexported = await reexport.json();
+    expect(reexported.user_stories.find(story => story.subject === cards[0].title).wekan_releases)
+      .toEqual(ids.map(id => ({ id, name: 'Same' })));
     const milestoneFields = ({ name, slug, estimated_start, estimated_finish }) =>
       ({ name, slug, estimated_start, estimated_finish });
     const planned = exported.milestones.filter(milestone => !milestone.closed);
     expect(reexported.milestones.map(milestoneFields)).toEqual(expect.arrayContaining(planned.map(milestoneFields)));
     expect(reexported.milestones).toHaveLength(planned.length);
   } finally {
+    db.deleteMany('scrumReleases', { boardId });
     if (importedId) {
+      db.deleteMany('scrumReleases', { boardId: importedId });
       db.deleteMany('scrumSprints', { boardId: importedId });
       db.deleteMany('scrumImportSteps', { boardId: importedId });
       db.cleanup({ boardIds: [importedId] });
@@ -622,7 +638,7 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
   const input = {
     name: 'Taiga planning fixture',
     milestones: [{ name: 'Sprint', slug: 'sprint', closed: false }],
-    user_stories: [{ ref: 1, subject: 'Taiga story', status: 'New', milestone: 'Sprint', backlog_order: 0 }],
+    user_stories: [{ ref: 1, subject: 'Taiga story', status: 'New', milestone: 'Sprint', backlog_order: 0, wekan_releases: [{ id: 'a', name: 'Same' }] }],
   };
   let boardId;
   try {
@@ -634,6 +650,8 @@ test('Taiga import can omit Scrum while keeping stories', async ({ loggedInPage:
     boardId = new URL(page.url()).pathname.split('/')[2];
     const card = db.findOne('cards', { boardId, title: 'Taiga story' });
     expect(card).toBeTruthy();
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
+    expect(card.scrum?.releaseId).toBeUndefined();
     expect(card.scrum?.sprintId).toBeUndefined();
     expect(card.scrum?.backlogRank).toBeUndefined();
     expect(db.find('scrumSprints', { boardId })).toHaveLength(0);

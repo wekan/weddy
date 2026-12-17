@@ -356,3 +356,34 @@ test('Shop categories follow visible products and product images prefer the cove
     db.deleteMany('customFields', { _id: price });
   }
 });
+
+test('Shop public default opens for visitors and can be cleared', async ({ boardPage: member, browser, board, baseURL }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const root = '/b/' + board.boardId + '/' + board.slug;
+  db.updateOne('boards', { _id: board.boardId }, { $set: {
+    permission: 'public',
+    boardViewSettings: { 'board-view-shop': { showOnPublic: false } },
+  } });
+  const visitor = await browser.newPage({ baseURL });
+  try {
+    await member.goto(root + '/shop/settings');
+    const toggle = member.locator('[name=publicDefault]');
+    const save = member.locator('form').filter({ has: toggle }).locator('[type=submit]');
+    await member.locator('[name=enabled]').check();
+    await toggle.check();
+    await save.click();
+    await member.goto(root);
+    await expect(member.locator('.js-toggle-board-view').first()).toBeVisible();
+    await visitor.goto(root);
+    await expect(visitor.locator('.shop-view')).toBeVisible();
+    await member.goto(root + '/shop/settings');
+    await expect(toggle).toBeChecked();
+    await toggle.uncheck();
+    await save.click();
+    await visitor.reload();
+    await expect(visitor.locator('.js-toggle-board-view').first()).toBeVisible();
+    await expect(visitor.locator('.shop-view')).toHaveCount(0);
+  } finally {
+    await visitor.close();
+  }
+});

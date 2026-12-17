@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verified private thumbnails and Excel previews for legacy filesystem images, with original bytes in JSON and ZIP exports. [Change](https://github.com/wekan/weddy/commit/032feb6a7814b9a11a74e55c99667e49f25f1052).
+
 - All 18 attachment thumbnail tests and 10 attachment and link tests passed in WebKit. Coverage includes DXF and legacy Office previews, extension fallbacks for unreadable files, private thumbnail access and the board preview setting. [Test selection](https://github.com/wekan/weddy/commit/444dd43e7be040f9b1c630b253f1a3b5076f3568).
 
 - Run all ten WeKan attachments and links tests, including the original Meteor-Files HTML download check. [Change](https://github.com/wekan/weddy/commit/0bd99b66f99bec2d7538ce6a77442faee22a8f9e).

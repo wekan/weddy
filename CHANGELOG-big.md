@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields now size nested optional repeats by the longest uninterrupted run of matching characters. Shared tests verify captures across 180 delimited matches and a final match longer than all preceding runs. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5fe766d65e901826e0c5381494f7c9dcf606beb0). [Tests](https://github.com/wekan/weddy/commit/253d1981b2efc15f5b3af6efc8c4c2c23a1ca242).
+
 - String Template fields preserve final captures after 750 unrelated characters in nested optional ranges, negated classes, case-insensitive matches, and digit and whitespace groups. Tests cover 1,200 required iterations in minicards and card details. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c4e24732c9376cf634592fa805e1d58edad49ca2). [Tests](https://github.com/wekan/weddy/commit/7a4ec5df0e631d9d5425b2b697410cf9c42efa7a).
 
 - String Template fields preserve final named captures across 1,200 required repetitions of nested optional literals with a long unrelated prefix or suffix. The matcher excludes unrelated characters from the expansion estimate. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e3ea956274a9f9e3e38afdcc182c370a1cfa552). [Tests](https://github.com/wekan/weddy/commit/ba22c56ba925c6c40b20c7fe74e83b9ba003fdc4).

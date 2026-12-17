@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History shows localized card recurrence and checklist reset intervals, with a single value when unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/844ac0c4c0ec7cc3e401f936e3eeb9249a00d0e9). [Tests](https://github.com/wekan/weddy/commit/1c5539cc14c8ebaab2ca073ad5f464cd454fd072).
+
 - Todoist CSV imports and date exports preserve daily, weekly and monthly repeats alongside separate deadlines. When a start date and a repeat compete for the DATE column, the start date takes precedence. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2de2a925539b71eaab08efe23954b6d484fca99f). [Tests](https://github.com/wekan/weddy/commit/a8c51ba0324936f9e406c3cdf88ffb2971b21693).
 
 - Org mode imports restore daily, weekly and monthly repeaters on open headings. Date exports put the repeater on the deadline or, when there is no deadline, on the scheduled date. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bde43e91e87c69e806e23fd8c143880b615ebf50). [Tests](https://github.com/wekan/weddy/commit/d2e9cfa23266da428c1aad83691d01df655997be).

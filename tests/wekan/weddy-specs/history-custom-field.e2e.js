@@ -39,13 +39,26 @@ test('Card History replays and restores a REST custom field edit', async ({ boar
     expect(response.status()).toBe(200);
     expect((await response.json()).result).toMatchObject(result);
   };
+  const rejectStale = async (method, key, changedId) => {
+    const saved = db.findOne('cards', { _id: cardId }).customFields;
+    const newer = saved.map(entry => entry._id === changedId ? { ...entry, value: 'Newer edit' } : entry);
+    db.updateOne('cards', { _id: cardId }, { $set: { customFields: newer } });
+    const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+    const outcome = await response.json();
+    if (outcome.error) expect(outcome.error).toBe('history-conflict');
+    else expect(outcome.result[key]).toBe(false);
+    expect(db.findOne('cards', { _id: cardId }).customFields).toEqual(newer);
+    db.updateOne('cards', { _id: cardId }, { $set: { customFields: saved } });
+  };
   try {
     const first = 'Review notes\n日本語';
     await edit(first);
     const change = db.findOne('changeHistory', { ...scope, changeType: 'edited' });
     expect(change?.newContent.value).toContainEqual({ _id: fieldId, value: first });
+    await rejectStale('undoLast', 'undone', otherId);
     await replay('undoLast', { undone: true });
     expect(value()).toBeNull();
+    await rejectStale('redoLast', 'redone', fieldId);
     await replay('redoLast', { redone: true });
     expect(value()).toBe(first);
     await edit('Replacement');

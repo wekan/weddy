@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Pivotal CSV exports ordered release names in repeated WeKan Release columns when Scrum is selected. Reimport restores planned releases by name, keeping the first as primary alongside the story’s iteration. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7ad7d24a9aeb05c2a0ed9bbfc06a4006440caa47). [Tests](https://github.com/wekan/weddy/commit/2d38807e025e88474dd502f2730841f8ac9a7765).
+
 - Asana JSON preserves sprint assignments alongside milestone releases when Scrum is selected. The optional wekan_sprint field keeps the source ID and name separate from task notes. Import creates one planned sprint per referenced ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3f89a1ba20326debbbaf66be52fb2d5fe1e58404). [Tests](https://github.com/wekan/weddy/commit/e722ade60bd80ceeb889f53c20d195298a7ad099).
 
 - Select comments alongside title in Todoist List Sync to import task comments and update them by source ID while keeping local notes. Whole-project imports put project discussions on a separate card named after the project. Section imports only fetch task comments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/90a1ee547aae6b66d7d03ff892d8ee5506129636). [Tests](https://github.com/wekan/weddy/commit/e9aa7061faab8881c523ddf51b7286e9fa77a2ee).

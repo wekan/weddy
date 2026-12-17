@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields calculate feasible repetition counts directly for long composite runs with a single suffix position, positive minimum width and uniformly greedy or lazy terms accepting the same input characters. Tests cover large minimums, restrictive upper limits, exact counts and impossible lengths. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8f03635419d83f6be9b9bf99a9a166c2b0fd7bb8). [Tests](https://github.com/wekan/weddy/commit/ac2bf1c2e7201a47cc9892c9bacaf5129b82f798).
+
 - String Template fields handle long bounded composite repeats ending in optional terms when the upper count cannot limit the match. Tests cover skipped terms, mixed greedy and lazy choices, nullable groups and missing suffixes on inputs over 3,000 characters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2606179b86963ba23c135b61382bcca2614b5c82). [Tests](https://github.com/wekan/weddy/commit/1f9313ed98e95a434cbcf789c621d292a25af9a6).
 
 - String Template fields resolve long ambiguous repeats of bounded terms ending in a mandatory character in one backward pass over optional iterations when the upper count cannot limit the match. Tests cover greedy and lazy captures, short tails and missing suffixes on 3,000 and 3,001 characters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/63124fdb78fc7cb9ec4785bff0010622f7040f3e). [Tests](https://github.com/wekan/weddy/commit/52d541696c3c216c277dffc62ba4a8c5da04f32f).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- todo.txt exports selected custom fields as wekan-field metadata. Import places the names and values in card descriptions, preserving multiline text, zero and false. Single-letter Priority values use standard todo.txt syntax. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/153db950b14bc020f248f1cefed9c3068c4fa6ad). [UI tests](https://github.com/wekan/weddy/commit/dc683313df96287bfb03402d315a11572e09aa0b).
+
 - Undo and redo preserve newer comment edits and can be retried once the expected text returns. History checks the comment author and board editing restrictions before changing text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/127592209c1eed199515b3690192d9dc3d984eda). [UI tests](https://github.com/wekan/weddy/commit/aebf5c09b6cd489ebd4baedb273e03f8f878a8b6).
 
 - Undo and redo preserve newer checklist and item titles, item completion and checklist visibility settings, including visibility on minicards. A blocked change can be retried after the expected value returns. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/194bdda829271b7f7aa389bb221bbb52454bd691). [UI tests](https://github.com/wekan/weddy/commit/bd8823a8605b5428aa100852e31f4350ac9f616f).

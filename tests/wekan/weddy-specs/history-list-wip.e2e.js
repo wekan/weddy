@@ -70,3 +70,46 @@ for (const source of ['REST', 'board methods']) {
     }
   });
 }
+
+test('History distinguishes WIP and bulk checklist clears from incomplete edits', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const [listId] = board.listIds;
+  const { _id: cardId } = db.findOne('cards', { boardId, listId });
+  const checklistId = db.uid('checklist');
+  const ids = [];
+  try {
+    db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Release' });
+    for (const [scope, field, value, text, query] of [
+      [{ entityType: 'list', entityId: listId, group: 'title' }, 'wipLimit', { value: 4 }, '4', 'list=' + listId],
+      [{ entityType: 'checklist', entityId: checklistId, group: 'checklists', cardId }, 'checklistItemsAsText',
+        [{ title: 'Review', value: { isFinished: true } }], '[x] Review', 'card=' + cardId],
+    ]) {
+      const known = { field, value };
+      const cleared = { field, value: null };
+      const expected = new Map();
+      for (const [changeType, previousContent, newContent, summary] of [
+        ['added', null, known, '— → ' + text],
+        ['removed', known, null, text + ' → —'],
+        ['edited', known, cleared, text + ' → —'],
+        ['edited', cleared, known, '— → ' + text],
+        ['edited', known, null, text],
+        ['edited', null, known, text],
+        ['edited', known, { field }, text],
+        ['edited', { field: 'title', value }, known, text],
+      ]) {
+        const id = db.uid('history');
+        ids.push(id);
+        db.insertOne('changeHistory', { _id: id, boardId, ...scope, userId: user.id, createdAt: new Date(),
+          changeType, previousContent, newContent });
+        expected.set(id, summary);
+      }
+      await page.goto(`/b/${boardId}/history?${query}`);
+      for (const [id, summary] of expected) {
+        await expect(page.locator(`.js-history-row[data-id="${id}"] .history-content`)).toHaveText(summary);
+      }
+    }
+  } finally {
+    db.deleteMany('changeHistory', { _id: { $in: ids } });
+    db.deleteOne('checklists', { _id: checklistId });
+  }
+});

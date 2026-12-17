@@ -19,7 +19,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Extend shared History coverage beyond the row types documented in the changelog.
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation beyond the verified literal and class branches, and ranges that still exceed the expansion budget
-  with overlapping variable-length alternatives, captures that can consume the next branch or suffix, or larger expansions than the verified finite ranges.
+  with overlapping multi-term or unbounded alternatives, captures that can consume the next branch or suffix, or larger expansions than the verified finite ranges.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Undo and redo preserve newer comment edits and can be retried once the expected text returns. History checks the comment author and board editing restrictions before changing text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/127592209c1eed199515b3690192d9dc3d984eda). [UI tests](https://github.com/wekan/weddy/commit/aebf5c09b6cd489ebd4baedb273e03f8f878a8b6).
+
 - Undo and redo preserve newer checklist and item titles, item completion and checklist visibility settings, including visibility on minicards. A blocked change can be retried after the expected value returns. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/194bdda829271b7f7aa389bb221bbb52454bd691). [UI tests](https://github.com/wekan/weddy/commit/bd8823a8605b5428aa100852e31f4350ac9f616f).
 
 - Undo and redo preserve newer titles and colors on cards, lists and swimlanes, and newer card descriptions. Retry the same change once the expected value is back. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7e96e17eadb86f1fde247cd0427678cd9b2095bd). [UI tests](https://github.com/wekan/weddy/commit/36018430df95c02fd5dc7471fcb1dff6c13ae9e7).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync supports manual Asana imports. Configure setListSyncSource with type asana, a token and a projectKey of projectId or projectId/sectionId. Preview paginated tasks and import titles, descriptions, open or closed status and selected startDate and dueDate fields. Partial date responses preserve card dates. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6ce7c3150c02600a7fcb53c62787ead0bf25580a). [Tests](https://github.com/wekan/weddy/commit/4d7d409ff4a75e505edd403c9ccc6623b133df70).
+
 - TickTick List Sync now accepts startDate, dueDate and dueComplete in setListSyncSource fields alongside title. Manual imports retain all-day dates, honor time zone offsets, clear explicitly removed dates and offer a choice when local and remote edits conflict. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5732fb36e1c68ea095d089bde79ef954b7049bfc). [Tests](https://github.com/wekan/weddy/commit/bfe24b7971b1b042cd4eb007c58005f10d40720a).
 
 - List Sync supports manual TickTick project and column imports. Configure setListSyncSource with type ticktickapi, a token and a projectKey of projectId or projectId/columnId. Preview and import titles, descriptions and open or closed status from the list menu. Changing columns in the same project preserves linked cards. Missing tasks are never archived. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa6c5f0bc5950d7752282582d389ec3c2a9675e3). [Tests](https://github.com/wekan/weddy/commit/d26c438ebbe972d576245820fc5ac9aefb3fa3a8).

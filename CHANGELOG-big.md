@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- TickTick List Sync now accepts startDate, dueDate and dueComplete in setListSyncSource fields alongside title. Manual imports retain all-day dates, honor time zone offsets, clear explicitly removed dates and offer a choice when local and remote edits conflict. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5732fb36e1c68ea095d089bde79ef954b7049bfc). [Tests](https://github.com/wekan/weddy/commit/bfe24b7971b1b042cd4eb007c58005f10d40720a).
+
 - List Sync supports manual TickTick project and column imports. Configure setListSyncSource with type ticktickapi, a token and a projectKey of projectId or projectId/columnId. Preview and import titles, descriptions and open or closed status from the list menu. Changing columns in the same project preserves linked cards. Missing tasks are never archived. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa6c5f0bc5950d7752282582d389ec3c2a9675e3). [Tests](https://github.com/wekan/weddy/commit/d26c438ebbe972d576245820fc5ac9aefb3fa3a8).
 
 - When a browser cannot fetch a public issue attachment, List Sync retries on the server. It checks each HTTPS redirect against supported tracker and asset hosts, downloads at most 10 MiB without repository credentials and rechecks the linked card and sync revision before saving. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/33fb18d7ce9833855619edbc0aa23a4a009a7248). [Tests](https://github.com/wekan/weddy/commit/1ef59cc8e4a92a8d9e152a56abe9001f6dc0b0c0).

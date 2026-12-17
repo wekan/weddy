@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared browser tests cover Shop category filters, hidden labels, product covers and fallback images. [Shared tests](https://github.com/wekan/weddy/commit/efcb2f2e817a74b8df591942d2d5b0bab009c65a).
+
 - Shared browser tests cover sale lists, three-decimal prices, sold-out products and hiding restricted price fields. [Shared tests](https://github.com/wekan/weddy/commit/06295a948b569ea7fe30b1441dd8bc667d548f31).
 
 - Shared browser tests cover SEPA recipient validation, disabling and clearing the method, and saving payment reference choices. [Shared tests](https://github.com/wekan/weddy/commit/45540aab53a7993b0544f59f1ed1f877f048e01a).

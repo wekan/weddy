@@ -40,3 +40,35 @@ test('another account cannot read or change Shop issuer details', async ({ page,
   expect([403, 404]).toContain((await page.request.get(url)).status());
   expect([403, 404]).toContain((await page.request.post(url, { form: { currency: 'EUR', billingIssuerName: 'Denied' } })).status());
 });
+
+test('Shop terms preserve zero, enforce bounds and reset to defaults', async ({ boardPage: page, board }) => {
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  await page.goto(url);
+  const days = page.locator('[name=paymentTermsDays]');
+  const rate = page.locator('[name=penaltyInterestPercent]');
+  async function checkTerms(d, r) {
+    await expect(days).toHaveValue(d);
+    await expect(rate).toHaveValue(r);
+  }
+  async function save(d, r) {
+    await days.fill(d);
+    await rate.fill(r);
+    const saved = page.waitForResponse(res => res.url().endsWith('/shop/settings') && res.request().method() === 'POST');
+    await page.locator('form').filter({ has: days }).locator('[type=submit]').click();
+    expect((await saved).status()).toBe(303);
+    await page.goto(url);
+  }
+  await checkTerms('14', '0');
+  await save('0', '7.25');
+  await checkTerms('0', '7.25');
+  for (const [d, r] of [['-1', '0'], ['1.5', '0'], ['366', '0'], ['1', '100.01'], ['1', '-1'], ['1', 'NaN']]) {
+    const res = await page.request.post(url, { form: { currency: 'EUR', paymentTermsDays: d, penaltyInterestPercent: r } });
+    expect(res.status()).toBe(400);
+  }
+  await page.reload();
+  await checkTerms('0', '7.25');
+  await save('365', '100');
+  await checkTerms('365', '100');
+  await save('', '');
+  await checkTerms('14', '0');
+});

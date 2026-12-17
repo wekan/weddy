@@ -120,3 +120,33 @@ test('History distinguishes incomplete custom field edits from clears and ignore
     db.deleteOne('customFields', { _id });
   }
 });
+
+test('History names dropdown choices within the card board and preserves selection order', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const single = db.uid('field'), multi = db.uid('field'), foreign = db.uid('field');
+  const id = db.uid('history');
+  const settings = { dropdownItems: [{ _id: 'a', name: 'First <A>' }, { _id: 'b', name: 'Second & last' }] };
+  const snapshot = (one, many) => ({ field: 'customFields', value: [
+    { _id: single, value: one }, { _id: multi, value: many }, { _id: foreign, value: one },
+  ] });
+  try {
+    db.insertMany('customFields', [
+      { _id: single, boardIds: [boardId], name: 'Stage', type: 'dropdown', settings },
+      { _id: multi, boardIds: [boardId], name: 'Tags', type: 'dropdownMultiSelect', settings },
+      { _id: foreign, boardIds: [db.uid('board')], name: 'Private field', type: 'dropdown', settings },
+    ]);
+    db.insertOne('changeHistory', { _id: id, boardId, entityType: 'card', entityId: cardId, cardId,
+      group: 'customFields', changeType: 'edited', userId: user.id, createdAt: new Date(),
+      previousContent: snapshot('a', []), newContent: snapshot('b', ['b', 'gone', 'a']) });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const summary = page.locator(`.js-history-row[data-id="${id}"] .history-content`);
+    await expect(summary).toHaveText('Stage: First <A> → Second & last; Tags: — → Second & last, gone, First <A>');
+    db.updateOne('customFields', { _id: single }, { $set: { 'settings.dropdownItems': [{ _id: 'a', name: 'Renamed' }] } });
+    await page.reload();
+    await expect(summary).toContainText('Stage: Renamed → b');
+  } finally {
+    db.deleteOne('changeHistory', { _id: id });
+    db.deleteMany('customFields', { _id: { $in: [single, multi, foreign] } });
+  }
+});

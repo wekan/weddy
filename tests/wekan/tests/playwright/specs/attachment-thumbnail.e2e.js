@@ -147,6 +147,51 @@ test('a private attachment is private and revalidated in every response', async 
   }
 });
 
+test('the card displays DXF and legacy Office thumbnails and keeps extension fallbacks', async ({
+  boardPage: page, board, baseURL,
+}) => {
+  const { sampleDxf, sampleDoc, sampleXls, samplePpt } = require('../../lib/documentThumbnailFixtures.cjs');
+  const id = `thumbcadlegacy${Date.now()}`;
+  const files = [
+    ['part.dxf', 'image/vnd.dxf', sampleDxf(), [512, 512]],
+    ['order.doc', 'application/msword', sampleDoc(), [512, 512]],
+    ['order.xls', 'application/vnd.ms-excel', sampleXls(), [512, 320]],
+    ['brief.ppt', 'application/vnd.ms-powerpoint', samplePpt(), [512, 512]],
+    ['binary.dxf', 'application/dxf', Buffer.from('AutoCAD Binary DXF\r\n\0')],
+    ['broken.xls', 'application/vnd.ms-excel', Buffer.from('broken')],
+  ];
+  const cleanups = files.map(([name, type, data], index) => seed(board, id + index, name, type, data));
+  try {
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    for (const [name, , , dimensions] of files) {
+      const attachment = page.locator('.attachment-item', { hasText: name });
+      await attachment.scrollIntoViewIfNeeded();
+      if (dimensions) {
+        const image = attachment.locator('img.attachment-document-thumbnail');
+        await expect(image).toBeVisible();
+        await expect.poll(() => image.evaluate(img => [img.naturalWidth, img.naturalHeight])).toEqual(dimensions);
+      } else {
+        const tile = attachment.locator('.attachment-document-fallback');
+        await expect(tile).toBeVisible();
+        await expect(tile).toHaveText(name.split('.').pop());
+      }
+    }
+    const anonymous = await playwrightRequest.newContext({ baseURL });
+    try {
+      for (const index of [0, 2]) {
+        const response = await anonymous.get(`/cdn/storage/attachments/${id}${index}/thumbnail`);
+        expect(response.status()).toBe(403);
+      }
+    } finally { await anonymous.dispose(); }
+
+    db.updateOne('boards', { _id: board.boardId }, { $set: { allowsAttachmentPreviewsOnCard: false } });
+    await openBoard(page, board.boardId, board.slug);
+    await page.locator('.minicard', { hasText: 'Alpha Card' }).first().locator('.minicard-title').click();
+    await expect(page.locator('img.attachment-document-thumbnail')).toHaveCount(0);
+  } finally { cleanups.forEach(cleanup => cleanup()); }
+});
+
 test('generic JFIF and JPE attachments get thumbnails and Excel previews', async ({ boardPage: page, board }) => {
   const { unzipSync } = require('fflate');
   const jpeg = Buffer.from(await page.evaluate(() => {

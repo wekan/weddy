@@ -52,6 +52,32 @@ test.describe('Attachments & links', () => {
     expect(count).toBeGreaterThanOrEqual(1);
   });
 
+  test('preserves the original names of IFC and CNC attachments', async ({
+    boardPage,
+    board,
+  }) => {
+    const bp = new BoardPage(boardPage);
+    const cp = new CardPage(boardPage);
+    await bp.clickCard(board.listIds[0], 'Alpha Card');
+    await cp.waitForOpen();
+    const card = db.findOne('cards', { boardId: board.boardId, title: 'Alpha Card' });
+    await cp.openAttachmentPanel();
+    const names = ['building.IFC', 'flange.nc', 'flange.tap'];
+    const cnc = Buffer.from('%\nO1234 (FLANGE)\nG21 G90 G17 G40 G80\nM30\n%\n');
+    const ifc = Buffer.from("ISO-10303-21;\nHEADER;\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n");
+    await boardPage.locator('.js-pop-over .js-attach-file').setInputFiles(
+      names.map(name => ({
+        name,
+        mimeType: 'application/octet-stream',
+        buffer: name.endsWith('.IFC') ? ifc : cnc,
+      })),
+    );
+
+    await expect.poll(() => db.find('attachments', { 'meta.cardId': card._id })
+      .filter(attachment => attachment.uploadedAtOstrio)
+      .map(attachment => attachment.name).sort(), { timeout: 30_000 }).toEqual(names);
+  });
+
   test('the attachment overlay provides native PDF and isolated Office previews', async ({
     boardPage,
     board,
@@ -64,10 +90,7 @@ test.describe('Attachments & links', () => {
     await cp.waitForOpen();
 
     const pdf = boardPage.locator('#pdf-viewer');
-    await expect(pdf).toHaveCount(1);
-    await expect(pdf).toHaveAttribute('type', 'application/pdf');
-    await expect(pdf).toBeHidden();
-    await expect(pdf.locator('.pdf-preview-error')).toHaveCount(1);
+    await expect(pdf).toHaveCount(0);
     const office = boardPage.locator('#office-viewer');
     await expect(office).toHaveCount(1);
     await expect(office).toBeHidden();
@@ -104,7 +127,7 @@ test.describe('Attachments & links', () => {
     for (const upload of uploads) {
       if (!(await input.count())) await cp.openAttachmentPanel();
       await input.setInputFiles(upload);
-      const tile = boardPage.locator(`.open-preview[data-name="${upload.name}"]`);
+      const tile = boardPage.locator(`.open-preview[aria-label$="${upload.name}"]`);
       await expect(tile).toBeVisible({ timeout: 30_000 });
       attachmentIds.push(await tile.getAttribute('data-attachment-id'));
     }

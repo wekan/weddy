@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board admins can select boards on All Boards and choose which sections to duplicate. WebKit verified all sections, cards only, no sections and swimlanes only. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6c18362e631cf6c0f40645d9a97ec640c905d948). [Test manifest](https://github.com/wekan/weddy/commit/9588ae4251724cbe4b23ed0758e013ee74765eac).
+
 - Board duplication handles labels and custom fields independently. Copied cards retain selected labels and dropdown choices linked to new field definitions. [Change](https://github.com/wekan/weddy/commit/c0e989622b72036eba45b4c496fdf2cd133595c4).
 
 - Cards-only board copies remap parent cards and dependencies, preserve dependency styles and omit links outside the copied board. [Change](https://github.com/wekan/weddy/commit/16af36c17f928c56d38e8dbbdcc8622b8caa7d81).

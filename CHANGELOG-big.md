@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Repeated String Template captures now support variable-length terms such as `a+` and `b{1,3}` inside nested alternatives. Greedy and lazy prefixes choose their length before later branches compete. Tests cover global resets, missing suffixes and the 1,200-iteration limit. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/093a82b6ceb203bb5f1c8576e02bc65cf1f3588f). [UI tests](https://github.com/wekan/weddy/commit/644af6dcedcec207c1ae20c0de0aff24274c6a49).
+
 - String Template fields preserve nested captures when repeated alternatives have different fixed lengths. Shared tests check branch priority at the 1,200-iteration limit, skipped captures, rejected suffixes and global resets on minicards and card details. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/12e3b5badce8642a72fa9e6712edb318ebe4e2fa). [UI tests](https://github.com/wekan/weddy/commit/b2a970b39905f72d84ee39b2a41322bc18b0985a).
 
 - Verified String Template captures around equal-width nested alternatives in repeated branches and mixed-width alternatives in suffixes. Tests cover branch changes, global resets and partial matches in minicards and card details. [Go tests](https://github.com/wekan/caddy-wekan-plugin/commit/5f8b40bdcbeaf969bfb2f72c76a88791928a903f). [UI tests](https://github.com/wekan/weddy/commit/dbdf15df76d906f7654e500ce5be2c32d335a8c9).

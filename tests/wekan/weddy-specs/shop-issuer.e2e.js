@@ -171,6 +171,12 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await input('promptpayTarget').fill('081-234-5678');
   await input('paynowProxy').fill('91234567');
   await input('paynowName').fill('Shop Pte Ltd');
+  await input('vietqrBIN').fill('970436');
+  await input('vietqrAccount').fill('0011001932418');
+  await input('fpsProxy').fill('+852 91234567');
+  await input('fpsName').fill('Test');
+  await input('vietqrEnabled').uncheck();
+  await input('fpsEnabled').uncheck();
   await input('promptpayEnabled').uncheck();
   await input('paynowEnabled').uncheck();
   await input('pixEnabled').uncheck();
@@ -178,6 +184,12 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await input('swishEnabled').uncheck();
   await input('paypalEnabled').uncheck();
   await save();
+  await expect(input('vietqrEnabled')).not.toBeChecked();
+  await expect(input('fpsEnabled')).not.toBeChecked();
+  await expect(input('vietqrAccount')).toHaveValue('0011001932418');
+  await expect(input('vietqrBIN')).toHaveValue('970436');
+  await expect(input('fpsProxy')).toHaveValue('+852 91234567');
+  await expect(input('fpsName')).toHaveValue('Test');
   await expect(input('promptpayEnabled')).not.toBeChecked();
   await expect(input('paynowEnabled')).not.toBeChecked();
   await expect(input('promptpayTarget')).toHaveValue('081-234-5678');
@@ -199,6 +211,8 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   for (const invalid of [
     { paymentLink: 'http://pay.example.org' }, { paymentLink: 'https://user@pay.example.org' },
     { paymentLink: 'https://{number}.example.org' }, { paymentLink: 'https:///missing' },
+    { vietqrBIN: '97043', vietqrAccount: '0123' }, { vietqrBIN: '970436', vietqrAccount: '123-4' },
+    { fpsProxy: '+852-123' }, { fpsProxy: 'a@@b.hk' }, { fpsProxy: '', fpsName: 'Test' },
     { promptpayTarget: '12' }, { promptpayTarget: '0812345678x' },
     { paynowProxy: '91234567', paynowName: '' }, { paynowProxy: 'abc', paynowName: 'Test' },
     { pixKey: 'a@b.br', pixName: 'Loja' },
@@ -222,13 +236,15 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await expect(input('paymentLink')).toHaveValue(link);
   await expect(input('paypalEnabled')).toBeChecked();
   await input('paymentLink').fill('');
-  for (const field of ['pixKey', 'pixName', 'pixCity', 'promptpayTarget', 'paynowProxy', 'paynowName']) await input(field).fill('');
+  for (const field of ['pixKey', 'pixName', 'pixCity', 'promptpayTarget', 'paynowProxy', 'paynowName', 'fpsName', 'fpsProxy', 'vietqrBIN', 'vietqrAccount']) await input(field).fill('');
   await input('upiVPA').fill('');
   await input('upiName').fill('');
   await input('paypalUser').fill('');
   await save();
   await expect(input('paymentLink')).toHaveValue('');
   await expect(input('paymentLinkLabel')).toHaveValue('');
+  await expect(input('vietqrAccount')).toHaveValue('');
+  await expect(input('fpsProxy')).toHaveValue('');
   await expect(input('promptpayTarget')).toHaveValue('');
   await expect(input('paynowProxy')).toHaveValue('');
   await expect(input('pixKey')).toHaveValue('');
@@ -790,7 +806,7 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -824,6 +840,9 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD']) test('
     await settings.locator('[name=promptpayTarget]').fill('081-234-5678');
     await settings.locator('[name=paynowProxy]').fill('201234567a');
     await settings.locator('[name=paynowName]').fill('Shop Pte Ltd');
+    await settings.locator('[name=vietqrBIN]').fill('970436');
+    await settings.locator('[name=vietqrAccount]').fill('0011001932418');
+    await settings.locator('[name=fpsProxy]').fill('shop@example.org');
     await settings.locator('[name=pixKey]').fill('a@b.br');
     await settings.locator('[name=pixName]').fill('Loja São João');
     await settings.locator('[name=pixCity]').fill('São Paulo');
@@ -879,7 +898,7 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD']) test('
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    const label = { THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
+    const label = { VND: 'VietQR (Vietnam)', HKD: 'FPS (Hong Kong)', THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
     if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
     const image = page.getByRole('img', { name: label, exact: true });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
@@ -895,9 +914,19 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD']) test('
       expect(order.description).toContain('081-234-5678');
       expect(order.description).not.toContain('201234567a');
       payload = '00020101021229370016A000000677010111011300668123456785303764540540.005802TH6304FF6B';
-    } else if (currency === 'BRL' || currency === 'SGD') {
+    } else if (['BRL', 'SGD', 'VND', 'HKD'].includes(currency)) {
       let body;
-      if (currency === 'SGD') {
+      if (currency === 'VND') {
+        expect(order.description).toContain('0011001932418');
+        expect(order.description).not.toContain('shop@example.org');
+        body = '00020101021238570010A00000072701270006970436011300110019324180208QRIBFTTA53037045402405802VN' +
+          '62290825' + order._id.slice(0, 25) + '6304';
+      } else if (currency === 'HKD') {
+        expect(order.description).toContain('shop@example.org');
+        expect(order.description).not.toContain('0011001932418');
+        body = '00020101021226360012hk.com.hkicl0416shop@example.org520400005303344540540.005802HK5902NA6002HK' +
+          '62290525' + order._id.slice(0, 25) + '6304';
+      } else if (currency === 'SGD') {
         expect(order.description).toContain('201234567a');
         expect(order.description).not.toContain('081-234-5678');
         body = '00020101021226370009SG.PAYNOW010120210201234567A03010520400005303702540540.005802SG' +

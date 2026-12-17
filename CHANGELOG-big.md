@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Private Shop order cards retain invoice product lines with quantities and net amounts. VAT rounding leaves the remainder on the last line. Unit prices are included only when the line amount divides exactly by the quantity. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b9928fc176a37204b38a3ad57d595168eabcd638). [Shared tests](https://github.com/wekan/weddy/commit/a9870f33690c9b50c32cf63708f263518b3cc9c3).
+
 - Shop accepts Bitcoin, Ethereum and Litecoin wallet addresses. Receipts show links and QR codes, and private order cards and confirmations include the links. Only matching currencies include amounts. Ethereum amounts use wei. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/474ec121915fbe7e9f126ea03c1f9f940ee2c231). [Shared tests](https://github.com/wekan/weddy/commit/f9000ac6f565380d781ebe5f372b05fd7f42c474).
 
 - DKK checkout shows the eight-digit Danish creditor number during review. After submission, the receipt, private order and confirmation include a +71 payment line with a Luhn check digit. The payment ID uses the last 14 digits of the payment reference or falls back to the order card number. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cae690769c070263473cc5a6523657223d980dbf). [Shared tests](https://github.com/wekan/weddy/commit/80d442b93b22789372ff4bb9201810058f8f608f).

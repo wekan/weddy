@@ -333,6 +333,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
     { mnbIBAN: 'HU42117730161111101800000000', mnbName: 'Kft' },
     { mnbIBAN: 'CZ6508000000192000145399', mnbBIC: 'GIBAHUHB', mnbName: 'Kft' },
     { ipsAccount: '160-55-1', ipsName: 'Test' }, { ipsAccount: '160-5-11', ipsName: '' },
+    { bitcoinAddress: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=1' }, { ethereumAddress: '0x1234' }, { litecoinAddress: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq' },
     { fikCreditor: '1234567' }, { fikCreditor: '1234567x' }, { fikCreditor: '123456789' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'DE89370400440532013000' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'FI7944052020036083' },
@@ -850,7 +851,9 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD', 'CZK', 'PLN', 'HUF', 'RSD', 'DKK']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+const wallets = { bitcoin: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', ethereum: '0xabababababababababababababababababababab', litecoin: 'ltc1qg42tkwuuxefutzxezdkdel39gfstuap288mfea' };
+const walletCurrencies = ['BTC', 'ETH', 'LTC'];
+for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD', 'CZK', 'PLN', 'HUF', 'RSD', 'DKK', ...walletCurrencies]) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -891,6 +894,12 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     await settings.locator('[name=ipsAccount]').fill('160-5-11');
     await settings.locator('[name=ipsName]').fill('Test|Co');
     await settings.locator('[name=paymentTermsDays]').fill('3');
+    if (walletCurrencies.includes(currency)) {
+      await settings.locator('[name=billingIssuerName]').fill('Merchant & Co');
+      for (const [kind, address] of Object.entries(wallets)) {
+        await settings.locator('[name=' + kind + 'Address]').fill(address);
+      }
+    }
     await settings.locator('[name=fikCreditor]').fill('01234567');
     await settings.locator('[name=spaydIBAN]').fill('CZ6508000000192000145399');
     await settings.locator('[name=spaydBIC]').fill('GIBACZPX');
@@ -959,7 +968,28 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    if (currency === 'DKK') {
+    if (walletCurrencies.includes(currency)) {
+      const expected = {
+        bitcoin: 'bitcoin:' + wallets.bitcoin + '?' + (currency === 'BTC' ? 'amount=40.00000000&' : '') +
+          'label=Merchant%20%26%20Co&message=' + order._id,
+        ethereum: 'ethereum:' + wallets.ethereum + (currency === 'ETH' ? '?value=40000000000000000000' : ''),
+        litecoin: 'litecoin:' + wallets.litecoin + '?' + (currency === 'LTC' ? 'amount=40.00000000&' : '') + 'message=' + order._id,
+      };
+      for (const [kind, url] of Object.entries(expected)) {
+        expect(order.description).toContain(url);
+        const link = page.locator('a[href^="' + kind + ':"]');
+        await expect(link).toHaveAttribute('href', url);
+        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        const image = page.locator('img.shop-payment-qr[alt="' + (await link.innerText()) + '"]');
+        await expect(image).toHaveCount(1);
+        if (process.env.WEKAN_TEST_QR_DECODER) {
+          const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
+            input: await image.getAttribute('src'), encoding: 'utf8',
+          });
+          expect(decoded.trim()).toBe(url);
+        }
+      }
+    } else if (currency === 'DKK') {
       const base = order.description.match(/RF([0-9]{12,})/)[1].slice(-14);
       const sum = [...base].reverse().reduce((total, digit, i) => {
         const n = Number(digit) * (i % 2 ? 1 : 2);

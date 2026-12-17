@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields retain the final capture in long lazy repeats of different-length alternatives with distinct initial literals. Tests cover shorter and longer final branches, the 1,200-block maximum and global capture resets. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/eee266aa9abb53580fedd88c4c824bc51c4a4495). [Tests](https://github.com/wekan/weddy/commit/3b910bb31af7bf95404148ae9432931849ca90f2).
+
 - String Template fields honor a 1,200-block maximum across 1,201 equal-width alternatives. A start anchor preserves the unmatched input, while an unanchored replacement leaves the first block intact. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9b0755b5add1510c14773f983876aebb9d1e6f99). [Tests](https://github.com/wekan/weddy/commit/6b00a2089d4d8d7842ba4aae090654740089b7dc).
 
 - String Template fields preserve final captures across 1,200 uninterrupted equal-width alternatives in lazy optional repeats. Shared tests cover an extra consuming iteration, global matches, finite limits and missing delimiters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/daa4a8e777dc1cd63b945440953dbbe16a8a6add). [Tests](https://github.com/wekan/weddy/commit/76461aa0112ca7f38db7edac9c5ff1da89a05fd1).

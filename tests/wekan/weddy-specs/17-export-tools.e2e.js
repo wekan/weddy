@@ -1339,6 +1339,53 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('TickTick CSV restores supported repeat rules and skips finished or restricted schedules', async ({ loggedInPage: page }) => {
+  const cases = [
+    ['Daily', 'FREQ=DAILY', 'daily'],
+    ['Weekly', 'RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO', 'weekly'],
+    ['Monthly', 'freq=monthly;bymonthday=15', 'monthly'],
+    ['Finished', 'FREQ=DAILY'],
+    ['Fortnightly', 'FREQ=WEEKLY;INTERVAL=2'],
+    ['Weekdays', 'FREQ=WEEKLY;BYDAY=MO,WE'],
+    ['Limited', 'FREQ=DAILY;COUNT=3'],
+    ['Yearly', 'FREQ=YEARLY'],
+    ['Invalid day', 'FREQ=WEEKLY;BYDAY=XX'],
+    ['Invalid date', 'FREQ=MONTHLY;BYMONTHDAY=32'],
+    ['Duplicate', 'FREQ=MONTHLY;FREQ=DAILY'],
+  ];
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/ticktick');
+    const papa = require('papaparse');
+    await page.locator('#import-textarea').fill(papa.unparse([
+      ['Folder Name', 'List Name', 'Title', 'Repeat', 'Created Time', 'Status', 'Completed Time'],
+      ...cases.map(([title, rule]) => ['', 'Work', title, rule, '2020-01-01T10:00:00+0000',
+        title === 'Finished' ? '1' : '0', title === 'Finished' ? '2021-01-01T10:00:00+0000' : '']),
+    ]));
+    const started = Date.now() - 1000;
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const cards = db.find('cards', { boardId });
+    expect(cards).toHaveLength(cases.length);
+    const response = await page.request.get(`/api/boards/${boardId}/export/ticktick?fields=dates`);
+    expect(response.status()).toBe(200);
+    const csv = await response.text();
+    const rows = papa.parse(csv.slice(csv.indexOf('"Folder Name"')), { header: true, skipEmptyLines: true }).data;
+    for (const [title, , interval] of cases) {
+      const card = cards.find(entry => entry.title === title);
+      expect(card.recurrenceInterval || undefined, title).toBe(interval);
+      if (interval) {
+        const last = new Date(card.lastRecurrenceAt).getTime();
+        expect(last, title).toBeGreaterThanOrEqual(started);
+        expect(last, title).toBeLessThanOrEqual(Date.now());
+      } else expect(card.lastRecurrenceAt).toBeFalsy();
+      expect(rows.find(row => row.Title === title).Repeat, title)
+        .toBe(interval ? `RRULE:FREQ=${interval.toUpperCase()};INTERVAL=1` : '');
+    }
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('TickTick CSV preserves timed dates and ignores stale completion timestamps', async ({ loggedInPage: page }) => {
   let boardId;
   try {

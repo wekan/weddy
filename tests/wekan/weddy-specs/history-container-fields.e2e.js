@@ -264,6 +264,37 @@ test('Card History restores selected revisions oldest first and ignores duplicat
   }
 });
 
+for (const entityType of ['card', 'list', 'swimlane']) {
+  test(`History shows one-sided ${entityType} color changes`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const { _id: entityId } = db.findOne(entityType + 's', { boardId });
+    const color = { field: 'color', value: '#00aaff' };
+    const rows = [];
+    try {
+      for (const [changeType, previousContent, newContent, summary] of [
+        ['added', null, color, '— → #00aaff'],
+        ['removed', color, null, '#00aaff → —'],
+        ['edited', null, color, '#00aaff'],
+        ['edited', color, null, '#00aaff'],
+      ]) {
+        const _id = db.uid('color-history');
+        db.insertOne('changeHistory', {
+          _id, boardId, entityType, entityId, userId: user.id,
+          ...(entityType === 'card' ? { cardId: entityId } : {}),
+          group: 'title', changeType, createdAt: new Date(), previousContent, newContent,
+        });
+        rows.push({ _id, summary });
+      }
+      await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
+      for (const { _id, summary } of rows) {
+        await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(summary);
+      }
+    } finally {
+      db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+    }
+  });
+}
+
 test('History restores a swimlane color changed from the board', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const { _id: entityId } = db.findOne('swimlanes', { boardId });

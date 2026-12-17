@@ -205,3 +205,54 @@ for (const [field, group, role, setting] of [
     }
   });
 }
+
+for (const [field, group] of [
+  ['members', 'members'], ['requesters', 'members'],
+  ['assignees', 'assignees'], ['assigners', 'assignees'],
+  ['labelIds', 'labels'], ['cardDependencies', 'dependencies'],
+]) {
+  test(`Card History handles one-sided ${field} snapshots`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+    const unknown = db.uid('unknown');
+    let value = [user.id, unknown];
+    let name = `${user.username}, ${unknown}`;
+    if (field === 'labelIds') {
+      const label = { _id: db.uid('label'), name: 'Ready <today>', color: 'green' };
+      db.updateOne('boards', { _id: boardId }, { $push: { labels: label } });
+      value = [label._id];
+      name = label.name;
+    } else if (field === 'cardDependencies') {
+      value = [{ cardId: db.findCardIdByTitle({ boardId, title: 'Beta Card' }), type: 'blocks' }];
+      name = 'Blocks: Beta Card';
+    }
+    const known = { field, value };
+    const rows = [];
+    try {
+      for (const [changeType, previousContent, newContent, expected] of [
+        ['added', null, known, `— → ${name}`],
+        ['removed', known, null, `${name} → —`],
+        ['edited', null, known, name],
+        ['edited', known, null, name],
+        ['edited', known, { field, value: null }, `${name} → —`],
+        ['edited', { field, value: null }, known, `— → ${name}`],
+        ['edited', known, known, name],
+        ['edited', { field: 'other', value: [] }, known, name],
+        ['removed', { field, value: [] }, null, '—'],
+      ]) {
+        const _id = db.uid('list-history');
+        db.insertOne('changeHistory', {
+          _id, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+          group, changeType, createdAt: new Date(), previousContent, newContent,
+        });
+        rows.push({ _id, expected });
+      }
+      await page.goto(`/b/${boardId}/history?card=${cardId}`);
+      for (const { _id, expected } of rows) {
+        await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(expected);
+      }
+    } finally {
+      db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+    }
+  });
+}

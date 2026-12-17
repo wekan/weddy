@@ -264,7 +264,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('sepaBIC')).toHaveValue('COBADEFF');
   await expect(input('referenceType')).toHaveValue('fi');
   for (const invalid of [
-    { ...swissRecipient, swissIBAN: 'CH4431999123000889012' },
+    { ...swissRecipient, swissIBAN: 'CH4431999123000889013' },
     { ...swissRecipient, swissIBAN: 'CH5604835012345678008' },
     { ...swissRecipient, swissCountry: '1A' }, { ...swissRecipient, swissTown: '' },
     { ...swissRecipient, swissBuilding: '1'.repeat(17) },
@@ -622,6 +622,8 @@ test('Shop submission validates contact, quote and terms and creates one private
     await settings.locator('[name=paymentLinkLabel]').fill('Pay & collect');
     await settings.locator('[name=swishPayee]').fill('1234567890');
     await settings.locator('[name=paypalUser]').fill('MarketSeller');
+    const qrAccount = { ...swissRecipient, swissIBAN: 'CH4431999123000889012' };
+    for (const [field, value] of Object.entries(qrAccount)) await settings.locator('[name=' + field + ']').fill(value);
     await settings.locator('[name=fiBankName]').fill('Market Oy');
     await settings.locator('[name=fiBankIBAN]').fill('FI7944052020036082');
     await settings.locator('[name=sepaName]').fill('Market Shop');
@@ -717,6 +719,22 @@ test('Shop submission validates contact, quote and terms and creates one private
     const symbols = [105, ...digits.match(/../g).map(Number)];
     symbols.push(symbols.reduce((sum, value, i) => sum + value * (i || 1), 0) % 103, 106);
     expect(bars).toBe('0'.repeat(10) + symbols.map(value => patterns[value]).join('') + '0'.repeat(10));
+    const digest = order._id.replace(/^shop-/, '');
+    const body = [0, 10].map(i => parseInt(digest.slice(i, i + 10), 16).toString().padStart(13, '0')).join('');
+    const carry = [...body].reduce((c, n) => Number('0946827135'[(c + Number(n)) % 10]), 0);
+    const qrr = body + ((10 - carry) % 10);
+    expect(qrr).toMatch(/^[0-9]{27}$/);
+    expect(order.description).toContain('QRR: ' + qrr);
+    await expect(page.getByText('QRR: ' + qrr, { exact: true })).toBeVisible();
+    const swiss = page.getByRole('img', { name: 'Swiss QR-bill', exact: true });
+    await expect.poll(() => swiss.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
+    if (process.env.WEKAN_TEST_QR_DECODER) {
+      const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
+        input: await swiss.getAttribute('src'), encoding: 'utf8',
+      }).split('\r\n');
+      expect(decoded[3]).toBe(qrAccount.swissIBAN);
+      expect(decoded.slice(27, 31)).toEqual(['QRR', qrr, order._id, 'EPD']);
+    }
     const qr = page.locator('img.shop-payment-qr[alt=SEPA]');
     await expect(qr).toHaveAttribute('src', /^data:image\/png;base64,/);
     await expect.poll(() => qr.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
@@ -740,7 +758,7 @@ test('Shop submission validates contact, quote and terms and creates one private
     // SMTP uses quoted-printable soft wraps and escapes the query delimiters.
     const message = queueOnly ? raw : raw.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi,
       (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-    for (const value of [order._id, reference, payment, paypal, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
+    for (const value of [order._id, reference, qrr, payment, paypal, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
     expect(message).not.toContain('Wrap separately');
     await page.goto(root + '?view=shop&cart=1');
     await expect(page.locator('.shop-view')).toContainText('Your cart is empty.');

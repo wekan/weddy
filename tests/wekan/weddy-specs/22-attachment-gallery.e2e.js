@@ -18,7 +18,11 @@ test('a file uploaded from the gallery is a tile that opens in the viewer', asyn
     await page.locator('.js-pop-over input.js-attach-file').setInputFiles({ name: 'dot.png', mimeType: 'image/png', buffer: png });
     const tile = page.locator('.board-wrapper > .js-card-details .card-attachmentGallery .attachment-item').filter({ hasText: 'dot.png' });
     await expect(tile).toBeVisible();
-    expect(db.find('attachments', { 'meta.cardId': card, name: 'dot.png' })).toHaveLength(1);
+    const uploads = db.find('attachments', { 'meta.cardId': card, name: 'dot.png' });
+    expect(uploads).toHaveLength(1);
+    const original = uploads[0].versions.original;
+    expect(original).toMatchObject({ storage: 'fs', extension: 'png', type: 'image/png', size: png.length });
+    expect(require('node:fs').readFileSync(original.path)).toEqual(png);
 
     await tile.locator('.open-preview').click();
     await expect(page.locator('#viewer-overlay')).toBeVisible();

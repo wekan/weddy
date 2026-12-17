@@ -678,6 +678,33 @@ test('History translates recurring card and checklist intervals', async ({ board
   }
 });
 
+for (const [changeType, before, after] of [['added', null, 0], ['removed', 1.25, null]]) {
+  test(`History replays one-sided spent time when ${changeType}`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId } = db.findOne('cards', { boardId });
+    const field = 'spentTime';
+    const snapshot = value => value === null ? null : { field, value };
+    const _id = db.uid('spent-time-history');
+    db.insertOne('changeHistory', {
+      _id, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+      group: 'dates', changeType, createdAt: new Date(), undone: false,
+      previousContent: snapshot(before), newContent: snapshot(after),
+    });
+    try {
+      for (const [method, key, expected, target] of [
+        ['undoLast', 'undone', after, before], ['redoLast', 'redone', before, after],
+      ]) {
+        await rejectStaleReplay(page, boardId, cardId, field, method, key, expected, 3.5);
+        const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+        expect(await response.json()).toMatchObject({ result: { [key]: true } });
+        expect(db.findOne('cards', { _id: cardId }).spentTime ?? null).toBe(target);
+      }
+    } finally {
+      db.deleteMany('changeHistory', { boardId, _id });
+    }
+  });
+}
+
 test('Card History distinguishes cleared spent time from zero', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId });

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared browser tests cover sale lists, three-decimal prices, sold-out products and hiding restricted price fields. [Shared tests](https://github.com/wekan/weddy/commit/06295a948b569ea7fe30b1441dd8bc667d548f31).
+
 - Shared browser tests cover SEPA recipient validation, disabling and clearing the method, and saving payment reference choices. [Shared tests](https://github.com/wekan/weddy/commit/45540aab53a7993b0544f59f1ed1f877f048e01a).
 
 - Shop payment links require a fixed HTTPS host. Order placeholders remain available in paths and queries. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ecf7187f864acd90998046c9ee5b360c36089b2d). [Shared tests](https://github.com/wekan/weddy/commit/219739f32a6d462959ba329377be056e589af8c7).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board administrators can set up Microsoft To Do from the Sync menu of an unsynced list. Enter a list ID or search Microsoft Graph with an access token, then select the fields to import. The server saves the Graph origin on the list and the token in the separate credentials collection. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c4ae1006c4ca3ea412dbc0ab046d1a337fad1794). [Shared tests](https://github.com/wekan/weddy/commit/46869ad00db16ab507ab6dad70c72844e95fab8b).
+
 - Card History shows changes to ballot visibility and participation by people outside the board when both WeKan snapshots include those settings. Vote and Planning Poker summaries omit voter identities. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/61e7969f2619e0e759cbe99914e3038c6451a1c2). [Shared tests](https://github.com/wekan/weddy/commit/dacb1c69c307ec5a95e1d633eb2f3c902be62fca).
 
 - Settings → Login can now turn off Forgot password. Weddy hides the links and rejects new requests while previously emailed links remain usable until expiry or redemption. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ec95e54ceb63887e6d79de304b30eb605d5d0439). [Shared tests](https://github.com/wekan/weddy/commit/a5cb6e7db1e9bf2ab3c4e226bada483f685922c3).

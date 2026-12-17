@@ -31,7 +31,7 @@ test('a file uploaded from the gallery is a tile that opens in the viewer', asyn
   }
 });
 
-test('legacy filesystem images have private thumbnails and export their original bytes', async ({ boardPage: page, board, user, baseURL }) => {
+test('legacy filesystem images support private previews, exports, downloads and independent card copies', async ({ boardPage: page, board, user, user2, baseURL, browser }) => {
   const fs = require('node:fs');
   const path = require('node:path');
   const { unzipSync } = require('fflate');
@@ -56,7 +56,8 @@ test('legacy filesystem images have private thumbnails and export their original
     fs.writeFileSync(stored, bytes);
     db.insertOne('attachments', {
       _id: id, name, size: bytes.length, type: 'image/png', extension: 'png', isImage: true,
-      meta: { boardId, cardId }, versions: { original: { storage: 'fs', path: stored, name, type: 'image/png', size: bytes.length } },
+      createdAt: new Date(), userId: user.id,
+      meta: { boardId, cardId, listId: board.listIds[0], swimlaneId: board.swimlaneId }, versions: { original: { storage: 'fs', path: stored, name, type: 'image/png', size: bytes.length } },
     });
     const thumbnail = `/cdn/storage/attachments/${id}/thumbnail`;
     expect((await anonymous.get(thumbnail)).status()).toBe(403);
@@ -74,6 +75,53 @@ test('legacy filesystem images have private thumbnails and export their original
     }
     const original = await page.request.get(`/cdn/storage/attachments/${id}/original/${name}`);
     expect(await original.body()).toEqual(bytes);
+    const headers = { Authorization: `Bearer ${user.token}` };
+    const downloadPath = `/api/attachment/download/${id}`;
+    const encoded = await page.request.get(downloadPath, { headers });
+    expect(encoded.status()).toBe(200);
+    expect((await encoded.json()).base64Data).toBe(bytes.toString('base64'));
+    const raw = await page.request.get(downloadPath + '?raw=1', { headers });
+    expect(raw.status()).toBe(200);
+    expect(await raw.body()).toEqual(bytes);
+    if (process.env.WEKAN_PLAYWRIGHT_TARGET === 'welite-html5') {
+      const native = await browser.newContext({ baseURL, userAgent: 'Welite-test', javaScriptEnabled: false });
+      try {
+        const route = `/board/attachment?id=${boardId}&card=${cardId}&file=${id}`;
+        expect((await native.request.get(route)).status()).toBe(404);
+        db.addBoardMember({ boardId, userId: user2.id });
+        db.updateOne('users', { _id: user2.id }, { $set: {
+          'services.password.bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y',
+        } });
+        const login = await native.newPage();
+        await login.goto('/sign-in?lang=en');
+        await login.locator('input[name="username"]').fill(user2.username);
+        await login.locator('input[name="password"]').fill('test-password');
+        await login.getByRole('button', { name: 'Log In', exact: true }).click();
+        const session = await login.locator('input[name="sessionId"]').first().inputValue();
+        const file = await native.request.get(route + '&sessionId=' + session);
+        expect(file.status()).toBe(200);
+        expect(await file.body()).toEqual(bytes);
+      } finally {
+        await native.close();
+      }
+    }
+    const destination = db.seedBoard({ ownerId: user.id });
+    try {
+      const copy = await page.request.post(`/api/boards/${boardId}/lists/${board.listIds[0]}/cards/${cardId}/copy`, {
+        headers, data: { toBoardId: destination.boardId, toListId: destination.listIds[0], toSwimlaneId: destination.swimlaneId },
+      });
+      expect(copy.status()).toBe(200);
+      const copied = db.findOne('attachments', { 'meta.boardId': destination.boardId, name });
+      expect(copied?._id).toBeTruthy();
+      expect(copied._id).not.toBe(id);
+      expect(fs.readFileSync(stored)).toEqual(bytes);
+      fs.unlinkSync(stored);
+      const independent = await page.request.get(`/api/attachment/download/${copied._id}?raw=1`, { headers });
+      expect(independent.status()).toBe(200);
+      expect(await independent.body()).toEqual(bytes);
+    } finally {
+      db.cleanup({ boardIds: [destination.boardId] });
+    }
   } finally {
     await anonymous.dispose();
     db.deleteOne('attachments', { _id: id });

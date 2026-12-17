@@ -144,3 +144,51 @@ test('Shop manual methods retain instructions, support disabling and reject inco
   await expect(input('otherDetails')).toHaveValue('');
   await expect(input('bankDetails')).toHaveValue(values.bankDetails);
 });
+
+test('Shop online methods keep a fixed HTTPS host and preserve manual instructions', async ({ boardPage: page, board }) => {
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
+  await page.goto(url);
+  const input = name => page.locator('[name="' + name + '"]');
+  const save = async () => {
+    const saved = page.waitForResponse(res => res.url().endsWith('/shop/settings') && res.request().method() === 'POST');
+    await page.locator('form').filter({ has: input('paymentLink') }).locator('[type=submit]').click();
+    expect((await saved).status()).toBe(303);
+    await page.goto(url);
+  };
+  const link = 'https://pay.example.org/{number}?total={amount}&currency={currency}&ref={reference}';
+  await expect(page.getByLabel('PayPal.me-nimi')).toBeVisible();
+  await input('cashDetails').fill('At pickup');
+  await input('paymentLink').fill(link);
+  await input('paymentLinkLabel').fill('Card & wallet');
+  await input('paypalUser').fill('Shop123');
+  await input('paypalEnabled').uncheck();
+  await save();
+  await expect(input('paypalEnabled')).not.toBeChecked();
+  await expect(input('paymentLink')).toHaveValue(link);
+  await expect(input('paymentLinkLabel')).toHaveValue('Card & wallet');
+  await expect(input('paypalUser')).toHaveValue('Shop123');
+  for (const invalid of [
+    { paymentLink: 'http://pay.example.org' }, { paymentLink: 'https://user@pay.example.org' },
+    { paymentLink: 'https://{number}.example.org' }, { paymentLink: 'https:///missing' },
+    { paypalUser: 'a/b' }, { paypalUser: 'a'.repeat(21) },
+  ]) {
+    const res = await page.request.post(url, { form: { currency: 'EUR', cashDetails: 'Changed', ...invalid } });
+    expect(res.status()).toBe(400);
+  }
+  await page.reload();
+  await expect(input('cashDetails')).toHaveValue('At pickup');
+  await input('paypalEnabled').check();
+  await input('paymentLinkEnabled').uncheck();
+  await save();
+  await expect(input('paymentLinkEnabled')).not.toBeChecked();
+  await expect(input('paymentLink')).toHaveValue(link);
+  await expect(input('paypalEnabled')).toBeChecked();
+  await input('paymentLink').fill('');
+  await input('paypalUser').fill('');
+  await save();
+  await expect(input('paymentLink')).toHaveValue('');
+  await expect(input('paymentLinkLabel')).toHaveValue('');
+  await expect(input('paypalUser')).toHaveValue('');
+  await expect(input('cashDetails')).toHaveValue('At pickup');
+});

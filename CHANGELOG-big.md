@@ -73,7 +73,9 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
-- Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. Scheduled copy creation remains pending. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a8a7c090282d7e0869232d746dc7718bf283096b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).
+- Hourly maintenance creates daily, weekly and monthly card copies with the original title, description, labels and custom fields. Only the original repeats. Archived and deleted cards are skipped, and repeated scans do not duplicate a due copy. [Change and tests](https://github.com/wekan/caddy-wekan-plugin/commit/74f2e1084c1d70e30898a3ba9d53ac800c290a92).
+
+- Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a8a7c090282d7e0869232d746dc7718bf283096b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).
 
 - Card updates accept daily, weekly, monthly and disabled recurrence intervals. Card History records edits and supports restore, undo and redo. Replay checks for conflicting interval changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2cfde423561e56516a9da261767886a1aaf0e3f6). [Tests](https://github.com/wekan/weddy/commit/2e82a837c19670291b314d089b63fe23c33bc7c9).
 

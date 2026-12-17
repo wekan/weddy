@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Undo and redo preserve newer titles and colors on cards, lists and swimlanes, and newer card descriptions. Retry the same change once the expected value is back. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7e96e17eadb86f1fde247cd0427678cd9b2095bd). [UI tests](https://github.com/wekan/weddy/commit/36018430df95c02fd5dc7471fcb1dff6c13ae9e7).
+
 - Custom field undo and redo leave newer card values intact, including edits to another field on the card. Retry the same History change once the values match again. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/948c662e2d53c28310121a5c33b5a91d149007e9). [UI tests](https://github.com/wekan/weddy/commit/d6196c480120c96fd63845c4e8ebe131073c017f).
 
 - Card History names changed custom fields and shows their previous and new values. Scrum settings History uses weekday names and shows the estimate field name, falling back to its ID when the field is unavailable on the board. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2e0fb3597d8620b3f288d549fe4ade615e850d5a). [UI tests](https://github.com/wekan/weddy/commit/ec057d7d3a04428f6049ff26e0c4b4d724c35763).

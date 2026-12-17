@@ -51,3 +51,46 @@ test('board copy respects container dependencies and independent rule and webhoo
     db.cleanup({ boardIds: ids.slice(1) });
   }
 });
+
+test('board copy selects checklists and threaded comments independently', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  const checklistId = db.uid('checklist'), parentId = db.uid('comment');
+  const source = { boardId, cardId, createdAt: new Date(), modifiedAt: new Date() };
+  const ids = [];
+  try {
+    db.insertOne('checklists', { ...source, _id: checklistId, title: 'Release', sort: 0 });
+    db.insertOne('checklistItems', { ...source, _id: db.uid('item'), checklistId, title: 'Review', sort: 1, isFinished: true });
+    db.insertOne('card_comments', { ...source, _id: db.uid('reply'), userId: user.id, text: 'Reply', parentId });
+    db.insertOne('card_comments', { ...source, _id: parentId, userId: user.id, text: 'Parent' });
+    for (const copyOptions of [{ comments: false }, { checklists: false }, {}, { cards: false }]) {
+      const response = await page.request.post('/_methods/copyBoard', { data: [boardId, { copyOptions }] });
+      expect(response.status(), await response.text()).toBe(200);
+      const { result } = await response.json();
+      expect(result).toBeTruthy();
+      ids.push(result);
+      const cards = copyOptions.cards !== false;
+      const target = cards && db.findCardIdByTitle({ boardId: result, title: 'Alpha Card' });
+      const lists = db.find('checklists', { boardId: result });
+      const items = db.find('checklistItems', { boardId: result });
+      const comments = db.find('card_comments', { boardId: result });
+      expect(lists).toHaveLength(cards && copyOptions.checklists !== false ? 1 : 0);
+      expect(items).toHaveLength(lists.length);
+      if (lists.length) {
+        expect(lists[0]._id).not.toBe(checklistId);
+        expect(lists[0]).toMatchObject({ title: 'Release', cardId: target });
+        expect(items[0]).toMatchObject({ title: 'Review', cardId: target, checklistId: lists[0]._id, isFinished: true });
+      }
+      expect(comments).toHaveLength(cards && copyOptions.comments !== false ? 2 : 0);
+      if (comments.length) {
+        const parent = comments.find(c => c.text === 'Parent');
+        expect(parent._id).not.toBe(parentId);
+        expect(parent.cardId).toBe(target);
+        expect(comments.find(c => c.text === 'Reply')).toMatchObject({ cardId: target, parentId: parent._id, userId: user.id });
+      }
+    }
+    expect(db.findOne('card_comments', { cardId, text: 'Reply' }).parentId).toBe(parentId);
+  } finally {
+    db.cleanup({ boardIds: ids });
+  }
+});

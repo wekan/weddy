@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History can undo and redo changes to overtime, due completion, the minicard list title and recurrence when an addition or removal has only one snapshot. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/03205bb8349c272505827e397f67becf8cd336bb). [UI tests](https://github.com/wekan/weddy/commit/b0e46eb47f9542cf959431dd871619431dede823).
+
 - History can undo and redo added or removed spent time when one snapshot is missing. Clearing hours remains distinct from setting zero. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6dcdb81a254601ae7580d764d5ea859265cc416f). [UI tests](https://github.com/wekan/weddy/commit/d8109f6683efa04fb3e102b92dba56fc761b365a).
 
 - History undo and redo protect newer changes to card labels, members and assignees. Retry the same entry once the expected value is back. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/97d6b8243f35462aa8c6d4126bd0e2254f5c8f4a). [UI tests](https://github.com/wekan/weddy/commit/4d3b8c54f048990d17000a7eb80430b9edc74432).

@@ -13,6 +13,19 @@ async function updateWithRevision(request, path, token, data) {
   return request.put(path, { headers: { ...headers, 'If-Match': etag }, data });
 }
 
+async function rejectStaleReplay(page, boardId, cardId, field, method, key, expected, newer) {
+  const selector = { _id: cardId };
+  db.updateOne('cards', selector, { $set: { [field]: newer } });
+  const result = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+  const blocked = await result.json();
+  if (blocked.error) expect(blocked.error).toBe('history-conflict');
+  else expect(blocked.result[key]).toBe(false);
+  const current = db.findOne('cards', selector)[field];
+  if (newer instanceof Date) expect(new Date(current).getTime()).toBe(newer.getTime());
+  else expect(current).toBe(newer);
+  db.updateOne('cards', selector, expected === null ? { $unset: { [field]: '' } } : { $set: { [field]: expected } });
+}
+
 async function checkTextReplay(page, boardId, collection, entityId, field, before, after) {
   const selector = { _id: entityId };
   const read = () => db.findOne(collection, selector)[field] ?? '';
@@ -379,6 +392,9 @@ for (const [field, label] of [['receivedAt', 'Received'], ['startAt', 'Start'], 
     };
     const replayDate = async (before, after) => {
       for (const [method, key, date] of [['undoLast', 'undone', before], ['redoLast', 'redone', after]]) {
+        const expected = method === 'undoLast' ? after : before;
+        await rejectStaleReplay(page, board.boardId, cardId, field, method, key,
+          expected === null ? null : new Date(expected), new Date('2028-03-04T10:00:00.654Z'));
         const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
         expect(response.status()).toBe(200);
         expect(await response.json()).toMatchObject({ result: { [key]: true } });
@@ -517,6 +533,7 @@ for (const [label, field, input] of [
       expect(disabled?.previousContent.value).toBe(true);
       const readValue = () => db.findOne('cards', { _id: cardId })[field];
       for (const [method, key, value] of [['undoLast', 'undone', true], ['redoLast', 'redone', false]]) {
+        await rejectStaleReplay(page, board.boardId, cardId, field, method, key, !value, value);
         const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
         expect(response.status()).toBe(200);
         expect(await response.json()).toMatchObject({ result: { [key]: true } });
@@ -564,6 +581,15 @@ test('Card History restores fractional spent time and zero from selected rows', 
     const entry = db.findOne('changeHistory', { ...scope, 'newContent.value': spentTime });
     expect(entry?.newContent.value).toBe(spentTime);
     entries.push(entry);
+  }
+
+  for (const [method, key, expected, target] of [
+    ['undoLast', 'undone', 0, hours], ['redoLast', 'redone', hours, 0],
+  ]) {
+    await rejectStaleReplay(page, board.boardId, cardId, 'spentTime', method, key, expected, 7.25);
+    const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [board.boardId] });
+    expect(await response.json()).toMatchObject({ result: { [key]: true } });
+    expect(db.findOne('cards', { _id: cardId }).spentTime).toBe(target);
   }
 
   await page.goto(`/b/${board.boardId}/history?card=${cardId}`);
@@ -795,6 +821,7 @@ test('Card History restores the minicard list-title preference', async ({ boardP
     expect(enabled?.previousContent.value).toBe(false);
     expect(disabled?.previousContent.value).toBe(true);
     for (const [method, key, value] of [['undoLast', 'undone', true], ['redoLast', 'redone', false]]) {
+      await rejectStaleReplay(page, boardId, cardId, 'showListOnMinicard', method, key, !value, value);
       const result = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
       expect(result.status()).toBe(200);
       expect(await result.json()).toMatchObject({ result: { [key]: true } });

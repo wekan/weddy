@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template replacements preserve named and numbered empty captures at the boundaries of consuming alternatives in wide lazy repeats. Global tests cover empty groups, zero-count terms and suffix-only matches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9f65fc436a3a4ef5f118b35fe34d5f631a98c227). [Tests](https://github.com/wekan/weddy/commit/39b74df8a410aff696ea61bb759c4448557f940d).
+
 - String Template searches now select the leftmost viable start for finite lazy repeats with overlapping fixed-length alternatives and separate captures. Global replacements clear skipped captures, including when only the suffix matches. Multiline searches preserve unmatched lines. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/112bdd6c739e691a33a3795c2805cf2ef09726dd). [Tests](https://github.com/wekan/weddy/commit/3c5eca52f05c721ca79d48e8eb289fe0b64badf3).
 
 - Anchored String Template patterns with one lazy optional capture over overlapping fixed-length alternatives now respect finite repeat limits. Tests cover required and optional slots, reversed branch order and overflow. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/38842c7fe1d5068f041971b586983a2edca2790a). [Tests](https://github.com/wekan/weddy/commit/5b08a4f275c12230993e92d37742b42f93454a56).

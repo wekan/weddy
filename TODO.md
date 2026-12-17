@@ -29,7 +29,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   reservation workflow. FerretDB v1 SQLite auto-commits individual writes.
   Its `commitTransaction` and `abortTransaction` commands are compatibility
   no-ops, so wrapping the checkout in a MongoDB driver transaction leaves partial
-  writes possible. Billing details beyond the invoicer name, VAT ID, address and receipt footer, and payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
+  writes possible. Remaining billing details such as issuer country, phone, email and website, and payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
   Connect provider sign-in to group synchronization. The independently

@@ -192,3 +192,53 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await expect(input('paypalUser')).toHaveValue('');
   await expect(input('cashDetails')).toHaveValue('At pickup');
 });
+
+test('Shop SEPA settings validate recipient details and retain the reference choice', async ({ boardPage: page, board }) => {
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
+  await page.goto(url);
+  const input = name => page.locator('[name="' + name + '"]');
+  const save = async () => {
+    const saved = page.waitForResponse(res => res.url().endsWith('/shop/settings') && res.request().method() === 'POST');
+    await page.locator('form').filter({ has: input('sepaIBAN') }).locator('[type=submit]').click();
+    expect((await saved).status()).toBe(303);
+    await page.goto(url);
+  };
+  await expect(page.getByLabel('IBAN-tilinumero')).toBeVisible();
+  await expect(input('referenceType')).toHaveValue('rf');
+  await expect(input('referenceType').locator('option')).toHaveCount(6);
+  await input('referenceType').selectOption('fi');
+  await input('sepaName').fill('Test & Co');
+  await input('sepaIBAN').fill('de89 3704 0044 0532 0130 00');
+  await input('sepaBIC').fill('coba de ff');
+  await input('sepaEnabled').uncheck();
+  await input('paypalUser').fill('TestSeller');
+  await save();
+  await expect(input('sepaEnabled')).not.toBeChecked();
+  await expect(input('sepaIBAN')).toHaveValue('DE89370400440532013000');
+  await expect(input('sepaBIC')).toHaveValue('COBADEFF');
+  await expect(input('referenceType')).toHaveValue('fi');
+  for (const invalid of [
+    { sepaIBAN: 'DE89370400440532013002' }, { sepaBIC: 'COBA1234' },
+    { sepaName: 'A\tB' }, { sepaName: '' }, { sepaName: 'x'.repeat(71) },
+    { sepaIBAN: '', sepaName: '', sepaBIC: 'COBADEFF' }, { referenceType: 'invalid' },
+  ]) {
+    const form = { currency: 'EUR', sepaName: 'Changed', sepaIBAN: 'DE89370400440532013000', ...invalid };
+    expect((await page.request.post(url, { form })).status()).toBe(400);
+  }
+  await page.reload();
+  await expect(input('sepaName')).toHaveValue('Test & Co');
+  await input('sepaEnabled').check();
+  await input('sepaBIC').fill('');
+  await save();
+  await expect(input('sepaEnabled')).toBeChecked();
+  await expect(input('sepaBIC')).toHaveValue('');
+  await expect(input('sepaIBAN')).toHaveValue('DE89370400440532013000');
+  await input('sepaName').fill('');
+  await input('sepaIBAN').fill('');
+  await input('referenceType').selectOption('none');
+  await save();
+  await expect(input('sepaIBAN')).toHaveValue('');
+  await expect(input('referenceType')).toHaveValue('none');
+  await expect(input('paypalUser')).toHaveValue('TestSeller');
+});

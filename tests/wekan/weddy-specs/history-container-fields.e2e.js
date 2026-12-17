@@ -13,6 +13,29 @@ async function updateWithRevision(request, path, token, data) {
   return request.put(path, { headers: { ...headers, 'If-Match': etag }, data });
 }
 
+async function checkTextReplay(page, boardId, collection, entityId, field, before, after) {
+  const selector = { _id: entityId };
+  const read = () => db.findOne(collection, selector)[field] ?? '';
+  const newer = field === 'color' ? '#00ff00' : 'Newer text';
+  for (const [method, key, expected, target] of [
+    ['undoLast', 'undone', after, before],
+    ['redoLast', 'redone', before, after],
+  ]) {
+    const replay = async () => {
+      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      return response.json();
+    };
+    db.updateOne(collection, selector, { $set: { [field]: newer } });
+    const blocked = await replay();
+    if (blocked.error) expect(blocked.error).toBe('history-conflict');
+    else expect(blocked.result[key]).toBe(false);
+    expect(read()).toBe(newer);
+    db.updateOne(collection, selector, { $set: { [field]: expected } });
+    expect(await replay()).toMatchObject({ result: { [key]: true } });
+    expect(read()).toBe(target);
+  }
+}
+
 for (const [entityType, collection, field, firstValue, secondValue] of [
   ['list', 'lists', 'title', 'Review <first>', 'Review final'],
   ['card', 'cards', 'title', 'Review <first>', 'Review final'],
@@ -38,6 +61,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
       expect(second?.previousContent.value).toBe(firstValue);
 
       await loginWithToken(page, user.id, user.token);
+      await checkTextReplay(page, boardId, collection, entityId, field, firstValue, secondValue);
       await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
       const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
       await expect(row(first._id).locator('.history-content'))
@@ -70,14 +94,7 @@ for (const [entityType, collection, field, firstValue, secondValue] of [
           expect(repeated.status()).toBe(200);
           expect(db.find('changeHistory', { ...scope, 'newContent.value': '' }).map(row => row._id)).toEqual([cleared._id]);
         }
-        if (entityType === 'list') {
-          for (const [method, key, value] of [['undoLast', 'undone', firstValue], ['redoLast', 'redone', '']]) {
-            const replay = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
-            expect(replay.status()).toBe(200);
-            expect(await replay.json()).toMatchObject({ result: { [key]: true } });
-            await expect.poll(() => db.findOne(collection, { _id: entityId })[field] ?? '').toBe(value);
-          }
-        }
+        await checkTextReplay(page, boardId, collection, entityId, field, firstValue, '');
         await page.reload();
         await expect(row(cleared._id).locator('.history-content')).toHaveText(`${firstValue} → —`);
         await row(first._id).locator('.js-history-select').check();
@@ -332,6 +349,7 @@ test('History restores a swimlane color changed from the board', async ({ page, 
     await form.locator('button[name="clear"]').click();
     await expect.poll(() => db.findOne('swimlanes', { _id: entityId }).color).toBe('');
 
+    await checkTextReplay(page, boardId, 'swimlanes', entityId, 'color', color, '');
     await page.goto(`/b/${boardId}/history?swimlane=${entityId}`);
     const row = page.locator(`.js-history-row[data-id="${recorded._id}"]`);
     await expect(row.locator('.history-content')).toHaveText(`— → ${color}`);

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Plane workbook imports prefer the Issues worksheet and fall back to the first sheet. Verified release order and Scrum selection through member mapping for Plane CSV, Excel and mixed ZIP uploads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c373e40860a2247d821db8bb24ff7f1931b76d6b). [Tests](https://github.com/wekan/weddy/commit/d317c6b65e0592d351e55b8184ba0ef7cc2645d1).
+
 - Plane imports accept an optional `releases` list of names or named objects on each issue. With Scrum selected, cards share planned releases by name and retain assignment order without duplicates. Modules remain a separate custom field. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/395690f2201096be62d707f8f347de82755d2ed4). [Tests](https://github.com/wekan/weddy/commit/06784d9496864b5b64dfe96d4b2437f112b973d4).
 
 - Mailbox and Evernote exports include assigned releases in card order when Scrum is selected. Notes list the primary release first, skip duplicates and cancelled releases, and keep descriptions independently selectable. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e92f0a6618bc6eee8539e7950df13f5bf7220d08). [Tests](https://github.com/wekan/weddy/commit/7ad75c710361dbf90104367513a468baed64a1e3).

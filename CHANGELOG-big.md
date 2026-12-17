@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History can undo and redo label, member, assignee, requester and assigner changes when an older entry omits the empty list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f95cfb42cfe01350060ef55d8ca6b3aeba8552bc). [UI tests](https://github.com/wekan/weddy/commit/fee1b3cddbf1ac9103f2de846845119bf9dfc48a).
+
 - History can undo and redo checklist visibility, reset intervals, item completion and assignees recorded with only one snapshot, preserving the checklist and its items. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/07a743f5dd064925fd299f8697b340f4e4e7a6a3). [UI tests](https://github.com/wekan/weddy/commit/6114ef6fc05b2aec9d16f3d07324983309a3ac52).
 
 - History can undo and redo checklist and item deadlines recorded with only one snapshot, preserving the checklist and its items. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0accdd18c397e2930a1610cb943050960ef67754). [UI tests](https://github.com/wekan/weddy/commit/682f84cc752a1572c972adf101c46aa892867beb).

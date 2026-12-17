@@ -4,6 +4,52 @@ const { test, expect } = require('../tests/playwright/fixtures');
 const db = require('../tests/playwright/helpers/db');
 const { loginWithToken } = require('../tests/playwright/helpers/auth');
 
+test('site admins can limit invitations to an email domain without changing features', { tag: '@site-wide' }, async ({ page, adminUser }) => {
+  const saved = db.findOne('settings', {});
+  const selector = { _id: saved._id };
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  try {
+    await page.goto('/admin/settings/features');
+    const form = page.locator('.js-admin-domain-invites');
+    for (const enabled of [true, false]) {
+      await form.locator('#allowDomainInvitations').setChecked(enabled);
+      await form.locator('#mailDomainNamevalue').fill('  example.invalid  ');
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      await expect(form.locator('#allowDomainInvitations')).toBeChecked({ checked: enabled });
+      await expect(form.locator('#mailDomainNamevalue')).toHaveValue('example.invalid');
+      const current = db.findOne('settings', selector);
+      expect(current.featureStates).toEqual(saved.featureStates);
+      expect(current.allowDomainInvitations).toBe(enabled);
+    }
+  } finally {
+    for (const name of ['allowDomainInvitations', 'mailDomainName']) {
+      db.updateOne('settings', selector, name in saved ? { $set: { [name]: saved[name] } } : { $unset: { [name]: 1 } });
+    }
+  }
+});
+
+test('site admins can switch billing independently of meeting settings', { tag: '@site-wide' }, async ({ page, adminUser, user }) => {
+  const saved = db.findOne('settings', {});
+  const read = () => db.findOne('settings', { _id: saved._id }).featureStates;
+  await loginWithToken(page, user.id, user.token);
+  expect((await page.goto('/admin/settings/features')).status()).toBe(404);
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  try {
+    await page.goto('/admin/settings/features');
+    const form = page.locator('.js-admin-billing-feature');
+    const billing = form.getByRole('checkbox', { name: 'Budget and billing' });
+    for (const enabled of [false, true]) {
+      await billing.setChecked(enabled);
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      await expect(billing).toBeChecked({ checked: enabled });
+      expect(read()).toEqual({ ...saved.featureStates, billing: enabled });
+    }
+  } finally {
+    db.updateOne('settings', { _id: saved._id }, saved.featureStates
+      ? { $set: { featureStates: saved.featureStates } } : { $unset: { featureStates: 1 } });
+  }
+});
+
 test('site admins can switch Scrum meeting helpers off and on', { tag: '@site-wide' }, async ({ page, adminUser, user, board, browser }) => {
   const saved = db.findOne('settings', {});
   const read = () => db.findOne('settings', { _id: saved._id }).featureStates;

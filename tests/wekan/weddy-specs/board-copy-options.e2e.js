@@ -126,3 +126,42 @@ test('cards-only copies remap parents and dependencies within the new board', as
     db.cleanup({ boardIds: ids });
   }
 });
+
+test('board copies select labels and independent dropdown definitions with their card values', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  const label = { _id: db.uid('label'), name: 'Release', color: 'green' };
+  const option = { _id: db.uid('choice'), name: 'Approved' };
+  const field = { _id: db.uid('field'), name: 'Review', type: 'dropdown', boardIds: [boardId],
+    settings: { dropdownItems: [option] }, showOnCard: true };
+  const ids = [];
+  try {
+    db.updateOne('boards', { _id: boardId }, { $set: { labels: [label] } });
+    db.insertOne('customFields', field);
+    const values = { labelIds: [label._id], customFields: [{ _id: field._id, value: option._id }] };
+    db.updateOne('cards', { _id: cardId }, { $set: values });
+    for (const copyOptions of [{}, { labels: false }, { customFields: false }, { labels: false, customFields: false }]) {
+      const response = await page.request.post('/_methods/copyBoard', { data: [boardId, { copyOptions }] });
+      expect(response.status(), await response.text()).toBe(200);
+      const { result } = await response.json();
+      expect(result).toBeTruthy();
+      ids.push(result);
+      const card = db.findOne('cards', { boardId: result, title: 'Alpha Card' });
+      const labels = copyOptions.labels !== false;
+      expect(db.getBoard(result).labels).toEqual(labels ? [expect.objectContaining(label)] : []);
+      expect(card.labelIds).toEqual(labels ? [label._id] : []);
+      const definitions = db.find('customFields', { boardIds: result });
+      expect(definitions).toHaveLength(copyOptions.customFields === false ? 0 : 1);
+      if (definitions.length) {
+        expect(definitions[0]._id).not.toBe(field._id);
+        expect(definitions[0]).toMatchObject({ name: field.name, type: field.type, boardIds: [result], settings: field.settings });
+        expect(card.customFields).toEqual([{ _id: definitions[0]._id, value: option._id }]);
+      } else expect(card.customFields).toEqual([]);
+    }
+    expect(db.findOne('cards', { _id: cardId })).toMatchObject(values);
+    expect(db.findOne('customFields', { _id: field._id })).toMatchObject(field);
+  } finally {
+    db.deleteMany('customFields', { boardIds: { $in: [boardId, ...ids] } });
+    db.cleanup({ boardIds: ids });
+  }
+});

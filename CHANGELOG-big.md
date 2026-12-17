@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields preserve final captures after 750 unrelated characters in nested optional ranges, negated classes, case-insensitive matches, and digit and whitespace groups. Tests cover 1,200 required iterations in minicards and card details. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c4e24732c9376cf634592fa805e1d58edad49ca2). [Tests](https://github.com/wekan/weddy/commit/7a4ec5df0e631d9d5425b2b697410cf9c42efa7a).
+
 - String Template fields preserve final named captures across 1,200 required repetitions of nested optional literals with a long unrelated prefix or suffix. The matcher excludes unrelated characters from the expansion estimate. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e3ea956274a9f9e3e38afdcc182c370a1cfa552). [Tests](https://github.com/wekan/weddy/commit/ba22c56ba925c6c40b20c7fe74e83b9ba003fdc4).
 
 - Taiga JSON exports ordered release IDs and names in wekan_releases when Scrum is selected. Reimport restores planned releases separately from milestones and keeps same-name releases distinct. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e4046957c5e159b32ed8890d30b6c2593cb264c). [Tests](https://github.com/wekan/weddy/commit/af7b935776adba57385894548ff327bab7f5c4d5).

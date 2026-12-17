@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card History shows changes to ballot visibility and participation by people outside the board when both WeKan snapshots include those settings. Vote and Planning Poker summaries omit voter identities. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/61e7969f2619e0e759cbe99914e3038c6451a1c2). [Shared tests](https://github.com/wekan/weddy/commit/dacb1c69c307ec5a95e1d633eb2f3c902be62fca).
+
 - Settings → Login can now turn off Forgot password. Weddy hides the links and rejects new requests while previously emailed links remain usable until expiry or redemption. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ec95e54ceb63887e6d79de304b30eb605d5d0439). [Shared tests](https://github.com/wekan/weddy/commit/a5cb6e7db1e9bf2ab3c4e226bada483f685922c3).
 
 - Settings → Login now controls self-registration. When self-registration is off, new members need a valid invitation for their address. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/188490658cedfddbce2f227c32bb6ee8130151f4). [Shared tests](https://github.com/wekan/weddy/commit/ab6b3500455b0d65d3d54ad47998c8019c7d3c1b).

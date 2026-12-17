@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Admins can archive selected boards and restore them from Archive. WebKit verified cancellation, preserved cards, ordinary member restrictions and two-board copies without source history. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3207165d462e3c01d8b35927425d82dd59934f9e). [Shared tests](https://github.com/wekan/weddy/commit/a4ad2705fa631bb705f25102aaca6eac64003a2e).
+
 - The complete WeKan selective board duplication suite now covers attachment bytes and covers. Gallery uploads and board copies record the stored original in Meteor-Files metadata. [Change](https://github.com/wekan/weddy/commit/9aacbb1b462db1befa9ac66df656653cffef0dd3).
 
 - Board admins can select boards on All Boards and choose which sections to duplicate. WebKit verified all sections, cards only, no sections and swimlanes only. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6c18362e631cf6c0f40645d9a97ec640c905d948). [Test manifest](https://github.com/wekan/weddy/commit/9588ae4251724cbe4b23ed0758e013ee74765eac).

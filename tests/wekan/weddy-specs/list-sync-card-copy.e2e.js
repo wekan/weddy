@@ -2304,6 +2304,32 @@ test('List Sync imports Microsoft Planner buckets and preserves task identity ac
   }
 });
 
+test('Microsoft To Do setup rejects custom endpoints and saves manually selected fields', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const token = 'synthetic-ms-setup';
+  const refused = await page.request.post('/_methods/apiImportList', {
+    data: ['mstodo', { token, url: 'https://other.invalid' }],
+  });
+  expect(refused.ok()).toBe(false);
+  expect(await refused.text()).not.toContain(token);
+  await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+  await page.locator('.js-pop-over .js-list-sync').click();
+  const pop = page.locator('.js-pop-over');
+  await pop.locator('.js-list-sync-type').selectOption('mstodo');
+  await pop.locator('.js-list-sync-token').fill(token);
+  await pop.locator('.js-list-sync-project-key').fill('Work_2=');
+  await pop.locator('[data-field="description"]').uncheck();
+  await pop.locator('[data-field="reminderDate"]').check();
+  try {
+    await pop.locator('.js-list-sync-save').click();
+    await expect.poll(() => db.findOne('lists', { _id: list }).syncSource?.fields).toEqual(['title', 'reminderDate']);
+    await expect(pop).toHaveCount(0);
+    expect(await page.content()).not.toContain(token);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
 test('List Sync imports Microsoft To Do pages with scoped cursors and zoned dates', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const config = { type: 'mstodo', projectKey: 'List_X==', token: 'synthetic-ms-token',

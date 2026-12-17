@@ -682,6 +682,7 @@ test('Shop submission validates contact, quote and terms and creates one private
       adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
       showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date(),
     });
+    db.insertOne('billingProfiles', { _id: db.uid('profile'), boardId, profile: { issuerName: 'Invoice Shop', paymentTermsDays: 21 } });
     update(12.5);
     await page.goto(root + '/shop/settings');
     const settings = page.locator('form:has([name=priceFieldId])');
@@ -743,8 +744,24 @@ test('Shop submission validates contact, quote and terms and creates one private
       lines: [{ cardId: card._id, title: 'Order shirt', quantity: 1, unitMinor: 1250, lineMinor: 1250 }],
       invoiceLines: [{ kind: 'product', cardId: card._id, title: '1 × Order shirt', quantity: 1, amountMinor: 1250, unitMinor: 1250 }],
     });
+    const owner = db.findOne('boards', { _id: boardId }).shopSettings.updatedBy;
+    expect(owner).toBeTruthy();
+    const [invoice] = db.find('billingInvoices', { boardId });
+    expect(invoice).toMatchObject({
+      kind: 'invoice', status: 'sent', createdBy: owner, customer: 'Buyer Example',
+      reference: order._id, currency: 'EUR', netMinor: 1250, totalMinor: 1250,
+      lines: order.shopOrder.invoiceLines, payments: [],
+    });
+    expect(invoice.issuer.issuerName).toBe('Invoice Shop');
+    expect(Date.parse(invoice.dueDate) - Date.parse(invoice.issueDate)).toBe(21 * 86400000);
+    expect(invoice.number).toMatch(/^INV-\d{4}-\d{4,}$/);
+    expect(order.shopOrder.invoiceId).toBe(invoice._id);
+    expect(order.shopOrder.invoiceNumber).toBe(invoice.number);
+    expect(order.description).toContain(invoice.number);
+    await expect(page.locator('body')).toContainText(invoice.number);
     const reference = order.description.match(/RF[0-9]{12,}/)?.[0];
     expect(reference).toBeTruthy();
+    expect(invoice.paymentReference).toBe(reference);
     await expect(page.locator('body')).toContainText(reference);
     const payment = 'https://pay.example.org/' + order._id + '?total=12.50&currency=EUR&ref=' + reference;
     const paypal = 'https://paypal.me/MarketSeller/12.50EUR';
@@ -838,7 +855,8 @@ test('Shop submission validates contact, quote and terms and creates one private
     // SMTP uses quoted-printable soft wraps and escapes the query delimiters.
     const message = queueOnly ? raw : raw.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi,
       (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-    for (const value of [order._id, reference, qrr, payment, paypal, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
+    expect(db.find('billingInvoices', { boardId })).toHaveLength(1);
+    for (const value of [invoice.number, order._id, reference, qrr, payment, paypal, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
     expect(message).not.toContain('Wrap separately');
     await page.goto(root + '?view=shop&cart=1');
     await expect(page.locator('.shop-view')).toContainText('Your cart is empty.');
@@ -850,6 +868,8 @@ test('Shop submission validates contact, quote and terms and creates one private
     await expect(settings.locator('[name=ordersListId]')).toHaveValue('');
     expect((await publish()).status()).toBe(409);
   } finally {
+    db.deleteMany('billingInvoices', { boardId });
+    db.deleteMany('billingProfiles', { boardId });
     if (sink) await sink.close();
     if (queueOnly) db.deleteMany('ruleEmailJobs', { to: recipient });
     db.deleteMany('customFields', { _id: { $in: [price, stock] } });
@@ -973,8 +993,18 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
         sql('DROP TRIGGER reject_shop_stock');
       }
     }
-    const response = await post();
+    expect(db.find('billingInvoices', { boardId })).toHaveLength(0);
+    const config = db.findOne('settings', {});
+    let response;
+    try {
+      if (currency === 'SEK') db.updateOne('settings', { _id: config._id }, { $set: { 'featureStates.billing': false } });
+      response = await post();
+    } finally {
+      if (currency === 'SEK') db.updateOne('settings', { _id: config._id }, config.featureStates
+        ? { $set: { featureStates: config.featureStates } } : { $unset: { featureStates: 1 } });
+    }
     expect(response.status()).toBe(201);
+    expect(db.find('billingInvoices', { boardId })).toHaveLength(currency === 'SEK' ? 0 : 1);
     await page.setContent(await response.text());
     const order = saved()[0];
     if (walletCurrencies.includes(currency)) {
@@ -1113,6 +1143,7 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     await page.goto(root + '?view=shop');
     await expect(shop).toContainText('Sold out');
   } finally {
+    db.deleteMany('billingInvoices', { boardId });
     db.deleteMany('customFields', { _id: { $in: [price, stock] } });
   }
 });

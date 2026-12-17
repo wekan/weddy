@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verified that private-only mode keeps new instance-wide boards private and refuses an existing board’s switch to instance visibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1f661e94cd9245bef611acd3e454ae616db71467). [Tests](https://github.com/wekan/weddy/commit/b7b87b919a7fdd44bd45087f8b497e32197b8925).
+
 - Registration invitations check each board and custom role before granting access. Non-admins need closed registration, explicit domain invitation permission and a verified address on the configured domain. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/18963127584aee7372c74572e9359d1523d40d51). [Tests](https://github.com/wekan/weddy/commit/4ad885f241caa63c3addc14747f2cce1135fd6a1).
 
 - Hourly maintenance creates daily, weekly and monthly card copies with the original title, description, labels and custom fields. Only the original repeats. Archived and deleted cards are skipped, and repeated scans do not duplicate a due copy. [Change and tests](https://github.com/wekan/caddy-wekan-plugin/commit/74f2e1084c1d70e30898a3ba9d53ac800c290a92).

@@ -350,6 +350,51 @@ test('Checklist minicard visibility can be changed and restored from History', a
   }
 });
 
+for (const entityType of ['checklist', 'checklistItem']) {
+  for (const changeType of ['added', 'removed']) {
+    test(`History replays a ${entityType} deadline ${changeType} with one snapshot`, async ({ boardPage: page, board, user }) => {
+      const { boardId } = board;
+      const { _id: cardId } = db.findOne('cards', { boardId });
+      const checklistId = db.uid('checklist');
+      const itemId = db.uid('item');
+      const entityId = entityType === 'checklist' ? checklistId : itemId;
+      const collection = entityType + 's';
+      const at = new Date('2027-02-01T10:20:00.123Z');
+      const snapshot = { field: 'dueAt', isDate: true, value: at.getTime() };
+      const added = changeType === 'added';
+      const _id = db.uid('deadline');
+      try {
+        db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Review', sort: 0 });
+        db.insertOne('checklistItems', { _id: itemId, checklistId, boardId, cardId, title: 'Read', sort: 0 });
+        db.insertOne('changeHistory', {
+          _id, boardId, cardId, entityId, entityType, userId: user.id, group: 'checklists',
+          changeType, createdAt: new Date(), undone: false,
+          previousContent: added ? null : snapshot, newContent: added ? snapshot : null,
+        });
+        for (const [method, key, set] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
+          const selector = { _id: entityId };
+          const newer = new Date('2028-04-04T10:00:00Z');
+          db.updateOne(collection, selector, { $set: { dueAt: newer } });
+          const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
+          const blocked = await replay();
+          if (blocked.error) expect(blocked.error).toBe('history-conflict');
+          else expect(blocked.result[key]).toBe(false);
+          expect(new Date(db.findOne(collection, selector).dueAt)).toEqual(newer);
+          db.updateOne(collection, selector, set ? { $set: { dueAt: at } } : { $unset: { dueAt: '' } });
+          expect(await replay()).toMatchObject({ result: { [key]: true } });
+          const current = db.findOne(collection, selector).dueAt;
+          expect(current == null ? null : new Date(current)).toEqual(set ? null : at);
+          expect(db.findOne('checklistItems', { _id: itemId }).title).toBe('Read');
+        }
+      } finally {
+        db.deleteMany('changeHistory', { boardId, _id });
+        db.deleteOne('checklistItems', { _id: itemId });
+        db.deleteOne('checklists', { _id: checklistId });
+      }
+    });
+  }
+}
+
 for (const source of ['card details', 'REST']) {
   test(`History records checklist and item deadline edits from ${source}`, async ({ page, board, user }) => {
     const { boardId } = board;

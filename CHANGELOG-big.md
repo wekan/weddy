@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared browser tests cover Shop cart quantities, changing prices, VAT, stock limits and removing unavailable products. [Shared tests](https://github.com/wekan/weddy/commit/352f2f37794be7605701d279b96be51baf480e39).
+
 - Shared browser tests check setting and clearing Shop as the public default without changing the member view. [Shared tests](https://github.com/wekan/weddy/commit/cef7735802d2b4ab5342e43c39e46f49d9636f3a).
 
 - Shared browser tests cover Shop category filters, hidden labels, product covers and fallback images. [Shared tests](https://github.com/wekan/weddy/commit/efcb2f2e817a74b8df591942d2d5b0bab009c65a).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- OPML and Leo exports include distinct members and assignees only when People is selected. Card nodes use the WeKan XML attributes _wekanAssignee, _wekanAssignee2 and so on. Import maps these names to existing accounts, inactive placeholders or the importer. Leo clones inherit the original assignment. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/70a69925cf1ee7fef40f02c17a2b76db9182bc9e). [UI tests](https://github.com/wekan/weddy/commit/60222244a227723040c7f516577630576aa436fb).
+
 - Org mode imports read ASSIGNEE and ASSIGNEE+ in card property drawers. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Selecting People exports distinct members and assignees as these properties. Custom fields with those names receive a CUSTOM_ prefix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8e10151ad3ef1dd7f853f5fe72c1c0cbdc8c865a). [UI tests](https://github.com/wekan/weddy/commit/9af870b892a209d328e659394b16d2980d999af2).
 
 - Selecting People on Taskwarrior exports writes each distinct assignee and member once, using the custom text attributes assigned, assigned2 and so on. Reimport reads consecutive names as assignees. Default exports omit these attributes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e5555b90acc693fb81315032ba482b9176e4fdfe). [UI tests](https://github.com/wekan/weddy/commit/62c341d9ded0ac0552bc30a085ea0a876510526f).

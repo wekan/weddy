@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared browser tests cover SEPA recipient validation, disabling and clearing the method, and saving payment reference choices. [Shared tests](https://github.com/wekan/weddy/commit/45540aab53a7993b0544f59f1ed1f877f048e01a).
+
 - Shop payment links require a fixed HTTPS host. Order placeholders remain available in paths and queries. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ecf7187f864acd90998046c9ee5b360c36089b2d). [Shared tests](https://github.com/wekan/weddy/commit/219739f32a6d462959ba329377be056e589af8c7).
 
 - Shared browser tests cover five manual payment methods, including disabling cash and clearing custom instructions. [Shared tests](https://github.com/wekan/weddy/commit/eae3d000bc5ccfd8fda537c4e00fcc4ef628f90b).

@@ -168,6 +168,54 @@ test('Card History shows the filename from a legacy attachment snapshot', async 
   }
 });
 
+for (const [entityType, field] of [['card', 'coverId'], ['board', 'backgroundImageURL']]) {
+  test(`History replays ${field} with one snapshot`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+    const entityId = entityType === 'card' ? cardId : boardId;
+    const collection = entityType + 's';
+    const selector = { _id: entityId };
+    const image = db.uid('image');
+    const newer = db.uid('image');
+    const value = id => id && entityType === 'board' ? `/cdn/storage/attachments/${id}` : id;
+    const snapshot = { field, value: value(image) };
+    const set = id => db.updateOne(collection, selector, { $set: { [field]: value(id) } });
+    const read = () => db.findOne(collection, selector)[field] ?? '';
+    try {
+      for (const _id of [image, newer]) {
+        db.insertOne('attachments', { _id, name: 'image.png', type: 'image/png', userId: user.id, meta: { boardId, cardId } });
+      }
+      for (const changeType of ['added', 'removed']) {
+        const added = changeType === 'added';
+        const _id = db.uid('image-history');
+        db.insertOne('changeHistory', {
+          _id, boardId, entityId, entityType, ...(entityType === 'card' ? { cardId } : {}),
+          group: 'attachments', userId: user.id, createdAt: new Date(), undone: false, changeType,
+          previousContent: added ? null : snapshot, newContent: added ? snapshot : null,
+        });
+        try {
+          for (const [method, key, full] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
+            const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
+            set(newer);
+            const blocked = await replay();
+            if (blocked.error) expect(blocked.error).toBe('history-conflict');
+            else expect(blocked.result[key]).toBe(false);
+            expect(read()).toBe(value(newer));
+            set(full ? image : '');
+            expect(await replay()).toMatchObject({ result: { [key]: true } });
+            expect(read()).toBe(full ? '' : value(image));
+            if (entityType === 'board') expect(db.findOne(collection, selector).backgroundImageId ?? '').toBe(full ? '' : image);
+          }
+        } finally {
+          db.deleteMany('changeHistory', { boardId, _id });
+        }
+      }
+    } finally {
+      db.deleteMany('attachments', { _id: { $in: [image, newer] } });
+    }
+  });
+}
+
 test('Card History records setting and clearing an attachment cover', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });

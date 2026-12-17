@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- All Boards honors the saved table view. Users who can create boards can open the form from Remaining or Starred and dismiss it with Escape. Home shows the accessible default board. Home and Archive omit the creation control. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/aeb6701327f66c03fa4da7d500ab9c4250bfedcf). [Shared tests](https://github.com/wekan/weddy/commit/230b91dcbf0c3e8b0958263a1f35c80fd3e5406c).
+
 - Deleting a template container clears matching profile references and leaves newer containers intact. Board removal preserves custom fields shared with other boards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2396cd9a2a2d4be2c286a179ec8eafa9dfd7a861). [Shared tests](https://github.com/wekan/weddy/commit/4cac05356e71df16ba4cf8936a31e7c36c816e4c).
 
 - Add Template Container creates a private board with card, list and board template swimlanes. The profile tracks their IDs. Repeated requests reuse the active container and replace archived containers. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/48e934b5d5edf2c55832ec788764fe9d808ac73d). [Shared tests](https://github.com/wekan/weddy/commit/4284e434ab54c87f45b8d76579551f9fd2164f97).

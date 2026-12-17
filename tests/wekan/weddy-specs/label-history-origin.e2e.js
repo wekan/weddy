@@ -54,3 +54,39 @@ test('#6973: REST label deletion records the label and its assignments', async (
     restoredFromId: history._id, changeType: 'restored', 'newContent.label._id': label._id,
   })).toMatchObject({ userId: user.id, source: 'web' });
 });
+
+test('board label History translates unnamed snapshots and shows renames', async ({ boardPage: page, user, board }) => {
+  await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
+  const fixtures = [
+    [{ name: ' ', color: 'blue' }, null, 'sininen'],
+    [null, { color: 'blue' }, 'sininen'],
+    [{ name: 'Old <b>name</b>' }, { name: 'New & final' }, 'Old <b>name</b> → New & final'],
+    [{ color: 'blue' }, { name: 'Named' }, 'sininen → Named'],
+    [{ name: 'Same' }, { name: 'Same' }, 'Same'],
+    [{ color: 'unknown-shade' }, null, 'unknown-shade'],
+    [{ name: '' }, null, null],
+  ];
+  const ids = [];
+  try {
+    for (const [before, after] of fixtures) {
+      const id = db.uid('history');
+      const entityId = db.uid('label');
+      ids.push({ id, entityId });
+      db.insertOne('changeHistory', {
+        _id: id, boardId: board.boardId, entityType: 'board', entityId, group: 'labels',
+        changeType: !after ? 'removed' : before ? 'edited' : 'restored',
+        userId: user.id, createdAt: new Date(),
+        previousContent: before && { label: { _id: entityId, ...before } },
+        newContent: after && { label: { _id: entityId, ...after } },
+      });
+    }
+    await page.goto('/b/' + board.boardId + '/history');
+    for (const [index, { id, entityId }] of ids.entries()) {
+      const cell = page.locator(`.js-history-row[data-id="${id}"] .history-content`);
+      await expect(cell).toHaveText(fixtures[index][2] || entityId);
+      await expect(cell.locator('b')).toHaveCount(0);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { _id: { $in: ids.map(row => row.id) } });
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card History renders String Template inputs using the current format and separator. Title placeholders stay literal because the original card, board, list and swimlane titles are unavailable. If two versions render identically, History shows the original inputs. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0f3cdc22819cf922f2a07847fb4d24446167ad05). [UI tests](https://github.com/wekan/weddy/commit/1d19178eca0134de36de04041dcc0890fbbeff62).
+
 - Card History uses the configured date format for custom dates, shows the current currency code with amounts and translates checkbox values as Yes or No. Zero and unchecked values remain visible when a field is cleared. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/44c0e7a15226776bce764d02ad619108c810ee81). [UI tests](https://github.com/wekan/weddy/commit/f7044dcf804848e84da1baf4810cf337efce7507).
 
 - Card History shows current names for dropdown and multi-select choices in selection order. Removed options keep their saved IDs. The summary omits fields belonging to other boards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9328d4d4ddd9ad6e732ef7e5be01387d7323444b). [UI tests](https://github.com/wekan/weddy/commit/3e17f0485181c7e1a6995299bba27f7f80e44258).

@@ -653,6 +653,55 @@ test('Card History distinguishes cleared spent time from zero', async ({ boardPa
   }
 });
 
+test('Card recurrence validates edits and supports undo redo and restore', async ({ page, board, user }) => {
+  const boardId = board.boardId;
+  const { _id: cardId, listId } = db.findOne('cards', { boardId });
+  const path = `/api/boards/${boardId}/lists/${listId}/cards/${cardId}`;
+  const scope = { boardId, entityId: cardId, entityType: 'card', 'newContent.field': 'recurrenceInterval' };
+  try {
+    const original = db.findOne('cards', { _id: cardId }).recurrenceInterval;
+    const rejected = await updateWithRevision(page.request, path, user.token, { recurrenceInterval: 'yearly' });
+    expect(rejected.status()).toBe(400);
+    expect(db.findOne('cards', { _id: cardId }).recurrenceInterval).toBe(original);
+    expect(db.find('changeHistory', scope)).toHaveLength(0);
+
+    for (const recurrenceInterval of ['weekly', 'none']) {
+      const result = await updateWithRevision(page.request, path, user.token, { recurrenceInterval });
+      expect(result.status()).toBe(200);
+    }
+    const first = db.findOne('changeHistory', { ...scope, 'newContent.value': 'weekly' });
+    const cleared = db.findOne('changeHistory', { ...scope, 'newContent.value': 'none' });
+    expect(first?.group).toBe('dates');
+    expect(cleared?.previousContent.value).toBe('weekly');
+    await loginWithToken(page, user.id, user.token);
+    expect(first.previousContent.value).toBe('none');
+    for (const [action, expected] of [['undoLast', 'weekly'], ['redoLast', 'none']]) {
+      if (action === 'redoLast') {
+        db.updateOne('cards', { _id: cardId }, { $set: { recurrenceInterval: 'daily' } });
+        const conflict = await page.request.post('/_methods/changeHistory.redoLast', { data: [boardId] });
+        const outcome = await conflict.json();
+        if (outcome.error) expect(outcome.error).toBe('history-conflict');
+        else expect(outcome.result.redone).toBe(false);
+        expect(db.findOne('cards', { _id: cardId }).recurrenceInterval).toBe('daily');
+        db.updateOne('cards', { _id: cardId }, { $set: { recurrenceInterval: 'weekly' } });
+      }
+      const response = await page.request.post('/_methods/changeHistory.' + action, { data: [boardId] });
+      expect(response.status()).toBe(200);
+      await expect.poll(() => db.findOne('cards', { _id: cardId }).recurrenceInterval).toBe(expected);
+    }
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const row = id => page.locator(`.js-history-row[data-id="${id}"]`);
+    await expect(row(cleared._id).locator('.history-content')).toHaveText('Weekly → Off (do not recur automatically)');
+    await row(first._id).locator('.js-history-select').check();
+    await page.locator('.js-history-restore').click();
+    await expect.poll(() => db.findOne('cards', { _id: cardId }).recurrenceInterval).toBe('weekly');
+    await expect.poll(() => db.findOne('changeHistory', { ...scope, restoredFromId: first._id }))
+      .toMatchObject({ changeType: 'restored', newContent: { field: 'recurrenceInterval', value: 'weekly' } });
+  } finally {
+    db.deleteMany('changeHistory', scope);
+  }
+});
+
 test('History rejects invalid spent time and restores a valid correction', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const { _id: cardId, listId } = db.findOne('cards', { boardId });

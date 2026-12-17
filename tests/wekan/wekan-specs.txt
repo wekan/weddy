@@ -455,20 +455,11 @@ checklist-item-reorder.e2e.js: #6723 third-position drop follows placeholder (ha
 03-cards-operations.e2e.js: currency custom fields save and offer an X beside Save
 03-cards-operations.e2e.js: a date custom field tooltip names the field, not "Starts on"
 03-cards-operations.e2e.js: custom field layout toggle switches and persists its layout
-07-attachments-links.e2e.js: stored HTML is forced to a safe download on the original Meteor-Files route
-07-attachments-links.e2e.js: card description can contain a link that renders as a clickable anchor
-07-attachments-links.e2e.js: paste image listener is attached to the card description editor
-07-attachments-links.e2e.js: copy-link row copies a valid URL to the clipboard
+07-attachments-links.e2e.js
 69-comment-card-boundary.e2e.js: DDP cannot attach a comment to a foreign private-board card
 unassigned-attach-bleed.e2e.js: an unassigned assigned-only member can no longer upload to or delete from the card
-07-attachments-links.e2e.js: preserves the original names of IFC and CNC attachments
-07-attachments-links.e2e.js: attachment panel button opens from card details
-07-attachments-links.e2e.js: file input for attachments is present in the DOM
-07-attachments-links.e2e.js: the attachment overlay provides native PDF and isolated Office previews
-07-attachments-links.e2e.js: PDF previews are replaced when navigating or reopening the viewer
 weddy-specs/22-attachment-gallery.e2e.js
 weddy-specs/office-attachment.e2e.js
-07-attachments-links.e2e.js: attachment area displays existing attachments without errors
 svg-attachment.e2e.js: an uploaded SVG is sanitized, previewed, a cover and a board background
 
 frame-bleed.e2e.js
@@ -713,7 +704,6 @@ rtl-list-resize.e2e.js
 03-cards-operations.e2e.js: Cards – operations › custom field layout toggle switches and persists its layout
 03-cards-operations.e2e.js: Cards – operations › add-to-top places the card first in the list
 03-cards-operations.e2e.js: Cards – operations › add-to-bottom places the card last in the list
-07-attachments-links.e2e.js: Attachments & links › card description can contain a link that renders as a clickable anchor
 08-notifications-activity.e2e.js: Notifications & activity log › #6658: assigning a muted board member creates no notification
 08-notifications-activity.e2e.js: Notifications & activity log › activity log shows board-level activities
 08-notifications-activity.e2e.js: Notifications & activity log › working (time) log fields are accessible on a card

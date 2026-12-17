@@ -1339,6 +1339,47 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('Taskwarrior repeats only the latest open instance of each series', async ({ loggedInPage: page }) => {
+  const cases = [
+    ['Older', 'weekly', 'a', '20260101'],
+    ['Latest', '1w', 'a', '20260108', 'weekly'],
+    ['Tie', 'weekly', 'a', '20260108'],
+    ['Finished', 'weekly', 'a', '20260115'],
+    ['First', 'P1M', 'b', '20260110', 'monthly'],
+    ['Earlier', 'monthly', 'b', '20260102'],
+    ['Standalone', 'daily', '', '20260103', 'daily'],
+    ['Unsupported', '2w'],
+    ['Limited', 'daily'],
+  ];
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/taskwarrior');
+    const tasks = cases.map(([description, recur, parent, day], index) => ({
+      uuid: 'instance-' + index, description, recur, parent,
+      status: description === 'Finished' ? 'completed' : 'pending',
+      due: day && day + 'T120000Z', entry: '20200101T000000Z',
+      until: description === 'Limited' ? '20270101T120000Z' : undefined,
+    }));
+    tasks.push({ uuid: 'a', status: 'recurring', recur: 'weekly' });
+    await page.locator('#import-textarea').fill(JSON.stringify(tasks));
+    const started = Date.now() - 1000;
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const cards = db.find('cards', { boardId });
+    expect(cards).toHaveLength(cases.length);
+    for (const [title, , , , interval] of cases) {
+      const card = cards.find(entry => entry.title === title);
+      expect(card.recurrenceInterval || undefined, title).toBe(interval);
+      if (interval) {
+        const last = new Date(card.lastRecurrenceAt).getTime();
+        expect(last, title).toBeGreaterThanOrEqual(started);
+        expect(last, title).toBeLessThanOrEqual(Date.now());
+      } else expect(card.lastRecurrenceAt).toBeFalsy();
+    }
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('TickTick CSV restores supported repeat rules and skips finished or restricted schedules', async ({ loggedInPage: page }) => {
   const cases = [
     ['Daily', 'FREQ=DAILY', 'daily'],

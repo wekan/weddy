@@ -2823,3 +2823,71 @@ for (const split of [false, true]) {
     }
   });
 }
+
+for (const source of ['csv', 'excel']) {
+  for (const mode of ['map', 'placeholder', 'me']) {
+    test(source + ' column mapping imports owners and participants in ' + mode + ' mode', async ({ loggedInPage: page, user }) => {
+      const prefix = db.uid('sheet');
+      const names = [prefix + ' owner', prefix + ' other'];
+      const titles = source === 'csv' ? [prefix] : [prefix, prefix + 'B'];
+      const rows = titles.map((title, i) => [title, 'Doing', names[0], names[i], names[i]]);
+      const headers = ['Title', 'List', 'Owner', 'Members', 'Assignees'];
+      const boardIds = [];
+      try {
+        await navigateInApp(page, '/import/' + source);
+        if (source === 'csv') {
+          await page.locator('#import-textarea').fill([headers, ...rows].map(row => row.join(',')).join('\n'));
+        } else {
+          const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+          const book = new ExcelJS.Workbook();
+          rows.forEach(row => book.addWorksheet(row[0]).addRows([headers, row]));
+          await page.locator('.js-import-file').setInputFiles({
+            name: 'people.xlsx', buffer: Buffer.from(await book.xlsx.writeBuffer()),
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+        }
+        await page.locator('form:has(.js-import-file) [type="submit"], form:has(#import-textarea) [type="submit"]').first().click();
+        const mapping = page.locator('.js-csv-mapping');
+        for (const [i, field] of ['title', 'list', 'owner', 'members', 'assignees'].entries()) {
+          await mapping.locator('#csv-map-' + field).selectOption(String(i));
+        }
+        await mapping.locator('.js-csv-people-mode').selectOption(mode);
+        const submit = mapping.locator('.js-csv-mapping-import');
+        if (mode === 'map') {
+          await submit.click();
+          const fields = mapping.locator('.js-csv-people-fields');
+          await expect(fields.locator('input')).toHaveCount(titles.length);
+          expect(db.findOne('cards', { title: prefix })).toBeFalsy();
+          if (source === 'excel') {
+            await fields.getByLabel(names[0]).fill(user.username);
+            await fields.getByLabel(names[1]).fill(prefix + '-missing');
+            await submit.click();
+            await expect(mapping.locator('.js-csv-mapping-error')).toBeVisible();
+            for (const title of titles) expect(db.findOne('boards', { title })).toBeFalsy();
+          }
+          for (const name of names.slice(0, titles.length)) await fields.getByLabel(name).fill(user.username);
+        }
+        await submit.click();
+        await waitForImportedBoard(page);
+        for (const [i, title] of titles.entries()) {
+          const card = db.findOne('cards', { title });
+          boardIds.push(card.boardId);
+          if (mode === 'placeholder') {
+            for (const [id, name] of [[card.userId, names[0]], [card.assignees[0], names[i]]]) {
+              const person = db.findOne('users', { _id: id });
+              expect(person.loginDisabled).toBe(true);
+              expect(person.profile.fullname).toBe(name);
+            }
+          } else {
+            expect(card.userId).toBe(user.id);
+            expect(card.assignees).toEqual([user.id]);
+          }
+          expect(card.members).toEqual(card.assignees);
+        }
+      } finally {
+        if (boardIds.length) db.cleanup({ boardIds });
+        for (const name of names) db.deleteMany('users', { importUsernames: name });
+      }
+    });
+  }
+}

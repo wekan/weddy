@@ -410,6 +410,10 @@ test('Shop cart uses current prices and stock and removes hidden products', asyn
     await form.locator('[name=currency]').fill('KWD');
     await form.locator('[name=priceFieldId]').selectOption(price);
     await form.locator('[name=stockFieldId]').selectOption(stock);
+    const orders = db.find('lists', { boardId }).find(list => list._id !== card.listId);
+    await form.locator('[name=ordersListId]').selectOption(orders._id);
+    await form.locator('[name=termsUrl]').fill('https://example.org/shop-terms');
+    await form.locator('[name=billingIssuerName]').fill('Merchant & Co');
     await form.locator('[type=submit]').click();
     await page.goto(root + '?view=shop');
     const shop = page.locator('.shop-view');
@@ -436,10 +440,24 @@ test('Shop cart uses current prices and stock and removes hidden products', asyn
     await page.goto(cartURL);
     await expect(shop).toContainText('7.841 KWD');
     await expect(shop.locator('.shop-price')).toContainText('38.591 KWD');
+    const checkout = shop.locator('a[href*="checkout=1"]');
+    await checkout.click();
+    await expect(shop).toContainText('Merchant & Co');
+    await expect(shop).toContainText('3 × 10.250 KWD');
+    await expect(shop.locator('.shop-price')).toContainText('38.591 KWD');
+    await expect(shop.locator('a[href="https://example.org/shop-terms"]')).toBeVisible();
+    await expect(qty).toHaveCount(0);
+    db.updateOne('lists', { _id: orders._id }, { $set: { archived: true } });
+    await page.reload();
+    await expect(shop.locator('a[href="https://example.org/shop-terms"]')).toHaveCount(0);
+    await expect(checkout).toHaveCount(0);
+    db.updateOne('lists', { _id: orders._id }, { $set: { archived: false } });
+    await page.goto(cartURL);
     update(10.25, 2);
     await page.reload();
     await expect(shop).toContainText('Sold out');
     await expect(shop.locator('.shop-price')).toContainText('0.000 KWD');
+    await expect(checkout).toHaveCount(0);
     db.updateOne('cards', { _id: card._id }, { $set: { customFields: [] } });
     await page.reload();
     await expect(shop).not.toContainText('Cart shirt');
@@ -448,4 +466,38 @@ test('Shop cart uses current prices and stock and removes hidden products', asyn
   } finally {
     db.deleteMany('customFields', { _id: { $in: [price, stock] } });
   }
+});
+
+test('Shop order settings require a private list separate from sales', async ({ boardPage: page, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const boardId = board.boardId;
+  const path = '/b/' + boardId + '/' + board.slug + '/shop/settings';
+  const [orders, sales] = db.find('lists', { boardId, archived: false });
+  await page.goto(path);
+  const target = page.locator('select[name=ordersListId]');
+  const form = page.locator('form').filter({ has: target });
+  const guest = form.locator('[name=guestCheckout]');
+  const terms = form.locator('[name=termsUrl]');
+  const link = 'https://example.org/terms?a=1&b=2';
+  await target.selectOption(orders._id);
+  await guest.check();
+  await terms.fill(link);
+  await form.locator('[name=saleListIds][value="' + sales._id + '"]').check();
+  await form.locator('[type=submit]').click();
+  await page.goto(path);
+  await expect(target).toHaveValue(orders._id);
+  await expect(guest).toBeChecked();
+  await expect(terms).toHaveValue(link);
+  await expect(form.locator('[name=saleListIds][value="' + orders._id + '"]')).toHaveCount(0);
+  const post = extra => page.request.post(path, { form: { currency: 'EUR', ordersListId: orders._id, ...extra } });
+  for (const invalid of [{ saleListIds: orders._id }, { termsUrl: 'https://buyer@example.org/' },
+    { termsUrl: 'javascript:alert(1)' }, { ordersListId: 'missingList' }]) {
+    expect((await post(invalid)).status()).toBe(400);
+  }
+  await page.reload();
+  await expect(terms).toHaveValue(link);
+  db.updateOne('boards', { _id: boardId }, { $set: { permission: 'public' } });
+  await page.reload();
+  await expect(target.locator('option[value="' + orders._id + '"]')).toHaveCount(0);
+  expect((await post({})).status()).toBe(400);
 });

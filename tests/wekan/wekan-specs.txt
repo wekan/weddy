@@ -252,8 +252,8 @@ notification-delivery-settings.e2e.js: #5171 tray: an entry scheduled for later 
 assigned-card-methods.e2e.js
 67-private-only-board-policy.e2e.js
 weddy-specs/card-conversion.e2e.js
-instance-board-visibility.e2e.js: the owner can make a board visible to signed-in users
-instance-board-visibility.e2e.js: "private boards only" refuses an instance-wide board too
+instance-board-visibility.e2e.js
+weddy-specs/board-subscription.e2e.js
 11-labels-duedates.e2e.js: label selector popup opens from a card
 11-labels-duedates.e2e.js: creating a new label via the popup shows it in the list
 11-labels-duedates.e2e.js: applying a seeded label to a card shows it in card details

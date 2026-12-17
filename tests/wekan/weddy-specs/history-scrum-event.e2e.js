@@ -122,38 +122,43 @@ test('Scrum History displays event type, schedule and timebox changes', async ({
     page.evaluate(({ method, args }) => Meteor.callAsync(method, ...args), { method, args });
   try {
     const sprint = await call('scrum.saveSprint', boardId, null, { name: 'History sprint' }, null);
+    const next = await call('scrum.saveSprint', boardId, null, { name: 'Next <input>' }, null);
     const event = await call('scrum.saveEvent', boardId, null, {
       sprintId: sprint._id, name: 'Customer demo', kind: 'review', startsAt: '2026-09-30T12:00:00Z', timeboxMinutes: 0,
     }, null);
     const card = db.findOne('cards', { boardId });
     await call('scrum.saveEvent', boardId, event._id, {
-      kind: 'planning', timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z', followUpCardIds: [card._id],
+      sprintId: next._id, kind: 'planning', timeboxMinutes: 25, startsAt: '2026-09-30T13:15:00Z', followUpCardIds: [card._id],
     }, event.revision);
     await page.goto('/b/' + boardId + '/history');
     const summaries = page.locator('.history-content');
     await expect(summaries.filter({ hasText: 'Customer demo — Sprint Review → Customer demo — Sprint Planning' })).toHaveCount(1);
+    const changed = summaries.filter({ hasText: 'Sprint: History sprint → Next <input>' });
+    await expect(changed).toHaveCount(1);
+    await expect(changed.locator('input')).toHaveCount(0);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 0 → 25' })).toHaveCount(1);
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 0 → 1 — Added: 1' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 0 → 1 — Added: 1 (' + card.title + ')' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 12:00 → 2026-09-30 13:15' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     await expect(summaries.filter({ hasText: 'Customer demo — Sprint Planning → Customer demo — Sprint Review' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Sprint: Next <input> → History sprint' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Timebox (minutes): 25 → 0' })).toHaveCount(1);
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 0 — Removed: 1' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 0 — Removed: 1 (' + card.title + ')' })).toHaveCount(1);
     await expect(summaries.filter({ hasText: 'Date: 2026-09-30 13:15 → 2026-09-30 12:00' })).toHaveCount(1);
     const restored = db.findOne('scrumEvents', { _id: event._id });
     const first = await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [card._id] }, restored.revision);
     const other = db.find('cards', { boardId }).find(candidate => candidate._id !== card._id);
     const replaced = await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [other._id] }, first.revision);
     await page.reload();
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 — Added: 1 — Removed: 1' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 — Added: 1 (' + other.title + ') — Removed: 1 (' + card.title + ')' })).toHaveCount(1);
     const third = db.find('cards', { boardId }).find(candidate => ![card._id, other._id].includes(candidate._id));
     await call('scrum.saveEvent', boardId, event._id, { followUpCardIds: [card._id, third._id] }, replaced.revision);
     await page.reload();
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 2 — Added: 2 — Removed: 1' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 1 → 2 — Added: 2 (' + card.title + ', ' + third.title + ') — Removed: 1 (' + other.title + ')' })).toHaveCount(1);
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
-    await expect(summaries.filter({ hasText: 'Follow-up cards: 2 → 1 — Added: 1 — Removed: 2' })).toHaveCount(1);
+    await expect(summaries.filter({ hasText: 'Follow-up cards: 2 → 1 — Added: 1 (' + other.title + ') — Removed: 2 (' + card.title + ', ' + third.title + ')' })).toHaveCount(1);
     const creationRow = page.locator('.js-history-row').filter({
       has: summaries.filter({ hasText: /Timebox \(minutes\): 0 — Follow-up cards: 0(?!\s*→)/ }),
     });

@@ -453,6 +453,8 @@ unassigned-attach-bleed.e2e.js: an unassigned assigned-only member can no longer
 weddy-specs/22-attachment-gallery.e2e.js
 weddy-specs/board-copy-options.e2e.js
 board-copy-selection.e2e.js
+issue-menu-actions.e2e.js: #2321: multiselection duplicates boards without source history
+issue-menu-actions.e2e.js: board tiles have no action menu and normal members cannot archive or duplicate
 weddy-specs/office-attachment.e2e.js
 svg-attachment.e2e.js: an uploaded SVG is sanitized, previewed, a cover and a board background
 

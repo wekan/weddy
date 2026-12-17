@@ -165,3 +165,27 @@ test('board copies select labels and independent dropdown definitions with their
     db.cleanup({ boardIds: ids });
   }
 });
+
+test('All Boards archive can be cancelled and restored without losing cards', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const cards = () => db.find('cards', { boardId }).map(c => c._id).sort();
+  const before = cards();
+  await page.goto('/allboards/remaining');
+  await page.locator('.js-all-boards-sidebar-multiselection').click();
+  const tile = page.locator('li.js-board.' + boardId);
+  await tile.locator('.js-toggle-board-multi-selection').check();
+  const archive = page.locator('.js-archive-selected-boards');
+  page.once('dialog', dialog => dialog.dismiss());
+  await archive.click();
+  expect(db.getBoard(boardId).archived).toBe(false);
+  page.once('dialog', dialog => dialog.accept());
+  await archive.click();
+  await expect(tile).toHaveCount(0);
+  expect(db.getBoard(boardId).archived).toBe(true);
+  await page.goto('/allboards/archive');
+  await tile.locator('.js-restore-board').click();
+  await expect.poll(() => db.getBoard(boardId).archived).toBe(false);
+  await page.goto('/allboards/remaining');
+  await expect(tile).toBeVisible();
+  expect(cards()).toEqual(before);
+});

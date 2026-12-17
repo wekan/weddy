@@ -2199,3 +2199,68 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup checks Asana section membership and pagination before importing tasks', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'asana', projectKey: '123/456', token: 'synthetic-asana-token',
+    fields: ['title', 'description', 'startDate', 'dueDate'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
+    data: [list, { ...config, ...patch }],
+  })).json();
+  const task = { gid: '12345678901234567890', name: 'Release notes', notes: 'Review', completed: false,
+    start_on: '2027-01-03', due_at: '2027-01-04T15:40:00.000Z',
+    memberships: [{ project: { gid: '123' }, section: { gid: '456' } }] };
+  const other = { ...task, gid: '789', name: 'Other', memberships: [{ project: { gid: '123' }, section: { gid: '457' } }] };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'asana' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('Asana');
+    expect(await page.content()).not.toContain(config.token);
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  try {
+    for (const patch of [{ token: null }, { archiveCards: true }, { projectKey: '123/456/7' },
+      { projectKey: 'abc' }, { fields: ['title', 'dueComplete'] }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    let mode = '';
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [id, revision, kind, cursor] = route.request().postDataJSON();
+      expect([id, revision]).toEqual([list, db.findOne('lists', { _id: list }).syncRevision]);
+      const result = kind === 1 ? { data: { gid: '123', name: 'Project' } }
+        : kind === 2 ? { data: mode === 'missing' ? [] : [{ gid: '456' }], next_page: null }
+        : !cursor ? { data: [other], next_page: { offset: 'next' } }
+        : { data: [mode === 'duplicate' ? other : task], next_page: mode === 'repeat' ? { offset: 'next' } : null };
+      return route.fulfill({ json: { result } });
+    });
+    for (mode of ['missing', 'duplicate', 'repeat']) {
+      await open();
+      await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+      expect(cards()).toHaveLength(0);
+    }
+    mode = '';
+    for (const completed of [false, true]) {
+      task.completed = completed;
+      if (completed) Object.assign(task, { due_at: null, due_on: null, start_on: null, name: 'Published' });
+      await open();
+      await expect(output.locator('p')).toHaveCount(1);
+      await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+      expect(cards()).toHaveLength(1);
+      const [card] = cards();
+      expect(card).toMatchObject({ title: task.name, description: 'Review', syncExternalId: task.gid,
+        syncSourceKey: JSON.stringify(['asana', 'https://app.asana.com', '123/456']), syncIssueState: completed ? 'closed' : 'open' });
+      expect(new Date(card.startAt).toISOString()).toBe('2027-01-03T00:00:00.000Z');
+      if (completed) expect(card.dueAt ?? null).toBeNull();
+      else expect(new Date(card.dueAt).toISOString()).toBe(task.due_at);
+    }
+    expect(await save({ projectKey: '123' })).toEqual({ result: { ok: true } });
+    await open();
+    await expect(output.locator('p')).toHaveCount(2);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

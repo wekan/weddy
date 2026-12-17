@@ -2348,3 +2348,73 @@ test('List Sync popup imports nested Asana subtasks and preserves manual parents
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup verifies Todoist scope and maps scheduled dates, deadlines, subtasks and collaborators', async ({ boardPage: page, board, user }) => {
+  const [list] = board.listIds;
+  const config = { type: 'todoistapi', projectKey: 'P1/S2', token: 'synthetic-todoist-token',
+    fields: ['title', 'description', 'startDate', 'dueDate', 'todoistPeople', 'subtasks'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', { data: [list, { ...config, ...patch }] })).json();
+  const root = { id: 'A1', content: 'Root', description: 'Notes', project_id: 'P1', section_id: 'S2',
+    parent_id: null, responsible_uid: 'U1', due: { datetime: '2027-01-03T02:00:00+03:00' }, deadline: { date: '2027-01-06' } };
+  const child = { ...root, id: 'B2', content: 'Child', parent_id: 'A1', responsible_uid: null,
+    deadline: null, due: { date: '2027-01-04T13:45:00' } };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'todoistapi' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('Todoist');
+    expect(await page.content()).not.toContain(config.token);
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  async function apply() {
+    await open();
+    await expect(output.locator('p')).toHaveCount(2);
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
+    expect(cards()).toHaveLength(2);
+  }
+  try {
+    for (const patch of [{ token: null }, { archiveCards: true }, { projectKey: 'P1/S2/3' }, { projectKey: 'P_1' },
+      { fields: ['title', 'asanaPeople'] }, { fields: ['title', 'dueComplete'] }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'review@example.org', verified: true }] } });
+    let mode;
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [, , kind, cursor] = route.request().postDataJSON();
+      const result = kind === 1 ? { id: 'P1', is_archived: mode === 'archived' }
+        : kind === 2 ? { results: [{ id: 'S2', project_id: 'P1', is_deleted: mode === 'deleted' }], next_cursor: null }
+        : kind === 4 ? { results: [{ id: 'U1', email: 'Review@example.org' }], next_cursor: null }
+        : !cursor ? { results: [child], next_cursor: 'next' }
+        : { results: [mode === 'outside' ? { ...root, section_id: 'S3' } : root], next_cursor: mode === 'repeat' ? 'next' : null };
+      return route.fulfill({ json: { result } });
+    });
+    for (mode of ['archived', 'deleted', 'outside', 'repeat']) {
+      await open();
+      await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+      expect(cards()).toHaveLength(0);
+    }
+    mode = '';
+    await apply();
+    const card = id => cards().find(c => c.syncExternalId === id);
+    expect(card('A1')).toMatchObject({ title: 'Root', description: 'Notes', members: [user.id], todoistSyncedMemberIds: [user.id],
+      syncSourceKey: JSON.stringify(['todoistapi', 'https://api.todoist.com', 'P1/S2']) });
+    expect(card('B2').parentId).toBe(card('A1')._id);
+    expect(new Date(card('A1').startAt).toISOString()).toBe('2027-01-02T23:00:00.000Z');
+    expect(new Date(card('A1').dueAt).toISOString()).toBe('2027-01-06T00:00:00.000Z');
+    expect(new Date(card('B2').dueAt).toISOString()).toBe('2027-01-04T00:00:00.000Z');
+    Object.assign(root, { deadline: null, responsible_uid: null });
+    delete child.deadline;
+    child.parent_id = null;
+    await apply();
+    expect(card('A1').startAt ?? null).toBeNull();
+    expect(new Date(card('A1').dueAt).toISOString()).toBe('2027-01-02T23:00:00.000Z');
+    expect(card('A1').members).toEqual([]);
+    expect(card('B2').parentId).toBeFalsy();
+    expect(new Date(card('B2').dueAt).toISOString()).toBe('2027-01-04T00:00:00.000Z');
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

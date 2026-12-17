@@ -1626,6 +1626,52 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
+test('todo.txt round trips selected checklists and item completion', async ({ loggedInPage: page, board }) => {
+  const { boardId } = board;
+  const { _id: cardId, title } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const names = ['Review: 50%_行', 'Empty', 'Publish'];
+  const checks = names.map((name, sort) => ({ _id: db.uid('check'), boardId, cardId, title: name, sort }));
+  let imported;
+  try {
+    db.insertMany('checklists', checks);
+    const tasks = [['First: +tag', false], ['Next_行\n50%', true], ['Publish now', false]];
+    db.insertMany('checklistItems', tasks.map(([caption, isFinished], sort) => ({
+      _id: db.uid('item'), boardId, cardId, checklistId: checks[sort === 2 ? 2 : 0]._id,
+      title: caption, isFinished, sort,
+    })).reverse());
+    for (const fields of ['', 'description', 'checklists']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/todotxt`, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const payload = await response.text();
+      if (fields !== 'checklists') {
+        expect(payload).not.toContain('wekan-checklist:');
+        expect(payload).not.toContain('Publish now');
+        continue;
+      }
+      const line = payload.split('\n').find(row => row.includes(title));
+      expect(line.match(/ wekan-checklist:/g)).toHaveLength(3);
+      await navigateInApp(page, '/import/todotxt');
+      await page.locator('#import-textarea').fill(payload);
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      await waitForImportedBoard(page);
+      imported = new URL(page.url()).pathname.split('/')[2];
+      const result = db.findOne('cards', { boardId: imported, title });
+      const bySort = (a, b) => a.sort - b.sort;
+      const lists = db.find('checklists', { cardId: result._id }).sort(bySort);
+      expect(lists.map(list => list.title)).toEqual(names);
+      const items = lists.map(list => db.find('checklistItems', { checklistId: list._id }).sort(bySort)
+        .map(item => [item.title, item.isFinished]));
+      expect(items).toEqual([tasks.slice(0, 2), [], tasks.slice(2)]);
+    }
+  } finally {
+    if (imported) db.cleanup({ boardIds: [imported] });
+    for (const { _id } of checks) {
+      db.deleteMany('checklistItems', { checklistId: _id });
+      db.deleteOne('checklists', { _id });
+    }
+  }
+});
+
 test('todo.txt preserves selected descriptions and custom fields without changing task titles', async ({ loggedInPage: page, board }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Scrum event History shows the sprint and identifies added and removed follow-up cards, including one-for-one replacements. Each list shows up to five current titles with the full count and falls back to IDs for unavailable cards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1a00c93e7044c6d5ba44ace5c37e494337ed819b). [UI tests](https://github.com/wekan/weddy/commit/a5dd3e69900f711dcdcb84570925ee899b03d31d).
+
 - Card and swimlane History shows current sprint and release names from the same board, including past sprints and multiple releases in assignment order. Missing records fall back to their saved IDs. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/46d90f4e997cd2efc24944d6042cc599a1d041c2). [UI tests](https://github.com/wekan/weddy/commit/3436b104a7f28efc6e8b0fa03028add0abe676b5).
 
 - Scrum History shows usernames for active board members when the Product Owner, Scrum Master or developers change. After a member leaves, the summary falls back to the recorded account ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b403335e04bea6a16d300d6306afcdcebfe97774). [UI tests](https://github.com/wekan/weddy/commit/9fa342fce03ea3a99763958819587cd02a171577).

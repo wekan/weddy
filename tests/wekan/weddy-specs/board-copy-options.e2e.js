@@ -94,3 +94,35 @@ test('board copy selects checklists and threaded comments independently', async 
     db.cleanup({ boardIds: ids });
   }
 });
+
+test('cards-only copies remap parents and dependencies within the new board', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const parent = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  const child = db.findCardIdByTitle({ boardId, title: 'Beta Card' });
+  const other = db.seedBoard({ ownerId: user.id });
+  const ids = [other.boardId];
+  try {
+    const external = db.findCardIdByTitle({ boardId: other.boardId, title: 'Alpha Card' });
+    const link = { cardId: parent, type: 'blocks', color: '#123456', icon: 'flag' };
+    db.updateOne('cards', { _id: child }, { $set: { parentId: parent, cardDependencies: [link, external] } });
+    db.updateOne('cards', { _id: parent }, { $set: { parentId: external, cardDependencies: [child] } });
+    const copyOptions = { cards: true, comments: false, checklists: false, attachments: false,
+      rules: false, integrations: false, labels: false, customFields: false, scrum: false };
+    const response = await page.request.post('/_methods/copyBoard', { data: [boardId, { copyOptions }] });
+    expect(response.status(), await response.text()).toBe(200);
+    const { result } = await response.json();
+    expect(result).toBeTruthy();
+    ids.push(result);
+    const a = db.findOne('cards', { boardId: result, title: 'Alpha Card' });
+    const b = db.findOne('cards', { boardId: result, title: 'Beta Card' });
+    expect(a._id).not.toBe(parent);
+    expect(b._id).not.toBe(child);
+    expect(a.parentId).toBeFalsy();
+    expect(b.parentId).toBe(a._id);
+    expect(b.cardDependencies).toEqual([{ ...link, cardId: a._id }]);
+    expect(a.cardDependencies).toEqual([expect.objectContaining({ cardId: b._id, type: 'related-to' })]);
+    expect(db.findOne('cards', { _id: child })).toMatchObject({ parentId: parent, cardDependencies: [link, external] });
+  } finally {
+    db.cleanup({ boardIds: ids });
+  }
+});

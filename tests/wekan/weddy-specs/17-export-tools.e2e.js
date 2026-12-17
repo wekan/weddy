@@ -1626,6 +1626,50 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
+test('todo.txt round trips comment threads with optional authors and timestamps', async ({ loggedInPage: page, board, user, user2 }) => {
+  const { boardId } = board;
+  const { _id: cardId, title } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const member = db.findOne('boards', { _id: boardId }).members.find(row => row.userId === user.id);
+  db.updateOne('boards', { _id: boardId }, { $push: { members: { ...member, userId: user2.id, isAdmin: false } } });
+  const root = { _id: db.uid('comment'), boardId, cardId, userId: user2.id,
+    text: 'Review: 50%_行\n+tag @person', createdAt: new Date('2025-01-02T03:04:05Z') };
+  const reply = { ...root, _id: db.uid('comment'), text: 'Reply: %20', parentId: root._id,
+    createdAt: new Date('2025-01-03T03:04:05Z') };
+  let imported;
+  try {
+    db.insertMany('card_comments', [reply, root]);
+    for (const fields of ['', 'dates,people', 'comments', 'comments,dates', 'comments,people', 'comments,dates,people']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/todotxt`, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const payload = await response.text();
+      const selected = fields.includes('comments');
+      expect(payload.includes('wekan-author:')).toBe(selected && fields.includes('people'));
+      expect(payload.includes('wekan-posted:')).toBe(selected && fields.includes('dates'));
+      expect(payload).not.toContain(root._id);
+      expect(payload.match(/ wekan-comment:/g) || []).toHaveLength(selected ? 2 : 0);
+      if (fields !== 'comments,dates,people') continue;
+      await navigateInApp(page, '/import/todotxt');
+      await page.locator('#import-textarea').fill(payload);
+      await page.locator('.js-import-members-mode[data-mode="map"]').click();
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      await page.locator('.mapping-item', { hasText: user2.username }).locator('input[type="text"]').fill(user2.username);
+      await page.locator('.map-members form input[type="submit"]').click();
+      await waitForImportedBoard(page);
+      imported = new URL(page.url()).pathname.split('/')[2];
+      const card = db.findOne('cards', { boardId: imported, title });
+      const comments = db.find('card_comments', { cardId: card._id });
+      expect(comments).toHaveLength(2);
+      const parent = comments.find(row => row.text === root.text);
+      expect(parent.userId).toBe(user2.id);
+      expect(new Date(parent.createdAt).toISOString()).toBe(root.createdAt.toISOString());
+      expect(comments.find(row => row.text === reply.text)).toMatchObject({ parentId: parent._id, userId: user2.id });
+    }
+  } finally {
+    if (imported) db.cleanup({ boardIds: [imported] });
+    db.deleteMany('card_comments', { _id: { $in: [root._id, reply._id] } });
+  }
+});
+
 test('todo.txt round trips selected checklists and item completion', async ({ loggedInPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId, title } = db.findOne('cards', { boardId, title: 'Alpha Card' });

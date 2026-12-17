@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Select asanaPeople in setListSyncSource to match an Asana task assignee by verified email to a single active board member. Hidden or ambiguous emails preserve assignments. Unassigning a task removes only members added by Asana sync. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e593e12870c82a040f3df110aeeb33a1032cbd9). [Tests](https://github.com/wekan/weddy/commit/b996354aeda7496674c82b617032943c39ebee4a).
+
 - List Sync supports manual Asana imports. Configure setListSyncSource with type asana, a token and a projectKey of projectId or projectId/sectionId. Preview paginated tasks and import titles, descriptions, open or closed status and selected startDate and dueDate fields. Partial date responses preserve card dates. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6ce7c3150c02600a7fcb53c62787ead0bf25580a). [Tests](https://github.com/wekan/weddy/commit/4d7d409ff4a75e505edd403c9ccc6623b133df70).
 
 - TickTick List Sync now accepts startDate, dueDate and dueComplete in setListSyncSource fields alongside title. Manual imports retain all-day dates, honor time zone offsets, clear explicitly removed dates and offer a choice when local and remote edits conflict. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5732fb36e1c68ea095d089bde79ef954b7049bfc). [Tests](https://github.com/wekan/weddy/commit/bfe24b7971b1b042cd4eb007c58005f10d40720a).

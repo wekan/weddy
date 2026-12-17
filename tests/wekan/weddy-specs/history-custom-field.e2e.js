@@ -150,3 +150,35 @@ test('History names dropdown choices within the card board and preserves selecti
     db.deleteMany('customFields', { _id: { $in: [single, multi, foreign] } });
   }
 });
+
+test('History formats custom dates, currency and checkboxes without losing zero or false', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const date = db.uid('field'), cost = db.uid('field'), paid = db.uid('field');
+  const id = db.uid('history');
+  const snapshot = (when, amount, checked) => ({ field: 'customFields', value: [
+    { _id: date, value: when }, { _id: cost, value: amount }, { _id: paid, value: checked },
+  ] });
+  try {
+    db.updateOne('boards', { _id: boardId }, { $set: { dateFormatOverride: true, dateFormat: 'DD-MM-YYYY-date-only' } });
+    db.insertMany('customFields', [
+      { _id: date, boardIds: [boardId], name: 'Invoice', type: 'date' },
+      { _id: cost, boardIds: [boardId], name: 'Fee', type: 'currency', settings: { currencyCode: 'EUR' } },
+      { _id: paid, boardIds: [boardId], name: 'Paid', type: 'checkbox' },
+    ]);
+    db.insertOne('changeHistory', { _id: id, boardId, entityType: 'card', entityId: cardId, cardId,
+      group: 'customFields', changeType: 'edited', userId: user.id, createdAt: new Date(),
+      previousContent: snapshot(Date.UTC(2027, 0, 15, 12), 0, false),
+      newContent: snapshot('2027-02-20T12:00:00Z', 12.5, true) });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const summary = page.locator(`.js-history-row[data-id="${id}"] .history-content`);
+    await expect(summary).toHaveText('Invoice: 15-01-2027 → 20-02-2027; Fee: 0 EUR → 12.5 EUR; Paid: No → Yes');
+    db.updateOne('changeHistory', { _id: id }, { $set: { newContent: snapshot(null, null, null) } });
+    await page.reload();
+    await expect(summary).toHaveText('Invoice: 15-01-2027 → —; Fee: 0 EUR → —; Paid: No → —');
+  } finally {
+    db.deleteOne('changeHistory', { _id: id });
+    db.deleteMany('customFields', { _id: { $in: [date, cost, paid] } });
+    db.updateOne('boards', { _id: boardId }, { $unset: { dateFormatOverride: '', dateFormat: '' } });
+  }
+});

@@ -296,6 +296,8 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await input('ipsAccount').fill('160-5-11');
   await input('mnbEnabled').uncheck();
   await input('ipsEnabled').uncheck();
+  await input('fikCreditor').fill('01234567');
+  await input('dk-fikEnabled').uncheck();
   await input('sepaEnabled').uncheck();
   await input('paypalUser').fill('TestSeller');
   await save();
@@ -314,6 +316,8 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('mnbIBAN')).toHaveValue('HU42117730161111101800000000');
   await expect(input('mnbBIC')).toHaveValue('GIBAHUHB');
   await expect(input('ipsAccount')).toHaveValue('160000000000000511');
+  await expect(input('dk-fikEnabled')).not.toBeChecked();
+  await expect(input('fikCreditor')).toHaveValue('01234567');
   await expect(input('sepaEnabled')).not.toBeChecked();
   await expect(input('sepaIBAN')).toHaveValue('DE89370400440532013000');
   await expect(input('sepaBIC')).toHaveValue('COBADEFF');
@@ -329,6 +333,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
     { mnbIBAN: 'HU42117730161111101800000000', mnbName: 'Kft' },
     { mnbIBAN: 'CZ6508000000192000145399', mnbBIC: 'GIBAHUHB', mnbName: 'Kft' },
     { ipsAccount: '160-55-1', ipsName: 'Test' }, { ipsAccount: '160-5-11', ipsName: '' },
+    { fikCreditor: '1234567' }, { fikCreditor: '1234567x' }, { fikCreditor: '123456789' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'DE89370400440532013000' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'FI7944052020036083' },
     { sepaIBAN: 'DE89370400440532013002' }, { sepaBIC: 'COBA1234' },
@@ -349,6 +354,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   for (const field of Object.keys(swissRecipient)) await input(field).fill('');
   for (const field of ['spaydIBAN', 'spaydBIC', 'zbpAccount', 'zbpName', 'zbpNIP']) await input(field).fill('');
   for (const field of ['ipsAccount', 'ipsName', 'mnbName', 'mnbIBAN', 'mnbBIC']) await input(field).fill('');
+  await input('fikCreditor').fill('');
   await input('sepaName').fill('');
   await input('sepaIBAN').fill('');
   await input('referenceType').selectOption('none');
@@ -358,6 +364,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('zbpAccount')).toHaveValue('');
   await expect(input('mnbIBAN')).toHaveValue('');
   await expect(input('ipsAccount')).toHaveValue('');
+  await expect(input('fikCreditor')).toHaveValue('');
   await expect(input('sepaIBAN')).toHaveValue('');
   await expect(input('referenceType')).toHaveValue('none');
   await expect(input('paypalUser')).toHaveValue('TestSeller');
@@ -843,7 +850,7 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD', 'CZK', 'PLN', 'HUF', 'RSD']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD', 'CZK', 'PLN', 'HUF', 'RSD', 'DKK']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -884,6 +891,7 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     await settings.locator('[name=ipsAccount]').fill('160-5-11');
     await settings.locator('[name=ipsName]').fill('Test|Co');
     await settings.locator('[name=paymentTermsDays]').fill('3');
+    await settings.locator('[name=fikCreditor]').fill('01234567');
     await settings.locator('[name=spaydIBAN]').fill('CZ6508000000192000145399');
     await settings.locator('[name=spaydBIC]').fill('GIBACZPX');
     await settings.locator('[name=zbpAccount]').fill('61109010140000071219812874');
@@ -914,6 +922,10 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     const form = page.locator('form[action$="/shop/order"]');
     await form.locator('[name=name]').fill('Buyer Example');
     await form.locator('[name=email]').fill('buyer@example.org');
+    if (currency === 'DKK') {
+      await expect(page.locator('body')).toContainText('Creditor number 01234567');
+      await expect(page.locator('body')).not.toContainText('+71<');
+    }
     const values = await form.evaluate(el => Object.fromEntries(new FormData(el)));
     const post = () => page.request.post(root + '/shop/order', {
       form: values, headers: { Origin: new URL(page.url()).origin },
@@ -947,89 +959,102 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    const label = { HUF: 'Hungarian instant transfer QR code', RSD: 'IPS QR code (Serbia)', CZK: 'QR Platba (Czechia)', PLN: 'Polish bank QR code', VND: 'VietQR (Vietnam)', HKD: 'FPS (Hong Kong)', THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
-    if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
-    const image = page.getByRole('img', { name: label, exact: true });
-    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
-    let payload;
-    if (currency === 'CHF' || currency === 'EUR') {
-      expect(order.description).toContain(swissRecipient.swissIBAN);
-      const ref = currency === 'EUR' ? order.description.match(/RF[0-9]{12,}/)[0] : '';
-      const blank = Array(7).fill('');
-      payload = ['SPC', '0200', '1', swissRecipient.swissIBAN, 'S', 'Robert Schneider AG', 'Rue du Lac',
-        '1268', '2501', 'Biel', 'CH', ...blank, '40.00', currency, ...blank,
-        ref ? 'SCOR' : 'NON', ref, order._id, 'EPD'].join('\r\n');
-    } else if (currency === 'HUF') {
-      expect(order.description).toContain('HU42117730161111101800000000');
-      expect(order.description).not.toContain('160000000000000511');
-      const due = new Date(Date.now() + (3 * 24 + 1) * 3600000).toISOString().slice(0, 10).replace(/-/g, '');
-      payload = ['HCT', '001', '1', 'GIBAHUHB', 'Kft', 'HU42117730161111101800000000', 'HUF40',
-        due + '235959+1', '', order._id].join('\n');
-    } else if (currency === 'RSD') {
-      expect(order.description).toContain('160000000000000511');
-      expect(order.description).not.toContain('HU42117730161111101800000000');
-      const ref = order.description.match(/RF[0-9]{12,}/)[0];
-      payload = 'K:PR|V:01|C:1|R:160000000000000511|N:Test Co|I:RSD40,00|SF:289|S:' +
-        order._id.slice(0, 35) + '|RO:' + ref;
-    } else if (currency === 'CZK') {
-      expect(order.description).toContain('CZ6508000000192000145399');
-      expect(order.description).not.toContain('61109010140000071219812874');
-      const vs = order.description.match(/Reference:? ([0-9]+)/)[1].slice(-10);
-      payload = 'SPD*1.0*ACC:CZ6508000000192000145399+GIBACZPX*AM:40.00*CC:CZK*MSG:' + order._id + '*X-VS:' + vs;
-    } else if (currency === 'PLN') {
-      expect(order.description).toContain('61109010140000071219812874');
-      expect(order.description).not.toContain('CZ6508000000192000145399');
-      payload = '5260250274|PL|61109010140000071219812874|004000|Firma Test|' + order._id.slice(0, 32) + '|||';
-    } else if (currency === 'THB') {
-      expect(order.description).toContain('081-234-5678');
-      expect(order.description).not.toContain('201234567a');
-      payload = '00020101021229370016A000000677010111011300668123456785303764540540.005802TH6304FF6B';
-    } else if (['BRL', 'SGD', 'VND', 'HKD'].includes(currency)) {
-      let body;
-      if (currency === 'VND') {
-        expect(order.description).toContain('0011001932418');
-        expect(order.description).not.toContain('shop@example.org');
-        body = '00020101021238570010A00000072701270006970436011300110019324180208QRIBFTTA53037045402405802VN' +
-          '62290825' + order._id.slice(0, 25) + '6304';
-      } else if (currency === 'HKD') {
-        expect(order.description).toContain('shop@example.org');
-        expect(order.description).not.toContain('0011001932418');
-        body = '00020101021226360012hk.com.hkicl0416shop@example.org520400005303344540540.005802HK5902NA6002HK' +
-          '62290525' + order._id.slice(0, 25) + '6304';
-      } else if (currency === 'SGD') {
-        expect(order.description).toContain('201234567a');
-        expect(order.description).not.toContain('081-234-5678');
-        body = '00020101021226370009SG.PAYNOW010120210201234567A03010520400005303702540540.005802SG' +
-          '5912Shop Pte Ltd6009Singapore62290125' + order._id.slice(0, 25) + '6304';
-      } else {
-        expect(order.description).toContain('a@b.br');
-        const tx = order._id.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '');
-        body = '00020126280014br.gov.bcb.pix0106a@b.br520400005303986540540.005802BR' +
-          '5913Loja Sao Joao6009Sao Paulo62' + (tx.length + 4) + '05' + tx.length + tx + '6304';
-      }
-      let crc = 65535;
-      for (const byte of Buffer.from(body)) {
-        crc ^= byte << 8;
-        for (let bit = 0; bit < 8; bit++) crc = ((crc << 1) ^ (crc & 32768 ? 4129 : 0)) & 65535;
-      }
-      payload = body + crc.toString(16).toUpperCase().padStart(4, '0');
-    } else if (currency === 'INR') {
-      payload = 'upi://pay?pa=shop.01%40bank&pn=Tea%20%26%20Caf%C3%A9%20%2B%201&am=40.00&cu=INR&tn=' +
-        order._id + '&tr=' + order._id.slice(0, 35);
-      await expect(page.getByRole('link', { name: 'UPI', exact: true })).toHaveAttribute('href', payload);
-      expect(order.description).toContain(payload);
-      expect(order.description).not.toContain('1234567890');
+    if (currency === 'DKK') {
+      const base = order.description.match(/RF([0-9]{12,})/)[1].slice(-14);
+      const sum = [...base].reverse().reduce((total, digit, i) => {
+        const n = Number(digit) * (i % 2 ? 1 : 2);
+        return total + Math.floor(n / 10) + n % 10;
+      }, 0);
+      const line = '+71<' + base.padStart(14, '0') + ((10 - sum % 10) % 10) + '+01234567<';
+      expect(order.description).toContain(line);
+      await expect(page.locator('body')).toContainText(line);
+      await expect(page.locator('img.shop-payment-qr')).toHaveCount(0);
     } else {
-      payload = 'C1234567890;40.00;' + order._id + ';0';
-      expect(order.description).toContain('1234567890');
-      expect(order.description).not.toContain('shop.01@bank');
-      await expect(page.locator('a[href^="upi:"]')).toHaveCount(0);
-    }
-    if (process.env.WEKAN_TEST_QR_DECODER) {
-      const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
-        input: await image.getAttribute('src'), encoding: 'utf8',
-      });
-      expect(decoded.trim()).toBe(payload);
+      expect(order.description).not.toContain('+71<');
+      const label = { HUF: 'Hungarian instant transfer QR code', RSD: 'IPS QR code (Serbia)', CZK: 'QR Platba (Czechia)', PLN: 'Polish bank QR code', VND: 'VietQR (Vietnam)', HKD: 'FPS (Hong Kong)', THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
+      if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
+      const image = page.getByRole('img', { name: label, exact: true });
+      await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
+      let payload;
+      if (currency === 'CHF' || currency === 'EUR') {
+        expect(order.description).toContain(swissRecipient.swissIBAN);
+        const ref = currency === 'EUR' ? order.description.match(/RF[0-9]{12,}/)[0] : '';
+        const blank = Array(7).fill('');
+        payload = ['SPC', '0200', '1', swissRecipient.swissIBAN, 'S', 'Robert Schneider AG', 'Rue du Lac',
+          '1268', '2501', 'Biel', 'CH', ...blank, '40.00', currency, ...blank,
+          ref ? 'SCOR' : 'NON', ref, order._id, 'EPD'].join('\r\n');
+      } else if (currency === 'HUF') {
+        expect(order.description).toContain('HU42117730161111101800000000');
+        expect(order.description).not.toContain('160000000000000511');
+        const due = new Date(Date.now() + (3 * 24 + 1) * 3600000).toISOString().slice(0, 10).replace(/-/g, '');
+        payload = ['HCT', '001', '1', 'GIBAHUHB', 'Kft', 'HU42117730161111101800000000', 'HUF40',
+          due + '235959+1', '', order._id].join('\n');
+      } else if (currency === 'RSD') {
+        expect(order.description).toContain('160000000000000511');
+        expect(order.description).not.toContain('HU42117730161111101800000000');
+        const ref = order.description.match(/RF[0-9]{12,}/)[0];
+        payload = 'K:PR|V:01|C:1|R:160000000000000511|N:Test Co|I:RSD40,00|SF:289|S:' +
+          order._id.slice(0, 35) + '|RO:' + ref;
+      } else if (currency === 'CZK') {
+        expect(order.description).toContain('CZ6508000000192000145399');
+        expect(order.description).not.toContain('61109010140000071219812874');
+        const vs = order.description.match(/Reference:? ([0-9]+)/)[1].slice(-10);
+        payload = 'SPD*1.0*ACC:CZ6508000000192000145399+GIBACZPX*AM:40.00*CC:CZK*MSG:' + order._id + '*X-VS:' + vs;
+      } else if (currency === 'PLN') {
+        expect(order.description).toContain('61109010140000071219812874');
+        expect(order.description).not.toContain('CZ6508000000192000145399');
+        payload = '5260250274|PL|61109010140000071219812874|004000|Firma Test|' + order._id.slice(0, 32) + '|||';
+      } else if (currency === 'THB') {
+        expect(order.description).toContain('081-234-5678');
+        expect(order.description).not.toContain('201234567a');
+        payload = '00020101021229370016A000000677010111011300668123456785303764540540.005802TH6304FF6B';
+      } else if (['BRL', 'SGD', 'VND', 'HKD'].includes(currency)) {
+        let body;
+        if (currency === 'VND') {
+          expect(order.description).toContain('0011001932418');
+          expect(order.description).not.toContain('shop@example.org');
+          body = '00020101021238570010A00000072701270006970436011300110019324180208QRIBFTTA53037045402405802VN' +
+            '62290825' + order._id.slice(0, 25) + '6304';
+        } else if (currency === 'HKD') {
+          expect(order.description).toContain('shop@example.org');
+          expect(order.description).not.toContain('0011001932418');
+          body = '00020101021226360012hk.com.hkicl0416shop@example.org520400005303344540540.005802HK5902NA6002HK' +
+            '62290525' + order._id.slice(0, 25) + '6304';
+        } else if (currency === 'SGD') {
+          expect(order.description).toContain('201234567a');
+          expect(order.description).not.toContain('081-234-5678');
+          body = '00020101021226370009SG.PAYNOW010120210201234567A03010520400005303702540540.005802SG' +
+            '5912Shop Pte Ltd6009Singapore62290125' + order._id.slice(0, 25) + '6304';
+        } else {
+          expect(order.description).toContain('a@b.br');
+          const tx = order._id.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '');
+          body = '00020126280014br.gov.bcb.pix0106a@b.br520400005303986540540.005802BR' +
+            '5913Loja Sao Joao6009Sao Paulo62' + (tx.length + 4) + '05' + tx.length + tx + '6304';
+        }
+        let crc = 65535;
+        for (const byte of Buffer.from(body)) {
+          crc ^= byte << 8;
+          for (let bit = 0; bit < 8; bit++) crc = ((crc << 1) ^ (crc & 32768 ? 4129 : 0)) & 65535;
+        }
+        payload = body + crc.toString(16).toUpperCase().padStart(4, '0');
+      } else if (currency === 'INR') {
+        payload = 'upi://pay?pa=shop.01%40bank&pn=Tea%20%26%20Caf%C3%A9%20%2B%201&am=40.00&cu=INR&tn=' +
+          order._id + '&tr=' + order._id.slice(0, 35);
+        await expect(page.getByRole('link', { name: 'UPI', exact: true })).toHaveAttribute('href', payload);
+        expect(order.description).toContain(payload);
+        expect(order.description).not.toContain('1234567890');
+      } else {
+        payload = 'C1234567890;40.00;' + order._id + ';0';
+        expect(order.description).toContain('1234567890');
+        expect(order.description).not.toContain('shop.01@bank');
+        await expect(page.locator('a[href^="upi:"]')).toHaveCount(0);
+      }
+      if (process.env.WEKAN_TEST_QR_DECODER) {
+        const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
+          input: await image.getAttribute('src'), encoding: 'utf8',
+        });
+        expect(decoded.trim()).toBe(payload);
+      }
     }
     expect(remaining(first)).toBe(1022.5);
     expect(remaining(second)).toBe(0);

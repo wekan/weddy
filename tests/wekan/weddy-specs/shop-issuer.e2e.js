@@ -414,6 +414,16 @@ test('Shop cart uses current prices and stock and removes hidden products', asyn
     await form.locator('[name=ordersListId]').selectOption(orders._id);
     await form.locator('[name=termsUrl]').fill('https://example.org/shop-terms');
     await form.locator('[name=billingIssuerName]').fill('Merchant & Co');
+    const receipt = {
+      billingIssuerBusinessID: 'Business-314', billingIssuerVATID: 'VAT-159',
+      billingIssuerAddress: 'Market <hall>', billingIssuerEmail: 'seller@example.org',
+      billingFooter: 'Thank you & welcome back', paymentTermsDays: '17', penaltyInterestPercent: '6.25',
+      bankName: 'Seller bank', bankDetails: 'Use <reference>', cashDetails: 'Disabled cash',
+      paymentLinkLabel: 'Online transfer', paymentLink: 'https://pay.example.org/{number}',
+      paypalUser: 'ExampleSeller', sepaName: 'Euro seller', sepaIBAN: 'DE89370400440532013000',
+    };
+    for (const [name, value] of Object.entries(receipt)) await form.locator('[name=' + name + ']').fill(value);
+    await form.locator('[name=cashDetailsEnabled]').uncheck();
     await form.locator('[type=submit]').click();
     await page.goto(root + '?view=shop');
     const shop = page.locator('.shop-view');
@@ -447,6 +457,26 @@ test('Shop cart uses current prices and stock and removes hidden products', asyn
     await expect(shop.locator('.shop-price')).toContainText('38.591 KWD');
     await expect(shop.locator('a[href="https://example.org/shop-terms"]')).toBeVisible();
     await expect(qty).toHaveCount(0);
+    const review = shop.locator('.shop-checkout-review');
+    for (const value of ['Business-314', 'VAT-159', 'Market <hall>', 'seller@example.org', '6.25%']) {
+      await expect(shop).toContainText(value);
+    }
+    for (const value of ['Seller bank', 'Use <reference>', 'Online transfer', 'PayPal', 'Thank you & welcome back']) {
+      await expect(review).toContainText(value);
+    }
+    await expect(review).not.toContainText(/Disabled cash|Euro seller|ExampleSeller|pay\.example/);
+    await expect(review.locator('reference')).toHaveCount(0);
+    const checkoutURL = page.url();
+    await page.goto(root + '/shop/settings');
+    await form.locator('[name=currency]').fill('EUR');
+    await form.locator('[type=submit]').click();
+    await page.goto(checkoutURL);
+    await expect(review).toContainText('Euro seller');
+    await expect(review).toContainText(receipt.sepaIBAN);
+    await page.goto(root + '/shop/settings');
+    await form.locator('[name=currency]').fill('KWD');
+    await form.locator('[type=submit]').click();
+    await page.goto(checkoutURL);
     db.updateOne('lists', { _id: orders._id }, { $set: { archived: true } });
     await page.reload();
     await expect(shop.locator('a[href="https://example.org/shop-terms"]')).toHaveCount(0);

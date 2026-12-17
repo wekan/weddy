@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop now deducts stock for all products and saves the private order in one transaction. Checkout checks that the database can roll back writes before accepting tracked orders. Tests cover a failed order insert, two buyers competing for the last items, and refusal on older servers without rollback. [Change and Go tests](https://github.com/wekan/caddy-wekan-plugin/commit/36c24fe47e27a0401cf6f7842d494ef0a867b867). [Shared browser test](https://github.com/wekan/weddy/commit/956c95b80faf85d7b68e05a7d9444f8c9378777b).
+
 - Shared Shop submission tests check the buyer confirmation through local SMTP and the WeLite mail queue. [Shared tests](https://github.com/wekan/weddy/commit/329960fd94cb966a8d765756c7d425a09b008256).
 
 - Shared browser tests verify that disabling stock deductions preserves inventory. The WeLite test also forces a second product update to fail and checks rollback. [Shared tests](https://github.com/wekan/weddy/commit/857f17f33da0d5b760089cea304c205d956cd6d5).

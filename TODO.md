@@ -23,14 +23,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Admin Panel, Member Settings, templates, rules, import and export.
 - **Admin Panel settings**: Implement the remaining settings panes. Completed Appearance, Support and Accessibility work is
   recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
-- **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
-  and the remaining payment methods. Stock-decrement checkout needs a storage operation
-  that commits the private order and all stock updates together, or a recoverable
-  reservation workflow. FerretDB revision 803f3406 treats
-  transaction commands as compatibility no-ops. The newer SQLite backend
-  implements transactions. Verify rollback and concurrent orders through
-  the embedded server and driver before enabling deductions on supported
-  builds. Keep older builds from accepting partial writes.
+- **Shop**: extend checkout and private order cards to billing and the remaining payment methods.
   Payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card and swimlane History shows current sprint and release names from the same board, including past sprints and multiple releases in assignment order. Missing records fall back to their saved IDs. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/46d90f4e997cd2efc24944d6042cc599a1d041c2). [UI tests](https://github.com/wekan/weddy/commit/3436b104a7f28efc6e8b0fa03028add0abe676b5).
+
 - Scrum History shows usernames for active board members when the Product Owner, Scrum Master or developers change. After a member leaves, the summary falls back to the recorded account ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b403335e04bea6a16d300d6306afcdcebfe97774). [UI tests](https://github.com/wekan/weddy/commit/9fa342fce03ea3a99763958819587cd02a171577).
 
 - Preview SGI raster attachments on cards and in Excel exports. Both uncompressed and run-length encoded images retain transparency. Damaged scanline offsets suppress the preview while leaving the original available for download. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3a78fd92f79f829e06253b421c7e44662a0269c5). [UI tests](https://github.com/wekan/weddy/commit/b258ed1e19f9576fdc5d0e283ea36d578b51e84d).

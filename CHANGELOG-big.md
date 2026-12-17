@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop administrators can set payment terms and penalty interest. Checkout reviews, receipts, private order cards and confirmation emails show the agreed terms. Changes invalidate earlier checkout quotes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/80e25533e4301aebf09246be8c851a39218edd5e). [Shared tests](https://github.com/wekan/weddy/commit/28524136ab8f12fbf0c804241decd2875f2188f1).
+
 - Shop settings now include issuer country, email, phone and website. Checkout reviews, receipts, private order cards and confirmation emails include the contact details. Changes invalidate earlier checkout quotes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccc246f9dce84825035b432a832f706812b12241). [Shared tests](https://github.com/wekan/weddy/commit/45a76e888f2ca241d18622140ef6c3e1b7137d05).
 
 - Shop settings now include the issuer business ID on checkout reviews, receipts, private order cards and confirmation emails. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6bfab06c2cca586e7a253bf9caf36ea7778a81b0). [Shared tests](https://github.com/wekan/weddy/commit/72ad56706a8fd656a3a308da64c209026405c159).

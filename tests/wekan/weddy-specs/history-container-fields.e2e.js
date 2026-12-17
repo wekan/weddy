@@ -145,6 +145,23 @@ test('Board History restores card, list and swimlane titles together only within
       }]);
       await expect(row(restored[0]._id).locator('.history-content')).toHaveText(`${later} → ${earlier}`);
     }
+
+    // Each restored row is one undo step. Check the entire board after
+    // every step so a replay cannot silently change a sibling entity.
+    const expected = sources.map(source => source.earlier);
+    for (const [method, key, order, value] of [
+      ['undoLast', 'undone', [2, 1, 0], 'later'],
+      ['redoLast', 'redone', [0, 1, 2], 'earlier'],
+    ]) {
+      for (const index of order) {
+        const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toMatchObject({ result: { [key]: true } });
+        expected[index] = sources[index][value];
+        expect(sources.map(({ scope }) =>
+          db.findOne(scope.entityType + 's', { _id: scope.entityId }).title)).toEqual(expected);
+      }
+    }
   } finally {
     for (const { scope } of sources) db.deleteMany('changeHistory', scope);
   }
@@ -230,6 +247,17 @@ test('Card History restores selected revisions oldest first and ignores duplicat
       expect(restored.previousContent.value).toBe(before);
       await expect(page.locator(`.js-history-row[data-id="${restored._id}"] .history-content`))
         .toHaveText(`${before} → ${after}`);
+    }
+    for (const [method, key, title] of [
+      ['undoLast', 'undone', 'First version'],
+      ['undoLast', 'undone', 'Current version'],
+      ['redoLast', 'redone', 'First version'],
+      ['redoLast', 'redone', 'Second version'],
+    ]) {
+      const replay = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      expect(replay.status()).toBe(200);
+      expect(await replay.json()).toMatchObject({ result: { [key]: true } });
+      expect(db.findOne('cards', { _id: cardId }).title).toBe(title);
     }
   } finally {
     db.deleteMany('changeHistory', scope);

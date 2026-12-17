@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Select comments alongside title in Todoist List Sync to import task comments and update them by source ID while keeping local notes. Whole-project imports put project discussions on a separate card named after the project. Section imports only fetch task comments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/90a1ee547aae6b66d7d03ff892d8ee5506129636). [Tests](https://github.com/wekan/weddy/commit/e9aa7061faab8881c523ddf51b7286e9fa77a2ee).
+
 - List Sync supports manual Todoist imports. Configure setListSyncSource with type todoistapi, a token and a projectKey of projectId or projectId/sectionId. Import active tasks with optional descriptions, subtasks, todoistPeople, startDate and dueDate. With a deadline, the scheduled date becomes the start date. Otherwise the scheduled date becomes the due date. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8f2648218d871ecc03f526b35efd81a3adf52bd0). [Tests](https://github.com/wekan/weddy/commit/236f230249b953572e355a0bc4c00047da9afdae).
 
 - Select subtasks in setListSyncSource to import nested Asana tasks. Children without project membership inherit their parent’s section. Bulk imports process parents first and preserve manual parent links when Asana removes or changes its own link. Preview rejects cycles in Asana, and imports reject links that would create a local cycle. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ad627055fce0fce946076a00f822f676b1e04bcd). [Tests](https://github.com/wekan/weddy/commit/240b05d205657f4ad23d2448ddae621408ef439c).

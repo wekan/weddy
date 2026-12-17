@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields can search for and globally replace large finite repeats of a bounded character run with positive minimum width ending at a distinct punctuation delimiter or end anchor. Matches preserve surrounding text and skip impossible counts. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1736e77c0cb1cd06321e3a6aad18c13a5b916865). [Tests](https://github.com/wekan/weddy/commit/f16dfc1e7a75945f4e5bc1c50d3ad76d625c37da).
+
 - String Template fields now retain the final greedy or lazy capture in large finite repeats of a single bounded character run with positive minimum width. Both ends must be anchored, with optional trailing literal punctuation. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4f14e342ebb78e8c176ced901f0cdb07b5ac7b03). [Tests](https://github.com/wekan/weddy/commit/5bf0dccea8bfe1f521d615cc275bb7593bd22e1c).
 
 - String Template fields retain nested captures from the final fixed-width group with finite repeat limits through 99,999. Tests cover greedy and lazy ranges, zero iterations, an impossible minimum and a missing suffix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8c17136b6ca0bf95267db30fad0546968a875f6d). [Tests](https://github.com/wekan/weddy/commit/96e888777574df00dc9aab72011c1eadda21de58).

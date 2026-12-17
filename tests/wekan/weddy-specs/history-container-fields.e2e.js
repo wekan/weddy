@@ -592,6 +592,40 @@ for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlan
   });
 }
 
+test('History translates recurring card and checklist intervals', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const rows = [];
+  try {
+    for (const [entityType, before, after, summary] of [
+      ['card', 'daily', 'weekly', 'Daily → Weekly'],
+      ['card', 'monthly', 'none', 'Monthly → Off (do not recur automatically)'],
+      ['card', 'weekly', 'weekly', 'Weekly'],
+      ['card', null, 'monthly', '— → Monthly'],
+      ['checklist', 'daily', 'none', 'Daily → Off (do not reset automatically)'],
+      ['checklist', 'weekly', 'weekly', 'Weekly'],
+    ]) {
+      const _id = db.uid('interval-history');
+      const field = entityType === 'card' ? 'recurrenceInterval' : 'resetInterval';
+      db.insertOne('changeHistory', {
+        _id, boardId, cardId, entityId: cardId, entityType, userId: user.id,
+        group: entityType === 'card' ? 'dates' : 'checklists', changeType: 'edited', createdAt: new Date(),
+        previousContent: { field, value: before },
+        newContent: { field, value: after },
+      });
+      rows.push({ _id, summary, entityType });
+    }
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const { _id, summary, entityType } of rows) {
+      await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-group`))
+        .toHaveText(entityType === 'card' ? 'Card recurrence' : 'Automatic reset');
+      await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(summary);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+  }
+});
+
 test('Card History distinguishes cleared spent time from zero', async ({ boardPage: page, board, user }) => {
   const { boardId } = board;
   const { _id: cardId } = db.findOne('cards', { boardId });

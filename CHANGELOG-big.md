@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync supports manual Todoist imports. Configure setListSyncSource with type todoistapi, a token and a projectKey of projectId or projectId/sectionId. Import active tasks with optional descriptions, subtasks, todoistPeople, startDate and dueDate. With a deadline, the scheduled date becomes the start date. Otherwise the scheduled date becomes the due date. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8f2648218d871ecc03f526b35efd81a3adf52bd0). [Tests](https://github.com/wekan/weddy/commit/236f230249b953572e355a0bc4c00047da9afdae).
+
 - Select subtasks in setListSyncSource to import nested Asana tasks. Children without project membership inherit their parent’s section. Bulk imports process parents first and preserve manual parent links when Asana removes or changes its own link. Preview rejects cycles in Asana, and imports reject links that would create a local cycle. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ad627055fce0fce946076a00f822f676b1e04bcd). [Tests](https://github.com/wekan/weddy/commit/240b05d205657f4ad23d2448ddae621408ef439c).
 
 - Select asanaPeople in setListSyncSource to match an Asana task assignee by verified email to a single active board member. Hidden or ambiguous emails preserve assignments. Unassigning a task removes only members added by Asana sync. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e593e12870c82a040f3df110aeeb33a1032cbd9). [Tests](https://github.com/wekan/weddy/commit/b996354aeda7496674c82b617032943c39ebee4a).

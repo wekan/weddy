@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Taiga JSON exports ordered release IDs and names in wekan_releases when Scrum is selected. Reimport restores planned releases separately from milestones and keeps same-name releases distinct. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e4046957c5e159b32ed8890d30b6c2593cb264c). [Tests](https://github.com/wekan/weddy/commit/af7b935776adba57385894548ff327bab7f5c4d5).
+
 - Pivotal CSV exports ordered release names in repeated WeKan Release columns when Scrum is selected. Reimport restores planned releases by name, keeping the first as primary alongside the story’s iteration. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7ad7d24a9aeb05c2a0ed9bbfc06a4006440caa47). [Tests](https://github.com/wekan/weddy/commit/2d38807e025e88474dd502f2730841f8ac9a7765).
 
 - Asana JSON preserves sprint assignments alongside milestone releases when Scrum is selected. The optional wekan_sprint field keeps the source ID and name separate from task notes. Import creates one planned sprint per referenced ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3f89a1ba20326debbbaf66be52fb2d5fe1e58404). [Tests](https://github.com/wekan/weddy/commit/e722ade60bd80ceeb889f53c20d195298a7ad099).

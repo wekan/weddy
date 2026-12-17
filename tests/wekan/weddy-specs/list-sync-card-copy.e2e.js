@@ -2200,6 +2200,70 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
   }
 });
 
+test('List Sync imports Microsoft To Do pages with scoped cursors and zoned dates', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'mstodo', projectKey: 'List_X==', token: 'synthetic-ms-token',
+    fields: ['title', 'description', 'startDate', 'dueDate'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
+    data: [list, { ...config, ...patch }],
+  })).json();
+  const task = { id: 'Task_2=', title: 'Review', status: 'inProgress',
+    body: { contentType: 'html', content: '<p>Draft &amp; edit<br>Today</p>' },
+    startDateTime: { dateTime: '2027-01-05T09:00:00.0000000', timeZone: 'Pacific Standard Time' },
+    dueDateTime: { dateTime: '2027-01-06T16:00:00.0000000', timeZone: 'UTC' } };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'mstodo' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  let mode;
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('Microsoft To Do');
+    expect(await page.content()).not.toContain(config.token);
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  try {
+    for (const patch of [{ projectKey: 'all' }, { projectKey: '../other' }, { token: '' },
+      { fields: ['title', 'subtasks'] }, { fields: ['title', 'repositoryPeople'] }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [id, revision, kind, cursor] = route.request().postDataJSON();
+      expect([id, revision]).toEqual([list, db.findOne('lists', { _id: list }).syncRevision]);
+      const next = 'https://graph.microsoft.com/v1.0/me/todo/lists/List_X%3D%3D/tasks?$skiptoken=next%261';
+      if (cursor) expect(cursor).toBe('skiptoken:next&1');
+      const result = kind === 1 ? { id: config.projectKey, displayName: 'Work' }
+        : !cursor ? { value: [], '@odata.nextLink': mode === 'wrong' ? next.replace('List_X', 'Other')
+          : mode === 'host' ? next.replace('graph.microsoft.com', 'example.org') : next }
+        : { value: mode === 'duplicate' ? [task, task] : [task], '@odata.nextLink': mode === 'repeat' ? next : null };
+      return route.fulfill({ json: { result } });
+    });
+    for (mode of ['wrong', 'host', 'duplicate', 'repeat']) {
+      await open();
+      await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+      expect(cards()).toHaveLength(0);
+    }
+    mode = '';
+    for (const completed of [false, true]) {
+      if (completed) Object.assign(task, { status: 'completed', body: { content: 'Published' }, dueDateTime: null,
+        startDateTime: { dateTime: '2027-11-07T01:30:00', timeZone: 'Pacific Standard Time' } });
+      await open();
+      await expect(output.locator('p')).toHaveCount(1);
+      await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+      expect(cards()).toHaveLength(1);
+      const [card] = cards();
+      expect(card).toMatchObject({ title: task.title, description: completed ? 'Published' : 'Draft & edit\nToday',
+        syncExternalId: task.id, syncIssueState: completed ? 'closed' : 'open' });
+      expect(new Date(card.startAt).toISOString()).toBe('2027-01-05T17:00:00.000Z');
+      if (completed) expect(card.dueAt ?? null).toBeNull();
+      else expect(new Date(card.dueAt).toISOString()).toBe('2027-01-06T16:00:00.000Z');
+    }
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
 test('List Sync popup imports paged Google Tasks with parents and deadlines', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const config = { type: 'googletasks', projectKey: 'List_X', token: 'synthetic-google-token',

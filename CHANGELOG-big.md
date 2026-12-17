@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop payment links require a fixed HTTPS host. Order placeholders remain available in paths and queries. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ecf7187f864acd90998046c9ee5b360c36089b2d). [Shared tests](https://github.com/wekan/weddy/commit/219739f32a6d462959ba329377be056e589af8c7).
+
 - Shared browser tests cover five manual payment methods, including disabling cash and clearing custom instructions. [Shared tests](https://github.com/wekan/weddy/commit/eae3d000bc5ccfd8fda537c4e00fcc4ef628f90b).
 
 - Shop reverse charge keeps catalog prices and applies zero VAT at checkout. Receipts, order cards and confirmation emails show the reverse charge notice. Switching modes invalidates earlier quotes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/44fe7372c6bb3c78a12bf797efd5ae1eda2f1b4d). [Shared tests](https://github.com/wekan/weddy/commit/5746eb7a72216e42dc90a4fac3e9595bf79ab715).

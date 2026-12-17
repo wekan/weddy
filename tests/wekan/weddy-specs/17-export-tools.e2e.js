@@ -1626,7 +1626,7 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-for (const [source, format] of [['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
+for (const [source, format] of [['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
@@ -1640,7 +1640,15 @@ for (const [source, format] of [['orgmode', 'Org mode'], ['taskwarrior', 'Taskwa
         const response = await page.request.get(path, { params: { fields } });
         expect(response.status()).toBe(200);
         const payload = await response.text();
-        if (source === 'orgmode') {
+        if (source === 'opml' || source === 'leo') {
+          if (fields !== 'people') {
+            expect(payload).not.toContain('_wekanAssignee');
+            expect(payload).not.toContain(user2.username);
+            continue;
+          }
+          expect(payload).toContain(`_wekanAssignee="${user2.username}" _wekanAssignee2="${user.username}"`);
+          expect(payload.match(/_wekanAssignee/g)).toHaveLength(2);
+        } else if (source === 'orgmode') {
           if (fields !== 'people') {
             expect(payload).not.toContain(':ASSIGNEE');
             expect(payload).not.toContain(user2.username);
@@ -1695,7 +1703,19 @@ for (const [source, format] of [['orgmode', 'Org mode'], ['taskwarrior', 'Taskwa
       let boardId;
       try {
         await navigateInApp(page, '/import/' + source);
-        const input = source === 'orgmode' ? [
+        const attrs = `_wekanAssignee=" ${person} " _wekanAssignee2="${person}"`;
+        const input = source === 'opml' ? `<opml version="2.0"><body>
+          <outline text="Tasks" _wekanAssignee="ignored">
+            <outline text="Review" ${attrs}><outline text="Step" _wekanAssignee="ignored"/></outline>
+            <outline text="Publish" _wekanAssignee="${person}"/>
+            <outline text="Unassigned" _wekanAssignee=" "/>
+          </outline></body></opml>` : source === 'leo' ? `<leo_file><vnodes>
+          <v t="list" _wekanAssignee="ignored"><vh>Tasks</vh>
+            <v t="a" ${attrs}><vh>Review</vh><v t="child" _wekanAssignee="ignored"><vh>Step</vh></v></v>
+            <v t="b" _wekanAssignee="${person}"><vh>Publish</vh></v>
+            <v t="c" _wekanAssignee=" "><vh>Unassigned</vh></v>
+            <v t="a"/>
+          </v></vnodes><tnodes/></leo_file>` : source === 'orgmode' ? [
           '* Tasks', '** TODO Review', ':PROPERTIES:', '  :assignee:  ' + person + ' ',
           ':ASSIGNEE+: ' + person, ':END:', '** TODO Publish', ':PROPERTIES:',
           ':ASSIGNEE: ' + person, ':END:', '** TODO Unassigned', ':LOGBOOK:',
@@ -1726,6 +1746,11 @@ for (const [source, format] of [['orgmode', 'Org mode'], ['taskwarrior', 'Taskwa
             expect.objectContaining({ userId: accounts[0]._id, isActive: false, isAdmin: false }));
         }
         const expected = mode === 'placeholder' ? accounts[0]._id : user.id;
+        if (source === 'leo') {
+          const copies = db.find('cards', { boardId, title: 'Review' });
+          expect(copies).toHaveLength(2);
+          for (const copy of copies) expect([...(copy.members ?? []), ...(copy.assignees ?? [])]).toContain(expected);
+        }
         for (const title of ['Review', 'Publish', 'Unassigned']) {
           const card = db.findOne('cards', { boardId, title });
           const people = [...new Set([...(card.members ?? []), ...(card.assignees ?? [])])];

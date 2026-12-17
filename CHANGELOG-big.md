@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields preserve nested captures when repeated alternatives have different fixed lengths. Shared tests check branch priority at the 1,200-iteration limit, skipped captures, rejected suffixes and global resets on minicards and card details. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/12e3b5badce8642a72fa9e6712edb318ebe4e2fa). [UI tests](https://github.com/wekan/weddy/commit/b2a970b39905f72d84ee39b2a41322bc18b0985a).
+
 - Verified String Template captures around equal-width nested alternatives in repeated branches and mixed-width alternatives in suffixes. Tests cover branch changes, global resets and partial matches in minicards and card details. [Go tests](https://github.com/wekan/caddy-wekan-plugin/commit/5f8b40bdcbeaf969bfb2f72c76a88791928a903f). [UI tests](https://github.com/wekan/weddy/commit/dbdf15df76d906f7654e500ce5be2c32d335a8c9).
 
 - Signed-in users can search public and instance boards on /public. Anonymous counts include only public boards. Board subscriptions refresh visible card IDs every three seconds, including assignment changes and access revocation. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/eed9c9d50a6c149f26d8c8955d437cf145220efe). [Tests](https://github.com/wekan/weddy/commit/df8569f5ba11e081849adaf8233dc4c12a578849).

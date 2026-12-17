@@ -17,8 +17,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
   Extend shared History coverage to row types beyond those documented in the changelog.
-  Extend String Template matching to mixed-width choices inside repeated
-  branch captures and captures within those nested choices.
+  Extend repeated String Template captures to nested alternatives with
+  variable-length terms such as a+ or b{1,3} inside a branch.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

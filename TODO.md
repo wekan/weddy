@@ -21,7 +21,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,
   Admin Panel, Member Settings, templates, rules, import and export.
-- **Admin Panel settings**: Implement the remaining settings panes. Completed billing, domain invitation, email and username change controls, Appearance, Support and Accessibility work are
+- **Admin Panel settings**: Implement the remaining settings panes. Completed billing, registration, domain invitation, email and username change controls, Appearance, Support and Accessibility work are
   recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
 - **Shop**: verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with

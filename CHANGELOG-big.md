@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Settings → Login now controls self-registration. When self-registration is off, new members need a valid invitation for their address. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/188490658cedfddbce2f227c32bb6ee8130151f4). [Shared tests](https://github.com/wekan/weddy/commit/ab6b3500455b0d65d3d54ad47998c8019c7d3c1b).
+
 - Settings → Login lets site administrators allow or prevent member username changes. The member profile follows the saved setting independently of email changes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/eb7e0edb6faf86968db953d0c88db7194cadd0d9). [Shared tests](https://github.com/wekan/weddy/commit/0a321618a2e2ea6e082cb4cf5af6f3cceb18ac3b).
 
 - Settings → Email lets site admins decide whether members may edit their email address. The member profile reflects the saved permission. The pane also includes domain invitation settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e131e371b4cf4f0f34ba6ec40ce23215721f56fe). [Shared tests](https://github.com/wekan/weddy/commit/a4d382b57456b2b010bb41514b3b9d120cff29f9).

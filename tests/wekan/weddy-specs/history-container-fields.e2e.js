@@ -653,6 +653,29 @@ test('Card History distinguishes cleared spent time from zero', async ({ boardPa
   }
 });
 
+test('Card actions edit recurrence and record each interval in History', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const scope = { boardId, cardId, 'newContent.field': 'recurrenceInterval' };
+  try {
+    let previous = 'none';
+    for (const interval of ['daily', 'weekly', 'monthly', 'none']) {
+      await page.goto(`/b/${boardId}/${board.slug}/${cardId}`);
+      await page.locator('.js-open-card-details-menu').first().click();
+      const picker = page.locator('.js-pop-over .js-card-recurrence');
+      await expect(picker).toHaveValue(previous);
+      await picker.selectOption(interval);
+      await expect.poll(() => db.findOne('cards', { _id: cardId }).recurrenceInterval).toBe(interval);
+      await expect(picker).toHaveCount(0);
+      expect(db.findOne('changeHistory', { ...scope, 'newContent.value': interval }))
+        .toMatchObject({ group: 'dates', previousContent: { value: previous } });
+      previous = interval;
+    }
+  } finally {
+    db.deleteMany('changeHistory', scope);
+  }
+});
+
 test('Card recurrence validates edits and supports undo redo and restore', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const { _id: cardId, listId } = db.findOne('cards', { boardId });

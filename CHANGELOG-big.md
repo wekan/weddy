@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields support nested alternatives with ranges, negated classes, digits and whitespace in lazy optional repeats. Shared tests verify final captures after a long prefix and unchanged input when the suffix fails. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a375cef2bc7caa1215966afa2104baf741d1acc5). [Tests](https://github.com/wekan/weddy/commit/e54b08430cb19e05ab97a5d4bdbbf5f1b562ab3e).
+
 - String Template fields retain nested captures in long uninterrupted runs of lazy optional fixed-width blocks. Tests cover 1,200 mixed-case pairs, an open range of triples and an incorrect delimiter. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/36724fd5090493fed76a4ed672a376ec8f61058d). [Tests](https://github.com/wekan/weddy/commit/cb61029041ef54f288ec03e35cc7117b236fca7e).
 
 - String Template fields now size nested optional repeats by the longest uninterrupted run of matching characters. Shared tests verify captures across 180 delimited matches and a final match longer than all preceding runs. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5fe766d65e901826e0c5381494f7c9dcf606beb0). [Tests](https://github.com/wekan/weddy/commit/253d1981b2efc15f5b3af6efc8c4c2c23a1ca242).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop owners can set a Pix key, account holder and town. BRL receipts show a Pix QR code with the order amount and transaction identifier. Tests check the reference checksum and decode a receipt with accented names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3e3c4819c81ae33a8812daed207dd93a8bdc61c3). [Shared tests](https://github.com/wekan/weddy/commit/ab0bac91aff68e89caeff5d67b451450fdd469cf).
+
 - Shop owners can configure a UPI address and account holder. INR receipts include a payment link and QR code with the order total and reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa6056a9bb45954b54d26b07072674b87ae9bf09). [Shared tests](https://github.com/wekan/weddy/commit/66824f64102f492aa56c3bec17b742fbc2e06d70).
 
 - Shop owners can set a Swish number and turn it on or off. SEK orders show the recipient and include a receipt QR code with the total and order ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f20c4e596e81681f943eb29f0e7403587bf5ff27). [Shared tests](https://github.com/wekan/weddy/commit/344ea5f09376bd916ed7398383aab92fe786b1b3).

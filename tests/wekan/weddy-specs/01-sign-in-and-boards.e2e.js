@@ -111,3 +111,44 @@ test('template creation from the grid and concurrent replacement of an archived 
     db.cleanup({ boardIds: containers().map(b => b._id) });
   }
 });
+
+test('template removal checks the selector and admin rights and clears only matching profiles', async ({ boardPage: page, user, user2, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const profile = id => db.findOne('users', { _id: id }).profile;
+  const remove = selector => page.request.post('/_methods/%2Fboards%2Fremove', { data: [selector] });
+  const old = await page.evaluate(() => Meteor.callAsync('ensureTemplatesBoard'));
+  const current = await page.evaluate(() => Meteor.callAsync('createBoardWithInitialSwimlanes', {
+    title: 'Current templates', type: 'template-container', permission: 'private',
+    swimlanes: ['card', 'list', 'board'].map((role, sort) => ({ title: role, type: 'template-container', role, sort })),
+  }));
+  const foreign = db.seedBoard({ ownerId: user2.id });
+  const shared = db.uid('shared'), exclusive = db.uid('exclusive');
+  try {
+    db.insertOne('customFields', { _id: shared, name: 'Shared', type: 'text', boardIds: [old, board.boardId] });
+    db.insertOne('customFields', { _id: exclusive, name: 'Exclusive', type: 'text', boardIds: [old] });
+    db.addBoardMember({ boardId: foreign.boardId, userId: user.id });
+    db.updateOne('boards', { _id: foreign.boardId }, { $set: { type: 'template-container' } });
+    db.updateOne('users', { _id: user2.id }, { $set: { 'profile.templatesBoardId': old, 'profile.cardTemplatesSwimlaneId': 'obsolete' } });
+    const before = profile(user.id);
+    expect(before.templatesBoardId).toBe(current);
+    for (const selector of [{ _id: old, title: 'extra' }, { _id: foreign.boardId }]) {
+      const result = await (await remove(selector)).json();
+      expect(String(result.error)).toBe('403');
+      expect(db.getBoard(selector._id)).toBeTruthy();
+    }
+    expect(await page.evaluate(id => Meteor.callAsync('/boards/remove', { _id: id }), old)).toBe(1);
+    expect(db.findOne('customFields', { _id: shared }).boardIds).toEqual([board.boardId]);
+    expect(db.findOne('customFields', { _id: exclusive })).toBeNull();
+    expect(profile(user2.id).templatesBoardId).toBeFalsy();
+    expect(profile(user2.id).cardTemplatesSwimlaneId).toBeFalsy();
+    expect(profile(user.id)).toEqual(before);
+    expect(db.find('swimlanes', { boardId: old })).toHaveLength(0);
+    const response = await page.request.delete('/api/boards/' + current, { headers: { Authorization: 'Bearer ' + user.token } });
+    expect(response.status(), await response.text()).toBe(200);
+    expect(profile(user.id).templatesBoardId).toBeFalsy();
+    expect(db.getBoard(board.boardId)).toBeTruthy();
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: [shared, exclusive] } });
+    db.cleanup({ boardIds: [old, current, foreign.boardId] });
+  }
+});

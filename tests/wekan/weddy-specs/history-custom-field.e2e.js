@@ -182,3 +182,33 @@ test('History formats custom dates, currency and checkboxes without losing zero 
     db.updateOne('boards', { _id: boardId }, { $unset: { dateFormatOverride: '', dateFormat: '' } });
   }
 });
+
+test('History renders String Template inputs without borrowing current titles', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const field = db.uid('field'), id = db.uid('history');
+  const snapshot = value => ({ field: 'customFields', value: [{ _id: field, value }] });
+  try {
+    db.insertOne('customFields', { _id: field, boardIds: [boardId], name: 'Codes', type: 'stringtemplate',
+      settings: { stringtemplateFormat: '#%{value}', stringtemplateSeparator: ' / ' } });
+    db.insertOne('changeHistory', { _id: id, boardId, entityType: 'card', entityId: cardId, cardId,
+      group: 'customFields', changeType: 'edited', userId: user.id, createdAt: new Date(),
+      previousContent: snapshot(['A 1']), newContent: snapshot(['<B>', 'C']) });
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    const summary = page.locator(`.js-history-row[data-id="${id}"] .history-content`);
+    await expect(summary).toHaveText('Codes: #A 1 → #<B> / #C');
+    db.updateOne('customFields', { _id: field }, { $set: { 'settings.stringtemplateFormat': '%{card.title}/%{value|urlencode}' } });
+    await page.reload();
+    await expect(summary).toHaveText('Codes: %{card.title}/A%201 → %{card.title}/%3CB%3E / %{card.title}/C');
+    db.updateOne('changeHistory', { _id: id }, { $set: { newContent: snapshot([]) } });
+    await page.reload();
+    await expect(summary).toHaveText('Codes: %{card.title}/A%201 → —');
+    db.updateOne('customFields', { _id: field }, { $set: { 'settings.stringtemplateFormat': 'Fixed' } });
+    db.updateOne('changeHistory', { _id: id }, { $set: { newContent: snapshot(['D']) } });
+    await page.reload();
+    await expect(summary).toHaveText('Codes: ["A 1"] → ["D"]');
+  } finally {
+    db.deleteOne('changeHistory', { _id: id });
+    db.deleteOne('customFields', { _id: field });
+  }
+});

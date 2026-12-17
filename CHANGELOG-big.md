@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verified step-by-step undo and redo after restoring card, list and swimlane titles together and after selecting multiple revisions of one card title with duplicate IDs. [Tests](https://github.com/wekan/weddy/commit/a4bd11a22bbc880a85c9d361362ed0e1f3548007).
+
 - Verified that board History restores card, list and swimlane titles in one selection and shows each previous value. Card History rejects the same selection without changing any title. [Tests](https://github.com/wekan/weddy/commit/73c272e88fe44182f57fa09b2838215369a444e1).
 
 - History tests cover duplicate and reverse-ordered selections. Shared WebKit tests verify that restoring a card title and description preserves its color, records both displaced values and rejects a missing row before changing either field. [Tests](https://github.com/wekan/weddy/commit/f9058f2c5021ee6b582404f4ff5f72fe720cd3d8).

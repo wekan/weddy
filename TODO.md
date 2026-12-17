@@ -54,7 +54,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Weddy supports it. `WEDDY_WEKAN_SPECS=all ./build.sh everything` shows how far it is.
   Open gaps include List Sync setup for remaining providers and write-back through the `setListSyncSource`
   method, other tracker targets and scheduled sync,
-  SAML, and specs that depend on the Meteor subscription stream. Some remaining specs also expect controls or content
+  SAML, and specs that need Meteor subscriptions beyond board and card IDs. Some remaining specs also expect controls or content
   the Go pages render differently.
 - **Firefox and WebKit**: On macOS, standalone headless probes with
   Playwright Firefox builds 1555 and 1572 now stop at startup with

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Markdown and Obsidian exports include distinct card member and assignee names in an indented HTML comment only when People is selected. Import can map those names to existing users, create inactive placeholders or assign cards to the importer. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f1d6bfbb3a59fa3c7d3119d33d5945c3d23142a7). [UI tests](https://github.com/wekan/weddy/commit/d08382de75900cdc5f005c6f7dd3c13bb40daab1).
+
 - Selecting People adds distinct member and assignee names to the wekanAssignees array on each Tasks.org and Super Productivity task. Import maps names to existing users, inactive placeholders or the importer. Subtasks keep their own assignments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/18ef519d09b5cd673f00cdc181cae822d3f485a8). [UI tests](https://github.com/wekan/weddy/commit/f3e7982c53d0f5c99c361932676973b753364fc9).
 
 - Selecting People adds a wekanAssignees array to Kanri cards and Nullboard notes. Import maps distinct names to existing users, inactive placeholders or the importer. Kanri backups support mapping across combined or split projects. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/40039129e0c0437ce44bbb7bd01088ed8d62c129). [UI tests](https://github.com/wekan/weddy/commit/46fdd24985a24f1b96ceab6b040a1b3c6440c06e).

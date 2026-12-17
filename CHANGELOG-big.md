@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History shows the direction of changes when a list WIP limit or bulk checklist text is added, removed or cleared. Incomplete edits show the known value alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b53d68f845d7def50fcf1d13b4bd942bab471c90). [UI tests](https://github.com/wekan/weddy/commit/addb76d17b375785bd6746a44e2429d0f0c0cb36).
+
 - History shows additions and removals of voting questions and Planning Poker estimates. Clearing an estimate while keeping the question now shows the old estimate followed by an em dash. Incomplete edits show the known value alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/683049643b17a5468c88b9ead7893989685f3338). [UI tests](https://github.com/wekan/weddy/commit/be00bacc1aef87f064a1fbe9c61b9fb9b9a2cb19).
 
 - Select `plannerPeople` in Microsoft Planner List Sync to match assignees by verified email to active board members. Only assignments added by Planner are removed when the source changes. Incomplete profile lookups preserve previous assignments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c3f418264be234b0e671249255c36f3d1faf30fc). [UI tests](https://github.com/wekan/weddy/commit/fdc630b9c970580689d64e3f9945922d91b95a1a).

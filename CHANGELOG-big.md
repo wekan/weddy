@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The complete WeKan selective board duplication suite now covers attachment bytes and covers. Gallery uploads and board copies record the stored original in Meteor-Files metadata. [Change](https://github.com/wekan/weddy/commit/9aacbb1b462db1befa9ac66df656653cffef0dd3).
+
 - Board admins can select boards on All Boards and choose which sections to duplicate. WebKit verified all sections, cards only, no sections and swimlanes only. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6c18362e631cf6c0f40645d9a97ec640c905d948). [Test manifest](https://github.com/wekan/weddy/commit/9588ae4251724cbe4b23ed0758e013ee74765eac).
 
 - Board duplication handles labels and custom fields independently. Copied cards retain selected labels and dropdown choices linked to new field definitions. [Change](https://github.com/wekan/weddy/commit/c0e989622b72036eba45b4c496fdf2cd133595c4).

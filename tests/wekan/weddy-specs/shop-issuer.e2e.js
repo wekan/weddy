@@ -1,0 +1,34 @@
+'use strict';
+const { test, expect } = require('../tests/playwright/fixtures');
+const { loginWithToken } = require('../tests/playwright/helpers/auth');
+
+test('Shop issuer fields survive a reload and reject invalid business IDs atomically', async ({ boardPage: page, board }) => {
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
+  await page.goto(url);
+  const fields = {
+    billingIssuerName: 'Test <Store>', billingIssuerBusinessID: 'BIZ-123',
+    billingIssuerVATID: 'VAT-456', billingIssuerAddress: 'A & B\nSuite 4', billingFooter: 'Thank you',
+  };
+  await expect(page.getByLabel('Y-tunnus')).toBeVisible();
+  for (const [name, value] of Object.entries(fields)) await page.locator('[name=' + name + ']').fill(value);
+  const form = page.locator('form').filter({ has: page.locator('[name=billingIssuerName]') });
+  await form.locator('[type=submit]').click();
+  await page.waitForLoadState('domcontentloaded');
+  await page.goto(url);
+  for (const [name, value] of Object.entries(fields)) await expect(page.locator('[name=' + name + ']')).toHaveValue(value);
+  for (const invalid of ['a\nb', 'x'.repeat(51)]) {
+    const res = await page.request.post(url, { form: { currency: 'EUR', billingIssuerBusinessID: invalid, billingIssuerName: 'Changed' } });
+    expect(res.status()).toBe(400);
+  }
+  await page.reload();
+  await expect(page.locator('[name=billingIssuerName]')).toHaveValue(fields.billingIssuerName);
+  await expect(page.locator('[name=billingIssuerBusinessID]')).toHaveValue(fields.billingIssuerBusinessID);
+});
+
+test('another account cannot read or change Shop issuer details', async ({ page, board, user2 }) => {
+  await loginWithToken(page, user2.id, user2.token);
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  expect([403, 404]).toContain((await page.request.get(url)).status());
+  expect([403, 404]).toContain((await page.request.post(url, { form: { currency: 'EUR', billingIssuerName: 'Denied' } })).status());
+});

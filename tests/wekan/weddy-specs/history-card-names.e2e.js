@@ -211,44 +211,45 @@ for (const [field, group] of [
   ['assignees', 'assignees'], ['assigners', 'assignees'],
   ['labelIds', 'labels'], ['cardDependencies', 'dependencies'],
 ]) {
-  if (field !== 'cardDependencies') {
-    test(`Card History replays one-sided ${field} changes`, async ({ boardPage: page, board, user }) => {
-      const { boardId } = board;
-      const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
-      const selector = { _id: cardId };
-      const label = { _id: db.uid('label'), name: 'Ready', color: 'green' };
-      db.updateOne('boards', { _id: boardId }, {
-        $set: { allowsRequestedBy: true, allowsAssignedBy: true }, $push: { labels: label },
-      });
-      const ids = [field === 'labelIds' ? label._id : user.id];
-      const known = { field, value: ids };
-      for (const changeType of ['added', 'removed']) {
-        const added = changeType === 'added';
-        const _id = db.uid('list-history');
-        db.insertOne('changeHistory', {
-          _id, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
-          group, changeType, createdAt: new Date(), undone: false,
-          previousContent: added ? null : known, newContent: added ? known : null,
-        });
-        try {
-          for (const [method, key, full] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
-            const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
-            const target = full ? [] : ids;
-            db.updateOne('cards', selector, { $set: { [field]: target } });
-            const blocked = await replay();
-            if (blocked.error) expect(blocked.error).toBe('history-conflict');
-            else expect(blocked.result[key]).toBe(false);
-            expect(db.findOne('cards', selector)[field]).toEqual(target);
-            db.updateOne('cards', selector, { $set: { [field]: full ? ids : [] } });
-            expect(await replay()).toMatchObject({ result: { [key]: true } });
-            expect(db.findOne('cards', selector)[field] ?? []).toEqual(target);
-          }
-        } finally {
-          db.deleteMany('changeHistory', { boardId, _id });
-        }
-      }
+  test(`Card History replays one-sided ${field} changes`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+    const selector = { _id: cardId };
+    const label = { _id: db.uid('label'), name: 'Ready', color: 'green' };
+    db.updateOne('boards', { _id: boardId }, {
+      $set: { allowsRequestedBy: true, allowsAssignedBy: true }, $push: { labels: label },
     });
-  }
+    const ids = field === 'cardDependencies'
+      ? [{ cardId: db.findCardIdByTitle({ boardId, title: 'Beta Card' }), type: 'blocks', color: '#eb144c', icon: 'link' }]
+      : [field === 'labelIds' ? label._id : user.id];
+    const known = { field, value: ids };
+    for (const changeType of ['added', 'removed']) {
+      const added = changeType === 'added';
+      const _id = db.uid('list-history');
+      db.insertOne('changeHistory', {
+        _id, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+        group, changeType, createdAt: new Date(), undone: false,
+        previousContent: added ? null : known, newContent: added ? known : null,
+      });
+      try {
+        for (const [method, key, full] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
+          const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
+          const target = full ? [] : ids;
+          const newer = field === 'cardDependencies' ? [{ ...ids[0], type: 'duplicates' }] : target;
+          db.updateOne('cards', selector, { $set: { [field]: newer } });
+          const blocked = await replay();
+          if (blocked.error) expect(blocked.error).toBe('history-conflict');
+          else expect(blocked.result[key]).toBe(false);
+          expect(db.findOne('cards', selector)[field]).toEqual(newer);
+          db.updateOne('cards', selector, { $set: { [field]: full ? ids : [] } });
+          expect(await replay()).toMatchObject({ result: { [key]: true } });
+          expect(db.findOne('cards', selector)[field] ?? []).toEqual(target);
+        }
+      } finally {
+        db.deleteMany('changeHistory', { boardId, _id });
+      }
+    }
+  });
 
   test(`Card History handles one-sided ${field} snapshots`, async ({ boardPage: page, board, user }) => {
     const { boardId } = board;

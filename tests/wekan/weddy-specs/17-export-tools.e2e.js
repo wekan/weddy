@@ -1339,6 +1339,45 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('Todoist CSV preserves simple repeats with separate deadlines when dates are selected', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/todoist');
+    await page.locator('#import-textarea').fill([
+      'TYPE,CONTENT,INDENT,DATE,DATE_LANG,DEADLINE,TIMEZONE',
+      'section,Work,,,,,',
+      'task,Daily,1,every day,en,,UTC',
+      'task,Weekly,1,Every Week,en,2027-01-03,UTC',
+      'task,Monthly,1,every month,en,,UTC',
+      'task,Monday,1,every monday,en,,UTC',
+      'task,Window,1,2027-02-01,en,2027-02-08,UTC',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const cards = db.find('cards', { boardId });
+    expect(cards).toHaveLength(5);
+    const intervals = { Daily: 'daily', Weekly: 'weekly', Monthly: 'monthly' };
+    for (const card of cards) {
+      expect(card.recurrenceInterval || undefined, card.title).toBe(intervals[card.title]);
+      expect(Boolean(card.lastRecurrenceAt), card.title).toBe(Boolean(intervals[card.title]));
+    }
+    const rows = async fields => {
+      const response = await page.request.get('/api/boards/' + boardId + '/export/todoist?fields=' + fields);
+      expect(response.status()).toBe(200);
+      const csv = require('papaparse').parse(await response.text(), { header: true, skipEmptyLines: true });
+      return Object.fromEntries(csv.data.map(row => [row.CONTENT, row]));
+    };
+    const dates = await rows('dates');
+    expect(dates.Daily.DATE).toBe('every day');
+    expect(dates.Weekly).toMatchObject({ DATE: 'every week', DATE_LANG: 'en', DEADLINE: '2027-01-03' });
+    expect(dates.Monthly.DATE).toBe('every month');
+    expect(dates.Monday.DATE).toBe('');
+    expect(dates.Window).toMatchObject({ DATE: '2027-02-01', DEADLINE: '2027-02-08' });
+    expect((await rows('labels')).Weekly).toMatchObject({ DATE: '', DEADLINE: '' });
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('Org mode restores active repeaters and exports them with deadlines', async ({ loggedInPage: page }) => {
   let boardId;
   try {

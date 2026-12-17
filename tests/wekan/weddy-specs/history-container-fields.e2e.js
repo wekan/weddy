@@ -798,3 +798,44 @@ test('Card History restores the minicard list-title preference', async ({ boardP
     db.deleteMany('changeHistory', scope);
   }
 });
+
+for (const [field, group, value, label] of [
+  ['isOvertime', 'dates', false, 'No'],
+  ['dueComplete', 'dates', true, 'Yes'],
+  ['showListOnMinicard', 'title', false, 'No'],
+  ['recurrenceInterval', 'dates', 'weekly', 'Weekly'],
+  ['spentTime', 'dates', 0, '0'],
+]) {
+  test(`History distinguishes missing snapshots for ${field}`, async ({ boardPage: page, board, user }) => {
+    const { boardId } = board;
+    const { _id: cardId } = db.findOne('cards', { boardId });
+    const present = { field, value };
+    const empty = { field, value: null };
+    const rows = [];
+    try {
+      for (const [changeType, previousContent, newContent, summary] of [
+        ['added', null, present, `— → ${label}`],
+        ['removed', present, null, `${label} → —`],
+        ['edited', null, present, label],
+        ['edited', present, null, label],
+        ['edited', empty, present, `— → ${label}`],
+        ['edited', present, empty, `${label} → —`],
+        ['edited', present, present, label],
+        ['edited', { field: 'other', value: null }, present, label],
+      ]) {
+        const _id = db.uid('scalar-history');
+        db.insertOne('changeHistory', {
+          _id, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+          group, changeType, createdAt: new Date(), previousContent, newContent,
+        });
+        rows.push({ _id, summary });
+      }
+      await page.goto(`/b/${boardId}/history?card=${cardId}`);
+      for (const { _id, summary } of rows) {
+        await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(summary);
+      }
+    } finally {
+      db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+    }
+  });
+}

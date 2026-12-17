@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Registration invitations check each board and custom role before granting access. Non-admins need closed registration, explicit domain invitation permission and a verified address on the configured domain. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/18963127584aee7372c74572e9359d1523d40d51). [Tests](https://github.com/wekan/weddy/commit/4ad885f241caa63c3addc14747f2cce1135fd6a1).
+
 - Hourly maintenance creates daily, weekly and monthly card copies with the original title, description, labels and custom fields. Only the original repeats. Archived and deleted cards are skipped, and repeated scans do not duplicate a due copy. [Change and tests](https://github.com/wekan/caddy-wekan-plugin/commit/74f2e1084c1d70e30898a3ba9d53ac800c290a92).
 
 - Card actions let editors choose Off, Daily, Weekly or Monthly for card recurrence. Changes persist in History. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a8a7c090282d7e0869232d746dc7718bf283096b). [Tests](https://github.com/wekan/weddy/commit/0db5a2514d6d5c5298c1390d7e853fb31a56a743).

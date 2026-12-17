@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop owners can configure a UPI address and account holder. INR receipts include a payment link and QR code with the order total and reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa6056a9bb45954b54d26b07072674b87ae9bf09). [Shared tests](https://github.com/wekan/weddy/commit/66824f64102f492aa56c3bec17b742fbc2e06d70).
+
 - Shop owners can set a Swish number and turn it on or off. SEK orders show the recipient and include a receipt QR code with the total and order ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f20c4e596e81681f943eb29f0e7403587bf5ff27). [Shared tests](https://github.com/wekan/weddy/commit/344ea5f09376bd916ed7398383aab92fe786b1b3).
 
 - Shop receipts show QR codes beside payment links and PayPal.Me links. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/021640470f0d370cc864e7d5a384d2c52ba38457). [Shared tests](https://github.com/wekan/weddy/commit/fd1241c40f4798f8c7c593094fd6d9b434c6a443).

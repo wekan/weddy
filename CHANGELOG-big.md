@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop issues numbered invoices for eligible owners and includes the number on the private card, receipt and confirmation. The invoice uses the board billing profile and order payment reference. Save older Shop settings once to record the owner. Invoiced orders require database transactions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d6ac3d044decadcddd69a4b95910619cc177e0d0). [Shared tests](https://github.com/wekan/weddy/commit/12e1534eb0fa8beef9e67febe6ec969bf109dab3).
+
 - Private Shop order cards retain invoice product lines with quantities and net amounts. VAT rounding leaves the remainder on the last line. Unit prices are included only when the line amount divides exactly by the quantity. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b9928fc176a37204b38a3ad57d595168eabcd638). [Shared tests](https://github.com/wekan/weddy/commit/a9870f33690c9b50c32cf63708f263518b3cc9c3).
 
 - Shop accepts Bitcoin, Ethereum and Litecoin wallet addresses. Receipts show links and QR codes, and private order cards and confirmations include the links. Only matching currencies include amounts. Ethereum amounts use wei. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/474ec121915fbe7e9f126ea03c1f9f940ee2c231). [Shared tests](https://github.com/wekan/weddy/commit/f9000ac6f565380d781ebe5f372b05fd7f42c474).

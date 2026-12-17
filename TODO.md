@@ -23,8 +23,7 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   Admin Panel, Member Settings, templates, rules, import and export.
 - **Admin Panel settings**: Implement the remaining settings panes. Completed Appearance, Support and Accessibility work is
   recorded in [CHANGELOG-big.md](CHANGELOG-big.md).
-- **Shop**: issue numbered Shop invoices for eligible owners in Budget and billing. Link the invoice number to the order card and receipt.
-  Verify SEPA QR scanning with banking apps.
+- **Shop**: verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
   Connect provider sign-in to group synchronization. The independently

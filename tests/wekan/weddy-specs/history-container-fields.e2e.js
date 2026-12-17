@@ -549,6 +549,33 @@ for (const [entityType, collection] of [['list', 'lists'], ['swimlane', 'swimlan
   });
 }
 
+test('Card History distinguishes cleared spent time from zero', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const rows = [];
+  try {
+    for (const [before, after, summary] of [
+      [1.25, null, '1.25 → —'], [null, 0, '— → 0'], [0, null, '0 → —'],
+      [null, null, '—'], [0, 0, '0'],
+    ]) {
+      const _id = db.uid('spent-time-history');
+      db.insertOne('changeHistory', {
+        _id, boardId, cardId, entityId: cardId, entityType: 'card', userId: user.id,
+        group: 'dates', changeType: 'edited', createdAt: new Date(),
+        previousContent: { field: 'spentTime', value: before },
+        newContent: { field: 'spentTime', value: after },
+      });
+      rows.push({ _id, summary });
+    }
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const { _id, summary } of rows) {
+      await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(summary);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+  }
+});
+
 test('History rejects invalid spent time and restores a valid correction', async ({ page, board, user }) => {
   const boardId = board.boardId;
   const { _id: cardId, listId } = db.findOne('cards', { boardId });

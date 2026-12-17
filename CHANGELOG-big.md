@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop supports PromptPay for Thai baht and PayNow for Singapore dollars. Receipts show a QR code with the order amount. PayNow also includes the first 25 characters of the order ID. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/00790ae252fa7e046ef19201841842e8bc4c19c9). [Shared tests](https://github.com/wekan/weddy/commit/518298a273aba947033b746774e521530afb721c).
+
 - Shop accepts Swiss QR-IBANs and generates a 27-digit QRR reference from the order ID with a recursive modulo 10 check digit. The receipt, payment code, private card and confirmation email share the same reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/049697fde5810854044e1ae181d470c20f64c501). [Shared tests](https://github.com/wekan/weddy/commit/752aef83d00c07975849b0b0cc4b449703ab5b82).
 
 - Shop receipts support Swiss QR-bills in CHF and EUR for standard Swiss and Liechtenstein IBANs. The code includes the structured creditor address, order ID and an RF reference when selected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/dc935ccc858f9a0ae94353e69edad8ff13d747d4). [Shared tests](https://github.com/wekan/weddy/commit/9d7d998a468c6ebd573b42a095d76934131f42e2).

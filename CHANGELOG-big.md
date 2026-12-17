@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card History uses the configured date format for custom dates, shows the current currency code with amounts and translates checkbox values as Yes or No. Zero and unchecked values remain visible when a field is cleared. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/44c0e7a15226776bce764d02ad619108c810ee81). [UI tests](https://github.com/wekan/weddy/commit/f7044dcf804848e84da1baf4810cf337efce7507).
+
 - Card History shows current names for dropdown and multi-select choices in selection order. Removed options keep their saved IDs. The summary omits fields belonging to other boards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9328d4d4ddd9ad6e732ef7e5be01387d7323444b). [UI tests](https://github.com/wekan/weddy/commit/3e17f0485181c7e1a6995299bba27f7f80e44258).
 
 - Card History shows only the known custom field value when an edit is missing one side. Explicit additions and clears show the direction of change. Reordering unchanged fields no longer displays raw saved data. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fcc0c9c7c24bea263928398669c7d5c0ad71d866). [UI tests](https://github.com/wekan/weddy/commit/3bced94d66360a4545c3eeca50634f7277db9794).

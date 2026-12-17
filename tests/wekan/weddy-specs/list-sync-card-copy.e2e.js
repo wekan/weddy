@@ -2200,14 +2200,16 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
   }
 });
 
-test('List Sync imports Microsoft Planner buckets and preserves task identity across moves', async ({ boardPage: page, board }) => {
+test('List Sync imports Microsoft Planner buckets and preserves task identity across moves', async ({ boardPage: page, board, user, user2 }) => {
   const [list] = board.listIds;
   const config = { type: 'plannerapi', projectKey: 'Plan_X/B', token: 'synthetic-ms-token',
-    fields: ['title', 'description', 'startDate', 'dueDate', 'dueComplete', 'labels'] };
+    fields: ['title', 'description', 'startDate', 'dueDate', 'dueComplete', 'labels', 'plannerPeople'] };
   const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
     data: [list, { ...config, ...patch }],
   })).json();
-  const task = { id: 'Task_2', planId: 'Plan_X', bucketId: 'B', title: 'Review', percentComplete: 50,
+  const member = '11111111-2222-3333-4444-555555555555';
+  const unknown = '11111111-2222-3333-4444-555555555556';
+  const task = { assignments: { [member]: {}, [unknown]: {} }, id: 'Task_2', planId: 'Plan_X', bucketId: 'B', title: 'Review', percentComplete: 50,
     appliedCategories: { category1: true }, startDateTime: '2027-01-05T10:00:00+02:00', dueDateTime: '2027-01-07T10:00:00Z' };
   const cards = () => db.find('cards', { listId: list, syncSourceType: 'plannerapi' });
   const output = page.locator('.js-pop-over .js-private-results');
@@ -2245,6 +2247,11 @@ test('List Sync imports Microsoft Planner buckets and preserves task identity ac
         expect(cursor).toBe(task.id);
         result = { id: mode === 'details' ? 'Other' : cursor, description: 'Read *draft*' };
       }
+      if (kind === 6) {
+        expect([task.id + ':' + member, task.id + ':' + unknown]).toContain(cursor);
+        const id = cursor.split(':')[1];
+        result = { id, mail: id === member && mode !== 'private' ? ' Reviewer@Example.org ' : '' };
+      }
       if (kind === 5) result = { id: planId, categoryDescriptions: { category1: 'Design' } };
       return route.fulfill({ json: { result } });
     });
@@ -2261,7 +2268,12 @@ test('List Sync imports Microsoft Planner buckets and preserves task identity ac
       expect(cards()).toHaveLength(1);
       return cards()[0];
     }
+    db.updateOne('boards', { _id: board.boardId }, { $push: { members: { userId: user2.id, isActive: true, isAdmin: false } } });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [{ address: 'reviewer@example.org', verified: true }] } });
     const first = await apply();
+    expect(first).toMatchObject({ members: [user.id], plannerSyncedMemberIds: [user.id] });
+    db.updateOne('cards', { _id: first._id }, { $push: { members: user2.id } });
+    mode = 'private';
     expect(first).toMatchObject({ title: task.title, description: 'Read \\*draft\\*', dueComplete: false,
       syncExternalId: task.id, syncSourceKey: JSON.stringify(['plannerapi', 'https://graph.microsoft.com', 'Plan_X']) });
     expect(new Date(first.startAt).toISOString()).toBe('2027-01-05T08:00:00.000Z');
@@ -2273,6 +2285,10 @@ test('List Sync imports Microsoft Planner buckets and preserves task identity ac
     expect(updated).toMatchObject({ _id: first._id, dueComplete: true, syncIssueState: 'closed' });
     expect(updated.dueAt ?? null).toBeNull();
     expect(new Date(updated.startAt).toISOString()).toBe('2027-01-05T08:00:00.000Z');
+    expect(updated).toMatchObject({ members: [user.id, user2.id], plannerSyncedMemberIds: [user.id] });
+    task.assignments = {};
+    expect(await apply()).toMatchObject({ members: [user2.id], plannerSyncedMemberIds: [] });
+    task.assignments = { [member]: {} };
     mode = 'whole';
     expect(await save({ projectKey: 'Plan_X', fields: ['title'] })).toEqual({ result: { ok: true } });
     await open();

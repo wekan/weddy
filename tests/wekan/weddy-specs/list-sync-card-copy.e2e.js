@@ -2283,3 +2283,68 @@ test('List Sync popup checks Asana section membership and pagination before impo
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup imports nested Asana subtasks and preserves manual parents', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'asana', projectKey: '123/456', token: 'synthetic-asana-token', fields: ['title', 'subtasks'] };
+  const membership = gid => [{ project: { gid: '123' }, section: { gid } }];
+  const root = { gid: '1', name: 'Root', parent: null, num_subtasks: 1, memberships: membership('456'), completed: false };
+  const child = { ...root, gid: '2', name: 'Child', parent: { gid: '1' } };
+  const leaf = { ...child, gid: '3', name: 'Leaf', memberships: [], num_subtasks: 0, parent: { gid: '2' } };
+  const outside = { ...leaf, gid: '4', memberships: membership('457') };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'asana' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  async function apply() {
+    await open();
+    await expect(output.locator('p')).toHaveCount(3);
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
+  }
+  try {
+    expect(await (await page.request.post('/_methods/setListSyncSource', { data: [list, config] })).json()).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [, , kind, cursor] = route.request().postDataJSON();
+      const result = kind === 1 ? { data: { gid: '123', name: 'Project' } }
+        : { next_page: null, data: kind === 2 ? [{ gid: '456' }] : kind === 3 ? [child, root]
+          : cursor === '1:' ? [child] : [leaf, outside] };
+      return route.fulfill({ json: { result } });
+    });
+    root.parent = { gid: '2' };
+    await open();
+    await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+    expect(cards()).toHaveLength(0);
+    root.parent = null;
+    await apply();
+    const card = gid => cards().find(c => c.syncExternalId === gid);
+    expect(card('2')).toMatchObject({ parentId: card('1')._id, parentIds: [card('1')._id], syncParentId: card('1')._id });
+    expect(card('3')).toMatchObject({ parentId: card('2')._id, syncParentId: card('2')._id });
+    const manual = db.findOne('cards', { boardId: board.boardId, syncSourceType: { $exists: false } });
+    db.updateOne('cards', { _id: card('2')._id }, { $push: { parentIds: manual._id } });
+    root.num_subtasks = 0;
+    child.parent = null;
+    await apply();
+    expect(cards()).toHaveLength(3);
+    expect(card('2')).toMatchObject({ parentId: manual._id, parentIds: [manual._id] });
+    expect(card('2').syncParentId).toBeUndefined();
+    root.num_subtasks = 1;
+    child.parent = { gid: '1' };
+    db.updateOne('cards', { _id: card('1')._id }, { $set: { parentId: card('3')._id } });
+    await open();
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url().endsWith('/github-issue')),
+      output.locator('.js-import-github-issue').nth(1).click(),
+    ]);
+    expect(response.status()).toBe(409);
+    expect(card('2').parentIds).toEqual([manual._id]);
+    db.updateOne('cards', { _id: card('1')._id }, { $unset: { parentId: '' } });
+    await apply();
+    expect(card('2')).toMatchObject({ parentId: manual._id, parentIds: [manual._id, card('1')._id], syncParentId: card('1')._id });
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Card History shows current names for dropdown and multi-select choices in selection order. Removed options keep their saved IDs. The summary omits fields belonging to other boards. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9328d4d4ddd9ad6e732ef7e5be01387d7323444b). [UI tests](https://github.com/wekan/weddy/commit/3e17f0485181c7e1a6995299bba27f7f80e44258).
+
 - Card History shows only the known custom field value when an edit is missing one side. Explicit additions and clears show the direction of change. Reordering unchanged fields no longer displays raw saved data. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fcc0c9c7c24bea263928398669c7d5c0ad71d866). [UI tests](https://github.com/wekan/weddy/commit/3bced94d66360a4545c3eeca50634f7277db9794).
 
 - History shows the direction of changes when a list WIP limit or bulk checklist text is added, removed or cleared. Incomplete edits show the known value alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b53d68f845d7def50fcf1d13b4bd942bab471c90). [UI tests](https://github.com/wekan/weddy/commit/addb76d17b375785bd6746a44e2429d0f0c0cb36).

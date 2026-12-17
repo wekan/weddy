@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- TickTick CSV imports restore daily, weekly and monthly repeats, counting from import time. Finished tasks with a completion timestamp or unsupported repeat schedules import once and appear in the import report when a repeat is dropped. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b91445fa8671c1a8f203ae4280e0affb31085044). [Tests](https://github.com/wekan/weddy/commit/cd334eb81741a4ef59ea12c1b6bce271f0e930cb).
+
 - Verified date exports after import, all-day dates across daylight saving, UTC fallback for unknown zones and stale completion times on open tasks. [Tests](https://github.com/wekan/weddy/commit/922e72852b980c12d7530609998f6acb2c4ff7fe).
 
 - TickTick CSV exports keep custom priorities outside Low, Medium and High in task notes when custom fields are selected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3b5722b18cbfb6edceaf2fa496cffd48b32e5548). [Tests](https://github.com/wekan/weddy/commit/0fc7352975e7e556c786ddf08a80b873597f2c14).

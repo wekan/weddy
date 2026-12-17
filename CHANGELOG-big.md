@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Mailbox and Evernote exports include assigned releases in card order when Scrum is selected. Notes list the primary release first, skip duplicates and cancelled releases, and keep descriptions independently selectable. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e92f0a6618bc6eee8539e7950df13f5bf7220d08). [Tests](https://github.com/wekan/weddy/commit/7ad75c710361dbf90104367513a468baed64a1e3).
+
 - History shows added and removed card descriptions and comment text when only one side of the change is stored. Incomplete edits show the known text alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9fad5474c8b519fb445d48be5aa42795ad853370). [Tests](https://github.com/wekan/weddy/commit/e82cd78286f077e7ac3187013cdd80bbbbc42407).
 
 - History shows when a card, list or swimlane color was added or removed even if the row stores only the color. Edits with incomplete data show the known value alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/db18ad7fe4158e6f56b11bb5022a3c8a254f7319). [Tests](https://github.com/wekan/weddy/commit/a7069c5134c0db4b4d47f264681f528c4ed10cb8).

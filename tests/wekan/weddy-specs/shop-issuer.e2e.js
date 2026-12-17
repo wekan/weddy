@@ -387,3 +387,65 @@ test('Shop public default opens for visitors and can be cleared', async ({ board
     await visitor.close();
   }
 });
+
+test('Shop cart uses current prices and stock and removes hidden products', async ({ boardPage: page, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const boardId = board.boardId;
+  const root = '/b/' + boardId + '/' + board.slug;
+  const card = db.find('cards', { boardId })[0];
+  const price = db.uid('price'), stock = db.uid('stock');
+  const update = (value, units) => db.updateOne('cards', { _id: card._id }, { $set: {
+    title: 'Cart shirt', customFields: [{ _id: price, value }, { _id: stock, value: units }],
+  } });
+  try {
+    for (const id of [price, stock]) db.insertOne('customFields', {
+      _id: id, boardIds: [boardId], type: 'number', name: id, settings: {},
+      adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
+      showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date(),
+    });
+    update(12.5, 5);
+    await page.goto(root + '/shop/settings');
+    const form = page.locator('form').filter({ has: page.locator('[name=priceFieldId]') });
+    await form.locator('[name=enabled]').check();
+    await form.locator('[name=currency]').fill('KWD');
+    await form.locator('[name=priceFieldId]').selectOption(price);
+    await form.locator('[name=stockFieldId]').selectOption(stock);
+    await form.locator('[type=submit]').click();
+    await page.goto(root + '?view=shop');
+    const shop = page.locator('.shop-view');
+    await shop.getByText('Cart shirt').click();
+    const qty = shop.locator('input[type=number][name=quantity]');
+    await qty.fill('2');
+    await shop.locator('form:has([name=add]) button').click();
+    await expect(shop.locator('.shop-price')).toContainText('25.000 KWD');
+    const bad = await page.request.post(root + '/shop/cart', { form: { product: card._id, quantity: '998', add: '1' },
+      headers: { Origin: new URL(page.url()).origin } });
+    expect(bad.status()).toBe(400);
+    update(10.25, 5);
+    await page.reload();
+    await expect(qty).toHaveValue('2');
+    await expect(shop.locator('.shop-price')).toContainText('20.500 KWD');
+    await qty.fill('3');
+    await shop.locator('form:has(input[type=number]) button').click();
+    await expect(shop.locator('.shop-price')).toContainText('30.750 KWD');
+    const cartURL = page.url();
+    await page.goto(root + '/shop/settings');
+    await form.locator('[name=vatPercent]').fill('25.5');
+    await form.locator('[name=pricesIncludeVat]').uncheck();
+    await form.locator('[type=submit]').click();
+    await page.goto(cartURL);
+    await expect(shop).toContainText('7.841 KWD');
+    await expect(shop.locator('.shop-price')).toContainText('38.591 KWD');
+    update(10.25, 2);
+    await page.reload();
+    await expect(shop).toContainText('Sold out');
+    await expect(shop.locator('.shop-price')).toContainText('0.000 KWD');
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: [] } });
+    await page.reload();
+    await expect(shop).not.toContainText('Cart shirt');
+    await shop.locator('form:has([name=quantity][value="0"]) button').click();
+    await expect(shop).toContainText('Your cart is empty.');
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: [price, stock] } });
+  }
+});

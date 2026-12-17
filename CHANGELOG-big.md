@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared browser tests verify that disabling stock deductions preserves inventory. The WeLite test also forces a second product update to fail and checks rollback. [Shared tests](https://github.com/wekan/weddy/commit/857f17f33da0d5b760089cea304c205d956cd6d5).
+
 - Shared browser tests cover Shop order submission, invalid contact details, changed prices, terms acceptance, duplicate submissions and private board visibility. [Shared tests](https://github.com/wekan/weddy/commit/bf4b2116d84cb0b2cec70d648adfc857f5997bb1).
 
 - Shared browser tests cover merchant details, payment terms, disabled methods and euro-only SEPA instructions at checkout. [Shared tests](https://github.com/wekan/weddy/commit/3835eb1d563591a72b40f38148a25195155efa7d).

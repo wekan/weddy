@@ -26,10 +26,12 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
 - **Shop**: extend checkout and private order cards to stock-decrement orders, billing,
   and the remaining payment methods. Stock-decrement checkout needs a storage operation
   that commits the private order and all stock updates together, or a recoverable
-  reservation workflow. FerretDB v1 SQLite auto-commits individual writes.
-  Its `commitTransaction` and `abortTransaction` commands are compatibility
-  no-ops, so wrapping the checkout in a MongoDB driver transaction leaves partial
-  writes possible. Payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
+  reservation workflow. FerretDB revision 803f3406 treats
+  transaction commands as compatibility no-ops. The newer SQLite backend
+  implements transactions. Verify rollback and concurrent orders through
+  the embedded server and driver before enabling deductions on supported
+  builds. Keep older builds from accepting partial writes.
+  Payment methods beyond links, PayPal.Me, SEPA recipient details, bank transfer, cash, cheque, manual invoice and custom instructions still need editing controls. Verify SEPA QR scanning with banking apps.
 - **LDAP, CAS and SAML login**: Build and verify each integration with
   WeKan's LDAP_*, CAS_* and SAML_* settings and a test server for each.
   Connect provider sign-in to group synchronization. The independently

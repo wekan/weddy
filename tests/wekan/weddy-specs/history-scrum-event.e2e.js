@@ -319,7 +319,7 @@ test('Scrum History shows changed board settings and reverses them on undo', asy
   await expect(edited).toContainText('Product Owner: ' + user.username + ' → ' + user2.username);
   await expect(edited).toContainText('Scrum Master: ' + user2.username + ' → ' + user.username);
   await expect(edited).toContainText('Developers: ' + user.username + ' → ' + user2.username + ', ' + user.username);
-  await expect(edited).toContainText('Working days: 1, 2 → 3, 5');
+  await expect(edited).toContainText('Working days: Monday, Tuesday → Wednesday, Friday');
   await expect(edited).toContainText('Minutes per person: 2 → 4');
   await expect(edited).toContainText('Visibility / Card / Sprint: Yes → No');
   await expect(edited).toContainText('Completion policy: Card marked complete → Card in a Done-category list');
@@ -335,5 +335,32 @@ test('Scrum History shows changed board settings and reverses them on undo', asy
   await page.reload();
   await expect(undone).toContainText('Product Owner: ' + user2.id + ' → ' + user.username);
   await expect(undone).not.toContainText(user2.username);
-  await expect(undone).toContainText('Working days: 3, 5 → 1, 2');
+  await expect(undone).toContainText('Working days: Wednesday, Friday → Monday, Tuesday');
+});
+
+test('Scrum History names board estimate fields and falls back after removal', async ({ boardPage: page, board }) => {
+  const { boardId } = board;
+  const ids = [db.uid('points'), db.uid('hours')];
+  const configure = (settings, revision) => page.evaluate(({ boardId, settings, revision }) =>
+    Meteor.callAsync('scrum.configure', boardId, settings, revision), { boardId, settings, revision });
+  try {
+    for (const [i, name] of ['Points <input>', 'Hours'].entries()) {
+      db.insertOne('customFields', { _id: ids[i], boardIds: [boardId], name, type: 'number' });
+    }
+    const first = await configure({ enabled: true, estimateSource: 'customField', estimateCustomFieldId: ids[0] }, 0);
+    await configure({ estimateCustomFieldId: ids[1] }, first.settingsRevision);
+    await page.goto('/b/' + boardId + '/history');
+    const summaries = page.locator('.history-content');
+    const edited = summaries.filter({ hasText: 'Custom Fields: Points <input> → Hours' });
+    await expect(edited).toHaveCount(1);
+    await expect(edited.locator('input')).toHaveCount(0);
+    await page.evaluate(id => Meteor.callAsync('changeHistory.undoLast', id), boardId);
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Custom Fields: Hours → Points <input>' })).toHaveCount(1);
+    db.deleteMany('customFields', { _id: ids[1] });
+    await page.reload();
+    await expect(summaries.filter({ hasText: 'Custom Fields: ' + ids[1] + ' → Points <input>' })).toHaveCount(1);
+  } finally {
+    for (const id of ids) db.deleteMany('customFields', { _id: id });
+  }
 });

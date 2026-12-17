@@ -14,7 +14,14 @@ test('Card History replays and restores a REST custom field edit', async ({ boar
   });
   expect(field.status()).toBe(200);
   const { _id: fieldId } = await field.json();
-  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [{ _id: fieldId, value: null }] } });
+  const other = await page.request.post(`${base}/custom-fields`, {
+    headers, data: { name: 'Other field', type: 'text' },
+  });
+  expect(other.status()).toBe(200);
+  const { _id: otherId } = await other.json();
+  db.updateOne('cards', { _id: cardId }, { $set: { customFields: [
+    { _id: fieldId, value: null }, { _id: otherId, value: 'Unchanged' },
+  ] } });
   const value = () => db.findOne('cards', { _id: cardId }).customFields.find(f => f._id === fieldId).value;
   const edit = async value => {
     const cardPath = `${base}/lists/${listId}/cards/${cardId}`;
@@ -45,12 +52,16 @@ test('Card History replays and restores a REST custom field edit', async ({ boar
 
     await page.goto(`/b/${boardId}/history?card=${cardId}`);
     const row = page.locator(`.js-history-row[data-id="${change._id}"]`);
-    await expect(row.locator('.history-content')).toContainText('日本語');
+    await expect(row.locator('.history-content')).toContainText('Review field: — → Review notes 日本語');
+    await expect(row.locator('.history-content')).not.toContainText('Unchanged');
+    await expect(row.locator('.history-content')).not.toContainText(fieldId);
+    await expect(page.locator('.history-content').filter({ hasText: 'Review field: Review notes 日本語 → Replacement' })).toHaveCount(1);
     await row.locator('.js-history-select').check();
     await page.locator('.js-history-restore').click();
     await expect.poll(value).toBe(first);
   } finally {
     db.deleteMany('changeHistory', scope);
     db.deleteMany('customFields', { _id: fieldId });
+    db.deleteMany('customFields', { _id: otherId });
   }
 });

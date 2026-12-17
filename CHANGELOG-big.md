@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Selecting People on Taskwarrior exports writes each distinct assignee and member once, using the custom text attributes assigned, assigned2 and so on. Reimport reads consecutive names as assignees. Default exports omit these attributes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e5555b90acc693fb81315032ba482b9176e4fdfe). [UI tests](https://github.com/wekan/weddy/commit/62c341d9ded0ac0552bc30a085ea0a876510526f).
+
 - Taskwarrior imports accept one name in the custom assigned text attribute. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Blank values leave tasks unassigned. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4670693bc76dc214bffa1310f05c15e3c5111541). [UI tests](https://github.com/wekan/weddy/commit/953b4103b3cb0fcbb39c8c05925a2a54f25b33ab).
 
 - History shows the previous and new sort values when a card changes order within the same list and swimlane. It keeps the move reason and omits the comparison for missing, nonnumeric or unchanged values. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b10949f570ccda85e9bd7182855ba5fc093cc74f). [UI tests](https://github.com/wekan/weddy/commit/98aa3d460946d28104d0860b81fb673a04317a81).

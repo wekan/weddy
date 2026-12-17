@@ -2328,14 +2328,19 @@ for (const [type, name, projectKey, fields] of [
   const target = pop.locator('.js-list-sync-project-key');
   if (type === 'googlekeep') {
     await expect(target).toHaveAttribute('readonly', '');
-  } else if (type === 'googletasks') {
+    await expect(pop.locator('.js-list-sync-find')).toHaveCount(0);
+  } else {
+    const project = projectKey.split('/')[0];
     await page.route('**/_methods/apiImportList', route => {
       expect(route.request().postDataJSON()).toEqual([type, { token }]);
-      return route.fulfill({ json: { result: [{ id: projectKey, name: 'Work' }] } });
+      return route.fulfill({ json: { result: [{ id: '1', name: 'First' }, { id: project, name: 'Work <A>' }] } });
     });
     await pop.locator('.js-list-sync-find').click();
-    await expect(pop.locator('.js-list-sync-found option')).toHaveText('Work');
-  } else await target.fill(projectKey);
+    await expect(pop.locator('.js-list-sync-found option')).toHaveText(['First', 'Work <A>']);
+    await pop.locator('.js-list-sync-found').selectOption(project);
+    await expect(target).toHaveValue(project);
+    if (projectKey !== project) await target.fill(projectKey);
+  }
   await expect(target).toHaveValue(projectKey);
   await expect(pop.locator('.js-toggle-sync-field')).toHaveCount(fields.length + 2);
   for (const field of fields) await pop.locator('[data-field="' + field + '"]').check();

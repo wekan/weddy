@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template tests cover suffix alternatives with adjacent variable-width captures after large repeats. Greedy and lazy terms divide the same text differently, including when a trailing literal reserves part of the match. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bbc4ca5a9a5a7cb7436eae60aa773c8aabdbcd43). [Tests](https://github.com/wekan/weddy/commit/c4007d7fbe606ce5549a3bfa0d233c75b5ca0450).
+
 - String Template fields honor suffix alternative order after large finite repeats of a bounded character run. Tests cover fallback when later text fails, overlapping suffixes and clearing unmatched captures across fixed-width and single-run branches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9a3c0308a42cdf95b78322d1ac3eb62598032bd0). [Tests](https://github.com/wekan/weddy/commit/41a98f05bb4820aef9ee8c7ee9400a4381bd0b03).
 
 - String Template fields preserve named and numbered suffix captures following large finite repeats of a bounded character run. Tests cover nested, optional, counted and overlapping groups, including absent captures on subsequent matches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1119bff60c89fe7b014b1ac0916553c47b071f0b). [Tests](https://github.com/wekan/weddy/commit/e5c2effb89d18e6aa521091f7ccc6864b3e61981).

@@ -8,6 +8,14 @@ test('History shows vote questions and poker estimate transitions without voter 
   const boardId = board.boardId;
   const card = db.findOne('cards', { boardId });
   const fixtures = [
+    ['vote', { question: 'Ready?', public: false, positive: ['hidden-voter'], allowNonBoardMembers: true },
+      { question: 'Ready?', public: true, negative: ['hidden-voter'], allowNonBoardMembers: false },
+      'Ready? · Show who voted what — No → Yes · Allow all logged in users — Yes → No', 'Voting question'],
+    ['poker', { question: true, allowNonBoardMembers: false, three: ['hidden-voter'] },
+      { question: true, allowNonBoardMembers: true }, 'Yes · Allow all logged in users — No → Yes', 'Planning Poker'],
+    ['vote', { public: true }, { public: false }, 'Show who voted what — Yes → No', 'Voting question'],
+    ['vote', { question: 'Start?', public: 'hidden-voter' }, { question: 'Now?', public: true, allowNonBoardMembers: true },
+      'Start? → Now?', 'Voting question'],
     ['vote', { question: 'Ship <today>?', positive: ['hidden-voter'] },
       { question: 'Ship tomorrow?', negative: ['hidden-voter'] }, 'Ship <today>? → Ship tomorrow?', 'Voting question'],
     ['poker', { question: 'Size A', zero: ['hidden-voter'] },

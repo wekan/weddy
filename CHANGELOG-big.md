@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History shows added and removed card descriptions and comment text when only one side of the change is stored. Incomplete edits show the known text alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9fad5474c8b519fb445d48be5aa42795ad853370). [Tests](https://github.com/wekan/weddy/commit/e82cd78286f077e7ac3187013cdd80bbbbc42407).
+
 - History shows when a card, list or swimlane color was added or removed even if the row stores only the color. Edits with incomplete data show the known value alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/db18ad7fe4158e6f56b11bb5022a3c8a254f7319). [Tests](https://github.com/wekan/weddy/commit/a7069c5134c0db4b4d47f264681f528c4ed10cb8).
 
 - Card History shows both values when spent time is cleared or set from empty. An em dash marks empty hours and zero stays visible. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/25ab406d9b1db98567b41e10461fc006e76fd459). [Tests](https://github.com/wekan/weddy/commit/8bf8b4f7a2265d5a0cdc8338a532d913af8ae7d2).

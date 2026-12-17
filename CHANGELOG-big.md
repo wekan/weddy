@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verified raw and base64 REST downloads and independent cross-board copies of cards with legacy attachments. [Change](https://github.com/wekan/weddy/commit/2ff2cbca82431f56f3bc26ae87927d558b9ed9ae).
+
 - Verified private thumbnails and Excel previews for legacy filesystem images, with original bytes in JSON and ZIP exports. [Change](https://github.com/wekan/weddy/commit/032feb6a7814b9a11a74e55c99667e49f25f1052).
 
 - All 18 attachment thumbnail tests and 10 attachment and link tests passed in WebKit. Coverage includes DXF and legacy Office previews, extension fallbacks for unreadable files, private thumbnail access and the board preview setting. [Test selection](https://github.com/wekan/weddy/commit/444dd43e7be040f9b1c630b253f1a3b5076f3568).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop receipts support Hungarian MNB codes in HUF and Serbian IPS codes in RSD. The Hungarian code uses whole forints and expires at the end of the payment term at UTC+1. Serbian transfers include the order ID and payment reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e38fb984095c6ef52206ce49373c2c46ae6f7cde). [Shared tests](https://github.com/wekan/weddy/commit/fb7bed24459686c6edf6581014e745a249a94ebd).
+
 - Shop supports Czech QR Platba in CZK and Polish bank QR codes for orders up to 9,999.99 PLN. Numeric references supply the Czech variable symbol. Polish orders above the limit retain the account details without a QR code. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3eab6a00f6f9a1481adc937693cf8ad9b3cd0f90). [Shared tests](https://github.com/wekan/weddy/commit/504d958e011977afe4aa8841a283e5cde2add53b).
 
 - Shop supports VietQR for Vietnamese dong and FPS for Hong Kong dollars. Receipt codes include the total and the first 25 characters of the order ID. FPS accepts an ID, a Hong Kong mobile number or an email address. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/71ef60d2770e04f9ea96e10c6822e2cc678aca42). [Shared tests](https://github.com/wekan/weddy/commit/ef3339fb9ed9c8d15c8178a9202c1b0f5f4862ee).

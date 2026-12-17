@@ -2200,6 +2200,94 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
   }
 });
 
+test('List Sync imports Microsoft Planner buckets and preserves task identity across moves', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'plannerapi', projectKey: 'Plan_X/B', token: 'synthetic-ms-token',
+    fields: ['title', 'description', 'startDate', 'dueDate', 'dueComplete', 'labels'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
+    data: [list, { ...config, ...patch }],
+  })).json();
+  const task = { id: 'Task_2', planId: 'Plan_X', bucketId: 'B', title: 'Review', percentComplete: 50,
+    appliedCategories: { category1: true }, startDateTime: '2027-01-05T10:00:00+02:00', dueDateTime: '2027-01-07T10:00:00Z' };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'plannerapi' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  let mode;
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('Microsoft Planner');
+    expect(await page.content()).not.toContain(config.token);
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  try {
+    for (const patch of [{ projectKey: 'P/B/C' }, { projectKey: '../other' }, { token: '' },
+      { fields: ['title', 'subtasks'] }, { fields: ['title', 'repositoryPeople'] }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [id, revision, kind, cursor] = route.request().postDataJSON();
+      expect([id, revision]).toEqual([list, db.findOne('lists', { _id: list }).syncRevision]);
+      const planId = 'Plan_X';
+      const next = 'https://graph.microsoft.com/v1.0/planner/plans/Plan_X/tasks?$skiptoken=a%26b';
+      let result;
+      if (kind === 1) result = { id: planId };
+      if (kind === 2) result = { value: (mode === 'missing' ? ['C'] : ['B', 'C', 'D']).map(id => ({ id, planId, name: id })) };
+      if (kind === 3 && !cursor) result = { value: [{ ...task, id: 'Other', bucketId: 'D' }],
+        '@odata.nextLink': mode === 'wrong' ? next.replace('Plan_X', 'Other') : next };
+      if (kind === 3 && cursor) {
+        expect(cursor).toBe('skiptoken:a&b');
+        result = { value: mode === 'duplicate' ? [task, task] : [task] };
+      }
+      if (mode === 'whole') expect([1, 2, 3]).toContain(kind);
+      if (kind === 4) {
+        expect(cursor).toBe(task.id);
+        result = { id: mode === 'details' ? 'Other' : cursor, description: 'Read *draft*' };
+      }
+      if (kind === 5) result = { id: planId, categoryDescriptions: { category1: 'Design' } };
+      return route.fulfill({ json: { result } });
+    });
+    for (mode of ['wrong', 'missing', 'duplicate', 'details']) {
+      await open();
+      await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+      expect(cards()).toHaveLength(0);
+    }
+    mode = '';
+    async function apply() {
+      await open();
+      await expect(output.locator('p')).toHaveCount(1);
+      await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+      expect(cards()).toHaveLength(1);
+      return cards()[0];
+    }
+    const first = await apply();
+    expect(first).toMatchObject({ title: task.title, description: 'Read \\*draft\\*', dueComplete: false,
+      syncExternalId: task.id, syncSourceKey: JSON.stringify(['plannerapi', 'https://graph.microsoft.com', 'Plan_X']) });
+    expect(new Date(first.startAt).toISOString()).toBe('2027-01-05T08:00:00.000Z');
+    expect(new Date(first.dueAt).toISOString()).toBe('2027-01-07T10:00:00.000Z');
+    expect(first.labelIds).toContain(db.findOne('boards', { _id: board.boardId }).labels.find(row => row.name === 'Design')._id);
+    expect(await save({ projectKey: 'Plan_X/C' })).toEqual({ result: { ok: true } });
+    Object.assign(task, { bucketId: 'C', percentComplete: 100, dueDateTime: null, startDateTime: '2027-02-30T12:00:00Z' });
+    const updated = await apply();
+    expect(updated).toMatchObject({ _id: first._id, dueComplete: true, syncIssueState: 'closed' });
+    expect(updated.dueAt ?? null).toBeNull();
+    expect(new Date(updated.startAt).toISOString()).toBe('2027-01-05T08:00:00.000Z');
+    mode = 'whole';
+    expect(await save({ projectKey: 'Plan_X', fields: ['title'] })).toEqual({ result: { ok: true } });
+    await open();
+    await expect(output.locator('p')).toHaveCount(2);
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
+    expect(cards()).toHaveLength(2);
+    expect(cards().find(row => row._id === first._id).description).toBe(first.description);
+    const other = cards().find(row => row.syncExternalId === 'Other');
+    expect(other.startAt ?? null).toBeNull();
+    expect(other.labelIds ?? []).toEqual([]);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
 test('List Sync imports Microsoft To Do pages with scoped cursors and zoned dates', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const config = { type: 'mstodo', projectKey: 'List_X==', token: 'synthetic-ms-token',

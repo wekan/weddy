@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Obsidian Kanban imports recognize daily, weekly and monthly repeats on open cards. Markdown exports include repeat markers when dates are selected and leave them out of labels-only exports. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/15e5da50eeda86ddb38b2be17fd23b1aaba8f01b). [Tests](https://github.com/wekan/weddy/commit/4f29836f68936f0fea03b9686c85ad7b01d58154).
+
 - Taskwarrior imports restore daily, weekly and monthly repeats from import time. Only the open instance with the latest due date repeats in each series. Completed tasks and tasks with unsupported or time-limited schedules import once. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/858e8e8527335f880fb7a594c155e21f9d059ca1). [Tests](https://github.com/wekan/weddy/commit/1243ab4cc4c0cadb3a38cc6f2f739dce8e32640d).
 
 - TickTick CSV imports restore daily, weekly and monthly repeats, counting from import time. Finished tasks with a completion timestamp or unsupported repeat schedules import once and appear in the import report when a repeat is dropped. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/b91445fa8671c1a8f203ae4280e0affb31085044). [Tests](https://github.com/wekan/weddy/commit/cd334eb81741a4ef59ea12c1b6bce271f0e930cb).

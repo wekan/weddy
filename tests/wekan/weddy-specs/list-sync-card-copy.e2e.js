@@ -2304,6 +2304,54 @@ test('List Sync imports Microsoft Planner buckets and preserves task identity ac
   }
 });
 
+for (const [type, name, projectKey, fields] of [
+  ['asana', 'Asana', '123/456', ['startDate', 'dueDate', 'subtasks', 'asanaPeople']],
+  ['googlekeep', 'Google Keep', 'all', []],
+  ['googletasks', 'Google Tasks', 'Work_2', ['dueDate', 'subtasks']],
+  ['plannerapi', 'Microsoft Planner', 'Plan_X/B', ['startDate', 'dueDate', 'dueComplete', 'labels', 'plannerPeople']],
+  ['ticktickapi', 'TickTick', 'Project_X/First', ['startDate', 'dueDate', 'dueComplete']],
+  ['todoistapi', 'Todoist', 'P1/S2', ['startDate', 'dueDate', 'subtasks', 'todoistPeople', 'comments']],
+]) test('List Sync setup saves supported fields for ' + name, async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const token = 'synthetic-' + type + '-setup';
+  const read = () => db.findOne('lists', { _id: list });
+  await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+  await page.locator('.js-pop-over .js-list-sync').click();
+  const pop = page.locator('.js-pop-over');
+  const picker = pop.locator('.js-list-sync-type');
+  await picker.selectOption('mstodo');
+  await pop.locator('.js-list-sync-token').fill('other-provider');
+  await picker.selectOption(type);
+  await expect(pop.locator('.js-list-sync-token')).toHaveValue('');
+  await pop.locator('.js-list-sync-token').fill(token);
+  const target = pop.locator('.js-list-sync-project-key');
+  if (type === 'googlekeep') {
+    await expect(target).toHaveAttribute('readonly', '');
+  } else if (type === 'googletasks') {
+    await page.route('**/_methods/apiImportList', route => {
+      expect(route.request().postDataJSON()).toEqual([type, { token }]);
+      return route.fulfill({ json: { result: [{ id: projectKey, name: 'Work' }] } });
+    });
+    await pop.locator('.js-list-sync-find').click();
+    await expect(pop.locator('.js-list-sync-found option')).toHaveText('Work');
+  } else await target.fill(projectKey);
+  await expect(target).toHaveValue(projectKey);
+  await expect(pop.locator('.js-toggle-sync-field')).toHaveCount(fields.length + 2);
+  for (const field of fields) await pop.locator('[data-field="' + field + '"]').check();
+  try {
+    await pop.locator('.js-list-sync-save').click();
+    await expect.poll(() => read().syncSource?.type).toBe(type);
+    const saved = read();
+    expect(saved.syncSource.projectKey).toBe(projectKey);
+    expect(saved.syncSource.fields.sort()).toEqual(['title', 'description', ...fields].sort());
+    expect(JSON.stringify(saved)).not.toContain(token);
+    expect(db.findOne('listSyncCredentials', { _id: saved.syncRevision }).token).toBe(token);
+    await expect(pop).toHaveCount(0);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
 test('Microsoft To Do setup rejects custom endpoints and saves manually selected fields', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const token = 'synthetic-ms-setup';

@@ -938,7 +938,9 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
   try {
     db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Sprint', state: 'planned',
       plannedStart: start, plannedEnd: end, provenance: { system: 'pivotal', recordId: '37' } });
-    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId } } });
+    const releaseId = db.uid('pivotal-release');
+    db.insertOne('scrumReleases', { _id: releaseId, boardId, name: 'Beta, two', state: 'planned' });
+    db.updateOne('cards', { _id: card._id }, { $set: { scrum: { sprintId, releaseId } } });
     const download = async () => {
       const response = await request.get(`/api/boards/${boardId}/export/pivotal?fields=scrum&cardId=${card._id}`, {
         headers: { Authorization: `Bearer ${user.token}` },
@@ -950,7 +952,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       expect(csv.data).toHaveLength(1);
       return { text, story: csv.data[0] };
     };
-    expect((await download()).story).toMatchObject({ Iteration: '37', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 10, 2026' });
+    expect((await download()).story).toMatchObject({ 'WeKan Release': 'Beta, two', Iteration: '37', 'Iteration Start': 'Oct 1, 2026', 'Iteration End': 'Oct 10, 2026' });
     await test.step('Reserve imported iteration numbers before numbering local sprints', async () => {
       const earlierId = db.uid('pivotal-local');
       const earlier = db.findOne('cards', { boardId, title: 'Beta Card' });
@@ -1021,7 +1023,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     await navigateInApp(page, '/import/pivotal');
     const stories = [
       {
-        ...reversed.story,
+        ...reversed.story, secondRelease: 'Alpha',
         Description: "'=literal description",
         'Iteration Start': 'Oct 10, 2026',
         Labels: 'Review, Review, feature',
@@ -1056,7 +1058,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     ];
     const columns = Object.keys(stories[0]);
     const repeatedHeaders = {
-      secondOwner: 'Owned By', secondTask: 'Task', secondStatus: 'Task Status',
+      secondRelease: 'WeKan Release', secondOwner: 'Owned By', secondTask: 'Task', secondStatus: 'Task Status',
       secondBlocker: 'Blocker', ambiguousBlocker: 'Blocker', missingBlocker: 'Blocker', secondBlockerStatus: 'Blocker Status',
     };
     const csvRows = [columns.map(column => repeatedHeaders[column] ?? column),
@@ -1099,6 +1101,10 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       expect.objectContaining({ title: 'Publish notes', isFinished: false }),
     ]));
     expect(restored.scrum.sprintId).toBeTruthy();
+    const releases = db.find('scrumReleases', { boardId: importedId });
+    expect(releases).toHaveLength(2);
+    expect(restored.scrum.releaseIds.map(id => releases.find(r => r._id === id).name)).toEqual(['Beta, two', 'Alpha']);
+    expect(restored.scrum.releaseId).toBe(restored.scrum.releaseIds[0]);
     const iteration = db.findOne('scrumSprints', { boardId: importedId, _id: restored.scrum.sprintId });
     expect(iteration).toMatchObject({ state: 'planned', provenance: { system: 'pivotal', recordId: '37' } });
     expect(iteration.plannedStart ?? null).toBeNull();
@@ -1163,6 +1169,7 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
     expect(withoutPeople.status()).toBe(200);
     const privateCSV = Papa.parse(await withoutPeople.text(), { header: true, skipEmptyLines: true });
     expect(privateCSV.errors).toEqual([]);
+    expect(privateCSV.meta.fields).not.toContain('WeKan Release');
     expect(privateCSV.meta.fields).not.toContain('Iteration');
     expect(privateCSV.meta.fields).not.toContain('Comment');
     expect(privateCSV.meta.fields).not.toContain('Task');
@@ -1179,7 +1186,9 @@ test('Pivotal CSV preserves iterations and omits reversed dates', async ({ reque
       expect(story.scrum.sprintId).toBe(combined._id);
     }
   } finally {
+    db.deleteMany('scrumReleases', { boardId });
     if (importedId) {
+      db.deleteMany('scrumReleases', { boardId: importedId });
       db.deleteMany('scrumSprints', { boardId: importedId });
       db.cleanup({ boardIds: [importedId] });
     }
@@ -1231,7 +1240,7 @@ test('Pivotal import can omit Scrum while preserving estimates', async ({ logged
   let boardId;
   try {
     await navigateInApp(page, '/import/pivotal');
-    await page.locator('#import-textarea').fill('Title,Current State,Estimate,Iteration\nSized story,unstarted,2.5,12');
+    await page.locator('#import-textarea').fill('Title,Current State,Estimate,Iteration,WeKan Release\nSized story,unstarted,2.5,12,Ignored');
     await page.getByRole('checkbox', { name: 'Scrum settings' }).uncheck();
     await page.locator('.js-import-without-mapping').click();
     await waitForImportedBoard(page);
@@ -1239,6 +1248,7 @@ test('Pivotal import can omit Scrum while preserving estimates', async ({ logged
     const card = db.findOne('cards', { boardId, title: 'Sized story' });
     const field = db.findOne('customFields', { boardIds: boardId, name: 'Story points' });
     expect(card.customFields).toContainEqual(expect.objectContaining({ _id: field._id, value: 2.5 }));
+    expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
     expect(card.scrum?.sprintId).toBeUndefined();
     expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
     expect(db.findOne('boards', { _id: boardId }).scrum?.estimateCustomFieldId).toBeFalsy();

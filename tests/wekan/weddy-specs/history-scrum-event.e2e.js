@@ -208,9 +208,10 @@ test('Scrum History labels card metadata changes and their undo', async ({ page,
   try {
     const sprint = await call('scrum.saveSprint', boardId, null, { name: 'Metadata sprint' }, null);
     const release = await call('scrum.saveRelease', boardId, null, { name: 'Metadata release' }, null);
+    const second = await call('scrum.saveRelease', boardId, null, { name: 'Next <input>' }, null);
     const initial = await call('scrum.updateCard', boardId, card._id, {
       issueType: 'Story', acceptanceCriteria: 'Check <input>', backlogRank: 0,
-      sprintId: sprint._id, releaseId: release._id,
+      sprintId: sprint._id, releaseIds: [release._id, second._id],
     }, 0);
     await call('scrum.updateCard', boardId, card._id, {
       issueType: 'Task', acceptanceCriteria: '', backlogRank: 2.5, sprintId: null, releaseIds: [],
@@ -221,14 +222,18 @@ test('Scrum History labels card metadata changes and their undo', async ({ page,
     await expect(edited).toHaveCount(1);
     await expect(edited).toContainText('Acceptance criteria: Check <input> → —');
     await expect(edited).toContainText('Backlog rank: 0 → 2.5');
-    await expect(edited).toContainText('Sprint: ' + sprint._id + ' → —');
-    await expect(edited).toContainText('Past sprints: — → ' + sprint._id);
-    await expect(edited).toContainText('Release: ' + release._id + ' → —');
+    await expect(edited).toContainText('Sprint: Metadata sprint → —');
+    await expect(edited).toContainText('Past sprints: — → Metadata sprint');
+    await expect(edited).toContainText('Release: Metadata release, Next <input> → —');
     await expect(edited.locator('input')).toHaveCount(0);
     await expect(edited).not.toContainText('"issueType"');
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     const undone = summaries.filter({ hasText: 'Work item type: Task → Story' });
+    await expect(undone).toContainText('Release: — → Metadata release, Next <input>');
+    db.deleteMany('scrumReleases', { _id: second._id });
+    await page.reload();
+    await expect(undone).toContainText('Release: — → Metadata release, ' + second._id);
     await expect(undone).toContainText('Backlog rank: 2.5 → 0');
     await expect(undone).toContainText('Acceptance criteria: — → Check <input>');
   } finally {
@@ -269,15 +274,15 @@ test('Scrum History labels list workflow categories and swimlane planning change
     }, initial.scrumRevision);
     await page.reload();
     const edited = summaries.filter({ hasText: 'Scrum swimlane purpose: Review <input> → Ship' });
-    await expect(edited).toContainText('Sprint: ' + sprint._id + ' → —');
-    await expect(edited).toContainText('Release: ' + release._id + ' → —');
+    await expect(edited).toContainText('Sprint: Planning sprint → —');
+    await expect(edited).toContainText('Release: Planning release → —');
     await expect(edited.locator('input')).toHaveCount(0);
     await expect(edited).not.toContainText('"purpose"');
     expect((await call('changeHistory.undoLast', boardId)).undone).toBe(true);
     await page.reload();
     const undone = summaries.filter({ hasText: 'Scrum swimlane purpose: Ship → Review <input>' });
-    await expect(undone).toContainText('Sprint: — → ' + sprint._id);
-    await expect(undone).toContainText('Release: — → ' + release._id);
+    await expect(undone).toContainText('Sprint: — → Planning sprint');
+    await expect(undone).toContainText('Release: — → Planning release');
   } finally {
     for (const collection of ['scrumReleases', 'scrumSprints', 'scrumHistoryCompletions']) {
       db.deleteMany(collection, { boardId });

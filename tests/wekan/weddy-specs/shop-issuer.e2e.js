@@ -72,3 +72,37 @@ test('Shop terms preserve zero, enforce bounds and reset to defaults', async ({ 
   await save('', '');
   await checkTerms('14', '0');
 });
+
+test('Shop reverse charge preserves the configured VAT rate and pricing mode', async ({ boardPage: page, board }) => {
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
+  await page.goto(url);
+  const reverse = page.getByLabel('Käännetty verovelvollisuus');
+  const included = page.locator('[name=pricesIncludeVat]');
+  const rate = page.locator('[name=vatPercent]');
+  const save = async () => {
+    const saved = page.waitForResponse(res => res.url().endsWith('/shop/settings') && res.request().method() === 'POST');
+    await page.locator('form').filter({ has: rate }).locator('[type=submit]').click();
+    expect((await saved).status()).toBe(303);
+    await page.goto(url);
+  };
+  await expect(reverse).not.toBeChecked();
+  await expect(included).toBeChecked();
+  await included.uncheck();
+  await rate.fill('25.5');
+  await reverse.check();
+  await save();
+  await expect(reverse).toBeChecked();
+  await expect(rate).toHaveValue('25.5');
+  for (const invalid of [{ vatPercent: '101' }, { reverseCharge: 'false' }]) {
+    const res = await page.request.post(url, { form: { currency: 'EUR', reverseChargePresent: '1', ...invalid } });
+    expect(res.status()).toBe(400);
+  }
+  await page.reload();
+  await expect(reverse).toBeChecked();
+  await reverse.uncheck();
+  await save();
+  await expect(reverse).not.toBeChecked();
+  await expect(included).not.toBeChecked();
+  await expect(rate).toHaveValue('25.5');
+});

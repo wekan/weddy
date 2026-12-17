@@ -2013,3 +2013,69 @@ test('List Sync popup maps GitLab estimates and reviews competing numeric change
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup stores linked issue files once and rejects stale uploads', async ({ boardPage: page, board }) => {
+  const { boardId, listIds: [list] } = board;
+  const form = page.locator('.js-github-sync');
+  const url = 'https://github.com/user-attachments/files/42/sample.txt';
+  const link = '[sample](' + url + ')';
+  const headers = { 'Access-Control-Allow-Origin': '*' };
+  let downloads = 0;
+  await page.route('https://api.github.com/**', route => route.fulfill({ headers,
+    json: route.request().url().includes('/comments?') ? [{ id: 700, body: link }] :
+      [{ number: 42, state: 'open', title: 'Files', body: link + ' [ignore](https://example.org/file)', labels: [] }],
+  }));
+  await page.route('https://github.com/**', route => {
+    expect(route.request().url()).toBe(url);
+    expect(route.request().headers().authorization).toBeUndefined();
+    downloads++;
+    return route.fulfill({ headers, body: 'sample content' });
+  });
+  async function open() {
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+  }
+  async function sync() {
+    await open();
+    await expect(form.locator('[name=issueDetails]')).toBeChecked();
+    await form.locator('.js-github-preview').click();
+    await Promise.all([page.waitForEvent('load'), form.locator('.js-import-github-issue').click()]);
+  }
+  try {
+    await open();
+    await form.locator('[name=project]').fill('example/team');
+    await form.locator('[name=issueDetails]').check();
+    await form.locator('[name=createCards]').uncheck();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    await sync();
+    expect(downloads).toBe(0);
+    expect(db.find('cards', { listId: list, syncExternalId: '42' })).toHaveLength(0);
+    await open();
+    await form.locator('[name=createCards]').check();
+    await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+    const revision = db.findOne('lists', { _id: list }).syncRevision;
+    await sync();
+    const card = db.findOne('cards', { listId: list, syncExternalId: '42' });
+    expect(card.syncIssueState).toBe('open');
+    const files = () => db.find('attachments', { 'meta.cardId': card._id });
+    expect(files()).toHaveLength(1);
+    const file = files()[0];
+    expect(file).toMatchObject({ name: 'sample.txt', meta: { syncUrl: url, source: 'import' } });
+    const download = await page.request.get('/cdn/storage/attachments/' + file._id + '/original/sample.txt');
+    expect(await download.text()).toBe('sample content');
+    const save = await page.request.post('/_methods/setListSyncSource', {
+      data: [list, { type: 'github', projectKey: 'example/team', issueDetails: true }],
+    });
+    expect(await save.json()).toEqual({ result: { ok: true } });
+    const stale = await page.request.post('/b/' + boardId + '/lists/github-file', {
+      params: { list, revision, number: '42', url }, multipart: { file: { name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('other') } },
+    });
+    expect(stale.status()).toBe(409);
+    await page.reload();
+    await sync();
+    expect(downloads).toBe(1);
+    expect(files()).toHaveLength(1);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

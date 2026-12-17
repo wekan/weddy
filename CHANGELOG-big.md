@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Preview SGI raster attachments on cards and in Excel exports. Both uncompressed and run-length encoded images retain transparency. Damaged scanline offsets suppress the preview while leaving the original available for download. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3a78fd92f79f829e06253b421c7e44662a0269c5). [UI tests](https://github.com/wekan/weddy/commit/b258ed1e19f9576fdc5d0e283ea36d578b51e84d).
+
 - CSV and Excel column mapping supports assigning owners, members and assignees to existing accounts, disabled placeholders or the importer. Shared tests verify all three choices and retrying an invalid second-sheet username before either board is created. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d82ef361ce8d548d3d6f1256dbfd66e23ae87ea0). [UI tests](https://github.com/wekan/weddy/commit/13e8dc81362f6b0f3fbd612ebd4cacdafdbe1f74).
 
 - Selecting People in todo.txt exports writes one `wekan-assignee:` field per distinct card member or assignee. Import maps names to existing users, inactive placeholders or the importer. `@context` remains a label. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5175bbba770ebac1a1561c1da3688f9025f70e0e). [UI tests](https://github.com/wekan/weddy/commit/5752214f4aa570dda4f98ee12f40c7fe109b4314).

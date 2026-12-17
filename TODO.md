@@ -16,7 +16,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
-  Extend shared History coverage beyond the row types documented in the changelog.
+  Extend shared History coverage to selections spanning multiple entity types
+  and row types beyond those documented in the changelog.
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation beyond the verified literal and class branches.
 - **WeKan's pages as Go Pug templates.** See the

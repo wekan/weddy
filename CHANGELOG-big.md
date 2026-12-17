@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- TickTick CSV exports keep custom priorities outside Low, Medium and High in task notes when custom fields are selected. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3b5722b18cbfb6edceaf2fa496cffd48b32e5548). [Tests](https://github.com/wekan/weddy/commit/0fc7352975e7e556c786ddf08a80b873597f2c14).
+
 - Explicitly selecting People adds Assignee and numbered assignee columns to TickTick CSV exports. Reimport maps each person once, including people listed as both card members and assignees. Default downloads retain the standard backup layout. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1fed33315f0ccb792d871fea4028e8fa43da3aba). [Tests](https://github.com/wekan/weddy/commit/c1ec7c428e15e54b0edcde5a01f2351c5ca99662).
 
 - TickTick CSV imports accept an optional Assignee column. Map names to existing users, create inactive placeholders or assign tasks to yourself. Blank cells leave tasks unassigned. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b49a390b4d273b1d71b5cc0ef64cdd66239945c). [Tests](https://github.com/wekan/weddy/commit/495569477db46a9e30a9556952e3070a2560143b).

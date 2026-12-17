@@ -224,6 +224,11 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await expect(input('cashDetails')).toHaveValue('At pickup');
 });
 
+const swissRecipient = {
+  swissIBAN: 'CH5604835012345678009', swissName: 'Robert Schneider AG', swissStreet: 'Rue du Lac',
+  swissBuilding: '1268', swissPostcode: '2501', swissTown: 'Biel', swissCountry: 'CH',
+};
+
 test('Shop SEPA settings validate recipient details and retain the reference choice', async ({ boardPage: page, board }) => {
   const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
   await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
@@ -235,7 +240,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
     expect((await saved).status()).toBe(303);
     await page.goto(url);
   };
-  await expect(page.getByLabel('IBAN-tilinumero')).toHaveCount(2);
+  await expect(page.getByLabel('IBAN-tilinumero')).toHaveCount(3);
   await expect(input('referenceType')).toHaveValue('rf');
   await expect(input('referenceType').locator('option')).toHaveCount(6);
   await input('referenceType').selectOption('fi');
@@ -244,10 +249,14 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await input('sepaBIC').fill('coba de ff');
   await input('fiBankName').fill('Test Oy');
   await input('fiBankIBAN').fill('fi79 4405 2020 0360 82');
+  for (const [field, value] of Object.entries(swissRecipient)) await input(field).fill(value);
+  await input('swissEnabled').uncheck();
   await input('fiBankEnabled').uncheck();
   await input('sepaEnabled').uncheck();
   await input('paypalUser').fill('TestSeller');
   await save();
+  for (const [field, value] of Object.entries(swissRecipient)) await expect(input(field)).toHaveValue(value);
+  await expect(input('swissEnabled')).not.toBeChecked();
   await expect(input('fiBankEnabled')).not.toBeChecked();
   await expect(input('fiBankIBAN')).toHaveValue('FI7944052020036082');
   await expect(input('sepaEnabled')).not.toBeChecked();
@@ -255,6 +264,10 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('sepaBIC')).toHaveValue('COBADEFF');
   await expect(input('referenceType')).toHaveValue('fi');
   for (const invalid of [
+    { ...swissRecipient, swissIBAN: 'CH4431999123000889012' },
+    { ...swissRecipient, swissIBAN: 'CH5604835012345678008' },
+    { ...swissRecipient, swissCountry: '1A' }, { ...swissRecipient, swissTown: '' },
+    { ...swissRecipient, swissBuilding: '1'.repeat(17) },
     { fiBankName: 'Test Oy', fiBankIBAN: 'DE89370400440532013000' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'FI7944052020036083' },
     { sepaIBAN: 'DE89370400440532013002' }, { sepaBIC: 'COBA1234' },
@@ -272,10 +285,12 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('sepaEnabled')).toBeChecked();
   await expect(input('sepaBIC')).toHaveValue('');
   await expect(input('sepaIBAN')).toHaveValue('DE89370400440532013000');
+  for (const field of Object.keys(swissRecipient)) await input(field).fill('');
   await input('sepaName').fill('');
   await input('sepaIBAN').fill('');
   await input('referenceType').selectOption('none');
   await save();
+  await expect(input('swissIBAN')).toHaveValue('');
   await expect(input('sepaIBAN')).toHaveValue('');
   await expect(input('referenceType')).toHaveValue('none');
   await expect(input('paypalUser')).toHaveValue('TestSeller');
@@ -743,7 +758,7 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR', 'BRL']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -772,6 +787,8 @@ for (const currency of ['SEK', 'INR', 'BRL']) test('Shop stock deductions commit
     await settings.locator('[name=stockFieldId]').selectOption(stock);
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
     await settings.locator('[name=currency]').fill(currency);
+    for (const [field, value] of Object.entries(swissRecipient)) await settings.locator('[name=' + field + ']').fill(value);
+    if (currency === 'CHF') await settings.locator('[name=referenceType]').selectOption('none');
     await settings.locator('[name=pixKey]').fill('a@b.br');
     await settings.locator('[name=pixName]').fill('Loja São João');
     await settings.locator('[name=pixCity]').fill('São Paulo');
@@ -827,12 +844,19 @@ for (const currency of ['SEK', 'INR', 'BRL']) test('Shop stock deductions commit
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    const label = { INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
+    const label = { CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
     if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
     const image = page.getByRole('img', { name: label, exact: true });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
     let payload;
-    if (currency === 'BRL') {
+    if (currency === 'CHF' || currency === 'EUR') {
+      expect(order.description).toContain(swissRecipient.swissIBAN);
+      const ref = currency === 'EUR' ? order.description.match(/RF[0-9]{12,}/)[0] : '';
+      const blank = Array(7).fill('');
+      payload = ['SPC', '0200', '1', swissRecipient.swissIBAN, 'S', 'Robert Schneider AG', 'Rue du Lac',
+        '1268', '2501', 'Biel', 'CH', ...blank, '40.00', currency, ...blank,
+        ref ? 'SCOR' : 'NON', ref, order._id, 'EPD'].join('\r\n');
+    } else if (currency === 'BRL') {
       expect(order.description).toContain('a@b.br');
       const tx = order._id.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '');
       const body = '00020126280014br.gov.bcb.pix0106a@b.br520400005303986540540.005802BR' +

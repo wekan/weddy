@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Run all ten WeKan attachments and links tests, including the original Meteor-Files HTML download check. [Change](https://github.com/wekan/weddy/commit/0bd99b66f99bec2d7538ce6a77442faee22a8f9e).
+
 - Select multiple files in the card attachment picker. Each file keeps its original name and receives a server upload timestamp. Verified with building.IFC, flange.nc and flange.tap. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/deacd480dcd72edeb8a1819ad3d4404976b986eb). [UI test selection](https://github.com/wekan/weddy/commit/77bca696e69bdd20a253f3143275d4a7c9480924).
 
 - History can undo and redo archive changes to cards, lists and swimlanes when an older entry omits the active state. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fcb9c80ada54e4740b526cacc8821cea878e3763). [UI tests](https://github.com/wekan/weddy/commit/cfcc2fec40d04fc9c848f3bd7d8cdcdcb600f831).

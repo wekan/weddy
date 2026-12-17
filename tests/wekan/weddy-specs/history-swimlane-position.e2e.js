@@ -166,3 +166,35 @@ for (const mode of ['REST', 'HTML5']) {
     }
   });
 }
+
+test('History shows sort changes within one list and swimlane', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId, listId, swimlaneId } = db.findOne('cards', { boardId });
+  const { title } = db.findOne('lists', { _id: listId });
+  const location = { boardId, listId, swimlaneId };
+  const rows = [];
+  try {
+    for (const [before, after, summary] of [
+      [0, 1.5, title + ' · 0 → 1.5 — Review'],
+      [2, 0, title + ' · 2 → 0 — Review'],
+      [0, 0, title + ' — Review'],
+      [null, 2, title + ' — Review'],
+      [2, '3', title + ' — Review'],
+    ]) {
+      const _id = db.uid('reorder');
+      db.insertOne('changeHistory', {
+        _id, boardId, cardId, entityType: 'card', entityId: cardId, userId: user.id,
+        group: 'position', changeType: 'moved', createdAt: new Date(),
+        previousContent: { ...location, sort: before },
+        newContent: { ...location, sort: after, lastMoveReason: 'Review' },
+      });
+      rows.push({ _id, summary });
+    }
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const { _id, summary } of rows) {
+      await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(summary);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
+  }
+});

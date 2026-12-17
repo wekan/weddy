@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync supports manual TickTick project and column imports. Configure setListSyncSource with type ticktickapi, a token and a projectKey of projectId or projectId/columnId. Preview and import titles, descriptions and open or closed status from the list menu. Changing columns in the same project preserves linked cards. Missing tasks are never archived. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa6c5f0bc5950d7752282582d389ec3c2a9675e3). [Tests](https://github.com/wekan/weddy/commit/d26c438ebbe972d576245820fc5ac9aefb3fa3a8).
+
 - When a browser cannot fetch a public issue attachment, List Sync retries on the server. It checks each HTTPS redirect against supported tracker and asset hosts, downloads at most 10 MiB without repository credentials and rechecks the linked card and sync revision before saving. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/33fb18d7ce9833855619edbc0aa23a4a009a7248). [Tests](https://github.com/wekan/weddy/commit/1ef59cc8e4a92a8d9e152a56abe9001f6dc0b0c0).
 
 - List Sync can import public files linked from open issues and comments. Enable Comments, labels, state and files in the popup or set issueDetails in setListSyncSource. The browser downloads up to 50 recognized links per issue, each up to 10 MiB, without credentials or redirects. Repeat imports skip files already on the card. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/deb934779f34ca0589960c7b273335a7fbfc8599). [Tests](https://github.com/wekan/weddy/commit/68fadb6c0247342aa47c0b309ef2ba25780e33d1).

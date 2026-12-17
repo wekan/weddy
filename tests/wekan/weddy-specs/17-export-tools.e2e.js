@@ -1626,6 +1626,46 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
+test('todo.txt exports selected custom fields as notes without changing task titles', async ({ loggedInPage: page, board }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const fields = [
+    ['Priority', 'text', 'B'], ['Cost', 'number', 0], ['Approved', 'checkbox', false],
+    ['Client_ID', 'text', 'Team:  50%\nNext_行 %0A %20\tOK'],
+  ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
+  let imported;
+  try {
+    for (const { _id, name, type } of fields) {
+      db.insertOne('customFields', { _id, name, type, boardIds: [boardId] });
+    }
+    db.updateOne('cards', { _id: card._id }, { $set: { customFields: fields.map(({ _id, value }) => ({ _id, value })) } });
+    for (const selection of ['description', 'custom-fields']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/todotxt`, { params: { fields: selection } });
+      expect(response.status()).toBe(200);
+      const payload = await response.text();
+      if (selection === 'description') {
+        expect(payload).not.toContain('wekan-field:');
+        expect(payload).not.toContain('Team');
+        continue;
+      }
+      const line = payload.split('\n').find(row => row.includes(card.title));
+      expect(line).toMatch(/^\(B\) /);
+      expect(line.match(/ wekan-field:/g)).toHaveLength(3);
+      expect(line).toContain('Next%5F行%20%250A%20%2520%09OK');
+      await navigateInApp(page, '/import/todotxt');
+      await page.locator('#import-textarea').fill(payload);
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      await waitForImportedBoard(page);
+      imported = new URL(page.url()).pathname.split('/')[2];
+      const result = db.findOne('cards', { boardId: imported, title: card.title });
+      for (const { name, value } of fields.slice(1)) expect(result.description).toContain(`${name}: ${value}`);
+    }
+  } finally {
+    if (imported) db.cleanup({ boardIds: [imported] });
+    db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
+  }
+});
+
 for (const [source, format] of [['todotxt', 'todo.txt'], ['markdown', 'Markdown'], ['obsidian', 'Obsidian'], ['tasksorg', 'Tasks.org'], ['superproductivity', 'Super Productivity'], ['kanri', 'Kanri'], ['nullboard', 'Nullboard'], ['opml', 'OPML'], ['leo', 'Leo'], ['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;

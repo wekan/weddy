@@ -1339,6 +1339,47 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('TickTick CSV round trips selected people without changing standard backups', async ({ boardPage: page, board, user, user2 }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const member = db.findOne('boards', { _id: boardId }).members.find(row => row.userId === user.id);
+  db.updateOne('boards', { _id: boardId }, { $push: { members: { ...member, userId: user2.id, isAdmin: false } } });
+  db.updateOne('cards', { _id: card._id }, { $set: { assignees: [user2.id], members: [user.id, user2.id] } });
+  const path = `/api/boards/${boardId}/export/ticktick`;
+  let imported;
+  try {
+    for (const fields of ['', 'description', 'people']) {
+      const response = await page.request.get(path, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const csv = await response.text();
+      const parsed = require('papaparse').parse(csv.slice(csv.indexOf('"Folder Name"')), { header: true, skipEmptyLines: true });
+      expect(parsed.errors).toEqual([]);
+      const row = parsed.data.find(entry => entry.Title === card.title);
+      if (fields !== 'people') {
+        expect(row).not.toHaveProperty('Assignee');
+        expect(csv).not.toContain(user2.username);
+        continue;
+      }
+      expect(row).toMatchObject({ Assignee: user2.username, 'Assignee 2': user.username });
+      expect(row).not.toHaveProperty('Assignee 3');
+      await navigateInApp(page, '/import/ticktick');
+      await page.locator('#import-textarea').fill(csv);
+      await page.locator('.js-import-members-mode[data-mode="map"]').click();
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      for (const account of [user, user2]) {
+        await page.locator('.mapping-item', { hasText: account.username }).locator('input[type="text"]').fill(account.username);
+      }
+      await page.locator('.map-members form input[type="submit"]').click();
+      await waitForImportedBoard(page);
+      imported = new URL(page.url()).pathname.split('/')[2];
+      const result = db.findOne('cards', { boardId: imported, title: card.title });
+      expect(new Set([...(result.members ?? []), ...(result.assignees ?? [])])).toEqual(new Set([user.id, user2.id]));
+    }
+  } finally {
+    if (imported) db.cleanup({ boardIds: [imported] });
+  }
+});
+
 for (const mode of ['map', 'placeholder', 'me']) {
   test(`TickTick CSV imports assignees in ${mode} mode`, async ({ loggedInPage: page, user }) => {
     const person = db.uid('ticktick-person');

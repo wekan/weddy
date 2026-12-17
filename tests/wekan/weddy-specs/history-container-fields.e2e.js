@@ -806,11 +806,13 @@ for (const [field, group, value, label] of [
   ['recurrenceInterval', 'dates', 'weekly', 'Weekly'],
   ['spentTime', 'dates', 0, '0'],
   ['title', 'title', 'Review <draft>', 'Review <draft>'],
+  ['dueAt', 'dates', 1795815000000, '2026-11-27 21:30'],
 ]) {
   test(`History distinguishes missing snapshots for ${field}`, async ({ boardPage: page, board, user }) => {
     const { boardId } = board;
     const { _id: cardId } = db.findOne('cards', { boardId });
     const present = { field, value };
+    if (field === 'dueAt') present.isDate = true;
     const empty = { field, value: null };
     const rows = [];
     try {

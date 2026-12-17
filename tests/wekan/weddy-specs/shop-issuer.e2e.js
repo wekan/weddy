@@ -565,6 +565,9 @@ test('Shop submission validates contact, quote and terms and creates one private
     await expect(settings.locator('[name=confirmationEmail]')).toBeChecked();
     await settings.locator('[name=title]').fill('Market Shop');
     await settings.locator('[name=cashDetails]').fill('Pay at pickup');
+    await settings.locator('[name=sepaName]').fill('Market Shop');
+    await settings.locator('[name=sepaIBAN]').fill('DE89370400440532013000');
+    await settings.locator('[name=sepaBIC]').fill('COBADEFF');
     await settings.locator('[name=termsUrl]').fill('https://example.org/terms');
     await settings.locator('[type=submit]').click();
     await page.goto(root + '?view=shop');
@@ -599,6 +602,19 @@ test('Shop submission validates contact, quote and terms and creates one private
     const product = db.find('cards', { _id: card._id })[0];
     expect(Number(product.customFields.find(f => f._id === stock).value)).toBe(4);
     const order = saved()[0];
+    const reference = order.description.match(/RF[0-9]{12,}/)?.[0];
+    expect(reference).toBeTruthy();
+    await expect(page.locator('body')).toContainText(reference);
+    const qr = page.locator('img.shop-payment-qr[alt=SEPA]');
+    await expect(qr).toHaveAttribute('src', /^data:image\/png;base64,/);
+    await expect.poll(() => qr.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
+    if (process.env.WEKAN_TEST_QR_DECODER) {
+      const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
+        input: await qr.getAttribute('src'), encoding: 'utf8',
+      });
+      expect(decoded.trim()).toBe(['BCD', '002', '1', 'SCT', 'COBADEFF', 'Market Shop',
+        'DE89370400440532013000', 'EUR12.50', '', reference].join('\n'));
+    }
     for (const value of ['Buyer Example', recipient, 'Street 5', 'Wrap separately', 'Order shirt', '12.50 EUR']) {
       expect(order.description).toContain(value);
     }
@@ -609,7 +625,7 @@ test('Shop submission validates contact, quote and terms and creates one private
       sink.messages.filter(message => message.recipients.includes(recipient)).map(message => message.data);
     await expect.poll(() => messages().length).toBe(1);
     const [message] = messages();
-    for (const value of [order._id, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
+    for (const value of [order._id, reference, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
     expect(message).not.toContain('Wrap separately');
     await page.goto(root + '?view=shop&cart=1');
     await expect(page.locator('.shop-view')).toContainText('Your cart is empty.');

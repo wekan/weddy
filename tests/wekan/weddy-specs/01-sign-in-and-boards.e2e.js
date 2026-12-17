@@ -175,3 +175,27 @@ test('table creation supports Escape and saves a board', async ({ loggedInPage: 
   await expect(page.locator('.boards-table li.js-board')).toHaveAttribute('data-id', board.boardId);
   await expect(page.locator('.js-add-board')).toHaveCount(0);
 });
+
+test('template search excludes inaccessible boards and opens the selected copy', async ({ loggedInPage: page, user, user2 }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const seeded = db.seedTemplatesBoard({ ownerId: user.id, templateTitles: ['First', 'Second', 'Hidden'] });
+  const ids = seeded.templateBoards.map(t => t.linkedBoardId);
+  try {
+    db.updateOne('boards', { _id: ids[2] }, { $set: { members: [{ userId: user2.id, isActive: true, isAdmin: true }] } });
+    await page.locator('.js-create-board').click();
+    await page.locator('.js-pop-over .js-board-template').click();
+    const picker = page.locator('.js-pop-over');
+    await expect(picker.locator('.js-minicard')).toHaveCount(2);
+    await expect(picker).not.toContainText('Hidden');
+    await picker.locator('.js-element-title').fill('Selected copy');
+    const search = picker.locator('[name=searchTerm]');
+    await search.fill('missing');
+    await expect(picker.locator('.js-minicard:visible')).toHaveCount(0);
+    await search.fill('SEC');
+    await picker.locator('.js-minicard:visible').click();
+    await expect(page.locator('.header-board-name')).toHaveText('Selected copy');
+    ids.push(page.url().split('/b/')[1].split('/')[0]);
+  } finally {
+    db.cleanup({ boardIds: [seeded.containerId, ...ids] });
+  }
+});

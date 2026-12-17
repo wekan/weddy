@@ -350,9 +350,14 @@ test('Checklist minicard visibility can be changed and restored from History', a
   }
 });
 
-for (const entityType of ['checklist', 'checklistItem']) {
+for (const [entityType, field] of [
+  ['checklist', 'dueAt'], ['checklistItem', 'dueAt'],
+  ['checklist', 'resetInterval'], ['checklist', 'hideCheckedChecklistItems'],
+  ['checklist', 'hideAllChecklistItems'], ['checklist', 'showChecklistAtMinicard'],
+  ['checklistItem', 'isFinished'], ['checklistItem', 'assigneeId'],
+]) {
   for (const changeType of ['added', 'removed']) {
-    test(`History replays a ${entityType} deadline ${changeType} with one snapshot`, async ({ boardPage: page, board, user }) => {
+    test(`History replays a ${entityType} ${field} ${changeType} with one snapshot`, async ({ boardPage: page, board, user }) => {
       const { boardId } = board;
       const { _id: cardId } = db.findOne('cards', { boardId });
       const checklistId = db.uid('checklist');
@@ -360,9 +365,18 @@ for (const entityType of ['checklist', 'checklistItem']) {
       const entityId = entityType === 'checklist' ? checklistId : itemId;
       const collection = entityType + 's';
       const at = new Date('2027-02-01T10:20:00.123Z');
-      const snapshot = { field: 'dueAt', isDate: true, value: at.getTime() };
+      const [value, fallback, conflict] = {
+        dueAt: [at, null, new Date('2028-04-04T10:00:00Z')],
+        assigneeId: [user.id, null, db.uid('other-user')],
+        resetInterval: ['weekly', 'none', 'daily'],
+      }[field] || [true, false, null];
+      const snapshot = field === 'dueAt' ? { field, isDate: true, value: at.getTime() } : { field, value };
+      const read = () => {
+        const current = db.findOne(collection, { _id: entityId })[field];
+        return field === 'dueAt' && current != null ? new Date(current) : current ?? fallback;
+      };
       const added = changeType === 'added';
-      const _id = db.uid('deadline');
+      const _id = db.uid('checklist-field');
       try {
         db.insertOne('checklists', { _id: checklistId, boardId, cardId, title: 'Review', sort: 0 });
         db.insertOne('checklistItems', { _id: itemId, checklistId, boardId, cardId, title: 'Read', sort: 0 });
@@ -373,17 +387,16 @@ for (const entityType of ['checklist', 'checklistItem']) {
         });
         for (const [method, key, set] of [['undoLast', 'undone', added], ['redoLast', 'redone', !added]]) {
           const selector = { _id: entityId };
-          const newer = new Date('2028-04-04T10:00:00Z');
-          db.updateOne(collection, selector, { $set: { dueAt: newer } });
+          const newer = conflict ?? !set;
+          db.updateOne(collection, selector, { $set: { [field]: newer } });
           const replay = async () => (await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] })).json();
           const blocked = await replay();
           if (blocked.error) expect(blocked.error).toBe('history-conflict');
           else expect(blocked.result[key]).toBe(false);
-          expect(new Date(db.findOne(collection, selector).dueAt)).toEqual(newer);
-          db.updateOne(collection, selector, set ? { $set: { dueAt: at } } : { $unset: { dueAt: '' } });
+          expect(read()).toEqual(newer);
+          db.updateOne(collection, selector, set ? { $set: { [field]: value } } : { $unset: { [field]: '' } });
           expect(await replay()).toMatchObject({ result: { [key]: true } });
-          const current = db.findOne(collection, selector).dueAt;
-          expect(current == null ? null : new Date(current)).toEqual(set ? null : at);
+          expect(read()).toEqual(set ? fallback : value);
           expect(db.findOne('checklistItems', { _id: itemId }).title).toBe('Read');
         }
       } finally {

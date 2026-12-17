@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Selecting descriptions in todo.txt export keeps multiline notes on a single task line. Import restores the description before any custom field notes. Default exports omit the description token. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/126fefd3e0a58934b3cae18af5b72d4525e11a9e). [UI tests](https://github.com/wekan/weddy/commit/7bc17fcf2d012f65403c1ebda7c05b950f359df9).
+
 - todo.txt exports selected custom fields as wekan-field metadata. Import places the names and values in card descriptions, preserving multiline text, zero and false. Single-letter Priority values use standard todo.txt syntax. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/153db950b14bc020f248f1cefed9c3068c4fa6ad). [UI tests](https://github.com/wekan/weddy/commit/dc683313df96287bfb03402d315a11572e09aa0b).
 
 - Undo and redo preserve newer comment edits and can be retried once the expected text returns. History checks the comment author and board editing restrictions before changing text. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/127592209c1eed199515b3690192d9dc3d984eda). [UI tests](https://github.com/wekan/weddy/commit/aebf5c09b6cd489ebd4baedb273e03f8f878a8b6).

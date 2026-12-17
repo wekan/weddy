@@ -15,16 +15,24 @@ test('History shows vote questions and poker estimate transitions without voter 
     ['poker', { question: false, estimation: 5 }, { question: true, estimation: 5 }, 'No → Yes', 'Planning Poker'],
     ['poker', { estimation: 0, zero: ['hidden-voter'] },
       { estimation: 3.5 }, '0 → 3.5', 'Planning poker estimate'],
+    ['poker', { question: true, estimation: 0 }, { question: true }, '0 → —', 'Planning poker estimate'],
+    ['poker', { question: true }, { question: true, estimation: 8 }, '— → 8', 'Planning poker estimate'],
+    ['poker', { estimation: 5 }, null, '5 → —', 'Planning poker estimate', 'removed'],
+    ['poker', null, { estimation: 0 }, '— → 0', 'Planning poker estimate', 'added'],
+    ['vote', { question: 'Ready?' }, null, 'Ready? → —', 'Voting question', 'removed'],
+    ['vote', null, { question: 'Ready?' }, '— → Ready?', 'Voting question', 'added'],
+    ['vote', { question: 'Known' }, null, 'Known', 'Voting question'],
+    ['poker', null, { question: false }, 'No', 'Planning Poker'],
   ];
   const ids = [];
   try {
-    for (const [field, before, after] of fixtures) {
+    for (const [field, before, after, , , changeType = 'edited'] of fixtures) {
       const id = db.uid('voting-history');
       ids.push(id);
       db.insertOne('changeHistory', {
         _id: id, boardId, entityType: 'card', entityId: card._id, cardId: card._id,
-        group: 'customFields', changeType: 'edited', userId: user.id, createdAt: new Date(),
-        previousContent: { field, value: before }, newContent: { field, value: after },
+        group: 'customFields', changeType, userId: user.id, createdAt: new Date(),
+        previousContent: before && { field, value: before }, newContent: after && { field, value: after },
       });
     }
     await page.goto(`/b/${boardId}/history?card=${card._id}`);

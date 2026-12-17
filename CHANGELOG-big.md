@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Org mode imports restore daily, weekly and monthly repeaters on open headings. Date exports put the repeater on the deadline or, when there is no deadline, on the scheduled date. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bde43e91e87c69e806e23fd8c143880b615ebf50). [Tests](https://github.com/wekan/weddy/commit/d2e9cfa23266da428c1aad83691d01df655997be).
+
 - Obsidian Kanban imports recognize daily, weekly and monthly repeats on open cards. Markdown exports include repeat markers when dates are selected and leave them out of labels-only exports. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/15e5da50eeda86ddb38b2be17fd23b1aaba8f01b). [Tests](https://github.com/wekan/weddy/commit/4f29836f68936f0fea03b9686c85ad7b01d58154).
 
 - Taskwarrior imports restore daily, weekly and monthly repeats from import time. Only the open instance with the latest due date repeats in each series. Completed tasks and tasks with unsupported or time-limited schedules import once. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/858e8e8527335f880fb7a594c155e21f9d059ca1). [Tests](https://github.com/wekan/weddy/commit/1243ab4cc4c0cadb3a38cc6f2f739dce8e32640d).

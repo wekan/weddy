@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History undo and redo protect newer changes to card dates, spent time, overtime, due completion and the minicard list-title preference. Retry the same entry once the expected value is back. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0f01b50cee2c4d0149a77b7e3452a5fa157fb275). [UI tests](https://github.com/wekan/weddy/commit/1769fe4aaf534046edfe13dd97724a2be5d20691).
+
 - Card History renders String Template inputs using the current format and separator. Title placeholders stay literal because the original card, board, list and swimlane titles are unavailable. If two versions render identically, History shows the original inputs. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0f3cdc22819cf922f2a07847fb4d24446167ad05). [UI tests](https://github.com/wekan/weddy/commit/1d19178eca0134de36de04041dcc0890fbbeff62).
 
 - Card History uses the configured date format for custom dates, shows the current currency code with amounts and translates checkbox values as Yes or No. Zero and unchecked values remain visible when a field is cleared. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/44c0e7a15226776bce764d02ad619108c810ee81). [UI tests](https://github.com/wekan/weddy/commit/f7044dcf804848e84da1baf4810cf337efce7507).

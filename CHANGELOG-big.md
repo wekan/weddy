@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Select `plannerPeople` in Microsoft Planner List Sync to match assignees by verified email to active board members. Only assignments added by Planner are removed when the source changes. Incomplete profile lookups preserve previous assignments. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c3f418264be234b0e671249255c36f3d1faf30fc). [UI tests](https://github.com/wekan/weddy/commit/fdc630b9c970580689d64e3f9945922d91b95a1a).
+
 - List Sync supports manual Microsoft Planner imports. Configure `setListSyncSource` with type `plannerapi`, a Graph access token and `projectKey` set to a plan ID or `planId/bucketId`. Select `title` and optionally `description`, `labels`, `startDate`, `dueDate` and `dueComplete`. Tasks keep their card identity across bucket changes within a plan. Preview supports up to 900 task description requests. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/641148510619d05920927a179e7c48123e815182). [UI tests](https://github.com/wekan/weddy/commit/368aca403b294b885fa5bf9f30305ca0284306a0).
 
 - Microsoft To Do List Sync can map categories and high or low importance to card labels. Select `labels` in the source fields. Local labels survive changes and incomplete category or importance data leaves labels unchanged. Descriptions include HTTP and HTTPS links supplied with the task. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/915b90aa683b4dd63011c82bc3f46f68091720df). [UI tests](https://github.com/wekan/weddy/commit/a875eab0766c15e2c5a13a0a2056896632efe306).

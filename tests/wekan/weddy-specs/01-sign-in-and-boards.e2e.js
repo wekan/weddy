@@ -81,3 +81,33 @@ test('Templates navigation leaves an empty collection alone and keeps stars in t
     db.cleanup({ boardIds: [container.boardId, template.boardId] });
   }
 });
+
+test('template creation from the grid and concurrent replacement of an archived container', async ({ boardPage: page, user }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const containers = () => db.find('boards', { type: 'template-container', 'members.userId': user.id });
+  const profile = () => db.findOne('users', { _id: user.id }).profile;
+  try {
+    await page.goto('/allboards/templates');
+    const add = page.locator('.js-add-board .is-template-container');
+    page.once('dialog', d => d.dismiss());
+    await add.click();
+    expect(containers()).toHaveLength(0);
+    page.once('dialog', d => d.accept('Team templates'));
+    await add.click();
+    await expect(page.locator('li.js-board .board-list-item-name')).toHaveText('Team templates');
+    const original = profile().templatesBoardId;
+    expect(containers()).toMatchObject([{ _id: original, permission: 'private' }]);
+    await page.evaluate(id => Meteor.callAsync('archiveBoard', id), original);
+    const ids = await page.evaluate(() => Promise.all([Meteor.callAsync('ensureTemplatesBoard'), Meteor.callAsync('ensureTemplatesBoard')]));
+    expect(ids[0]).not.toBe(original);
+    expect(ids[1]).toBe(ids[0]);
+    expect(containers()).toHaveLength(2);
+    const current = profile();
+    expect(current.templatesBoardId).toBe(ids[0]);
+    const lanes = db.find('swimlanes', { boardId: ids[0] }).sort((a, b) => a.sort - b.sort);
+    expect(lanes.map(lane => lane._id)).toEqual(['card', 'list', 'board'].map(role => current[role + 'TemplatesSwimlaneId']));
+    expect(lanes.every(lane => lane.type === 'template-container')).toBe(true);
+  } finally {
+    db.cleanup({ boardIds: containers().map(b => b._id) });
+  }
+});

@@ -1339,6 +1339,48 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('Mailbox and Evernote export selected releases in assignment order', async ({ request, board, user }) => {
+  const { boardId } = board;
+  const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const sprintId = db.uid('sprint');
+  const releases = ['Zulu & beta', 'Alpha <final>', 'Cancelled version'].map((name, index) => ({
+    _id: db.uid('release'), boardId, name, state: index === 2 ? 'cancelled' : 'planned',
+  }));
+  const [first, second, cancelled] = releases.map(row => row._id);
+  try {
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Spring cycle', state: 'planned' });
+    db.insertMany('scrumReleases', releases);
+    db.updateOne('cards', { _id: card._id }, { $set: {
+      description: 'Original notes',
+      scrum: { sprintId, releaseId: first, releaseIds: [second, first, cancelled, second] },
+    } });
+    for (const format of ['mbox', 'enex']) {
+      for (const fields of ['description,scrum', 'scrum', 'description']) {
+        const response = await request.get(`/api/boards/${boardId}/export/${format}`, {
+          headers: { Authorization: `Bearer ${user.token}` }, params: { fields },
+        });
+        expect(response.status()).toBe(200);
+        const body = await response.text();
+        expect(body.includes('Original notes')).toBe(fields.includes('description'));
+        expect(body).not.toContain('Cancelled version');
+        expect(body).not.toContain('wekan:release');
+        const expected = format === 'mbox'
+          ? ['Release: Zulu & beta', 'Release: Alpha <final>']
+          : ['Release: Zulu &amp; beta', 'Release: Alpha &lt;final&gt;'];
+        expect(body.match(/Release: /g) || []).toHaveLength(fields.includes('scrum') ? 2 : 0);
+        expect(body.includes('Sprint: Spring cycle')).toBe(fields.includes('scrum'));
+        if (fields.includes('scrum')) {
+          expect(body.indexOf(expected[0])).toBeGreaterThan(body.indexOf('Sprint: Spring cycle'));
+          expect(body.indexOf(expected[1])).toBeGreaterThan(body.indexOf(expected[0]));
+        }
+      }
+    }
+  } finally {
+    db.deleteMany('scrumReleases', { boardId });
+    db.deleteMany('scrumSprints', { boardId });
+  }
+});
+
 test('Mailbox and Evernote exports include custom fields only when selected', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

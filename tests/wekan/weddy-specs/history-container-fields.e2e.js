@@ -805,6 +805,7 @@ for (const [field, group, value, label] of [
   ['showListOnMinicard', 'title', false, 'No'],
   ['recurrenceInterval', 'dates', 'weekly', 'Weekly'],
   ['spentTime', 'dates', 0, '0'],
+  ['title', 'title', 'Review <draft>', 'Review <draft>'],
 ]) {
   test(`History distinguishes missing snapshots for ${field}`, async ({ boardPage: page, board, user }) => {
     const { boardId } = board;

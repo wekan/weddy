@@ -48,3 +48,36 @@ test('negative: another user does not see the board, in the list or by its addre
   expect(res.status()).toBe(404);
   await expect(page.locator('.js-board-not-found')).toBeVisible();
 });
+
+test('Templates navigation leaves an empty collection alone and keeps stars in their sections', async ({ boardPage: page, user, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const containers = () => db.find('boards', { type: 'template-container', 'members.userId': user.id });
+  const pointer = () => db.findOne('users', { _id: user.id }).profile?.templatesBoardId;
+  expect(containers()).toHaveLength(0);
+  expect(pointer()).toBeFalsy();
+  await page.goto('/templates');
+  await expect(page).toHaveURL(/\/allboards\/templates$/);
+  await expect(page.locator('.js-boards')).toHaveCount(1);
+  await expect(page.locator('li.js-board')).toHaveCount(0);
+  expect(containers()).toHaveLength(0);
+  expect(pointer()).toBeFalsy();
+
+  const container = db.seedBoard({ ownerId: user.id });
+  const template = db.seedBoard({ ownerId: user.id });
+  try {
+    db.updateOne('boards', { _id: container.boardId }, { $set: { type: 'template-container' } });
+    db.updateOne('boards', { _id: template.boardId }, { $set: { type: 'template-board' } });
+    db.updateOne('users', { _id: user.id }, { $set: { 'profile.starredBoards': [board.boardId, container.boardId] } });
+    await page.goto('/remaining');
+    await expect(page).toHaveURL(/\/allboards\/remaining$/);
+    const tiles = () => page.locator('li.js-board').evaluateAll(nodes => nodes.map(n => n.dataset.id).sort());
+    expect(await tiles()).toEqual([board.boardId]);
+    await page.locator('.js-board-sections [data-type="templates"]').click();
+    await expect(page).toHaveURL(/\/allboards\/templates$/);
+    expect(await tiles()).toEqual([container.boardId]);
+    await page.goto('/allboards/starred');
+    expect(await tiles()).toEqual([board.boardId, container.boardId].sort());
+  } finally {
+    db.cleanup({ boardIds: [container.boardId, template.boardId] });
+  }
+});

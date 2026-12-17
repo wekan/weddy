@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields capture variable-length literal runs ending at distinct delimiters inside repeated branches. Shared tests cover Unicode, numbered captures, global replacements and missing delimiters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7e4a5d70776e0e666014079dce7a568831bbd761). [Tests](https://github.com/wekan/weddy/commit/124e2f6df4a60e339cb4722ac3ec2e7db71d9557).
+
 - String Template fields preserve nested and partial captures within fixed-length branches of lazy optional repeats. Shared tests verify that prefixes and suffixes stay outside captures and skipped groups clear between matches. [Regression](https://github.com/wekan/caddy-wekan-plugin/commit/397dc7bf3cdf9bd514b89be22bb2a5898e8d4dd1). [Tests](https://github.com/wekan/weddy/commit/9d4405f34219ebc517b20fe4d4e42bf16ed9f177).
 
 - String Template fields clear skipped captures when each alternative has its own whole-branch capture. Shared tests verify named and numbered replacements, global resets, finite limits and first-branch priority in open lazy repeats. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9f1d2269adeb496cb6e9105789d483e59936dd14). [Tests](https://github.com/wekan/weddy/commit/1cfa5505906f46d0f0918c8c5f95518eb47dcaae).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop owners can configure a Finnish bank account separately from SEPA. Euro receipts show a Code 128 barcode and its 54 digits for Finnish or RF references. Orders without a due date use six zeros for the date. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5e562ce5d5a80122999b6f6caa7350e939a27cf2). [Shared tests](https://github.com/wekan/weddy/commit/47c88141aa4571ff7ae2e3703b84883cbf8548ce).
+
 - Shop owners can set a Pix key, account holder and town. BRL receipts show a Pix QR code with the order amount and transaction identifier. Tests check the reference checksum and decode a receipt with accented names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/3e3c4819c81ae33a8812daed207dd93a8bdc61c3). [Shared tests](https://github.com/wekan/weddy/commit/ab0bac91aff68e89caeff5d67b451450fdd469cf).
 
 - Shop owners can configure a UPI address and account holder. INR receipts include a payment link and QR code with the order total and reference. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/fa6056a9bb45954b54d26b07072674b87ae9bf09). [Shared tests](https://github.com/wekan/weddy/commit/66824f64102f492aa56c3bec17b742fbc2e06d70).

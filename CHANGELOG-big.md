@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Settings → Email lets site admins decide whether members may edit their email address. The member profile reflects the saved permission. The pane also includes domain invitation settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e131e371b4cf4f0f34ba6ec40ce23215721f56fe). [Shared tests](https://github.com/wekan/weddy/commit/a4d382b57456b2b010bb41514b3b9d120cff29f9).
+
 - Site administrators can switch Budget and billing on or off under Settings → Features. A separate form controls domain invitations and the allowed email domain. Each form preserves the other settings. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8868aaf7cdd4b284f4660ca9835dba0e2e146fc1). [Shared tests](https://github.com/wekan/weddy/commit/20199e038c44e5558405b2007de44a9b93b7f5fa).
 
 - Shop issues numbered invoices for eligible owners and includes the number on the private card, receipt and confirmation. The invoice uses the board billing profile and order payment reference. Save older Shop settings once to record the owner. Invoiced orders require database transactions. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d6ac3d044decadcddd69a4b95910619cc177e0d0). [Shared tests](https://github.com/wekan/weddy/commit/12e1534eb0fa8beef9e67febe6ec969bf109dab3).

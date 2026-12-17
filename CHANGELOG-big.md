@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Verified that board duplication rejects invalid section selections, omits lists and cards when their containers are excluded, and handles rules and webhooks independently. [Change](https://github.com/wekan/weddy/commit/01afb7cfccf0a8291c08720ae81c1ef29df5ba08).
+
 - Board copies with attachments give cards independent files and remap covers. Excluding attachments clears covers. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d3705026dc0c2d7d2f7e3fe833e12ce31dcb63b9). [Shared tests](https://github.com/wekan/weddy/commit/29fa9da0dc85af79a35ad77167b44c54c73e4ee0).
 
 - Verified raw and base64 REST downloads and independent cross-board copies of cards with legacy attachments. [Change](https://github.com/wekan/weddy/commit/2ff2cbca82431f56f3bc26ae87927d558b9ed9ae).

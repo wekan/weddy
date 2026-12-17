@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Add Template Container creates a private board with card, list and board template swimlanes. The profile tracks their IDs. Repeated requests reuse the active container and replace archived containers. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/48e934b5d5edf2c55832ec788764fe9d808ac73d). [Shared tests](https://github.com/wekan/weddy/commit/4284e434ab54c87f45b8d76579551f9fd2164f97).
+
 - The member menu opens Templates. Legacy /templates and /remaining links redirect to All Boards. Visiting Templates creates no container, and starring a board keeps it in its original section. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cc7e7a9bd2545debcff5a7d3d3d3f2e63f51710e). [Shared tests](https://github.com/wekan/weddy/commit/8fa1e37853839f2a459629be8a22f30c31c63995).
 
 - Aligned the placement controls in the swimlane popup. WebKit verified inserting above and below the selected lane and denying inserts to read-only members. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6aed1a852f2e30a80aee41b5a35c99d756c10fe0). [Test manifest](https://github.com/wekan/weddy/commit/2abe9b34732065e3389ae6a7322fa0f241963185).

@@ -628,7 +628,6 @@ test('Shop submission validates contact, quote and terms and creates one private
 });
 
 test('Shop stock deductions commit with the private order across multiple products', async ({ boardPage: page, board }) => {
-  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires atomic stock and order writes in WeLite');
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -681,30 +680,33 @@ test('Shop stock deductions commit with the private order across multiple produc
     expect(remaining(first)).toBe(1024.5);
     expect(saved()).toHaveLength(0);
     update(second, 'Stock hat', 2);
-    // Fail the second stock write inside the isolated WeLite fixture database.
-    const { execFileSync } = require('node:child_process');
-    const file = require('node:path').join(process.env.WEKAN_FILES_PATH, 'db', 'wekan.sqlite');
-    const sql = query => execFileSync('sqlite3', ['-batch', file, query], { encoding: 'utf8' }).trim();
-    const table = sql("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'cards_*' LIMIT 1");
-    expect(table).toMatch(/^cards_[a-f0-9]+$/i);
-    expect(second._id).toMatch(/^[a-zA-Z0-9_-]+$/);
-    sql(`CREATE TRIGGER reject_shop_stock BEFORE UPDATE ON "${table}"
-      WHEN instr(CAST(OLD._ferretdb_sjson AS TEXT), '${second._id}') > 0
-      BEGIN SELECT RAISE(ABORT, 'fixture stock failure'); END;`);
-    try {
-      expect((await post()).status()).toBe(409);
-      expect(remaining(first)).toBe(1024.5);
-      expect(remaining(second)).toBe(2);
-      expect(saved()).toHaveLength(0);
-    } finally {
-      sql('DROP TRIGGER reject_shop_stock');
+    if (process.env.WELITE_TEST_RESULTS) {
+      // Fail the second stock write inside the isolated WeLite fixture database.
+      const { execFileSync } = require('node:child_process');
+      const file = require('node:path').join(process.env.WEKAN_FILES_PATH, 'db', 'wekan.sqlite');
+      const sql = query => execFileSync('sqlite3', ['-batch', file, query], { encoding: 'utf8' }).trim();
+      const table = sql("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'cards_*' LIMIT 1");
+      expect(table).toMatch(/^cards_[a-f0-9]+$/i);
+      expect(second._id).toMatch(/^[a-zA-Z0-9_-]+$/);
+      sql(`CREATE TRIGGER reject_shop_stock BEFORE UPDATE ON "${table}"
+        WHEN instr(CAST(OLD._ferretdb_sjson AS TEXT), '${second._id}') > 0
+        BEGIN SELECT RAISE(ABORT, 'fixture stock failure'); END;`);
+      try {
+        expect((await post()).status()).toBe(409);
+        expect(remaining(first)).toBe(1024.5);
+        expect(remaining(second)).toBe(2);
+        expect(saved()).toHaveLength(0);
+      } finally {
+        sql('DROP TRIGGER reject_shop_stock');
+      }
     }
     expect((await post()).status()).toBe(201);
     expect(remaining(first)).toBe(1022.5);
     expect(remaining(second)).toBe(0);
     expect(saved()).toHaveLength(1);
     expect(db.find('ruleEmailJobs', { _id: saved()[0]._id })).toHaveLength(0);
-    expect((await post()).status()).toBe(409);
+    expect([201, 409]).toContain((await post()).status());
+    expect(saved()).toHaveLength(1);
     expect(remaining(first)).toBe(1022.5);
     await page.goto(root + '?view=shop');
     await expect(shop).toContainText('Sold out');

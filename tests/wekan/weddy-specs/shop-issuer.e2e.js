@@ -270,7 +270,7 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
     expect((await saved).status()).toBe(303);
     await page.goto(url);
   };
-  await expect(page.getByLabel('IBAN-tilinumero')).toHaveCount(3);
+  await expect(page.getByLabel('IBAN-tilinumero')).toHaveCount(4);
   await expect(input('referenceType')).toHaveValue('rf');
   await expect(input('referenceType').locator('option')).toHaveCount(6);
   await input('referenceType').selectOption('fi');
@@ -282,6 +282,13 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   for (const [field, value] of Object.entries(swissRecipient)) await input(field).fill(value);
   await input('swissEnabled').uncheck();
   await input('fiBankEnabled').uncheck();
+  await input('spaydIBAN').fill('cz65 0800 0000 1920 0014 5399');
+  await input('spaydBIC').fill('gibaczpx');
+  await input('zbpAccount').fill('PL61 1090 1014 0000 0712 1981 2874');
+  await input('zbpNIP').fill('526-025-02-74');
+  await input('zbpName').fill('Firma');
+  await input('spaydEnabled').uncheck();
+  await input('zbpEnabled').uncheck();
   await input('sepaEnabled').uncheck();
   await input('paypalUser').fill('TestSeller');
   await save();
@@ -289,6 +296,12 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('swissEnabled')).not.toBeChecked();
   await expect(input('fiBankEnabled')).not.toBeChecked();
   await expect(input('fiBankIBAN')).toHaveValue('FI7944052020036082');
+  await expect(input('spaydEnabled')).not.toBeChecked();
+  await expect(input('zbpEnabled')).not.toBeChecked();
+  await expect(input('spaydIBAN')).toHaveValue('CZ6508000000192000145399');
+  await expect(input('spaydBIC')).toHaveValue('GIBACZPX');
+  await expect(input('zbpAccount')).toHaveValue('PL61109010140000071219812874');
+  await expect(input('zbpNIP')).toHaveValue('526-025-02-74');
   await expect(input('sepaEnabled')).not.toBeChecked();
   await expect(input('sepaIBAN')).toHaveValue('DE89370400440532013000');
   await expect(input('sepaBIC')).toHaveValue('COBADEFF');
@@ -298,6 +311,9 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
     { ...swissRecipient, swissIBAN: 'CH5604835012345678008' },
     { ...swissRecipient, swissCountry: '1A' }, { ...swissRecipient, swissTown: '' },
     { ...swissRecipient, swissBuilding: '1'.repeat(17) },
+    { spaydIBAN: 'CZ6508000000192000145398' }, { spaydIBAN: 'CZ6508000000192000145399', spaydBIC: 'bad' },
+    { zbpAccount: '61109010140000071219812875', zbpName: 'Firma' },
+    { zbpAccount: '61109010140000071219812874', zbpName: 'Firma', zbpNIP: '123' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'DE89370400440532013000' },
     { fiBankName: 'Test Oy', fiBankIBAN: 'FI7944052020036083' },
     { sepaIBAN: 'DE89370400440532013002' }, { sepaBIC: 'COBA1234' },
@@ -316,11 +332,14 @@ test('Shop SEPA settings validate recipient details and retain the reference cho
   await expect(input('sepaBIC')).toHaveValue('');
   await expect(input('sepaIBAN')).toHaveValue('DE89370400440532013000');
   for (const field of Object.keys(swissRecipient)) await input(field).fill('');
+  for (const field of ['spaydIBAN', 'spaydBIC', 'zbpAccount', 'zbpName', 'zbpNIP']) await input(field).fill('');
   await input('sepaName').fill('');
   await input('sepaIBAN').fill('');
   await input('referenceType').selectOption('none');
   await save();
   await expect(input('swissIBAN')).toHaveValue('');
+  await expect(input('spaydIBAN')).toHaveValue('');
+  await expect(input('zbpAccount')).toHaveValue('');
   await expect(input('sepaIBAN')).toHaveValue('');
   await expect(input('referenceType')).toHaveValue('none');
   await expect(input('paypalUser')).toHaveValue('TestSeller');
@@ -806,7 +825,7 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 'HKD', 'CZK', 'PLN']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -840,6 +859,12 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     await settings.locator('[name=promptpayTarget]').fill('081-234-5678');
     await settings.locator('[name=paynowProxy]').fill('201234567a');
     await settings.locator('[name=paynowName]').fill('Shop Pte Ltd');
+    if (currency === 'CZK') await settings.locator('[name=referenceType]').selectOption('fi');
+    await settings.locator('[name=spaydIBAN]').fill('CZ6508000000192000145399');
+    await settings.locator('[name=spaydBIC]').fill('GIBACZPX');
+    await settings.locator('[name=zbpAccount]').fill('61109010140000071219812874');
+    await settings.locator('[name=zbpName]').fill('Firma|Test');
+    await settings.locator('[name=zbpNIP]').fill('526-025-02-74');
     await settings.locator('[name=vietqrBIN]').fill('970436');
     await settings.locator('[name=vietqrAccount]').fill('0011001932418');
     await settings.locator('[name=fpsProxy]').fill('shop@example.org');
@@ -898,7 +923,7 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    const label = { VND: 'VietQR (Vietnam)', HKD: 'FPS (Hong Kong)', THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
+    const label = { CZK: 'QR Platba (Czechia)', PLN: 'Polish bank QR code', VND: 'VietQR (Vietnam)', HKD: 'FPS (Hong Kong)', THB: 'PromptPay (Thailand)', SGD: 'PayNow (Singapore)', CHF: 'Swiss QR-bill', EUR: 'Swiss QR-bill', INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
     if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
     const image = page.getByRole('img', { name: label, exact: true });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
@@ -910,6 +935,15 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
       payload = ['SPC', '0200', '1', swissRecipient.swissIBAN, 'S', 'Robert Schneider AG', 'Rue du Lac',
         '1268', '2501', 'Biel', 'CH', ...blank, '40.00', currency, ...blank,
         ref ? 'SCOR' : 'NON', ref, order._id, 'EPD'].join('\r\n');
+    } else if (currency === 'CZK') {
+      expect(order.description).toContain('CZ6508000000192000145399');
+      expect(order.description).not.toContain('61109010140000071219812874');
+      const vs = order.description.match(/Reference:? ([0-9]+)/)[1].slice(-10);
+      payload = 'SPD*1.0*ACC:CZ6508000000192000145399+GIBACZPX*AM:40.00*CC:CZK*MSG:' + order._id + '*X-VS:' + vs;
+    } else if (currency === 'PLN') {
+      expect(order.description).toContain('61109010140000071219812874');
+      expect(order.description).not.toContain('CZ6508000000192000145399');
+      payload = '5260250274|PL|61109010140000071219812874|004000|Firma Test|' + order._id.slice(0, 32) + '|||';
     } else if (currency === 'THB') {
       expect(order.description).toContain('081-234-5678');
       expect(order.description).not.toContain('201234567a');

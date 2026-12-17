@@ -2108,11 +2108,12 @@ test('List Sync popup stores linked issue files once and rejects stale uploads',
 
 test('List Sync popup imports a TickTick column and preserves task identity across columns', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
-  const config = { type: 'ticktickapi', projectKey: 'Project_X/First', token: 'synthetic-ticktick-token' };
+  const config = { type: 'ticktickapi', projectKey: 'Project_X/First', token: 'synthetic-ticktick-token',
+    fields: ['title', 'description', 'startDate', 'dueDate', 'dueComplete'] };
   const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
     data: [list, { ...config, ...patch }],
   })).json();
-  const task = { id: '0Task-A', projectId: 'Project_X', columnId: 'First', title: 'Review', status: 0, desc: 'Notes', content: 'Details' };
+  const task = { id: '0Task-A', startDate: '2027-01-03T02:00:00+0300', dueDate: '2027-01-08', projectId: 'Project_X', columnId: 'First', title: 'Review', status: 0, desc: 'Notes', content: 'Details' };
   const data = { project: { id: 'Project_X', name: 'Board' }, columns: [{ id: 'First', name: 'One' }, { id: 'Second', name: 'Two' }],
     tasks: [task, { ...task, id: 'Other', columnId: 'Second', title: 'Ignore' }] };
   const cards = () => db.find('cards', { listId: list, syncSourceType: 'ticktickapi' });
@@ -2155,18 +2156,45 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
     expect(first).toMatchObject({ title: 'Review', description: 'Notes\n\nDetails', syncExternalId: task.id,
       syncSourceKey: JSON.stringify(['ticktickapi', 'https://api.ticktick.com', 'Project_X']), syncIssueState: 'open' });
     data.tasks.pop();
-    Object.assign(task, { columnId: 'Second', title: 'Revised', status: 2, content: 'Notes' });
+    expect(new Date(first.startAt).toISOString()).toBe('2027-01-02T23:00:00.000Z');
+    expect(new Date(first.dueAt).toISOString()).toBe('2027-01-08T00:00:00.000Z');
+    expect(first.dueComplete).toBe(false);
+    Object.assign(task, { startDate: '2027-02-30', dueDate: null, columnId: 'Second', title: 'Revised', status: 2, content: 'Notes' });
     expect(await save({ projectKey: 'Project_X/Second' })).toEqual({ result: { ok: true } });
     await open();
     await apply();
     expect(cards()).toHaveLength(1);
     expect(cards()[0]).toMatchObject({ _id: first._id, title: 'Revised', description: 'Notes', syncIssueState: 'closed' });
-    expect(await save({ projectKey: 'Project_X' })).toEqual({ result: { ok: true } });
+    expect(cards()[0].dueComplete).toBe(true);
+    expect(cards()[0].dueAt ?? null).toBeNull();
+    expect(new Date(cards()[0].startAt)).toEqual(new Date(first.startAt));
+    task.isAllDay = true;
+    task.startDate = '2027-01-05T02:00:00+0300';
+    delete task.status;
+    await open();
+    await apply();
+    expect(new Date(cards()[0].startAt).toISOString()).toBe('2027-01-05T00:00:00.000Z');
+    expect(cards()[0].dueComplete).toBe(true);
+    db.updateOne('cards', { _id: first._id }, { $set: { startAt: new Date('2027-01-07T00:00:00Z') } });
+    task.startDate = '2027-01-09';
+    await open();
+    await output.locator('.js-import-github-issue').click();
+    await output.locator('[name=startDateChoice][value=local]').check();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-github-conflict input[type=button]').click()]);
+    expect(new Date(cards()[0].startAt).toISOString()).toBe('2027-01-07T00:00:00.000Z');
+    expect(await save({ projectKey: 'Project_X', fields: ['title'] })).toEqual({ result: { ok: true } });
+    task.dueDate = '2027-01-15';
+    task.status = 0;
     data.tasks.push({ ...task, id: 'Other', columnId: 'First', title: 'Next', status: 0 });
     await open();
     await expect(output.locator('p')).toHaveCount(2);
     await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
     expect(cards().map(card => card.syncExternalId).sort()).toEqual(['0Task-A', 'Other']);
+    const existing = cards().find(card => card._id === first._id);
+    expect(existing.dueComplete).toBe(true);
+    expect(existing.dueAt ?? null).toBeNull();
+    expect(new Date(existing.startAt).toISOString()).toBe('2027-01-07T00:00:00.000Z');
+    expect(cards().find(card => card.syncExternalId === 'Other').startAt ?? null).toBeNull();
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

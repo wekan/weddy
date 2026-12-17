@@ -1339,6 +1339,40 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('Plane imports ordered releases independently of cycles and modules', async ({ loggedInPage: page }) => {
+  const boardIds = [];
+  try {
+    for (const includeScrum of [true, false]) {
+      await navigateInApp(page, '/import/plane');
+      const issue = { project_name: 'Website', project_identifier: 'WEB', state_name: 'Todo' };
+      await page.locator('#import-textarea').fill(JSON.stringify([
+        { ...issue, identifier: 'WEB-1', name: 'Launch', modules: ['Frontend'],
+          releases: [' Zulu ', { name: 'Alpha' }, { title: 'Zulu' }, false, {}, null, ''] },
+        { ...issue, identifier: 'WEB-2', name: 'Patch', cycles: ['Cycle 1'], releases: [{ title: 'Alpha' }] },
+      ]));
+      if (!includeScrum) await page.locator('[data-field="scrum"] input[type="checkbox"]').uncheck();
+      await page.locator('.js-import-without-mapping').click();
+      await waitForImportedBoard(page);
+      const boardId = page.url().split('/b/')[1].split('/')[0];
+      boardIds.push(boardId);
+      const releases = db.find('scrumReleases', { boardId });
+      expect(releases.map(row => row.name).sort()).toEqual(includeScrum ? ['Alpha', 'Zulu'] : []);
+      const launch = db.findOne('cards', { boardId, title: 'Launch' });
+      const patch = db.findOne('cards', { boardId, title: 'Patch' });
+      const moduleField = db.findOne('customFields', { boardIds: boardId, name: 'Module' });
+      expect(launch.customFields.find(field => field._id === moduleField._id).value).toBe('Frontend');
+      const ids = ['Zulu', 'Alpha'].map(name => releases.find(row => row.name === name)?._id);
+      expect(launch.scrum?.releaseIds ?? []).toEqual(includeScrum ? ids : []);
+      expect(launch.scrum?.releaseId ?? '').toBe(ids[0] ?? '');
+      expect(patch.scrum?.releaseId ?? '').toBe(ids[1] ?? '');
+      expect(launch.scrum?.sprintId ?? '').toBe('');
+      const sprints = db.find('scrumSprints', { boardId });
+      expect(sprints.map(row => row.name)).toEqual(includeScrum ? ['Cycle 1'] : []);
+      expect(patch.scrum?.sprintId ?? '').toBe(sprints[0]?._id ?? '');
+    }
+  } finally { db.cleanup({ boardIds }); }
+});
+
 test('Mailbox and Evernote export selected releases in assignment order', async ({ request, board, user }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });

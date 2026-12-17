@@ -1626,42 +1626,55 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-test('todo.txt exports selected custom fields as notes without changing task titles', async ({ loggedInPage: page, board }) => {
+test('todo.txt preserves selected descriptions and custom fields without changing task titles', async ({ loggedInPage: page, board }) => {
   const { boardId } = board;
   const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
   const fields = [
     ['Priority', 'text', 'B'], ['Cost', 'number', 0], ['Approved', 'checkbox', false],
     ['Client_ID', 'text', 'Team:  50%\nNext_行 %0A %20\tOK'],
   ].map(([name, type, value]) => ({ _id: db.uid('field'), name, type, value }));
-  let imported;
+  const description = 'Review:  100%_done\n+project @person due:2030-01-01\t%0A 日本語';
+  const imported = [];
   try {
     for (const { _id, name, type } of fields) {
       db.insertOne('customFields', { _id, name, type, boardIds: [boardId] });
     }
-    db.updateOne('cards', { _id: card._id }, { $set: { customFields: fields.map(({ _id, value }) => ({ _id, value })) } });
-    for (const selection of ['description', 'custom-fields']) {
+    db.updateOne('cards', { _id: card._id }, { $set: { description, customFields: fields.map(({ _id, value }) => ({ _id, value })) } });
+    for (const selection of ['', 'description', 'custom-fields', 'description,custom-fields']) {
       const response = await page.request.get(`/api/boards/${boardId}/export/todotxt`, { params: { fields: selection } });
       expect(response.status()).toBe(200);
       const payload = await response.text();
-      if (selection === 'description') {
+      const line = payload.split('\n').find(row => row.includes(card.title));
+      const withNotes = selection.includes('description');
+      const withFields = selection.includes('custom-fields');
+      expect(line.includes('wekan-description:')).toBe(withNotes);
+      expect(payload).not.toContain('\n+project');
+      if (!selection) continue;
+      if (withFields) {
+        expect(line).toMatch(/^\(B\) /);
+        expect(line.match(/ wekan-field:/g)).toHaveLength(3);
+        expect(line).toContain('Next%5F行%20%250A%20%2520%09OK');
+      } else {
         expect(payload).not.toContain('wekan-field:');
         expect(payload).not.toContain('Team');
-        continue;
       }
-      const line = payload.split('\n').find(row => row.includes(card.title));
-      expect(line).toMatch(/^\(B\) /);
-      expect(line.match(/ wekan-field:/g)).toHaveLength(3);
-      expect(line).toContain('Next%5F行%20%250A%20%2520%09OK');
       await navigateInApp(page, '/import/todotxt');
       await page.locator('#import-textarea').fill(payload);
       await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
       await waitForImportedBoard(page);
-      imported = new URL(page.url()).pathname.split('/')[2];
-      const result = db.findOne('cards', { boardId: imported, title: card.title });
+      const id = new URL(page.url()).pathname.split('/')[2];
+      imported.push(id);
+      const result = db.findOne('cards', { boardId: id, title: card.title });
+      if (!withFields) {
+        expect(result.description).toBe(description);
+        continue;
+      }
+      if (withNotes) expect(result.description.startsWith(description + '\n')).toBe(true);
+      else expect(result.description).not.toContain('100%_done');
       for (const { name, value } of fields.slice(1)) expect(result.description).toContain(`${name}: ${value}`);
     }
   } finally {
-    if (imported) db.cleanup({ boardIds: [imported] });
+    if (imported.length) db.cleanup({ boardIds: imported });
     db.deleteMany('customFields', { _id: { $in: fields.map(field => field._id) } });
   }
 });

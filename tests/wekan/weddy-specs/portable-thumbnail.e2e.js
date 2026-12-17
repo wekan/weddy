@@ -10,7 +10,20 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
   pcxHeader.writeUInt16LE(1, 8);
   pcxHeader[65] = 1;
   pcxHeader.writeUInt16LE(2, 66);
+  const sgiHeader = Buffer.alloc(512);
+  sgiHeader.set([1, 218, 0, 1, 0, 3, 0, 2, 0, 1, 0, 4]);
+  sgiHeader.writeUInt32BE(255, 16);
+  const sgiPacked = Buffer.concat([sgiHeader, Buffer.alloc(32), Buffer.from([
+    130, 255, 0, 0, 2, 0, 0, 130, 0, 255, 0, 130, 128, 255, 0,
+  ])]);
+  sgiPacked[2] = 1;
+  [544, 548, 551, 555, 4, 3, 4, 4].forEach((value, i) => sgiPacked.writeUInt32BE(value, 512 + 4 * i));
+  const damaged = Buffer.from(sgiPacked);
+  damaged.writeUInt32BE(0xffffffff, 512);
   const fixtures = new Map([
+    ['pixels.rgba', Buffer.concat([sgiHeader, Buffer.from([255, 0, 0, 0, 0, 255, 128, 255])])],
+    ['pixels.sgi', sgiPacked],
+    ['damaged.sgi', damaged],
     ['pixel.qoi', Buffer.concat([Buffer.from('qoif'), Buffer.from([
       0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 255, 255, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 1,
     ])])],
@@ -46,7 +59,7 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
     const { _id: id } = db.findOne('attachments', scope);
     const base = `/cdn/storage/attachments/${id}`;
     const thumbnail = await page.request.get(`${base}/thumbnail`, { maxRedirects: 0 });
-    if (name === 'damaged.qoi') {
+    if (name.startsWith('damaged.')) {
       if (thumbnail.status() === 302) {
         expect(thumbnail.headers().location).toBe(base);
       } else {
@@ -70,7 +83,7 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
         };
       }, `${base}/thumbnail`);
       expect(decoded.dimensions).toEqual([name.startsWith('pixels') ? 2 : 1, 1]);
-      if (['pixel.qoi', 'pixel.farbfeld', 'pixels.pam'].includes(name)) {
+      if (['pixel.qoi', 'pixel.farbfeld', 'pixels.pam', 'pixels.sgi', 'pixels.rgba'].includes(name)) {
         const [red, green, blue, alpha] = decoded.firstPixel;
         expect(alpha).toBe(128);
         expect(red).toBeGreaterThan(240);
@@ -85,5 +98,5 @@ test('portable raster uploads render thumbnails and retain original bytes', asyn
   const workbook = await page.request.get(`/api/boards/${board.boardId}/exportExcel`);
   expect(workbook.status()).toBe(200);
   const files = unzipSync(new Uint8Array(await workbook.body()));
-  expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name))).toHaveLength(fixtures.size - 1);
+  expect(Object.keys(files).filter(name => /^xl\/media\/[^/]+$/.test(name))).toHaveLength(fixtures.size - 2);
 });

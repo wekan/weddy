@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History distinguishes incomplete edits from additions and removals for checklist assignments, checklist moves, item moves, card covers and board backgrounds. It skips unrelated snapshot fields when looking up names. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e3cdb9655204f98ea3b51a27833221b16622158d). [UI tests](https://github.com/wekan/weddy/commit/45b4fbee3244729d1fbf1d7d10ce228dceffa90e).
+
 - History shows the known date alone for incomplete edits. Explicit additions, removals and cleared values still show the direction of change for card dates, checklist deadlines, voting deadlines and deletion timestamps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/2739279b0d8d799c872406a5e48d957613853135). [UI tests](https://github.com/wekan/weddy/commit/83161569f3abc6105712f2ef50672aae7d4d99e9).
 
 - History shows when a card, list, swimlane, checklist or checklist item title or an attachment name was added or cleared. Edits with only one snapshot show the known value alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/cb38981bf01d7b056a273aaf99c69b306f87d00c). [UI tests](https://github.com/wekan/weddy/commit/00ae553fec1318c80f305cb9f9038b77d5ee4f58).

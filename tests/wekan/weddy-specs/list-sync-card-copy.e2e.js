@@ -2203,12 +2203,13 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
 test('List Sync imports Microsoft To Do pages with scoped cursors and zoned dates', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const config = { type: 'mstodo', projectKey: 'List_X==', token: 'synthetic-ms-token',
-    fields: ['title', 'description', 'startDate', 'dueDate'] };
+    fields: ['title', 'description', 'startDate', 'dueDate', 'reminderDate'] };
   const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
     data: [list, { ...config, ...patch }],
   })).json();
   const task = { id: 'Task_2=', title: 'Review', status: 'inProgress',
     body: { contentType: 'html', content: '<p>Draft &amp; edit<br>Today</p>' },
+    isReminderOn: true, reminderDateTime: { dateTime: '2027-01-05T10:00:00', timeZone: 'Pacific Standard Time' },
     startDateTime: { dateTime: '2027-01-05T09:00:00.0000000', timeZone: 'Pacific Standard Time' },
     dueDateTime: { dateTime: '2027-01-06T16:00:00.0000000', timeZone: 'UTC' } };
   const cards = () => db.find('cards', { listId: list, syncSourceType: 'mstodo' });
@@ -2246,7 +2247,7 @@ test('List Sync imports Microsoft To Do pages with scoped cursors and zoned date
     }
     mode = '';
     for (const completed of [false, true]) {
-      if (completed) Object.assign(task, { status: 'completed', body: { content: 'Published' }, dueDateTime: null,
+      if (completed) Object.assign(task, { isReminderOn: undefined, status: 'completed', body: { content: 'Published' }, dueDateTime: null,
         startDateTime: { dateTime: '2027-11-07T01:30:00', timeZone: 'Pacific Standard Time' } });
       await open();
       await expect(output.locator('p')).toHaveCount(1);
@@ -2256,9 +2257,28 @@ test('List Sync imports Microsoft To Do pages with scoped cursors and zoned date
       expect(card).toMatchObject({ title: task.title, description: completed ? 'Published' : 'Draft & edit\nToday',
         syncExternalId: task.id, syncIssueState: completed ? 'closed' : 'open' });
       expect(new Date(card.startAt).toISOString()).toBe('2027-01-05T17:00:00.000Z');
+      expect(new Date(card.reminderAt).toISOString()).toBe('2027-01-05T18:00:00.000Z');
       if (completed) expect(card.dueAt ?? null).toBeNull();
       else expect(new Date(card.dueAt).toISOString()).toBe('2027-01-06T16:00:00.000Z');
     }
+    task.isReminderOn = false;
+    await open();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+    expect(cards()[0].reminderAt ?? null).toBeNull();
+    const local = '2027-01-08T10:00:00.000Z';
+    db.updateOne('cards', { _id: cards()[0]._id }, { $set: { reminderAt: new Date(local) } });
+    task.isReminderOn = true;
+    await open();
+    await output.locator('.js-import-github-issue').click();
+    await expect(output.locator('.js-github-conflict legend')).toContainText('🔔');
+    await output.locator('[name=reminderDateChoice][value=local]').check();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-github-conflict input[type=button]').click()]);
+    expect(new Date(cards()[0].reminderAt).toISOString()).toBe(local);
+    expect(await save({ fields: ['title'] })).toEqual({ result: { ok: true } });
+    task.isReminderOn = false;
+    await open();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+    expect(new Date(cards()[0].reminderAt).toISOString()).toBe(local);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }
@@ -2286,7 +2306,7 @@ test('List Sync popup imports paged Google Tasks with parents and deadlines', as
   }
   try {
     for (const patch of [{ projectKey: 'all' }, { projectKey: '../other' }, { token: '' },
-      { fields: ['title', 'startDate'] }, { fields: ['title', 'repositoryPeople'] }]) {
+      { fields: ['title', 'reminderDate'] }, { fields: ['title', 'startDate'] }, { fields: ['title', 'repositoryPeople'] }]) {
       expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
     }
     expect(await save({})).toEqual({ result: { ok: true } });

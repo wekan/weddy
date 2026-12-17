@@ -2284,6 +2284,71 @@ test('List Sync imports Microsoft To Do pages with scoped cursors and zoned date
   }
 });
 
+test('List Sync popup imports paged Google Keep text and checklist notes', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'googlekeep', projectKey: 'all', token: 'synthetic-google-token',
+    fields: ['title', 'description'] };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
+    data: [list, { ...config, ...patch }],
+  })).json();
+  const note = { name: 'notes/Note_1', body: { text: { text: 'First line\nSecond' } } };
+  const checklist = { name: 'notes/List-2', body: { list: { listItems: [
+    { text: { text: 'Review' }, checked: true, childListItems: [{ text: { text: '<draft> & edit' } }] },
+  ] } } };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'googlekeep' });
+  const output = page.locator('.js-pop-over .js-private-results');
+  let mode;
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('Google Keep');
+    expect(await page.content()).not.toContain(config.token);
+    await page.locator('.js-pop-over .js-private-preview').click();
+  }
+  try {
+    for (const patch of [{ projectKey: 'single' }, { projectKey: '../other' }, { token: '' },
+      { fields: ['title', 'dueDate'] }, { fields: ['title', 'startDate'] }, { fields: ['title', 'repositoryPeople'] }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      const [id, revision, kind, cursor] = route.request().postDataJSON();
+      expect([id, revision]).toEqual([list, db.findOne('lists', { _id: list }).syncRevision]);
+      expect(kind).toBe(1);
+      if (cursor) expect(cursor).toBe('page&2');
+      const result = !cursor ? { notes: [note, { trashed: true }], nextPageToken: 'page&2' }
+        : { notes: mode === 'duplicate' ? [note] : mode === 'invalid' ? [{ name: 'other/id' }]
+          : mode === 'update' ? [] : [checklist], nextPageToken: mode === 'repeat' ? 'page&2' : '' };
+      return route.fulfill({ json: { result } });
+    });
+    for (mode of ['duplicate', 'invalid', 'repeat']) {
+      await open();
+      await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+      expect(cards()).toHaveLength(0);
+    }
+    mode = '';
+    await open();
+    await expect(output.locator('p')).toHaveCount(2);
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
+    expect(cards()).toHaveLength(2);
+    const first = cards().find(row => row.syncExternalId === note.name);
+    expect(first).toMatchObject({ title: 'First line', description: note.body.text.text,
+      syncSourceKey: JSON.stringify(['googlekeep', 'https://keep.googleapis.com', 'all']) });
+    expect(cards().find(row => row.syncExternalId === checklist.name)).toMatchObject({
+      title: 'Review', description: '- [x] Review\n- [ ] ↳ &lt;draft&gt; &amp; edit' });
+    mode = 'update';
+    note.title = 'Revised';
+    await open();
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+    expect(cards()).toHaveLength(2);
+    expect(cards().find(row => row._id === first._id).title).toBe(note.title);
+    expect(cards().find(row => row.syncExternalId === checklist.name).archived).not.toBe(true);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});
+
 test('List Sync popup imports paged Google Tasks with parents and deadlines', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const config = { type: 'googletasks', projectKey: 'List_X', token: 'synthetic-google-token',

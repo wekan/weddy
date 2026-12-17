@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields can capture runs ending in a delimiter fully inside the character class when the next branch and required suffix begin outside that class. Tests cover early delimiter occurrences, global resets and missing required digits. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/671004eea531f7371ef81fa90e2c18eeae2d4ca8). [Tests](https://github.com/wekan/weddy/commit/359e3787a8b4991b3779b50ce4c20436777356b2).
+
 - String Template fields exclude a matching prefix of a literal delimiter from a repeated character class capture when a later delimiter character falls outside the class. Shared tests cover Unicode, numbered captures, global replacements and missing required digits. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c44a65a7603472a1fa77c019ae251697ba17f005). [Tests](https://github.com/wekan/weddy/commit/785ca9f59906d2491055567f962514942e02b750).
 
 - String Template fields capture variable-length digit ranges and negated classes before excluded delimiters in repeated branches. Tests cover Unicode, missing delimiters and global resets. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/92a601b16ea8d7fa0ce3cbba01b893f41b1856df). [Tests](https://github.com/wekan/weddy/commit/c936a8f39172f169935bd172c910ef5ab5fcc891).

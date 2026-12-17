@@ -2063,6 +2063,14 @@ test('List Sync popup stores linked issue files once and rejects stale uploads',
     expect(file).toMatchObject({ name: 'sample.txt', meta: { syncUrl: url, source: 'import' } });
     const download = await page.request.get('/cdn/storage/attachments/' + file._id + '/original/sample.txt');
     expect(await download.text()).toBe('sample content');
+    for (const blocked of ['https://example.org/uploads/file', 'https://github.com/login',
+      'https://github.com@127.0.0.1/user-attachments/files/42/sample.txt']) {
+      const denied = await page.request.post('/b/' + boardId + '/lists/github-file', {
+        params: { list, revision, number: '42', url: blocked, download: 'sample.txt' },
+      });
+      expect(denied.status()).toBe(502);
+    }
+    expect(files()).toHaveLength(1);
     const save = await page.request.post('/_methods/setListSyncSource', {
       data: [list, { type: 'github', projectKey: 'example/team', issueDetails: true }],
     });
@@ -2075,6 +2083,24 @@ test('List Sync popup stores linked issue files once and rejects stale uploads',
     await sync();
     expect(downloads).toBe(1);
     expect(files()).toHaveLength(1);
+    const redirected = url.replace('sample.txt', 'redirected.txt');
+    await page.route('https://api.github.com/**', route => route.fulfill({ headers,
+      json: route.request().url().includes('/comments?') ? [] :
+        [{ number: 42, state: 'open', title: 'Files', body: '[file](' + redirected + ')', labels: [] }],
+    }));
+    await page.route(redirected, route => route.abort());
+    let fallback = 0;
+    await page.route('**/lists/github-file?**', route => {
+      const query = new URL(route.request().url()).searchParams;
+      if (!query.has('download')) return route.continue();
+      expect(query.get('url')).toBe(redirected);
+      expect(query.get('download')).toBe('redirected.txt');
+      expect(route.request().method()).toBe('POST');
+      fallback++;
+      return route.fulfill({ status: 204 });
+    });
+    await sync();
+    expect(fallback).toBe(1);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }

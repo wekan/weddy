@@ -165,10 +165,18 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await input('swishPayee').fill('123 456-7890');
   await input('upiName').fill('Tea & Co');
   await input('upiVPA').fill('shop.01@bank');
+  await input('pixName').fill('Loja São João');
+  await input('pixKey').fill('a@b.br');
+  await input('pixCity').fill('São Paulo');
+  await input('pixEnabled').uncheck();
   await input('upiEnabled').uncheck();
   await input('swishEnabled').uncheck();
   await input('paypalEnabled').uncheck();
   await save();
+  await expect(input('pixEnabled')).not.toBeChecked();
+  await expect(input('pixKey')).toHaveValue('a@b.br');
+  await expect(input('pixCity')).toHaveValue('São Paulo');
+  await expect(input('pixName')).toHaveValue('Loja São João');
   await expect(input('upiEnabled')).not.toBeChecked();
   await expect(input('upiVPA')).toHaveValue('shop.01@bank');
   await expect(input('upiName')).toHaveValue('Tea & Co');
@@ -181,6 +189,9 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   for (const invalid of [
     { paymentLink: 'http://pay.example.org' }, { paymentLink: 'https://user@pay.example.org' },
     { paymentLink: 'https://{number}.example.org' }, { paymentLink: 'https:///missing' },
+    { pixKey: 'a@b.br', pixName: 'Loja' },
+    { pixKey: 'a'.repeat(78), pixName: 'Loja', pixCity: 'Rio' },
+    { pixKey: 'a@b.br', pixName: 'Loja', pixCity: 'x'.repeat(16) },
     { upiVPA: 'x@bank', upiName: 'Tea' }, { upiVPA: 'shop@1bank', upiName: 'Tea' },
     { upiVPA: 'shop@bank&am=1', upiName: 'Tea' }, { upiVPA: 'shop@bank', upiName: '' },
     { upiVPA: 'shop@bank', upiName: 'a'.repeat(100) },
@@ -199,12 +210,14 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await expect(input('paymentLink')).toHaveValue(link);
   await expect(input('paypalEnabled')).toBeChecked();
   await input('paymentLink').fill('');
+  for (const field of ['pixKey', 'pixName', 'pixCity']) await input(field).fill('');
   await input('upiVPA').fill('');
   await input('upiName').fill('');
   await input('paypalUser').fill('');
   await save();
   await expect(input('paymentLink')).toHaveValue('');
   await expect(input('paymentLinkLabel')).toHaveValue('');
+  await expect(input('pixKey')).toHaveValue('');
   await expect(input('upiVPA')).toHaveValue('');
   await expect(input('upiName')).toHaveValue('');
   await expect(input('paypalUser')).toHaveValue('');
@@ -686,7 +699,7 @@ test('Shop submission validates contact, quote and terms and creates one private
   }
 });
 
-for (const currency of ['SEK', 'INR']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
+for (const currency of ['SEK', 'INR', 'BRL']) test('Shop stock deductions commit with the private order across multiple products in ' + currency, async ({ boardPage: page, board }) => {
   const db = require('../tests/playwright/helpers/db');
   const boardId = board.boardId;
   const root = '/b/' + boardId + '/' + board.slug;
@@ -715,6 +728,9 @@ for (const currency of ['SEK', 'INR']) test('Shop stock deductions commit with t
     await settings.locator('[name=stockFieldId]').selectOption(stock);
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
     await settings.locator('[name=currency]').fill(currency);
+    await settings.locator('[name=pixKey]').fill('a@b.br');
+    await settings.locator('[name=pixName]').fill('Loja São João');
+    await settings.locator('[name=pixCity]').fill('São Paulo');
     await settings.locator('[name=upiVPA]').fill('shop.01@bank');
     await settings.locator('[name=upiName]').fill('Tea & Café + 1');
     await settings.locator('[name=swishPayee]').fill('123 456-7890');
@@ -767,11 +783,23 @@ for (const currency of ['SEK', 'INR']) test('Shop stock deductions commit with t
     expect(response.status()).toBe(201);
     await page.setContent(await response.text());
     const order = saved()[0];
-    const label = currency === 'INR' ? 'UPI' : 'Swish';
+    const label = { INR: 'UPI', BRL: 'Pix', SEK: 'Swish' }[currency];
+    if (currency !== 'BRL') expect(order.description).not.toContain('a@b.br');
     const image = page.getByRole('img', { name: label, exact: true });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
     let payload;
-    if (currency === 'INR') {
+    if (currency === 'BRL') {
+      expect(order.description).toContain('a@b.br');
+      const tx = order._id.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '');
+      const body = '00020126280014br.gov.bcb.pix0106a@b.br520400005303986540540.005802BR' +
+        '5913Loja Sao Joao6009Sao Paulo62' + (tx.length + 4) + '05' + tx.length + tx + '6304';
+      let crc = 65535;
+      for (const byte of Buffer.from(body)) {
+        crc ^= byte << 8;
+        for (let bit = 0; bit < 8; bit++) crc = ((crc << 1) ^ (crc & 32768 ? 4129 : 0)) & 65535;
+      }
+      payload = body + crc.toString(16).toUpperCase().padStart(4, '0');
+    } else if (currency === 'INR') {
       payload = 'upi://pay?pa=shop.01%40bank&pn=Tea%20%26%20Caf%C3%A9%20%2B%201&am=40.00&cu=INR&tn=' +
         order._id + '&tr=' + order._id.slice(0, 35);
       await expect(page.getByRole('link', { name: 'UPI', exact: true })).toHaveAttribute('href', payload);

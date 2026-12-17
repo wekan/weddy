@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Selecting comments in todo.txt export preserves multiline comments and replies using card-local numbers. Select People to map authors on import and Dates to retain timestamps. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/dbfe8c175712d22e690697358a0ba999a96dca81). [UI tests](https://github.com/wekan/weddy/commit/cc70707279cdbb36240417e92bcbc11ef103aa10).
+
 - todo.txt exports checklist item deadlines when Dates is selected and assignees when People is selected. Import maps the assignees to board members and skips malformed deadlines. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9372bfcdff8875ec3964b632fdf9cfa6ca710950). [UI tests](https://github.com/wekan/weddy/commit/ee9a5a44f7853b03105718c6baab028ecab23861).
 
 - Selecting checklists in todo.txt export keeps each card on one line. Import restores named and empty checklists, item order, multiline titles and completion states. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0f6632372549be7f4ef744f2a58c6e4c1bf1f30a). [UI tests](https://github.com/wekan/weddy/commit/686d878c4eef3daf3ddd95493b86225a89b6c12e).

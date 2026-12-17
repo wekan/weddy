@@ -22,7 +22,7 @@ async function rejectStaleReplay(page, boardId, cardId, field, method, key, expe
   else expect(blocked.result[key]).toBe(false);
   const current = db.findOne('cards', selector)[field];
   if (newer instanceof Date) expect(new Date(current).getTime()).toBe(newer.getTime());
-  else expect(current).toBe(newer);
+  else expect(current).toEqual(newer);
   db.updateOne('cards', selector, expected === null ? { $unset: { [field]: '' } } : { $set: { [field]: expected } });
 }
 
@@ -501,6 +501,14 @@ for (const field of ['members', 'assignees', 'labelIds']) {
     const removed = rows.find(row => row.newContent.value.length === 0);
     expect(added).toBeTruthy();
     expect(removed).toBeTruthy();
+    for (const [method, key, expected, target] of [
+      ['undoLast', 'undone', [], [id]], ['redoLast', 'redone', [id], []],
+    ]) {
+      await rejectStaleReplay(page, boardId, cardId, field, method, key, expected, target);
+      const response = await page.request.post(`/_methods/changeHistory.${method}`, { data: [boardId] });
+      expect(await response.json()).toMatchObject({ result: { [key]: true } });
+      expect(db.findOne('cards', { _id: cardId })[field]).toEqual(target);
+    }
     for (const [entry, summary] of [[added, `— → ${name}`], [removed, `${name} → —`]]) {
       const row = page.locator(`.js-history-row[data-id="${entry._id}"]`);
       await expect(row.locator('.history-content')).toHaveText(summary);

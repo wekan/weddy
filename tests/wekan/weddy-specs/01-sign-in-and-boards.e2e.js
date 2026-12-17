@@ -34,7 +34,7 @@ test('negative: a wrong password shows the error and stays on sign-in', async ({
 test('a board is created from All Boards', async ({ loggedInPage: page }) => {
   if (process.env.WELITE_TEST_RESULTS) await page.locator('#header-new-board-icon').click();
   await page.locator('.js-new-board-title').fill('Weddy board');
-  await page.locator('.js-add-board-form button[type=submit], .js-create-board-form input[type=submit]').click();
+  await page.locator(process.env.WELITE_TEST_RESULTS ? '.js-create-board-form input[type=submit]' : '.js-add-board-form button[type=submit]').click();
   await expect(page.locator('.header-board-name')).toHaveText('Weddy board');
   await expect(page.locator('.js-swimlane')).toHaveCount(1);
 });
@@ -151,4 +151,27 @@ test('template removal checks the selector and admin rights and clears only matc
     db.deleteMany('customFields', { _id: { $in: [shared, exclusive] } });
     db.cleanup({ boardIds: [old, current, foreign.boardId] });
   }
+});
+
+test('table creation supports Escape and saves a board', async ({ loggedInPage: page, user, board }) => {
+  await page.evaluate(() => localStorage.setItem('wekan-all-boards-view', 'table'));
+  await page.goto('/allboards/remaining');
+  const add = page.locator('.table-page-controls .js-add-board');
+  const title = page.locator('.table-page-controls input[name=title]');
+  await add.click();
+  await expect(title).toBeFocused();
+  await title.press('Escape');
+  await expect(title).toBeHidden();
+  await add.click();
+  await title.fill('Table board');
+  await title.press('Enter');
+  await expect(page.locator('.header-board-name')).toHaveText('Table board');
+  await page.goto('/allboards/remaining');
+  await expect(page.locator('.boards-table .board-list-item-name', { hasText: 'Table board' })).toBeVisible();
+  const db = require('../tests/playwright/helpers/db');
+  db.updateOne('users', { _id: user.id }, { $set: { 'profile.defaultBoardId': board.boardId } });
+  await page.goto('/allboards/home');
+  await expect(page.locator('.boards-table li.js-board')).toHaveCount(1);
+  await expect(page.locator('.boards-table li.js-board')).toHaveAttribute('data-id', board.boardId);
+  await expect(page.locator('.js-add-board')).toHaveCount(0);
 });

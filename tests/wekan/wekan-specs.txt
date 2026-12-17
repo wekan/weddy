@@ -462,6 +462,8 @@ frame-bleed.e2e.js
 09-my-cards-filter.e2e.js: My Cards, filter & sort › changing a custom field value saves without breaking the card
 09-my-cards-filter.e2e.js: My Cards, filter & sort › changing the list (category) from the card list-selector moves it correctly
 09-my-cards-filter.e2e.js: My Cards, filter & sort › sorting cards by date does not crash and reorders list
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › #6628: Table view can open board creation where Lists can
+31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › #6628 negative: Table view does not create boards in Archive or Home
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › #6643: Archive shows an archived subtasks helper board
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › /templates shows template-container boards and hides regular boards
 31-templates-allboards.e2e.js: #2339 #5850 All Boards / Templates redesign › /remaining shows regular boards and hides template-container boards

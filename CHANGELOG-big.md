@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Explicitly selecting People adds Assignee and numbered assignee columns to TickTick CSV exports. Reimport maps each person once, including people listed as both card members and assignees. Default downloads retain the standard backup layout. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1fed33315f0ccb792d871fea4028e8fa43da3aba). [Tests](https://github.com/wekan/weddy/commit/c1ec7c428e15e54b0edcde5a01f2351c5ca99662).
+
 - TickTick CSV imports accept an optional Assignee column. Map names to existing users, create inactive placeholders or assign tasks to yourself. Blank cells leave tasks unassigned. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6b49a390b4d273b1d71b5cc0ef64cdd66239945c). [Tests](https://github.com/wekan/weddy/commit/495569477db46a9e30a9556952e3070a2560143b).
 
 - Plane workbook imports prefer the Issues worksheet and fall back to the first sheet. Verified release order and Scrum selection through member mapping for Plane CSV, Excel and mixed ZIP uploads. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c373e40860a2247d821db8bb24ff7f1931b76d6b). [Tests](https://github.com/wekan/weddy/commit/d317c6b65e0592d351e55b8184ba0ef7cc2645d1).

@@ -16,8 +16,6 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
-  Implement createBoardFromCard in Go and verify private-only conversion
-  in both apps with 67-private-only-board-policy.e2e.js.
   Extend shared History coverage to row types beyond those documented in the changelog.
   Remaining String Template regex work includes deeper capture layouts and
   nested alternation beyond the verified literal and class branches.

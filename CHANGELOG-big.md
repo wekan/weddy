@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Implemented createBoardFromCard. Assigned-only members can convert their own unlocked cards once. The linked board inherits the source color and visibility, subject to private-only policy. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/c9984f4c8b7376d04ce165a7c7a3ca1708eda3a6). [Tests](https://github.com/wekan/weddy/commit/fd1b85fef9bfc319667a7cda6838d68c6ab6fdb8).
+
 - Verified that private-only mode keeps new instance-wide boards private and refuses an existing board’s switch to instance visibility. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1f661e94cd9245bef611acd3e454ae616db71467). [Tests](https://github.com/wekan/weddy/commit/b7b87b919a7fdd44bd45087f8b497e32197b8925).
 
 - Registration invitations check each board and custom role before granting access. Non-admins need closed registration, explicit domain invitation permission and a verified address on the configured domain. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/18963127584aee7372c74572e9359d1523d40d51). [Tests](https://github.com/wekan/weddy/commit/4ad885f241caa63c3addc14747f2cce1135fd6a1).

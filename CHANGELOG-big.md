@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shop receipts show QR codes beside payment links and PayPal.Me links. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/021640470f0d370cc864e7d5a384d2c52ba38457). [Shared tests](https://github.com/wekan/weddy/commit/fd1241c40f4798f8c7c593094fd6d9b434c6a443).
+
 - Shared browser tests compare Shop payment references across the order, receipt and email. An optional macOS decoder checks the SEPA image against the order. [Shared tests](https://github.com/wekan/weddy/commit/4c7de63a1ff71e46dc39dfc35976a627c36663d6).
 
 - Shop now deducts stock for all products and saves the private order in one transaction. Checkout checks that the database can roll back writes before accepting tracked orders. Tests cover a failed order insert, two buyers competing for the last items, and refusal on older servers without rollback. [Change and Go tests](https://github.com/wekan/caddy-wekan-plugin/commit/36c24fe47e27a0401cf6f7842d494ef0a867b867). [Shared browser test](https://github.com/wekan/weddy/commit/956c95b80faf85d7b68e05a7d9444f8c9378777b).

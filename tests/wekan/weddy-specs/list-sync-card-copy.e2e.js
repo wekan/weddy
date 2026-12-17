@@ -2203,12 +2203,14 @@ test('List Sync popup imports a TickTick column and preserves task identity acro
 test('List Sync imports Microsoft To Do pages with scoped cursors and zoned dates', async ({ boardPage: page, board }) => {
   const [list] = board.listIds;
   const config = { type: 'mstodo', projectKey: 'List_X==', token: 'synthetic-ms-token',
-    fields: ['title', 'description', 'startDate', 'dueDate', 'reminderDate'] };
+    fields: ['title', 'description', 'startDate', 'dueDate', 'reminderDate', 'labels'] };
   const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
     data: [list, { ...config, ...patch }],
   })).json();
   const task = { id: 'Task_2=', title: 'Review', status: 'inProgress',
     body: { contentType: 'html', content: '<p>Draft &amp; edit<br>Today</p>' },
+    categories: [' Work ', 'Work'], importance: 'high',
+    linkedResources: [{ applicationName: 'Docs', webUrl: 'https://example.org/doc' }, { webUrl: 'file:///ignore' }],
     isReminderOn: true, reminderDateTime: { dateTime: '2027-01-05T10:00:00', timeZone: 'Pacific Standard Time' },
     startDateTime: { dateTime: '2027-01-05T09:00:00.0000000', timeZone: 'Pacific Standard Time' },
     dueDateTime: { dateTime: '2027-01-06T16:00:00.0000000', timeZone: 'UTC' } };
@@ -2245,26 +2247,38 @@ test('List Sync imports Microsoft To Do pages with scoped cursors and zoned date
       await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
       expect(cards()).toHaveLength(0);
     }
+    const names = ids => db.findOne('boards', { _id: board.boardId }).labels
+      .filter(label => ids.includes(label._id)).map(label => label.name).sort();
     mode = '';
     for (const completed of [false, true]) {
-      if (completed) Object.assign(task, { isReminderOn: undefined, status: 'completed', body: { content: 'Published' }, dueDateTime: null,
+      if (completed) Object.assign(task, { categories: [null], linkedResources: [], isReminderOn: undefined, status: 'completed', body: { content: 'Published' }, dueDateTime: null,
         startDateTime: { dateTime: '2027-11-07T01:30:00', timeZone: 'Pacific Standard Time' } });
       await open();
       await expect(output.locator('p')).toHaveCount(1);
       await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
       expect(cards()).toHaveLength(1);
       const [card] = cards();
-      expect(card).toMatchObject({ title: task.title, description: completed ? 'Published' : 'Draft & edit\nToday',
+      expect(card).toMatchObject({ title: task.title, description: completed ? 'Published' : 'Draft & edit\nToday\n\nLinked:\n- Docs: https://example.org/doc',
         syncExternalId: task.id, syncIssueState: completed ? 'closed' : 'open' });
       expect(new Date(card.startAt).toISOString()).toBe('2027-01-05T17:00:00.000Z');
       expect(new Date(card.reminderAt).toISOString()).toBe('2027-01-05T18:00:00.000Z');
+      expect(names(card.syncLabelIds)).toEqual(['High importance', 'Work']);
+      expect(card.syncLabelIds).toHaveLength(2);
       if (completed) expect(card.dueAt ?? null).toBeNull();
       else expect(new Date(card.dueAt).toISOString()).toBe('2027-01-06T16:00:00.000Z');
     }
+    db.updateOne('boards', { _id: board.boardId }, { $push: { labels: { _id: 'local', name: 'Local', color: 'green' } } });
+    db.updateOne('cards', { _id: cards()[0]._id }, { $push: { labelIds: 'local' } });
+    task.categories = ['Local'];
+    task.importance = 'low';
     task.isReminderOn = false;
     await open();
     await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
     expect(cards()[0].reminderAt ?? null).toBeNull();
+    expect(names(cards()[0].labelIds)).toEqual(['Local', 'Low importance']);
+    expect(names(cards()[0].syncLabelIds)).toEqual(['Low importance']);
+    task.importance = 'normal';
+    task.categories = [];
     const local = '2027-01-08T10:00:00.000Z';
     db.updateOne('cards', { _id: cards()[0]._id }, { $set: { reminderAt: new Date(local) } });
     task.isReminderOn = true;
@@ -2274,11 +2288,14 @@ test('List Sync imports Microsoft To Do pages with scoped cursors and zoned date
     await output.locator('[name=reminderDateChoice][value=local]').check();
     await Promise.all([page.waitForEvent('load'), output.locator('.js-github-conflict input[type=button]').click()]);
     expect(new Date(cards()[0].reminderAt).toISOString()).toBe(local);
+    expect(cards()[0].labelIds).toEqual(['local']);
+    task.categories = ['Ignored'];
     expect(await save({ fields: ['title'] })).toEqual({ result: { ok: true } });
     task.isReminderOn = false;
     await open();
     await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
     expect(new Date(cards()[0].reminderAt).toISOString()).toBe(local);
+    expect(cards()[0].labelIds).toEqual(['local']);
   } finally {
     db.deleteMany('listSyncCredentials', { listId: list });
   }
@@ -2308,7 +2325,7 @@ test('List Sync popup imports paged Google Keep text and checklist notes', async
   }
   try {
     for (const patch of [{ projectKey: 'single' }, { projectKey: '../other' }, { token: '' },
-      { fields: ['title', 'dueDate'] }, { fields: ['title', 'startDate'] }, { fields: ['title', 'repositoryPeople'] }]) {
+      { fields: ['title', 'labels'] }, { fields: ['title', 'dueDate'] }, { fields: ['title', 'startDate'] }, { fields: ['title', 'repositoryPeople'] }]) {
       expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
     }
     expect(await save({})).toEqual({ result: { ok: true } });

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Microsoft To Do List Sync can import reminder times. Select `reminderDate` to update card reminders and review conflicting edits. Turning off a reminder in Microsoft To Do clears it on sync. Missing or ambiguous times leave the card unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ca813b534ac13c5b7ba5351d4791fc22ff53b0e5). [UI tests](https://github.com/wekan/weddy/commit/87d010d6d84497fad5ab1bcc4c16c93953616d8e).
+
 - List Sync supports manual Microsoft To Do imports. Configure `setListSyncSource` with type `mstodo`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `startDate` and `dueDate`. Preview rejects pagination links outside the selected list. Ambiguous local times leave existing dates unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8f8c1752238130fd6f4f0ad79d98684e6da6ef08). [UI tests](https://github.com/wekan/weddy/commit/cf01cc680ac5d503b41529b2ba2ad8a566c9364d).
 
 - List Sync supports manual Google Tasks imports. Configure `setListSyncSource` with type `googletasks`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `dueDate` and `subtasks`. Preview checks the list ID and pagination before import. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4fbef0129fee0d1e1fbcb6e3a9e065143e2b0813). [UI tests](https://github.com/wekan/weddy/commit/68d7103d3c9bb3c5429e7a0b64dbad2b24f0d64c).

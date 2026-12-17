@@ -2105,3 +2105,69 @@ test('List Sync popup stores linked issue files once and rejects stale uploads',
     db.deleteMany('listSyncCredentials', { listId: list });
   }
 });
+
+test('List Sync popup imports a TickTick column and preserves task identity across columns', async ({ boardPage: page, board }) => {
+  const [list] = board.listIds;
+  const config = { type: 'ticktickapi', projectKey: 'Project_X/First', token: 'synthetic-ticktick-token' };
+  const save = async patch => (await page.request.post('/_methods/setListSyncSource', {
+    data: [list, { ...config, ...patch }],
+  })).json();
+  const task = { id: '0Task-A', projectId: 'Project_X', columnId: 'First', title: 'Review', status: 0, desc: 'Notes', content: 'Details' };
+  const data = { project: { id: 'Project_X', name: 'Board' }, columns: [{ id: 'First', name: 'One' }, { id: 'Second', name: 'Two' }],
+    tasks: [task, { ...task, id: 'Other', columnId: 'Second', title: 'Ignore' }] };
+  const cards = () => db.find('cards', { listId: list, syncSourceType: 'ticktickapi' });
+  const preview = page.locator('.js-pop-over .js-private-preview');
+  const output = page.locator('.js-pop-over .js-private-results');
+  async function open() {
+    await page.reload();
+    await page.locator('#js-list-' + list + ' .js-open-list-menu').click();
+    await page.locator('.js-pop-over .js-list-sync').click();
+    await expect(page.locator('.js-pop-over .js-list-sync-type')).toHaveText('TickTick');
+    expect(await page.content()).not.toContain(config.token);
+    await preview.click();
+  }
+  async function apply() {
+    await expect(output.locator('p')).toHaveCount(1);
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-issue').click()]);
+  }
+  try {
+    for (const patch of [{ token: null }, { archiveCards: true }, { projectKey: 'a/b/c' }, { filterId: '3' }, { projectKey: 'a/..' }]) {
+      expect(await save(patch)).toMatchObject({ error: 'invalid-sync-source' });
+    }
+    expect(await save({})).toEqual({ result: { ok: true } });
+    await page.route('**/_methods/repositoryIssuePage', route => {
+      expect(route.request().postDataJSON()).toEqual([list, db.findOne('lists', { _id: list }).syncRevision, 1]);
+      return route.fulfill({ json: { result: data } });
+    });
+    expect(await save({ token: null })).toEqual({ result: { ok: true } });
+    data.tasks.push({ ...task });
+    await open();
+    await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+    expect(cards()).toHaveLength(0);
+    data.tasks.pop();
+    const firstColumn = data.columns.shift();
+    await open();
+    await expect(page.locator('.js-pop-over .js-list-sync-error')).toBeVisible();
+    data.columns.unshift(firstColumn);
+    await open();
+    await apply();
+    const [first] = cards();
+    expect(first).toMatchObject({ title: 'Review', description: 'Notes\n\nDetails', syncExternalId: task.id,
+      syncSourceKey: JSON.stringify(['ticktickapi', 'https://api.ticktick.com', 'Project_X']), syncIssueState: 'open' });
+    data.tasks.pop();
+    Object.assign(task, { columnId: 'Second', title: 'Revised', status: 2, content: 'Notes' });
+    expect(await save({ projectKey: 'Project_X/Second' })).toEqual({ result: { ok: true } });
+    await open();
+    await apply();
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0]).toMatchObject({ _id: first._id, title: 'Revised', description: 'Notes', syncIssueState: 'closed' });
+    expect(await save({ projectKey: 'Project_X' })).toEqual({ result: { ok: true } });
+    data.tasks.push({ ...task, id: 'Other', columnId: 'First', title: 'Next', status: 0 });
+    await open();
+    await expect(output.locator('p')).toHaveCount(2);
+    await Promise.all([page.waitForEvent('load'), output.locator('.js-import-github-all').click()]);
+    expect(cards().map(card => card.syncExternalId).sort()).toEqual(['0Task-A', 'Other']);
+  } finally {
+    db.deleteMany('listSyncCredentials', { listId: list });
+  }
+});

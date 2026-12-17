@@ -565,6 +565,9 @@ test('Shop submission validates contact, quote and terms and creates one private
     await expect(settings.locator('[name=confirmationEmail]')).toBeChecked();
     await settings.locator('[name=title]').fill('Market Shop');
     await settings.locator('[name=cashDetails]').fill('Pay at pickup');
+    await settings.locator('[name=paymentLink]').fill('https://pay.example.org/{number}?total={amount}&currency={currency}&ref={reference}');
+    await settings.locator('[name=paymentLinkLabel]').fill('Pay & collect');
+    await settings.locator('[name=paypalUser]').fill('MarketSeller');
     await settings.locator('[name=sepaName]').fill('Market Shop');
     await settings.locator('[name=sepaIBAN]').fill('DE89370400440532013000');
     await settings.locator('[name=sepaBIC]').fill('COBADEFF');
@@ -605,6 +608,22 @@ test('Shop submission validates contact, quote and terms and creates one private
     const reference = order.description.match(/RF[0-9]{12,}/)?.[0];
     expect(reference).toBeTruthy();
     await expect(page.locator('body')).toContainText(reference);
+    const payment = 'https://pay.example.org/' + order._id + '?total=12.50&currency=EUR&ref=' + reference;
+    const paypal = 'https://paypal.me/MarketSeller/12.50EUR';
+    for (const [label, url] of [['Pay & collect', payment], ['PayPal', paypal]]) {
+      const link = page.getByRole('link', { name: label, exact: true });
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(order.description).toContain(url);
+      const image = page.getByRole('img', { name: label, exact: true });
+      await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
+      if (process.env.WEKAN_TEST_QR_DECODER) {
+        const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
+          input: await image.getAttribute('src'), encoding: 'utf8',
+        });
+        expect(decoded.trim()).toBe(url);
+      }
+    }
     const qr = page.locator('img.shop-payment-qr[alt=SEPA]');
     await expect(qr).toHaveAttribute('src', /^data:image\/png;base64,/);
     await expect.poll(() => qr.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
@@ -624,8 +643,11 @@ test('Shop submission validates contact, quote and terms and creates one private
     const messages = () => queueOnly ? jobs().map(job => job.subject + ' ' + job.text) :
       sink.messages.filter(message => message.recipients.includes(recipient)).map(message => message.data);
     await expect.poll(() => messages().length).toBe(1);
-    const [message] = messages();
-    for (const value of [order._id, reference, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
+    const [raw] = messages();
+    // SMTP uses quoted-printable soft wraps and escapes the query delimiters.
+    const message = queueOnly ? raw : raw.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi,
+      (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    for (const value of [order._id, reference, payment, paypal, 'Market Shop', 'Order shirt', '12.50 EUR', 'Pay at pickup']) expect(message).toContain(value);
     expect(message).not.toContain('Wrap separately');
     await page.goto(root + '?view=shop&cart=1');
     await expect(page.locator('.shop-view')).toContainText('Your cart is empty.');

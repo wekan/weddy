@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields support wide lazy repeats over alternatives made of multiple unbounded runs that can all match empty text. Tests cover greedy and lazy captures, finite limits, long inputs and suffix-only matches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1bbce147e49af9248da9ba460352acbbad94e495). [Tests](https://github.com/wekan/weddy/commit/347dd81717015e411207115dfc706503d2417896).
+
 - String Template fields resolve overlapping alternatives with adjacent unbounded runs when each branch consumes text. Tests cover greedy and lazy captures, optional tails, finite slot limits and global resets. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/60066aae31a82ef4fcc7b54fab256f5a7c7b95c0). [Tests](https://github.com/wekan/weddy/commit/e486383113524b9a492e27ae23118c6dc80c01c4).
 
 - String Template fields preserve branch order when a bounded run competes with an unbounded run in a wide lazy repeat. Tests cover greedy and lazy choices, a 900-character upper bound and overflow. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/85015c4e58c56cacc7efb54d929b14787a0000cc). [Tests](https://github.com/wekan/weddy/commit/52b8e09838992c70e61c9f851f6d39d4ae9ac622).

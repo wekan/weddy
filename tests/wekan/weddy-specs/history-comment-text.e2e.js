@@ -129,6 +129,15 @@ test('History undoes and redoes a comment edit', async ({ page, board, user }) =
     for (const [method, result, text] of [
       ['undoLast', 'undone', original], ['redoLast', 'redone', edited],
     ]) {
+      const selector = { _id: commentId };
+      const expected = method === 'undoLast' ? edited : original;
+      db.updateOne('card_comments', selector, { $set: { text: 'Newer comment' } });
+      const blocked = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+      const outcome = await blocked.json();
+      if (outcome.error) expect(outcome.error).toBe('history-conflict');
+      else expect(outcome.result[result]).toBe(false);
+      expect(db.findOne('card_comments', selector).text).toBe('Newer comment');
+      db.updateOne('card_comments', selector, { $set: { text: expected } });
       const replay = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
       expect(replay.status()).toBe(200);
       expect(await replay.json()).toMatchObject({ result: { [result]: true } });

@@ -128,3 +128,47 @@ test('legacy filesystem images support private previews, exports, downloads and 
     fs.rmSync(stored, { force: true });
   }
 });
+
+for (const attachments of [true, false]) test(`board copy with attachments=${attachments} handles legacy files and covers`, async ({ boardPage: page, board, user }) => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { boardId } = board;
+  const cardId = db.findCardIdByTitle({ boardId, title: 'Alpha Card' });
+  const id = db.uid('attachment');
+  const filename = path.join(process.env.WEKAN_FILES_PATH, 'attachments', id + '.txt');
+  const bytes = Buffer.from('Independent board attachment');
+  let copyId;
+  try {
+    fs.mkdirSync(path.dirname(filename), { recursive: true });
+    fs.writeFileSync(filename, bytes);
+    db.insertOne('attachments', {
+      _id: id, name: id + '.txt', extension: 'txt', size: bytes.length, type: 'text/plain', userId: user.id,
+      meta: { boardId, cardId },
+      versions: { original: { storage: 'fs', path: filename, size: bytes.length, extension: 'txt', type: 'text/plain' } },
+    });
+    db.updateOne('cards', { _id: cardId }, { $set: { coverId: id } });
+    copyId = await page.evaluate(({ boardId, attachments }) =>
+      Meteor.callAsync('copyBoard', boardId, { copyOptions: { attachments } }), { boardId, attachments });
+    const card = db.findOne('cards', { boardId: copyId, title: 'Alpha Card' });
+    expect(card._id).not.toBe(cardId);
+    expect(db.findOne('cards', { _id: cardId }).coverId).toBe(id);
+    expect(fs.readFileSync(filename)).toEqual(bytes);
+    fs.unlinkSync(filename);
+    const files = db.find('attachments', { 'meta.boardId': copyId });
+    expect(files).toHaveLength(attachments ? 1 : 0);
+    if (attachments) {
+      expect(files[0]._id).not.toBe(id);
+      expect(files[0].meta.cardId).toBe(card._id);
+      expect(card.coverId).toBe(files[0]._id);
+      const response = await page.request.get(`/api/attachment/download/${card.coverId}?raw=1`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      expect(response.status()).toBe(200);
+      expect(await response.body()).toEqual(bytes);
+    } else expect(card.coverId).toBeFalsy();
+  } finally {
+    fs.rmSync(filename, { force: true });
+    db.deleteOne('attachments', { _id: id });
+    if (copyId) db.cleanup({ boardIds: [copyId] });
+  }
+});

@@ -106,3 +106,41 @@ test('Shop reverse charge preserves the configured VAT rate and pricing mode', a
   await expect(included).not.toBeChecked();
   await expect(rate).toHaveValue('25.5');
 });
+
+test('Shop manual methods retain instructions, support disabling and reject incomplete pairs', async ({ boardPage: page, board }) => {
+  const url = '/b/' + board.boardId + '/' + board.slug + '/shop/settings';
+  await page.evaluate(() => Meteor.callAsync('setLanguage', 'fi'));
+  await page.goto(url);
+  const input = name => page.locator('[name="' + name + '"]');
+  const save = async () => {
+    const saved = page.waitForResponse(res => res.url().endsWith('/shop/settings') && res.request().method() === 'POST');
+    await page.locator('form').filter({ has: input('bankDetails') }).locator('[type=submit]').click();
+    expect((await saved).status()).toBe(303);
+    await page.goto(url);
+  };
+  const values = {
+    bankName: 'Sample & Co', bankDetails: 'Bank <reference>\nSecond line',
+    chequeDetails: 'By post', invoiceDetails: 'Sent by email', cashDetails: 'At pickup',
+    otherLabel: 'Voucher', otherDetails: 'Present voucher',
+  };
+  await expect(page.getByRole('group', { name: 'Käteinen' })).toBeVisible();
+  for (const [key, value] of Object.entries(values)) await input(key).fill(value);
+  await input('cashDetailsEnabled').uncheck();
+  await save();
+  for (const [key, value] of Object.entries(values)) await expect(input(key)).toHaveValue(value);
+  await expect(input('cashDetailsEnabled')).not.toBeChecked();
+  for (const invalid of [{ bankDetails: 'No name' }, { otherLabel: 'No details', otherDetails: '' }, { cashDetails: 'x'.repeat(2001) }]) {
+    const res = await page.request.post(url, { form: { currency: 'EUR', chequeDetails: 'Changed', ...invalid } });
+    expect(res.status()).toBe(400);
+  }
+  await page.reload();
+  await expect(input('chequeDetails')).toHaveValue(values.chequeDetails);
+  await input('cashDetailsEnabled').check();
+  await input('otherLabel').fill('');
+  await input('otherDetails').fill('');
+  await save();
+  await expect(input('cashDetailsEnabled')).toBeChecked();
+  await expect(input('cashDetails')).toHaveValue(values.cashDetails);
+  await expect(input('otherDetails')).toHaveValue('');
+  await expect(input('bankDetails')).toHaveValue(values.bankDetails);
+});

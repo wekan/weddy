@@ -738,6 +738,11 @@ test('Shop submission validates contact, quote and terms and creates one private
     const product = db.find('cards', { _id: card._id })[0];
     expect(Number(product.customFields.find(f => f._id === stock).value)).toBe(4);
     const order = saved()[0];
+    expect(order.shopOrder).toMatchObject({
+      currency: 'EUR', netMinor: 1250, vatMinor: 0, totalMinor: 1250,
+      lines: [{ cardId: card._id, title: 'Order shirt', quantity: 1, unitMinor: 1250, lineMinor: 1250 }],
+      invoiceLines: [{ kind: 'product', cardId: card._id, title: '1 × Order shirt', quantity: 1, amountMinor: 1250, unitMinor: 1250 }],
+    });
     const reference = order.description.match(/RF[0-9]{12,}/)?.[0];
     expect(reference).toBeTruthy();
     await expect(page.locator('body')).toContainText(reference);
@@ -883,6 +888,10 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
     await settings.locator('[name=currency]').fill(currency);
     for (const [field, value] of Object.entries(swissRecipient)) await settings.locator('[name=' + field + ']').fill(value);
+    if (currency === 'DKK') {
+      await settings.locator('[name=vatPercent]').fill('20');
+      await settings.locator('[name=pricesIncludeVat]').check();
+    }
     if (currency === 'CHF') await settings.locator('[name=referenceType]').selectOption('none');
     await settings.locator('[name=promptpayTarget]').fill('081-234-5678');
     await settings.locator('[name=paynowProxy]').fill('201234567a');
@@ -990,6 +999,14 @@ for (const currency of ['SEK', 'INR', 'BRL', 'CHF', 'EUR', 'THB', 'SGD', 'VND', 
         }
       }
     } else if (currency === 'DKK') {
+      expect(order.shopOrder).toMatchObject({
+        currency, netMinor: 3333, vatPercent: 20, vatMinor: 667, totalMinor: 4000,
+        invoiceLines: [
+          { kind: 'product', quantity: 2, amountMinor: 1667 },
+          { kind: 'product', quantity: 2, amountMinor: 1666, unitMinor: 833 },
+        ],
+      });
+      expect(order.shopOrder.invoiceLines[0]).not.toHaveProperty('unitMinor');
       const base = order.description.match(/RF([0-9]{12,})/)[1].slice(-14);
       const sum = [...base].reverse().reduce((total, digit, i) => {
         const n = Number(digit) * (i % 2 ? 1 : 2);

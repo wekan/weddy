@@ -1910,10 +1910,14 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     db.updateOne('cards', { boardId, title: 'Reverse blocker' }, {
       $set: { 'scrum.releaseIds': [ship._id, extraReleaseId, later._id] },
     });
+    const sprintId = db.uid('asana-sprint');
+    db.insertOne('scrumSprints', { _id: sprintId, boardId, name: 'Valve testing', state: 'planned' });
+    db.updateOne('cards', { boardId, title: 'Direct blocker' }, { $set: { 'scrum.sprintId': sprintId, description: 'Original notes' } });
+    db.updateOne('cards', { boardId, title: 'Independent' }, { $set: { 'scrum.sprintId': sprintId } });
     const exportWith = (fields, scope = {}) => page.request.get(`/api/boards/${boardId}/export/asana`, {
       headers: { Authorization: `Bearer ${user.token}` }, params: { fields, ...scope },
     });
-    const withScrum = await exportWith('scrum');
+    const withScrum = await exportWith('scrum,description');
     expect(withScrum.status()).toBe(200);
     const exported = await withScrum.json();
     const milestone = exported.data.find(task => task.resource_subtype === 'milestone' && task.name === 'Ship');
@@ -1929,8 +1933,10 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect((await scoped.json()).data.map(task => task.name).sort()).toEqual(['Direct blocker', 'Ship']);
     const withoutScrum = await exportWith('dates');
     expect(withoutScrum.status()).toBe(200);
-    expect((await withoutScrum.json()).data.some(task => task.resource_subtype === 'milestone')).toBe(false);
+    expect((await withoutScrum.json()).data.some(task => task.resource_subtype === 'milestone' || task.wekan_sprint)).toBe(false);
     const exportedBlocker = exported.data.find(task => task.name === 'Direct blocker');
+    expect(exportedBlocker.wekan_sprint).toEqual({ gid: sprintId, name: 'Valve testing' });
+    expect(exportedBlocker.notes).toBe('Original notes');
     exportedBlocker.dependencies = [{ gid: milestone.gid }];
     exportedBlocker.parent = { gid: milestone.gid };
     const reimported = await page.evaluate(input => Meteor.callAsync('importBoard', input, {}, 'asana'), exported);
@@ -1943,6 +1949,12 @@ test('Asana milestones import as Scrum releases with their blockers', async ({ l
     expect(newRelease).toMatchObject({ state: 'released', provenance: { system: 'asana', recordId: 'ship' } });
     const newDirectBlocker = db.findOne('cards', { boardId: newId, title: 'Direct blocker' });
     expect(newDirectBlocker.scrum.releaseId).toBe(newRelease._id);
+    const sprints = db.find('scrumSprints', { boardId: newId });
+    expect(sprints).toHaveLength(1);
+    expect(sprints[0]).toMatchObject({ name: 'Valve testing', state: 'planned' });
+    expect(newDirectBlocker.scrum.sprintId).toBe(sprints[0]._id);
+    expect(newDirectBlocker.description).toBe('Original notes');
+    expect(db.findOne('cards', { boardId: newId, title: 'Independent' }).scrum.sprintId).toBe(sprints[0]._id);
     expect(newDirectBlocker.parentId || '').toBe('');
     expect(newDirectBlocker.cardDependencies ?? []).toEqual([]);
     const newLater = db.findOne('scrumReleases', { boardId: newId, name: 'Later' });
@@ -1962,7 +1974,7 @@ test('Asana import can omit Scrum while keeping milestone cards', async ({ logge
   try {
     await navigateInApp(page, '/import/asana');
     await page.locator('#import-textarea').fill(JSON.stringify({ data: [
-      { gid: 'task', name: 'Ordinary task' },
+      { gid: 'task', name: 'Ordinary task', wekan_sprint: { gid: 's1', name: 'Ignored sprint' } },
       { gid: 'ship', name: 'Ship', resource_subtype: 'milestone',
         dependencies: [{ gid: 'task' }, { gid: 'missing' }] },
     ] }));
@@ -1973,6 +1985,7 @@ test('Asana import can omit Scrum while keeping milestone cards', async ({ logge
     const cards = db.find('cards', { boardId });
     expect(cards.map(card => card.title).sort()).toEqual(['Ordinary task', 'Ship']);
     for (const card of cards) expect(card).not.toHaveProperty('scrum.releaseId');
+    expect(db.find('scrumSprints', { boardId })).toHaveLength(0);
     expect(db.find('scrumReleases', { boardId })).toHaveLength(0);
     const reports = await page.evaluate(id => Meteor.callAsync('importReportForBoard', id), boardId);
     expect(reports.map(report => report.detail).join('\n')).not.toContain('of the milestone was absent');

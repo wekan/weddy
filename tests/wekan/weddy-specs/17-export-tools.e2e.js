@@ -1339,6 +1339,63 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+for (const format of ['CSV', 'XLSX', 'ZIP']) {
+  test(`Plane ${format} keeps release order through member mapping`, async ({ loggedInPage: page }) => {
+    const person = db.uid('plane-person');
+    const headers = ['Identifier', 'Name', 'State Name', 'Assignees', 'Releases'];
+    const names = ['Zulu', 'Alpha', 'Zulu'];
+    const csv = [headers.join(','), ['WEB-1', 'CSV issue', 'Todo', [person], names].map(cell =>
+      Array.isArray(cell) ? `"${JSON.stringify(cell).replace(/"/g, '""')}"` : cell).join(',')].join('\r\n');
+    let file = { name: 'issues.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) };
+    if (format !== 'CSV') {
+      const ExcelJS = require('../node_modules/@wekanteam/exceljs');
+      const book = new ExcelJS.Workbook();
+      // A standalone workbook has a cover sheet. The archive exercises
+      // the first-sheet fallback when no sheet is named Issues.
+      if (format === 'XLSX') book.addWorksheet('Overview').addRow(['Project summary']);
+      const sheet = book.addWorksheet(format === 'XLSX' ? 'Issues' : 'Backlog');
+      sheet.addRow(headers);
+      sheet.addRow(['WEB-2', 'Workbook issue', 'Todo', person, names.join(', ')]);
+      const buffer = Buffer.from(await book.xlsx.writeBuffer());
+      file = { name: 'issues.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer };
+      if (format === 'ZIP') {
+        const { zipSync, strToU8 } = require('../node_modules/fflate');
+        file = { name: 'issues.zip', mimeType: 'application/zip',
+          buffer: Buffer.from(zipSync({ 'web.csv': strToU8(csv), 'app.xlsx': buffer })) };
+      }
+    }
+    const boardIds = [];
+    try {
+      for (const includeScrum of [true, false]) {
+        await navigateInApp(page, '/import/plane');
+        await page.locator('.js-import-file').setInputFiles(file);
+        if (!includeScrum) await page.locator('[data-field="scrum"] input[type="checkbox"]').uncheck();
+        await page.locator('.js-import-members-mode[data-mode="map"]').click();
+        await page.locator('main form [type="submit"]').first().click();
+        await expect(page.locator('.mapping-item .username', { hasText: person }).first()).toBeVisible();
+        await page.locator('.map-members form input[type="submit"]').click();
+        await waitForImportedBoard(page);
+        const boardId = page.url().split('/b/')[1].split('/')[0];
+        boardIds.push(boardId);
+        const releases = db.find('scrumReleases', { boardId });
+        expect(releases.map(row => row.name).sort()).toEqual(includeScrum ? ['Alpha', 'Zulu'] : []);
+        const cards = db.find('cards', { boardId });
+        const titles = format === 'ZIP' ? ['CSV issue', 'Workbook issue'] :
+          [format === 'CSV' ? 'CSV issue' : 'Workbook issue'];
+        expect(cards.map(card => card.title).sort()).toEqual(titles);
+        const ids = includeScrum ? ['Zulu', 'Alpha'].map(name => releases.find(row => row.name === name)._id) : [];
+        for (const card of cards) {
+          expect(card.scrum?.releaseIds ?? []).toEqual(ids);
+          expect(card.scrum?.releaseId ?? '').toBe(ids[0] ?? '');
+        }
+      }
+    } finally {
+      db.cleanup({ boardIds });
+      db.deleteMany('users', { importUsernames: person });
+    }
+  });
+}
+
 test('Plane imports ordered releases independently of cycles and modules', async ({ loggedInPage: page }) => {
   const boardIds = [];
   try {

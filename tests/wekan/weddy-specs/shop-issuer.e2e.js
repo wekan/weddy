@@ -538,14 +538,14 @@ test('Shop submission validates contact, quote and terms and creates one private
   const root = '/b/' + boardId + '/' + board.slug;
   const card = db.find('cards', { boardId })[0];
   const orders = db.find('lists', { boardId }).find(list => list._id !== card.listId);
-  const price = db.uid('price');
+  const price = db.uid('price'), stock = db.uid('stock');
   const update = value => db.updateOne('cards', { _id: card._id }, { $set: {
-    title: 'Order shirt', customFields: [{ _id: price, value }],
+    title: 'Order shirt', customFields: [{ _id: price, value }, { _id: stock, value: 4 }],
   } });
   const saved = () => db.find('cards', { boardId, listId: orders._id }).filter(c => c.title.startsWith('Order '));
   try {
-    db.insertOne('customFields', {
-      _id: price, boardIds: [boardId], type: 'number', name: price, settings: {},
+    for (const id of [price, stock]) db.insertOne('customFields', {
+      _id: id, boardIds: [boardId], type: 'number', name: id, settings: {},
       adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
       showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date(),
     });
@@ -555,6 +555,8 @@ test('Shop submission validates contact, quote and terms and creates one private
     await settings.locator('[name=enabled]').check();
     await settings.locator('[name=priceFieldId]').selectOption(price);
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
+    await settings.locator('[name=stockFieldId]').selectOption(stock);
+    await settings.locator('[name=decrementStock]').uncheck();
     await settings.locator('[name=termsUrl]').fill('https://example.org/terms');
     await settings.locator('[type=submit]').click();
     await page.goto(root + '?view=shop');
@@ -586,6 +588,8 @@ test('Shop submission validates contact, quote and terms and creates one private
     expect((await response).status()).toBe(201);
     await expect(page.locator('body')).toContainText('has been received');
     expect(saved()).toHaveLength(1);
+    const product = db.find('cards', { _id: card._id })[0];
+    expect(Number(product.customFields.find(f => f._id === stock).value)).toBe(4);
     const order = saved()[0];
     for (const value of ['Buyer Example', 'buyer@example.org', 'Street 5', 'Wrap separately', 'Order shirt', '12.50 EUR']) {
       expect(order.description).toContain(value);
@@ -602,6 +606,88 @@ test('Shop submission validates contact, quote and terms and creates one private
     await expect(settings.locator('[name=ordersListId]')).toHaveValue('');
     expect((await publish()).status()).toBe(409);
   } finally {
-    db.deleteMany('customFields', { _id: price });
+    db.deleteMany('customFields', { _id: { $in: [price, stock] } });
+  }
+});
+
+test('Shop stock deductions commit with the private order across multiple products', async ({ boardPage: page, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'Requires atomic stock and order writes in WeLite');
+  const db = require('../tests/playwright/helpers/db');
+  const boardId = board.boardId;
+  const root = '/b/' + boardId + '/' + board.slug;
+  const cards = db.find('cards', { boardId });
+  const [first, second] = cards;
+  db.updateOne('cards', { _id: second._id }, { $set: { listId: first.listId } });
+  const orders = db.find('lists', { boardId }).find(list => list._id !== first.listId);
+  const price = db.uid('price'), stock = db.uid('stock');
+  const update = (card, title, value) => db.updateOne('cards', { _id: card._id }, { $set: {
+    title, customFields: [{ _id: price, value: 10 }, { _id: stock, value }],
+  } });
+  const remaining = card => Number(db.find('cards', { _id: card._id })[0].customFields.find(f => f._id === stock).value);
+  const saved = () => db.find('cards', { boardId, listId: orders._id }).filter(c => c.title.startsWith('Order '));
+  try {
+    for (const id of [price, stock]) db.insertOne('customFields', {
+      _id: id, boardIds: [boardId], type: 'number', name: id, settings: {},
+      adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
+      showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date(),
+    });
+    update(first, 'Stock shirt', 1024.5);
+    update(second, 'Stock hat', 2);
+    await page.goto(root + '/shop/settings');
+    const settings = page.locator('form:has([name=priceFieldId])');
+    await settings.locator('[name=enabled]').check();
+    await settings.locator('[name=priceFieldId]').selectOption(price);
+    await settings.locator('[name=stockFieldId]').selectOption(stock);
+    await settings.locator('[name=ordersListId]').selectOption(orders._id);
+    await expect(settings.locator('[name=decrementStock]')).toBeChecked();
+    await settings.locator('[type=submit]').click();
+    const shop = page.locator('.shop-view');
+    for (const title of ['Stock shirt', 'Stock hat']) {
+      await page.goto(root + '?view=shop');
+      await shop.getByText(title).click();
+      await shop.locator('input[type=number][name=quantity]').fill('2');
+      await shop.locator('form:has([name=add]) button').click();
+    }
+    await shop.locator('a[href*="checkout=1"]').click();
+    const form = page.locator('form[action$="/shop/order"]');
+    await form.locator('[name=name]').fill('Buyer Example');
+    await form.locator('[name=email]').fill('buyer@example.org');
+    const values = await form.evaluate(el => Object.fromEntries(new FormData(el)));
+    const post = () => page.request.post(root + '/shop/order', {
+      form: values, headers: { Origin: new URL(page.url()).origin },
+    });
+    update(second, 'Stock hat', 1);
+    expect((await post()).status()).toBe(409);
+    expect(remaining(first)).toBe(1024.5);
+    expect(saved()).toHaveLength(0);
+    update(second, 'Stock hat', 2);
+    // Fail the second stock write inside the isolated WeLite fixture database.
+    const { execFileSync } = require('node:child_process');
+    const file = require('node:path').join(process.env.WEKAN_FILES_PATH, 'db', 'wekan.sqlite');
+    const sql = query => execFileSync('sqlite3', ['-batch', file, query], { encoding: 'utf8' }).trim();
+    const table = sql("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'cards_*' LIMIT 1");
+    expect(table).toMatch(/^cards_[a-f0-9]+$/i);
+    expect(second._id).toMatch(/^[a-zA-Z0-9_-]+$/);
+    sql(`CREATE TRIGGER reject_shop_stock BEFORE UPDATE ON "${table}"
+      WHEN instr(CAST(OLD._ferretdb_sjson AS TEXT), '${second._id}') > 0
+      BEGIN SELECT RAISE(ABORT, 'fixture stock failure'); END;`);
+    try {
+      expect((await post()).status()).toBe(409);
+      expect(remaining(first)).toBe(1024.5);
+      expect(remaining(second)).toBe(2);
+      expect(saved()).toHaveLength(0);
+    } finally {
+      sql('DROP TRIGGER reject_shop_stock');
+    }
+    expect((await post()).status()).toBe(201);
+    expect(remaining(first)).toBe(1022.5);
+    expect(remaining(second)).toBe(0);
+    expect(saved()).toHaveLength(1);
+    expect((await post()).status()).toBe(409);
+    expect(remaining(first)).toBe(1022.5);
+    await page.goto(root + '?view=shop');
+    await expect(shop).toContainText('Sold out');
+  } finally {
+    db.deleteMany('customFields', { _id: { $in: [price, stock] } });
   }
 });

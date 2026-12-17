@@ -162,8 +162,12 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   await input('paymentLink').fill(link);
   await input('paymentLinkLabel').fill('Card & wallet');
   await input('paypalUser').fill('Shop123');
+  await input('swishPayee').fill('123 456-7890');
+  await input('swishEnabled').uncheck();
   await input('paypalEnabled').uncheck();
   await save();
+  await expect(input('swishEnabled')).not.toBeChecked();
+  await expect(input('swishPayee')).toHaveValue('1234567890');
   await expect(input('paypalEnabled')).not.toBeChecked();
   await expect(input('paymentLink')).toHaveValue(link);
   await expect(input('paymentLinkLabel')).toHaveValue('Card & wallet');
@@ -171,6 +175,7 @@ test('Shop online methods keep a fixed HTTPS host and preserve manual instructio
   for (const invalid of [
     { paymentLink: 'http://pay.example.org' }, { paymentLink: 'https://user@pay.example.org' },
     { paymentLink: 'https://{number}.example.org' }, { paymentLink: 'https:///missing' },
+    { swishPayee: '12345' }, { swishPayee: '123456;0' }, { swishPayee: '9'.repeat(16) },
     { paypalUser: 'a/b' }, { paypalUser: 'a'.repeat(21) },
   ]) {
     const res = await page.request.post(url, { form: { currency: 'EUR', cashDetails: 'Changed', ...invalid } });
@@ -567,6 +572,7 @@ test('Shop submission validates contact, quote and terms and creates one private
     await settings.locator('[name=cashDetails]').fill('Pay at pickup');
     await settings.locator('[name=paymentLink]').fill('https://pay.example.org/{number}?total={amount}&currency={currency}&ref={reference}');
     await settings.locator('[name=paymentLinkLabel]').fill('Pay & collect');
+    await settings.locator('[name=swishPayee]').fill('1234567890');
     await settings.locator('[name=paypalUser]').fill('MarketSeller');
     await settings.locator('[name=sepaName]').fill('Market Shop');
     await settings.locator('[name=sepaIBAN]').fill('DE89370400440532013000');
@@ -624,6 +630,8 @@ test('Shop submission validates contact, quote and terms and creates one private
         expect(decoded.trim()).toBe(url);
       }
     }
+    expect(order.description).not.toContain('1234567890');
+    await expect(page.locator('img[alt=Swish]')).toHaveCount(0);
     const qr = page.locator('img.shop-payment-qr[alt=SEPA]');
     await expect(qr).toHaveAttribute('src', /^data:image\/png;base64,/);
     await expect.poll(() => qr.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
@@ -693,6 +701,8 @@ test('Shop stock deductions commit with the private order across multiple produc
     await settings.locator('[name=priceFieldId]').selectOption(price);
     await settings.locator('[name=stockFieldId]').selectOption(stock);
     await settings.locator('[name=ordersListId]').selectOption(orders._id);
+    await settings.locator('[name=currency]').fill('SEK');
+    await settings.locator('[name=swishPayee]').fill('123 456-7890');
     await expect(settings.locator('[name=decrementStock]')).toBeChecked();
     await settings.locator('[name=confirmationEmail]').uncheck();
     await settings.locator('[type=submit]').click();
@@ -738,7 +748,18 @@ test('Shop stock deductions commit with the private order across multiple produc
         sql('DROP TRIGGER reject_shop_stock');
       }
     }
-    expect((await post()).status()).toBe(201);
+    const response = await post();
+    expect(response.status()).toBe(201);
+    await page.setContent(await response.text());
+    const swish = page.locator('img.shop-payment-qr[alt=Swish]');
+    await expect.poll(() => swish.evaluate(img => img.naturalWidth)).toBeGreaterThan(100);
+    expect(saved()[0].description).toContain('1234567890');
+    if (process.env.WEKAN_TEST_QR_DECODER) {
+      const decoded = require('node:child_process').execFileSync(process.env.WEKAN_TEST_QR_DECODER, {
+        input: await swish.getAttribute('src'), encoding: 'utf8',
+      });
+      expect(decoded.trim()).toBe('C1234567890;40.00;' + saved()[0]._id + ';0');
+    }
     expect(remaining(first)).toBe(1022.5);
     expect(remaining(second)).toBe(0);
     expect(saved()).toHaveLength(1);

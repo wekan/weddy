@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Shared Rules email tests check that card links omit stale local fields and missing timer accounts appear as “Unknown user”. [Tests](https://github.com/wekan/weddy/commit/8546f1748fa5a4cfa94cc0c003411776f2a8b99f).
+
 - Card History shows additions and removals of members, assignees, requesters, assigners, labels and dependencies even when only one snapshot was saved. Empty lists show an em dash. Incomplete edits show the known values alone. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8eba848502712474c15d86fe0410aec2ff71d751). [UI tests](https://github.com/wekan/weddy/commit/39368d9160a07bcacf46bf98cb4680ddab9497d5).
 
 - History shows the direction of additions and removals for yes/no settings, recurrence and reset intervals, checklist item order and spent time. An em dash marks an empty value. Zero and No remain visible, and incomplete edits show only the known value. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/ccb93d793260215cb3eb2190a175434d92cb60b0). [UI tests](https://github.com/wekan/weddy/commit/7fee725789a747e6fa0bba94aba04a161e7c448b).

@@ -264,32 +264,44 @@ test('Card History restores selected revisions oldest first and ignores duplicat
   }
 });
 
-for (const entityType of ['card', 'list', 'swimlane']) {
-  test(`History shows one-sided ${entityType} color changes`, async ({ boardPage: page, board, user }) => {
+for (const [entityType, field, group, value] of [
+  ['card', 'color', 'title', '#00aaff'],
+  ['list', 'color', 'title', '#00aaff'],
+  ['swimlane', 'color', 'title', '#00aaff'],
+  ['card', 'description', 'description', 'Draft <one> & notes'],
+  ['comment', 'text', 'comments', 'Review <two> & reply'],
+]) {
+  test(`History shows one-sided ${entityType} ${field} changes`, async ({ boardPage: page, board, user }) => {
     const { boardId } = board;
-    const { _id: entityId } = db.findOne(entityType + 's', { boardId });
-    const color = { field: 'color', value: '#00aaff' };
+    const cardId = db.findOne('cards', { boardId })._id;
+    const entityId = entityType === 'comment' ? db.uid('comment') : db.findOne(entityType + 's', { boardId })._id;
+    const content = { field, value };
     const rows = [];
     try {
+      if (entityType === 'comment') {
+        db.insertOne('card_comments', { _id: entityId, boardId, cardId, userId: user.id, text: value, createdAt: new Date() });
+      }
       for (const [changeType, previousContent, newContent, summary] of [
-        ['added', null, color, '— → #00aaff'],
-        ['removed', color, null, '#00aaff → —'],
-        ['edited', null, color, '#00aaff'],
-        ['edited', color, null, '#00aaff'],
+        ['added', null, content, `— → ${value}`],
+        ['removed', content, null, `${value} → —`],
+        ['edited', null, content, value],
+        ['edited', content, null, value],
       ]) {
-        const _id = db.uid('color-history');
+        const _id = db.uid('field-history');
         db.insertOne('changeHistory', {
           _id, boardId, entityType, entityId, userId: user.id,
-          ...(entityType === 'card' ? { cardId: entityId } : {}),
-          group: 'title', changeType, createdAt: new Date(), previousContent, newContent,
+          ...(entityType === 'card' ? { cardId: entityId } : entityType === 'comment' ? { cardId } : {}),
+          group, changeType, createdAt: new Date(), previousContent, newContent,
         });
         rows.push({ _id, summary });
       }
-      await page.goto(`/b/${boardId}/history?${entityType}=${entityId}`);
+      const filter = entityType === 'comment' ? `card=${cardId}` : `${entityType}=${entityId}`;
+      await page.goto(`/b/${boardId}/history?${filter}`);
       for (const { _id, summary } of rows) {
         await expect(page.locator(`.js-history-row[data-id="${_id}"] .history-content`)).toHaveText(summary);
       }
     } finally {
+      if (entityType === 'comment') db.deleteOne('card_comments', { _id: entityId });
       db.deleteMany('changeHistory', { boardId, _id: { $in: rows.map(row => row._id) } });
     }
   });

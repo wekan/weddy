@@ -1626,6 +1626,47 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
+test('todo.txt restores selected parents and typed dependencies after reordering', async ({ loggedInPage: page, board }) => {
+  const { boardId } = board;
+  const parent = db.findOne('cards', { boardId, title: 'Alpha Card' });
+  const child = db.findOne('cards', { boardId, title: 'Beta Card' });
+  db.updateOne('cards', { _id: child._id }, { $set: {
+    parentId: parent._id, cardDependencies: [{ cardId: parent._id, type: 'is-blocked-by' }],
+  } });
+  let imported;
+  try {
+    for (const fields of ['', 'description', 'subtasks', 'dependencies', 'subtasks,dependencies']) {
+      const response = await page.request.get(`/api/boards/${boardId}/export/todotxt`, { params: { fields } });
+      expect(response.status()).toBe(200);
+      const payload = await response.text();
+      expect(payload).not.toContain(parent._id);
+      expect(payload).not.toContain(child._id);
+      expect(payload.includes('wekan-parent:')).toBe(fields.includes('subtasks'));
+      expect(payload.includes('wekan-link:')).toBe(fields.includes('dependencies'));
+      if (fields !== 'subtasks,dependencies') continue;
+      const lines = payload.trim().split('\n').reverse();
+      lines.push('Cycle A wekan-id:901 wekan-parent:902', 'Cycle B wekan-id:902 wekan-parent:901',
+        'Orphan wekan-id:903 wekan-parent:999 wekan-link:999,blocks wekan-link:903,blocks');
+      await navigateInApp(page, '/import/todotxt');
+      await page.locator('#import-textarea').fill(lines.join('\n'));
+      await page.locator('form:has(#import-textarea) [type="submit"]:visible').first().click();
+      await waitForImportedBoard(page);
+      imported = new URL(page.url()).pathname.split('/')[2];
+      const read = title => db.findOne('cards', { boardId: imported, title });
+      const newParent = read(parent.title);
+      expect(read(child.title)).toMatchObject({
+        parentId: newParent._id, cardDependencies: [{ cardId: newParent._id, type: 'is-blocked-by' }],
+      });
+      for (const title of ['Cycle A', 'Cycle B', 'Orphan']) {
+        expect(read(title).parentId ?? '').toBe('');
+        expect(read(title).cardDependencies ?? []).toEqual([]);
+      }
+    }
+  } finally {
+    if (imported) db.cleanup({ boardIds: [imported] });
+  }
+});
+
 test('todo.txt round trips comment threads with optional authors and timestamps', async ({ loggedInPage: page, board, user, user2 }) => {
   const { boardId } = board;
   const { _id: cardId, title } = db.findOne('cards', { boardId, title: 'Alpha Card' });

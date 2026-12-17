@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- List Sync supports manual Microsoft To Do imports. Configure `setListSyncSource` with type `mstodo`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `startDate` and `dueDate`. Preview rejects pagination links outside the selected list. Ambiguous local times leave existing dates unchanged. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8f8c1752238130fd6f4f0ad79d98684e6da6ef08). [UI tests](https://github.com/wekan/weddy/commit/cf01cc680ac5d503b41529b2ba2ad8a566c9364d).
+
 - List Sync supports manual Google Tasks imports. Configure `setListSyncSource` with type `googletasks`, an access token and a single list ID as `projectKey`. Select `title` and optionally `description`, `dueDate` and `subtasks`. Preview checks the list ID and pagination before import. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4fbef0129fee0d1e1fbcb6e3a9e065143e2b0813). [UI tests](https://github.com/wekan/weddy/commit/68d7103d3c9bb3c5429e7a0b64dbad2b24f0d64c).
 
 - todo.txt exports parent links and typed dependencies independently using file-local numbers. Import restores links after task lines are reordered and skips missing targets, self-links and circular parent chains. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4372e8149419674ac57400fe1dc7386e1701e42a). [UI tests](https://github.com/wekan/weddy/commit/f9cb7f0e068581adde4fbd16c22a5cee5a92985f).

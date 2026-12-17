@@ -1339,6 +1339,47 @@ test('Pivotal import method can omit Scrum while preserving estimates', async ({
   }
 });
 
+test('Org mode restores active repeaters and exports them with deadlines', async ({ loggedInPage: page }) => {
+  let boardId;
+  try {
+    await navigateInApp(page, '/import/orgmode');
+    await page.locator('#import-textarea').fill([
+      '#+TITLE: Planning', '* Work',
+      '** TODO Daily', '   DEADLINE: <2027-01-01 Fri +1d>',
+      '** TODO Weekly', '   DEADLINE: <2027-01-02 Sat 14:30 ++1w>',
+      '** TODO Monthly', '   SCHEDULED: <2027-01-03 Sun .+1m> DEADLINE: <2027-01-04 Mon>',
+      '** DONE Finished', '   DEADLINE: <2027-01-05 Tue +1d>',
+      '** TODO Delay', '   DEADLINE: <2027-01-06 Wed +1w -2d>',
+      '** TODO Longer', '   DEADLINE: <2027-01-07 Thu +2w>',
+      '** TODO Closed', '   CLOSED: [2027-01-08 Fri +1m]',
+      '** TODO Scheduled', '   SCHEDULED: <2027-01-09 Sat +1w>',
+    ].join('\n'));
+    await page.locator('.js-import-without-mapping').click();
+    await waitForImportedBoard(page);
+    boardId = new URL(page.url()).pathname.split('/')[2];
+    const cards = db.find('cards', { boardId });
+    expect(cards).toHaveLength(8);
+    const intervals = { Daily: 'daily', Weekly: 'weekly', Monthly: 'monthly', Scheduled: 'weekly' };
+    for (const card of cards) {
+      const interval = intervals[card.title];
+      expect(card.recurrenceInterval || undefined, card.title).toBe(interval);
+      expect(Boolean(card.lastRecurrenceAt), card.title).toBe(Boolean(interval));
+    }
+    const url = '/api/boards/' + boardId + '/export/orgmode?fields=';
+    const dates = await page.request.get(url + 'dates');
+    expect(dates.status()).toBe(200);
+    const org = await dates.text();
+    expect(org).toContain('DEADLINE: <2027-01-01 Fri +1d>');
+    expect(org).toContain('DEADLINE: <2027-01-02 Sat 14:30 +1w>');
+    expect(org).toContain('SCHEDULED: <2027-01-03 Sun> DEADLINE: <2027-01-04 Mon +1m>');
+    expect(org).toContain('SCHEDULED: <2027-01-09 Sat +1w>');
+    expect(org.match(/\+1[dwm]/g)).toHaveLength(4);
+    const labels = await page.request.get(url + 'labels');
+    expect(labels.status()).toBe(200);
+    expect(await labels.text()).not.toContain('DEADLINE:');
+  } finally { if (boardId) db.cleanup({ boardIds: [boardId] }); }
+});
+
 test('Obsidian exports imported repeats only with dates and only for open cards', async ({ loggedInPage: page }) => {
   let boardId;
   try {

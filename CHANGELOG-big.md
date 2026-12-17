@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields clear earlier branch captures when overlapping fixed-length alternatives have separate captures in a wide lazy optional repeat whose limit cannot bind. Tests cover reversed alternatives, odd and even runs and skipping every branch. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5e6c8caf9c33a65ea5bbb6b2ccadb6de61151de8). [Tests](https://github.com/wekan/weddy/commit/c39a2639e8a480769a6e9c238d03788a9f7791d6).
+
 - String Template fields preserve branch order when a wide lazy repeat has one lazy optional capture around alternatives of different fixed lengths and the repeat limit cannot bind. Tests cover reversed branch order, shared prefixes and missing suffixes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/a9256f50c1c740b705b0894842836b892a64204f). [Tests](https://github.com/wekan/weddy/commit/a12a9b55a92389fca945f26e904952d1c33a4557).
 
 - String Template fields can capture runs ending in a delimiter fully inside the character class when the next branch and required suffix begin outside that class. Tests cover early delimiter occurrences, global resets and missing required digits. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/671004eea531f7371ef81fa90e2c18eeae2d4ca8). [Tests](https://github.com/wekan/weddy/commit/359e3787a8b4991b3779b50ce4c20436777356b2).

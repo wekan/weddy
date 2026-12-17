@@ -433,3 +433,70 @@ test('Rules email uses the linked board title and description', { tag: '@shared-
     if (sink) await sink.close();
   }
 });
+
+test('WeLite authorizes the entire invitation before queuing a registration code', { tag: '@site-wide' }, async ({ boardPage: page, user, user2, board }) => {
+  test.skip(!process.env.WELITE_TEST_RESULTS, 'WeLite queues invitations for the mail worker');
+  const settings = db.findOne('settings', {});
+  const foreign = db.seedBoard({ ownerId: user2.id });
+  const role = db.uid('customRole');
+  const originalEmails = db.findOne('users', { _id: user.id }).emails;
+  const email = db.uid('invite').toLowerCase() + '@example.invalid';
+  const send = async (emails, boards) => {
+    const response = await page.request.post('/_methods/sendInvitation', { data: [emails, boards] });
+    return response.json();
+  };
+  const jobs = () => db.find('ruleEmailJobs', { to: email });
+  try {
+    db.updateOne('settings', { _id: settings._id }, { $set: {
+      disableRegistration: true, allowDomainInvitations: false, mailDomainName: user.email.split('@')[1].toUpperCase(),
+    } });
+    expect(await send([email], [board.boardId])).toMatchObject({ error: 'not-allowed' });
+    db.updateOne('settings', { _id: settings._id }, { $set: { allowDomainInvitations: true } });
+    expect(await send([email], [board.boardId, foreign.boardId])).toMatchObject({ error: 'not-allowed' });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: [
+      { address: user.email, verified: false }, { address: user.email.replace('@', '@other'), verified: true },
+    ] } });
+    expect(await send([email], [board.boardId])).toMatchObject({ error: 'not-allowed' });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: originalEmails } });
+    db.insertOne('customBoardRoles', { _id: role, capabilities: { inviteToBoard: false } });
+    db.updateOne('boards', { _id: foreign.boardId }, { $push: { members: {
+      userId: user.id, isActive: true, isAdmin: false, customRoleId: role,
+    } } });
+    expect(await send([email], [foreign.boardId])).toMatchObject({ error: 'not-allowed' });
+    expect(await send([email, user2.email], [board.boardId])).toMatchObject({ error: 'user-exist' });
+    expect(db.find('invitation_codes', { email })).toHaveLength(0);
+    expect(jobs()).toHaveLength(0);
+    expect(await send([email.toUpperCase(), email], [board.boardId])).toEqual({ result: 0 });
+    const first = db.findOne('invitation_codes', { email });
+    expect(first).toMatchObject({ valid: true, boardsToBeInvited: [board.boardId], authorId: user.id });
+    expect(first.code).toHaveLength(32);
+    expect(jobs()).toHaveLength(1);
+    expect(jobs()[0].text).toContain(first.code);
+    expect(jobs()[0].text).toContain('/sign-up');
+    expect(await send([email], [foreign.boardId])).toMatchObject({ error: 'not-allowed' });
+    expect(db.findOne('invitation_codes', { email }).code).toBe(first.code);
+    expect(jobs()).toHaveLength(1);
+    db.updateOne('invitation_codes', { email }, { $set: { valid: false } });
+    db.updateOne('customBoardRoles', { _id: role }, { $set: { 'capabilities.inviteToBoard': true } });
+    expect(await send([email], [foreign.boardId])).toEqual({ result: 0 });
+    const renewed = db.findOne('invitation_codes', { email });
+    expect(renewed.valid).toBe(true);
+    expect(renewed.boardsToBeInvited).toEqual([foreign.boardId]);
+    expect(renewed.code).not.toBe(first.code);
+    expect(jobs().some(job => job.text.includes(renewed.code))).toBe(true);
+  } finally {
+    const $set = {}, $unset = {};
+    for (const key of ['disableRegistration', 'allowDomainInvitations', 'mailDomainName']) {
+      if (key in settings) $set[key] = settings[key];
+      else $unset[key] = '';
+    }
+    db.updateOne('settings', { _id: settings._id }, {
+      ...Object.keys($set).length && { $set }, ...Object.keys($unset).length && { $unset },
+    });
+    db.deleteMany('ruleEmailJobs', { to: email });
+    db.updateOne('users', { _id: user.id }, { $set: { emails: originalEmails } });
+    db.deleteMany('customBoardRoles', { _id: role });
+    db.deleteMany('invitation_codes', { email });
+    db.cleanup({ boardIds: [foreign.boardId] });
+  }
+});

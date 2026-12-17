@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- History can undo and redo custom field changes when an older entry omits the empty list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/03d85a997c615ed0bf1a80fa0ac46613c1a7461c). [UI tests](https://github.com/wekan/weddy/commit/0364727d1cbaf0cadf3dce0144ac378b1b104148).
+
 - History can undo and redo card dependency changes when an older entry omits the empty list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6a90a40bab90b5d931933350f3a89180d5993cc6). [UI tests](https://github.com/wekan/weddy/commit/10c11b340c43fc4c4287bfb38e63f7af603b9e00).
 
 - History can undo and redo label, member, assignee, requester and assigner changes when an older entry omits the empty list. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f95cfb42cfe01350060ef55d8ca6b3aeba8552bc). [UI tests](https://github.com/wekan/weddy/commit/fee1b3cddbf1ac9103f2de846845119bf9dfc48a).

@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields preserve final named captures across 1,200 required repetitions of nested optional literals with a long unrelated prefix or suffix. The matcher excludes unrelated characters from the expansion estimate. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/6e3ea956274a9f9e3e38afdcc182c370a1cfa552). [Tests](https://github.com/wekan/weddy/commit/ba22c56ba925c6c40b20c7fe74e83b9ba003fdc4).
+
 - Taiga JSON exports ordered release IDs and names in wekan_releases when Scrum is selected. Reimport restores planned releases separately from milestones and keeps same-name releases distinct. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/9e4046957c5e159b32ed8890d30b6c2593cb264c). [Tests](https://github.com/wekan/weddy/commit/af7b935776adba57385894548ff327bab7f5c4d5).
 
 - Pivotal CSV exports ordered release names in repeated WeKan Release columns when Scrum is selected. Reimport restores planned releases by name, keeping the first as primary alongside the story’s iteration. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/7ad7d24a9aeb05c2a0ed9bbfc06a4006440caa47). [Tests](https://github.com/wekan/weddy/commit/2d38807e025e88474dd502f2730841f8ac9a7765).

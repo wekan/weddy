@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- String Template fields preserve nested captures when adjacent terms can consume the same characters inside a large composite repeat delimited by a distinct mandatory character. Tests cover greedy, lazy and empty captures, global replacements and missing delimiters. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f8123a1eb5d7fcf6f1b613f9e9cc1a4ab4aff649). [Tests](https://github.com/wekan/weddy/commit/ac3a7f642ef74fb8f03b4791b46e86b2cb8c5ea7).
+
 - String Template fields preserve final nested captures in large finite composite repeats when each variable term is followed by a mandatory term it cannot consume. Tests cover 1,501 iterations, multiple variable terms, global and lazy matches, zero iterations and impossible matches. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f665dc49f043881d97d5a60fe3e0ada4238179c7). [Tests](https://github.com/wekan/weddy/commit/7fcf7ef2a6c66bc12d51a302cbc6cac0a80a1fdc).
 
 - String Template tests cover suffix alternatives with adjacent variable-width captures after large repeats. Greedy and lazy terms divide the same text differently, including when a trailing literal reserves part of the match. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/bbc4ca5a9a5a7cb7436eae60aa773c8aabdbcd43). [Tests](https://github.com/wekan/weddy/commit/c4007d7fbe606ce5549a3bfa0d233c75b5ca0450).

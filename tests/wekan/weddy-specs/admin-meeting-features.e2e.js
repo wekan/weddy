@@ -48,6 +48,28 @@ for (const [pane, field, method, input] of [
   }
 });
 
+test('Login settings save password recovery independently of registration', { tag: '@site-wide' }, async ({ page, adminUser }) => {
+  const saved = db.findOne('settings', {});
+  const selector = { _id: saved._id };
+  await loginWithToken(page, adminUser.id, adminUser.token);
+  try {
+    await page.goto('/admin/settings/login');
+    const form = page.locator('.js-admin-forgot');
+    for (const enabled of [false, true]) {
+      await form.locator('input').setChecked(enabled);
+      await Promise.all([page.waitForEvent('load'), form.locator('button').click()]);
+      await expect(form.locator('input')).toBeChecked({ checked: enabled });
+      const current = db.findOne('settings', selector);
+      expect(current.disableForgotPassword).toBe(!enabled);
+      expect(current.disableRegistration).toBe(saved.disableRegistration);
+    }
+  } finally {
+    db.updateOne('settings', selector, saved.disableForgotPassword === undefined
+      ? { $unset: { disableForgotPassword: '' } }
+      : { $set: { disableForgotPassword: saved.disableForgotPassword } });
+  }
+});
+
 test('Login settings require a matching invitation when self-registration is closed', { tag: '@site-wide' }, async ({ page, adminUser, board, browser }) => {
   const saved = db.findOne('settings', {});
   const username = db.uid('invite').toLowerCase();

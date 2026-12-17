@@ -531,3 +531,77 @@ test('Shop order settings require a private list separate from sales', async ({ 
   await expect(target.locator('option[value="' + orders._id + '"]')).toHaveCount(0);
   expect((await post({})).status()).toBe(400);
 });
+
+test('Shop submission validates contact, quote and terms and creates one private card', async ({ boardPage: page, board }) => {
+  const db = require('../tests/playwright/helpers/db');
+  const boardId = board.boardId;
+  const root = '/b/' + boardId + '/' + board.slug;
+  const card = db.find('cards', { boardId })[0];
+  const orders = db.find('lists', { boardId }).find(list => list._id !== card.listId);
+  const price = db.uid('price');
+  const update = value => db.updateOne('cards', { _id: card._id }, { $set: {
+    title: 'Order shirt', customFields: [{ _id: price, value }],
+  } });
+  const saved = () => db.find('cards', { boardId, listId: orders._id }).filter(c => c.title.startsWith('Order '));
+  try {
+    db.insertOne('customFields', {
+      _id: price, boardIds: [boardId], type: 'number', name: price, settings: {},
+      adminOnly: false, showOnCard: false, automaticallyOnCard: false, alwaysOnCard: false,
+      showLabelOnMiniCard: false, showSumAtTopOfList: false, createdAt: new Date(), modifiedAt: new Date(),
+    });
+    update(12.5);
+    await page.goto(root + '/shop/settings');
+    const settings = page.locator('form:has([name=priceFieldId])');
+    await settings.locator('[name=enabled]').check();
+    await settings.locator('[name=priceFieldId]').selectOption(price);
+    await settings.locator('[name=ordersListId]').selectOption(orders._id);
+    await settings.locator('[name=termsUrl]').fill('https://example.org/terms');
+    await settings.locator('[type=submit]').click();
+    await page.goto(root + '?view=shop');
+    await page.locator('.shop-view').getByText('Order shirt').click();
+    await page.locator('form:has([name=add]) button').click();
+    await page.locator('.shop-view a[href*="checkout=1"]').click();
+    const form = page.locator('form[action$="/shop/order"]');
+    await form.locator('[name=name]').fill('Buyer Example');
+    await form.locator('[name=email]').fill('buyer@example.org');
+    await form.locator('[name=phone]').fill('1234567');
+    await form.locator('[name=address]').fill('Street 5');
+    await form.locator('[name=note]').fill('Wrap separately');
+    await form.locator('[name=acceptTerms]').check();
+    const values = await form.evaluate(el => Object.fromEntries(new FormData(el)));
+    const publish = () => page.request.post('/b/' + boardId + '/visibility', { form: { visibility: 'public' } });
+    expect((await publish()).status()).toBe(409);
+    const post = extra => page.request.post(root + '/shop/order', {
+      form: { ...values, ...extra }, headers: { Origin: new URL(page.url()).origin },
+    });
+    for (const bad of [{ email: 'invalid' }, { acceptTerms: '' }, { name: '' }, { note: 'x'.repeat(1001) }]) {
+      expect((await post(bad)).status()).toBe(400);
+    }
+    update(15);
+    expect((await post({})).status()).toBe(409);
+    expect(saved()).toHaveLength(0);
+    update(12.5);
+    const response = page.waitForResponse(r => r.url().endsWith('/shop/order'));
+    await form.locator('button').click();
+    expect((await response).status()).toBe(201);
+    await expect(page.locator('body')).toContainText('has been received');
+    expect(saved()).toHaveLength(1);
+    const order = saved()[0];
+    for (const value of ['Buyer Example', 'buyer@example.org', 'Street 5', 'Wrap separately', 'Order shirt', '12.50 EUR']) {
+      expect(order.description).toContain(value);
+    }
+    expect([201, 409]).toContain((await post({})).status());
+    expect(saved()).toHaveLength(1);
+    await page.goto(root + '?view=shop&cart=1');
+    await expect(page.locator('.shop-view')).toContainText('Your cart is empty.');
+    await page.goto(root + '/shop/settings');
+    await settings.locator('[name=enabled]').uncheck();
+    await settings.locator('[name=ordersListId]').selectOption('');
+    await settings.locator('[type=submit]').click();
+    await page.goto(root + '/shop/settings');
+    await expect(settings.locator('[name=ordersListId]')).toHaveValue('');
+    expect((await publish()).status()).toBe(409);
+  } finally {
+    db.deleteMany('customFields', { _id: price });
+  }
+});

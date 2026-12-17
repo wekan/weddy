@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Board copies with attachments give cards independent files and remap covers. Excluding attachments clears covers. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d3705026dc0c2d7d2f7e3fe833e12ce31dcb63b9). [Shared tests](https://github.com/wekan/weddy/commit/29fa9da0dc85af79a35ad77167b44c54c73e4ee0).
+
 - Verified raw and base64 REST downloads and independent cross-board copies of cards with legacy attachments. [Change](https://github.com/wekan/weddy/commit/2ff2cbca82431f56f3bc26ae87927d558b9ed9ae).
 
 - Verified private thumbnails and Excel previews for legacy filesystem images, with original bytes in JSON and ZIP exports. [Change](https://github.com/wekan/weddy/commit/032feb6a7814b9a11a74e55c99667e49f25f1052).

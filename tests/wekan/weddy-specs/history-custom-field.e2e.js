@@ -78,3 +78,45 @@ test('Card History replays and restores a REST custom field edit', async ({ boar
     db.deleteMany('customFields', { _id: otherId });
   }
 });
+
+test('History distinguishes incomplete custom field edits from clears and ignores reordered fields', async ({ boardPage: page, board, user }) => {
+  const { boardId } = board;
+  const { _id: cardId } = db.findOne('cards', { boardId });
+  const field = await page.request.post(`/api/boards/${boardId}/custom-fields`, {
+    headers: { Authorization: `Bearer ${user.token}` }, data: { name: 'Score', type: 'number' },
+  });
+  expect(field.status()).toBe(200);
+  const { _id } = await field.json();
+  const snapshot = (...entries) => ({ field: 'customFields', value: entries });
+  const zero = { _id, value: 0 };
+  const other = { _id: db.uid('other'), value: 'Unchanged' };
+  const known = snapshot(zero);
+  const ids = [];
+  const cases = [
+    ['edited', null, known, 'Score: 0'],
+    ['edited', known, null, 'Score: 0'],
+    ['added', null, known, 'Score: — → 0'],
+    ['removed', known, null, 'Score: 0 → —'],
+    ['edited', known, snapshot(), 'Score: 0 → —'],
+    ['edited', known, snapshot({ _id, value: null }), 'Score: 0 → —'],
+    ['edited', snapshot({ _id }), known, 'Score: 0'],
+    ['edited', known, snapshot(zero, { _id, value: 5 }), 'Score: 0'],
+    ['edited', snapshot(other, zero), snapshot(zero, other), '—'],
+    ['edited', { field: 'title', value: 'Unrelated' }, known, 'Score: 0'],
+  ];
+  try {
+    for (const [changeType, previousContent, newContent] of cases) {
+      const id = db.uid('history');
+      ids.push(id);
+      db.insertOne('changeHistory', { _id: id, boardId, entityType: 'card', entityId: cardId, cardId,
+        group: 'customFields', changeType, userId: user.id, createdAt: new Date(), previousContent, newContent });
+    }
+    await page.goto(`/b/${boardId}/history?card=${cardId}`);
+    for (const [index, id] of ids.entries()) {
+      await expect(page.locator(`.js-history-row[data-id="${id}"] .history-content`)).toHaveText(cases[index][3]);
+    }
+  } finally {
+    db.deleteMany('changeHistory', { _id: { $in: ids } });
+    db.deleteOne('customFields', { _id });
+  }
+});

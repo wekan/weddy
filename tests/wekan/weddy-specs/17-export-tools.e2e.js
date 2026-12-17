@@ -1626,7 +1626,7 @@ test('TickTick CSV keeps the board name and unmapped priority values', async ({ 
   } finally { db.deleteMany('customFields', { _id: { $in: definitions.map(field => field._id) } }); }
 });
 
-for (const [source, format] of [['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
+for (const [source, format] of [['orgmode', 'Org mode'], ['taskwarrior', 'Taskwarrior'], ['ticktick', 'TickTick CSV']]) {
   test(`${format} round trips selected people without changing standard backups`, async ({ boardPage: page, board, user, user2 }) => {
     const { boardId } = board;
     const card = db.findOne('cards', { boardId, title: 'Alpha Card' });
@@ -1640,7 +1640,15 @@ for (const [source, format] of [['taskwarrior', 'Taskwarrior'], ['ticktick', 'Ti
         const response = await page.request.get(path, { params: { fields } });
         expect(response.status()).toBe(200);
         const payload = await response.text();
-        if (source === 'taskwarrior') {
+        if (source === 'orgmode') {
+          if (fields !== 'people') {
+            expect(payload).not.toContain(':ASSIGNEE');
+            expect(payload).not.toContain(user2.username);
+            continue;
+          }
+          expect(payload).toContain(`:ASSIGNEE: ${user2.username}\n   :ASSIGNEE+: ${user.username}`);
+          expect(payload.match(/:ASSIGNEE[+]?:/g)).toHaveLength(2);
+        } else if (source === 'taskwarrior') {
           const row = JSON.parse(payload).find(entry => entry.description === card.title);
           expect(row).toBeDefined();
           if (fields !== 'people') {
@@ -1687,7 +1695,13 @@ for (const [source, format] of [['taskwarrior', 'Taskwarrior'], ['ticktick', 'Ti
       let boardId;
       try {
         await navigateInApp(page, '/import/' + source);
-        const input = format === 'Taskwarrior' ? JSON.stringify([
+        const input = source === 'orgmode' ? [
+          '* Tasks', '** TODO Review', ':PROPERTIES:', '  :assignee:  ' + person + ' ',
+          ':ASSIGNEE+: ' + person, ':END:', '** TODO Publish', ':PROPERTIES:',
+          ':ASSIGNEE: ' + person, ':END:', '** TODO Unassigned', ':LOGBOOK:',
+          ':ASSIGNEE: ignored', ':END:', ':ASSIGNEE: ordinary note', '*** Nested',
+          ':PROPERTIES:', ':ASSIGNEE: ignored nested', ':END:',
+        ].join('\n') : format === 'Taskwarrior' ? JSON.stringify([
           { description: 'Review', assigned: ` ${person} ` },
           { description: 'Publish', assigned: person },
           { description: 'Unassigned', assigned: ' ' },

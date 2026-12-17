@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- CSV and Excel column mapping supports assigning owners, members and assignees to existing accounts, disabled placeholders or the importer. Shared tests verify all three choices and retrying an invalid second-sheet username before either board is created. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/d82ef361ce8d548d3d6f1256dbfd66e23ae87ea0). [UI tests](https://github.com/wekan/weddy/commit/13e8dc81362f6b0f3fbd612ebd4cacdafdbe1f74).
+
 - Selecting People in todo.txt exports writes one `wekan-assignee:` field per distinct card member or assignee. Import maps names to existing users, inactive placeholders or the importer. `@context` remains a label. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/5175bbba770ebac1a1561c1da3688f9025f70e0e). [UI tests](https://github.com/wekan/weddy/commit/5752214f4aa570dda4f98ee12f40c7fe109b4314).
 
 - Markdown and Obsidian exports include distinct card member and assignee names in an indented HTML comment only when People is selected. Import can map those names to existing users, create inactive placeholders or assign cards to the importer. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/f1d6bfbb3a59fa3c7d3119d33d5945c3d23142a7). [UI tests](https://github.com/wekan/weddy/commit/d08382de75900cdc5f005c6f7dd3c13bb40daab1).

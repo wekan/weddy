@@ -16,7 +16,8 @@ commit (then `python3 -I releases/changelog-short.py` regenerates
   repository's `tests/wekan/wekan-specs.txt` and WeLite's
   `tests/wkui/specs.txt` name the same spec lines, and a feature is done when
   its lines are in both.
-  Extend shared History coverage to row types beyond those documented in the changelog.
+  Extend shared History coverage to remaining row types, including one-sided
+  rows for member, assignee and label changes.
 - **WeKan's pages as Go Pug templates.** See the
   [template inventory](https://github.com/wekan/caddy-wekan-plugin/blob/main/TEMPLATES.md)
   for started ports and the remaining work across card details, board views,

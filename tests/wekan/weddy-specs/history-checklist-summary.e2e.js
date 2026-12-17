@@ -77,10 +77,25 @@ test('Card History shows checklist history and restores visibility values', asyn
   }
 });
 
-async function replayHistoryEdit(page, boardId, checkValue, before, after) {
+async function checkChecklistConflict(page, boardId, method, key, collection, id, field, expected) {
+  const selector = { _id: id };
+  const newer = field === 'title' ? 'Newer edit' : !expected;
+  db.updateOne(collection, selector, { $set: { [field]: newer } });
+  const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
+  const outcome = await response.json();
+  if (outcome.error) expect(outcome.error).toBe('history-conflict');
+  else expect(outcome.result[key]).toBe(false);
+  expect(db.findOne(collection, selector)[field]).toBe(newer);
+  db.updateOne(collection, selector, { $set: { [field]: expected } });
+}
+
+async function replayHistoryEdit(page, boardId, checkValue, before, after, target) {
   for (const [method, key, value] of [
     ['undoLast', 'undone', before], ['redoLast', 'redone', after],
   ]) {
+    if (target) {
+      await checkChecklistConflict(page, boardId, method, key, ...target, method === 'undoLast' ? after : before);
+    }
     const response = await page.request.post('/_methods/changeHistory.' + method, { data: [boardId] });
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({ result: { [key]: true } });
@@ -122,7 +137,7 @@ for (const source of ['the card', 'REST']) {
       });
       const rowId = db.findOne('changeHistory', completed)._id;
       await replayHistoryEdit(page, boardId,
-        () => db.findOne('checklistItems', { _id: itemId }).isFinished, false, true);
+        () => db.findOne('checklistItems', { _id: itemId }).isFinished, false, true, ['checklistItems', itemId, 'isFinished']);
       await page.reload();
       await setCompletion(false);
       await expect.poll(() => db.findOne('checklistItems', { _id: itemId }).isFinished).toBe(false);
@@ -189,11 +204,11 @@ for (const source of ['the card', 'REST']) {
       }
       await rename(entities[0].title, false);
       await replayHistoryEdit(page, boardId,
-        () => db.findOne('checklists', { _id: checklistId }).title, 'Tasks', entities[0].title);
+        () => db.findOne('checklists', { _id: checklistId }).title, 'Tasks', entities[0].title, ['checklists', checklistId, 'title']);
       await page.reload();
       await rename(entities[1].title, true);
       await replayHistoryEdit(page, boardId,
-        () => db.findOne('checklistItems', { _id: itemId }).title, 'Draft', entities[1].title);
+        () => db.findOne('checklistItems', { _id: itemId }).title, 'Draft', entities[1].title, ['checklistItems', itemId, 'title']);
       await page.reload();
       await rename('Later tasks', false);
       await rename('Later draft', true);
@@ -244,7 +259,7 @@ test('Card History records visibility edits from checklist controls', async ({ p
       await expect.poll(() => db.findOne('changeHistory', { ...recorded, 'newContent.field': field }))
         .toMatchObject({ previousContent: { field, value: false }, newContent: { field, value: true } });
       await replayHistoryEdit(page, boardId,
-        () => db.findOne('checklists', { _id: checklistId })[field], false, true);
+        () => db.findOne('checklists', { _id: checklistId })[field], false, true, ['checklists', checklistId, field]);
       await page.reload();
       await button.click();
       await expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -309,6 +324,7 @@ test('Checklist minicard visibility can be changed and restored from History', a
     for (const [action, result, visible] of [
       ['undoLast', 'undone', true], ['redoLast', 'redone', false],
     ]) {
+      await checkChecklistConflict(page, boardId, action, result, 'checklists', checklistId, 'showChecklistAtMinicard', !visible);
       const response = await page.request.post('/_methods/changeHistory.' + action, { data: [boardId] });
       expect(response.status()).toBe(200);
       expect((await response.json()).result[result]).toBe(true);

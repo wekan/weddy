@@ -73,6 +73,8 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- Org mode imports read ASSIGNEE and ASSIGNEE+ in card property drawers. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Selecting People exports distinct members and assignees as these properties. Custom fields with those names receive a CUSTOM_ prefix. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/8e10151ad3ef1dd7f853f5fe72c1c0cbdc8c865a). [UI tests](https://github.com/wekan/weddy/commit/9af870b892a209d328e659394b16d2980d999af2).
+
 - Selecting People on Taskwarrior exports writes each distinct assignee and member once, using the custom text attributes assigned, assigned2 and so on. Reimport reads consecutive names as assignees. Default exports omit these attributes. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/e5555b90acc693fb81315032ba482b9176e4fdfe). [UI tests](https://github.com/wekan/weddy/commit/62c341d9ded0ac0552bc30a085ea0a876510526f).
 
 - Taskwarrior imports accept one name in the custom assigned text attribute. Map names to existing users, keep inactive placeholders or assign all named tasks to yourself. Blank values leave tasks unassigned. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/4670693bc76dc214bffa1310f05c15e3c5111541). [UI tests](https://github.com/wekan/weddy/commit/953b4103b3cb0fcbb39c8c05925a2a54f25b33ab).

@@ -73,6 +73,10 @@ macOS, FreeBSD, OpenBSD and NetBSD, with the source as
 
 # Upcoming weddy release
 
+- The shared WeKan test dependencies use PapaParse 5.7.2, fixing
+  [GHSA-2m3w-6mh6-8j3w](https://github.com/advisories/GHSA-2m3w-6mh6-8j3w).
+  [Change](https://github.com/wekan/weddy/commit/7565c004).
+
 - List Sync can now look up Asana projects across workspaces, Microsoft Planner plans, open TickTick projects and active Todoist projects. Select a result to fill in the project ID. Append a section, bucket or column ID to narrow the import. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/1eea39a9ac0be08031b98d1337b126e2b6367be2). [Shared tests](https://github.com/wekan/weddy/commit/8237e145191b0308bb6c9c08dcde2219090c7ba7).
 
 - Board administrators can edit saved task sync fields, pause sync or turn off new card creation. The original owner can leave the token blank to keep it. A new token replaces it, and an outdated form cannot overwrite a newer configuration. [Change](https://github.com/wekan/caddy-wekan-plugin/commit/0e8a11c4bb965baf752eb7056823840e2bf96cef). [Shared tests](https://github.com/wekan/weddy/commit/7f6bb06c285e448382a2bb12b8d9d89ba4b798bb).
